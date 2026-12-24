@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 (24.12.2026)
+- Wizard: ‏Misty Step שוב פעמיים, Scorching Ray פעם אחת. ה-Fighter לא השתנה.
+- השוואה ל-0.7: `game/reports/deck-0.7.1.md`, דוח מלא: `game/reports/balance-0.7.1.md`.
+
 ## 0.7 (24.12.2026)
 - חפיסה של 20 קלפים לצד: 4 בסיסיים פעמיים ו-12 פעם אחת. מוגדר ב-`copies` של כל מקצוע.
 - Wizard פעמיים: Magic Missile, Shield, Scorching Ray, Thunderwave. ‏Fighter פעמיים: Handaxe, Brace, Potion of Greater Healing, Twin Javelins.
