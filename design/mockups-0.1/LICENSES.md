@@ -1,0 +1,3 @@
+- d3-delaunay: ISC, Copyright Observable, Inc.
+- fonts.css (Assistant, Frank Ruhl Libre, Karantina, Suez One; from Fontsource): SIL Open Font License 1.1, https://openfontlicense.org
+- All artwork in art.js is original.
