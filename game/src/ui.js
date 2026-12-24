@@ -7,7 +7,10 @@ const el=(h,p)=>{ const t=document.createElement('template'); t.innerHTML=h.trim
 let S=null,V=null,ME=0,FOE=1,game=0,sel=null,resolveTurn=null,logs=[],phase='menu',side='fighter',busy=false,fresh=null;
 // ---------- שמירה ----------
 const KEY='dragon-cards-save';
-const snap=()=>S&&phase==='main'&&S.over===null&&!busy&&S.turn===ME?{ v:DC.version, S:{...S,ev:[],stat:null}, ME, logs:logs.slice(-60) }:null;
+// רמת היריב: normal או hard. נשמרת בין משחקים, ומשחק שממשיכים שומר על הרמה שבה התחיל
+let level='normal'; const LKEY=KEY+'-level'; try{ if(localStorage.getItem(LKEY)==='hard') level='hard'; }catch(e){}
+const setLevel=l=>{ level=l==='hard'?'hard':'normal'; try{ localStorage.setItem(LKEY,level); }catch(e){} };
+const snap=()=>S&&phase==='main'&&S.over===null&&!busy&&S.turn===ME?{ v:DC.version, S:{...S,ev:[],stat:null}, ME, foe:playing, logs:logs.slice(-60) }:null;
 let kept=null; function store(x){ kept=x; try{ x?localStorage.setItem(KEY,JSON.stringify(x)):localStorage.removeItem(KEY); }catch(e){} }
 function saved(){ try{ const x=JSON.parse(localStorage.getItem(KEY)); if(x&&x.v===DC.version) return x; }catch(e){} return kept&&kept.v===DC.version?kept:null; }
 // ---------- טקסט ----------
@@ -24,19 +27,21 @@ const whyText=(r,def)=>r==='lvl'?T.why.lvl(def.level):r==='slot'?`${T.why.slot}$
 const moreSlots=(P,pre='')=>{ const f=classes[P.cls].features.find(f=>f.slots&&f.lvl>P.lvl); return f?pre+T.moreSlots(f.slots,f.lvl):''; };
 // ---------- מסכים ----------
 function menu(){ game++; phase='menu'; S=null; const sv=saved();
-  app.innerHTML=`<div class="screen"><h1>${T.title}</h1><h2>${T.choose}</h2><div class="sides">${['fighter','wizard'].map(c=>{ const K=classes[c]; return `<button class="side" data-c="${c}" aria-pressed="${c===side}">${DC.figure(c)}<b>${K.name}</b><span class="row"><span class="stat">${icon('heal')}${K.hp}</span><span class="stat">${icon('shield')}${K.ac}</span></span></button>`; }).join('')}</div><div class="row"><button class="btn" id="go">${T.start}</button>${sv?`<button class="btn alt" id="res">${T.resume}</button>`:''}</div><button class="chip" id="about" style="min-height:44px">${T.about}</button><span class="ver">v${DC.version}</span></div>`;
+  app.innerHTML=`<div class="screen"><h1>${T.title}</h1><h2>${T.choose}</h2><div class="sides">${['fighter','wizard'].map(c=>{ const K=classes[c]; return `<button class="side" data-c="${c}" aria-pressed="${c===side}">${DC.figure(c)}<b>${K.name}</b><span class="row"><span class="stat">${icon('heal')}${K.hp}</span><span class="stat">${icon('shield')}${K.ac}</span></span></button>`; }).join('')}</div><div class="lvls" role="group" aria-label="${T.foeLevel}"><h3>${T.foeLevel}</h3>${Object.keys(T.levels).map(l=>`<button data-l="${l}" aria-pressed="${l===level}">${T.levels[l]}</button>`).join('')}</div><div class="row"><button class="btn" id="go">${T.start}</button>${sv?`<button class="btn alt" id="res">${T.resume}</button>`:''}</div><button class="chip" id="about" style="min-height:44px">${T.about}</button><span class="ver">v${DC.version}</span></div>`;
   app.querySelectorAll('.side').forEach(b=>b.onclick=()=>{ side=b.dataset.c; app.querySelectorAll('.side').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
+  app.querySelectorAll('.lvls button').forEach(b=>b.onclick=()=>{ setLevel(b.dataset.l); app.querySelectorAll('.lvls button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
   $('#go').onclick=()=>start(side); $('#about').onclick=about; if(sv) $('#res').onclick=()=>resume(sv); }
 function modal(title,html){ const m=el(`<div class="modal" role="dialog" aria-label="${title}"><div class="bx"><h2>${title}</h2>${html}<button class="btn">${T.close}</button></div></div>`,app); const x=()=>m.remove(); m.querySelector('.bx>.btn').onclick=x; m.onclick=e=>{ if(e.target===m) x(); }; return m; }
 const about=()=>modal(T.about,T.aboutBody+`<p>${T.title} v${DC.version}</p>`);
-async function start(cls,seed){ const g=++game; side=cls; store(null); ME=0; FOE=1; logs=[]; const other=cls==='fighter'?'wizard':'fighter', first=Math.random()<.5?0:1;
+let playing='normal';
+async function start(cls,seed){ const g=++game; side=cls; playing=level; store(null); ME=0; FOE=1; logs=[]; const other=cls==='fighter'?'wizard':'fighter', first=Math.random()<.5?0:1;
   S=E.create({seed:seed??(Math.random()*2**31|0),first,cls:[cls,other],log:1}); phase='mull';
   await new Promise(done=>{ const pick=new Set(), P=S.p[ME];
     app.innerHTML=`<div class="screen"><h1 style="font-size:34px">${T.mullTitle}</h1><div>${first===ME?T.first:T.second(DC.rules.secondHp)}</div><div class="mull">${P.hand.map((id,i)=>cardHTML(id,P,{open:1,at:`data-i="${i}"`,cls:''})).join('')}</div><div>${T.mullHint}</div><button class="btn" id="ok">${T.mullKeep}</button><span class="ver">v${DC.version}</span></div>`;
     app.querySelectorAll('.mull .card').forEach(c=>{ c.style.setProperty('--w',innerWidth<900?'106px':'130px'); c.onclick=()=>{ const i=+c.dataset.i; pick.has(i)?pick.delete(i):pick.add(i); c.classList.toggle('pick',pick.has(i)); c.setAttribute('aria-pressed',pick.has(i)); $('#ok').textContent=pick.size?T.mullSwap(pick.size):T.mullKeep; }; });
     $('#ok').onclick=()=>{ E.mulligan(S,ME,[...pick]); done(); }; });
   if(g!==game) return; E.mulligan(S,FOE,DC.ai.mull(S,FOE)); phase='main'; V=E.clone(S); build(); loop(g,false); }
-function resume(x){ const g=++game; S=x.S; S.ev=[]; ME=x.ME; FOE=1-ME; side=S.p[ME].cls; logs=x.logs||[]; phase='main'; V=E.clone(S); build(); loop(g,true); }
+function resume(x){ const g=++game; S=x.S; S.ev=[]; ME=x.ME; FOE=1-ME; side=S.p[ME].cls; playing=x.foe||'normal'; logs=x.logs||[]; phase='main'; V=E.clone(S); build(); loop(g,true); }
 // ---------- לוח ----------
 // השחקן תמיד למטה
 const vis=p=>ME===0?p:E.N-1-p, cx=p=>(vis(p)%E.W+.5)*100/E.W, cy=p=>((vis(p)/E.W|0)+.93)*100/E.H;
@@ -132,7 +137,7 @@ async function drive(gen,g){ let r=gen.next(); for(;;){ await play(g); if(g!==ga
 async function loop(g,mid){ while(S.over===null&&g===game){ const w=S.turn;
     if(!mid){ await drive(E.begin(S),g); if(g!==game) return; sync(); } mid=false; if(S.over!==null) break;
     if(w===ME){ busy=false; const p=new Promise(r=>resolveTurn=r); render(); store(snap()); await p; if(g!==game) return; }
-    else for(let i=0;i<14&&S.over===null;i++){ await wait(i?260:120); const a=DC.ai.choose(S,{samples:DC.aiSamples,depth:2,ms:DC.aiMs}); if(g!==game) return; if(a.k==='e') break; await drive(E.act(S,a),g); if(g!==game) return; sync(); }
+    else for(let i=0;i<14&&S.over===null;i++){ await wait(i?260:120); const a=playing==='hard'?DC.ai.choose(S,{samples:DC.aiSamples,depth:2,ms:DC.aiMs}):DC.ai.normal(S,w)||{k:'e'}; if(g!==game) return; if(a.k==='e') break; await drive(E.act(S,a),g); if(g!==game) return; sync(); }
     if(S.over===null){ await drive(E.finish(S),g); if(g!==game) return; sync(); } }
   if(g===game) finale(); }
 function ask(q,g){ return new Promise(done=>{ const P=S.p[ME], one=q.opts.length===1; closePop(); render();

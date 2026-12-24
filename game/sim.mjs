@@ -1,4 +1,4 @@
-// מחשב נגד מחשב. node sim.mjs [games=400] [samples=6] [depth=2] [reports/x.md] [path=value ...] [nocards] [idle] [q0|q1|r0|r1: צד שמשחק מהר או אקראי]
+// מחשב נגד מחשב. node sim.mjs [games=400] [samples=6] [depth=2] [reports/x.md] [path=value ...] [nocards] [idle] [q0|q1|r0|r1: צד שמשחק כמו היריב הרגיל או אקראי. quick = שני הצדדים רגיל]
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url'; import os from 'node:os';
 const here=path.dirname(fileURLToPath(import.meta.url)), src=path.join(here,'src');
@@ -23,7 +23,7 @@ function run({from,to,samples,depth,sets,q}){ const DC=load(sets), E=DC.engine, 
       cur={}; const cv0=coverAt(S,w,DC); const canNear=E.near(S,w)||E.moves(S,w).some(m=>E.dist(m.to,S.p[1-w].pos)===1)||E.spots(S,w,{pick:'charge'}).length>0; const can=()=>P.hand.some(id=>{ const c=DC.cards[id]; return !c.react&&!E.blocked(S,w,c); }), pos0=P.pos;
       let ok=can(); if(!ok) for(const m of E.moves(S,w)){ P.pos=m.to; if(can()) ok=true; P.pos=pos0; if(ok) break; }
       const locked=P.hand.every(id=>DC.cards[id].level>P.lvl), re=P.hand.some(id=>DC.cards[id].react&&DC.cards[id].level<=P.lvl);
-      let acts=0,cardsN=0; const could=P.hand.filter(id=>{const c=DC.cards[id];return !c.react&&!E.blocked(S,w,c)}), sl=P.slots; for(let i=0;i<12&&S.over===null;i++){ const lv=q.includes('r'+w)?'r':q.includes('q'+w)||q.includes('quick')?'q':''; const L=lv==='r'?[...E.legal(S,w),{k:'e'}]:0; const a=lv==='r'?L[Math.floor(Math.random()*L.length)]:lv==='q'?(DC.ai.quick(S,w)||{k:'e'}):DC.ai.choose(S,{samples,depth}); if(a.k==='e') break; if(a.k!=='m'){ acts++; if(cur.walks) cur.acted=1; if(atkDef(E.defOf(P,a))) cur.atk=1; } if(a.k==='c') cardsN++; DC.ai.drive(E.act(S,a),S); }
+      let acts=0,cardsN=0; const could=P.hand.filter(id=>{const c=DC.cards[id];return !c.react&&!E.blocked(S,w,c)}), sl=P.slots; for(let i=0;i<12&&S.over===null;i++){ const lv=q.includes('r'+w)?'r':q.includes('q'+w)||q.includes('quick')?'q':''; const L=lv==='r'?[...E.legal(S,w),{k:'e'}]:0; const a=lv==='r'?L[Math.floor(Math.random()*L.length)]:lv==='q'?(DC.ai.normal(S,w)||{k:'e'}):DC.ai.choose(S,{samples,depth}); if(a.k==='e') break; if(a.k!=='m'){ acts++; if(cur.walks) cur.acted=1; if(atkDef(E.defOf(P,a))) cur.atk=1; } if(a.k==='c') cardsN++; DC.ai.drive(E.act(S,a),S); }
       const live=S.over===null, d1=live?E.dist(P.pos,S.p[1-w].pos):0, c1=live?E.cover(S,P.pos,S.p[1-w].pos):0; cur.away=cur.run>0; cur.closer=cur.run<0; turns.push([w,P.lvl,ok?0:locked?2:re?3:1,acts,cardsN,P.hand.length,cardsN?null:could,sl,cur.mv?1:0,cur.away?1:0,S.over===null?E.dist(S.p[0].pos,S.p[1].pos):0,cur.closer?1:0,canNear?1:0,{...cv0,c1,d1,split:cur.split?1:0,atk:cur.atk?1:0}]); if(S.over===null) DC.ai.drive(E.finish(S),S);
       // סוף סבב = אחרי התור של מי שמשחק שני. מי מוביל באחוז ה-HP: 1 = Fighter, 0 = תיקו, 1- = Wizard
       if(S.over===null&&w!==first) st.lead[S.round]=Math.sign(S.p[0].hp/S.p[0].max-S.p[1].hp/S.p[1].max); }
@@ -65,7 +65,7 @@ else if(process.argv[1]===fileURLToPath(import.meta.url)){
   if(rep){ const nm=id=>DC.cards[id].name, U=[stuck(0),stuck(1)], all=T.filter(t=>t[2]===1||t[2]===2).length;
     fs.mkdirSync(path.dirname(path.resolve(rep)),{recursive:true}); fs.writeFileSync(rep,`# דוח איזון, גרסה ${DC.version}
 
-${N} משחקים של מחשב נגד מחשב. לכל בחירה ה-AI משחק קדימה ${samples} עתידים. שני הצדדים מתחילים מספר שווה של משחקים.${q.length?`\nמצב מיוחד: ${q.join(' ')} (q0 = Fighter משחק מהר, בלי לחשב קדימה).`:''}
+${N} משחקים של מחשב נגד מחשב. לכל בחירה ה-AI משחק קדימה ${samples} עתידים. שני הצדדים מתחילים מספר שווה של משחקים.${q.length?`\nמצב מיוחד: ${q.join(' ')} (q0 = Fighter משחק כמו היריב הרגיל, q1 = Wizard, quick = שניהם. מי שלא מוזכר משחק כמו הקשה).`:''}
 הרצה: \`node sim.mjs ${N} ${samples} ${depth}${q.length?' '+q.join(' '):''} ${rep}\`
 
 | | |

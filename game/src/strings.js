@@ -1,6 +1,6 @@
 // כל הטקסטים של הממשק. שמות וטקסט של קלפים נמצאים ב-data/.
 DC.str = {
-  title:'Dragon Cards', choose:'בחירת צד', start:'התחלה', resume:'המשך משחק', about:'אודות', close:'סגירה',
+  title:'Dragon Cards', choose:'בחירת צד', foeLevel:'רמת היריב', levels:{ normal:'רגיל', hard:'קשה' }, start:'התחלה', resume:'המשך משחק', about:'אודות', close:'סגירה',
   mullTitle:'יד פתיחה', mullHint:'נגיעה מסמנת קלפים להחלפה', mullKeep:'להשאיר הכול', mullSwap:n=>n===1?'להחליף קלף אחד':`להחליף ${n} קלפים`,
   first:'התור הראשון שלך', second:n=>`היריב מתחיל. קיבלת קלף נוסף ו-${n} HP`,
   you:'שלך', foe:'היריב', yourTurn:'התור שלך', foeTurn:'תור היריב', end:'סיום תור', log:'יומן',

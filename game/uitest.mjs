@@ -1,4 +1,4 @@
-// משחק מלא בלחיצות אמיתיות: node uitest.mjs <phone|desk> <fighter|wizard> <speed> [shots dir] [stop round]
+// LVL=normal|hard בוחר את רמת היריב. משחק מלא בלחיצות אמיתיות: node uitest.mjs <phone|desk> <fighter|wizard> <speed> [shots dir] [stop round]
 import { createRequire } from 'node:module'; import fs from 'node:fs';
 const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
 const [,,dev='phone',cls='fighter',speed='0.05',dir='',stop='99']=process.argv, v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1];
@@ -21,11 +21,11 @@ await p.evaluate(()=>{ const R=window.REC=[], hp={}; new MutationObserver(ms=>{ 
   if(t.classList.contains('rs')&&t.textContent&&m.addedNodes.length){ const D=t.closest('.dice'); queueMicrotask(()=>R.push({k:'dice',res:t.textContent,eq:D.querySelector('.eq').textContent,head:D.querySelector('.hd span')?.textContent||'',foe:D.classList.contains('foe'),g:t.classList.contains('g')})); }
   const h=t.closest&&t.closest('.hp b'); if(h){ const w=h.closest('.pan').classList.contains('me')?'me':'foe', v=parseInt(h.textContent); if(hp[w]!==undefined&&v<hp[w]) R.push({k:'hp',w,n:hp[w]-v,left:v}); hp[w]=v; }
   for(const n of m.addedNodes) if(n.nodeType===1) for(const c of ['toast','shown','lvup','fl']) if(n.classList.contains(c)) R.push({k:c,t:n.textContent}); } }).observe(document.body,{subtree:true,childList:true,characterData:true}); });
-await shot('0menu'); await chk('menu'); await p.click(`.side[data-c=${cls}]`); await p.click('#about'); await p.waitForTimeout(150); await shot('0about'); await p.click('.modal .btn'); await p.click('#go'); await p.waitForTimeout(200);
+await shot('0menu'); await chk('menu'); await p.click(`.side[data-c=${cls}]`); const lvl=process.env.LVL||'normal'; if(await p.getAttribute('.lvls [data-l=normal]','aria-pressed')!=='true') errs.push('ברירת המחדל לא רגיל'); await p.click(`.lvls [data-l=${lvl}]`); await p.evaluate(()=>{ window.AI={normal:0,hard:0}; const n=DC.ai.normal; DC.ai.normal=(...a)=>{ AI.normal++; return n(...a); }; const c=DC.ai.choose; DC.ai.choose=(S,o)=>{ if(o.ms) AI.hard++; return c(S,o); }; }); await shot('0level'); await p.click('#about'); await p.waitForTimeout(150); await shot('0about'); await p.click('.modal .btn'); await p.click('#go'); await p.waitForTimeout(200);
 await p.evaluate(s=>{ DC.speed=s; },+speed); await p.click('.mull .card:nth-child(2)'); await shot('1mull'); await chk('mull'); await p.click('#ok');
 let phaseR=[-1,0],splits=0,blk=0,blkRound=-1,acts=0,moves=0,danger=0,picks=0,re=0,turns=0,seen={},myMs=0,t0=Date.now(),last=0; const cap=Date.now()+(+process.env.CAP||55000);
 while(Date.now()<cap){ const s=await p.evaluate(()=>({...DC.ui.state(),react:!!document.querySelector('.react'),end:DC.ui.state().phase==='end',round:DC.ui.S?.round,ev:document.querySelector('.lvup')?'level':document.querySelector('.shown')?'foecard':document.querySelector('.dice.on')?(document.querySelector('.n20')?'n20':document.querySelector('.n1')?'n1':'dice'):''}));
-  if(s.end){ await p.waitForTimeout(100); await shot('9end'); await chk('end'); break; }
+  if(s.end){ await p.waitForTimeout(100); await shot('9end'); { const n=await p.evaluate(()=>AI); if(!n[lvl]||n[lvl==='hard'?'normal':'hard']) errs.push('יריב לא נכון '+JSON.stringify(n)); } await chk('end'); break; }
   if(s.ev&&!seen[s.ev]&&dir){ seen[s.ev]=1; await shot('5'+s.ev); }
   if(s.react){ if(!re) { await shot('6react'); await chk('react'); } re++; await p.click(re%3?'.react .card,.react .yes':'.react .no'); continue; }
   if(!s.ready){ await p.waitForTimeout(+speed>.3?60:8); continue; }
