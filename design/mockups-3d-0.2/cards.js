@@ -1,0 +1,43 @@
+// Card textures (flat SVG art plus canvas text) and 3D card bodies. 1 unit = card width.
+import * as THREE from 'three';
+export const CARDS=[['magic','Magic Missile',1,'Action',1],['shield','Shield',1,'Reaction',1],['fireball','Fireball',5,'Action',3],['misty','Misty Step',3,'Bonus',2],['cone','Cone of Cold',9,'Action',5]];
+export const LEVEL=5;
+export const IC={Action:'M4 20l3-1L19 7l1-4-4 1L4 16zM4 13l7 7',Bonus:'M13 2L5 13h6l-1 9 9-12h-7z',Move:'M4 12h15M13 6l6 6-6 6',Reaction:'M12 3l8 3c0 7-3 12-8 15C7 18 4 13 4 6z'};
+export const STY={
+ d:{art:'c',face:'#efe4c8',ink:'#1a1c1a',slot:'#2c6e63',body:'#3a2c22',frame:'#b98a45',badge:'#c23a24',badgeInk:'#fff3da',font:"400 {}px 'Suez One'",num:"400 {}px 'Suez One'",r:.05,artShape:'rect',metal:.85},
+ e:{art:'e',face:'#fdf3df',ink:'#22375a',slot:'#2f7f93',body:'#e6d6b4',frame:'#22375a',badge:'#f6bd4a',badgeInk:'#22375a',font:"400 {}px 'Suez One'",num:"400 {}px 'Suez One'",r:.075,artShape:'wave',metal:0},
+ f:{art:'b',face:'#1f2136',ink:'#f6f2e4',slot:'#6db4ff',body:'#141522',frame:'#5b5f86',badge:'#ffd267',badgeInk:'#1a1626',font:"800 {}px 'Frank Ruhl Libre'",num:"800 {}px 'Frank Ruhl Libre'",r:.05,artShape:'arch',metal:.6}};
+export const loadSVG=(inner,defs,w,h,W=w,H=h)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${w} ${h}"><defs>${defs}</defs>${inner}</svg>`)});
+export function tex(c){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.generateMipmaps=true;return t}
+function rrPath(x,X,Y,W,H,r){x.beginPath();x.roundRect(X,Y,W,H,r)}
+function shapePath(x,k,X,Y,W,H){x.beginPath();if(k==='arch'){x.moveTo(X,Y+H);x.lineTo(X,Y+H*.24);x.quadraticCurveTo(X+W*.06,Y+H*.05,X+W/2,Y);x.quadraticCurveTo(X+W*.94,Y+H*.05,X+W,Y+H*.24);x.lineTo(X+W,Y+H)}else x.roundRect(X,Y,W,H,k==='wave'?W*.05:W*.012);x.closePath()}
+// mode: mini (phone hand), mid (desktop hand), big (opened card)
+export const RATIO={mini:1.94,mid:1.44,big:1.55};
+export async function cardCanvas(key,card,mode,noArt){const s=STY[key],[k,name,lvl,cost,slot]=card,W=mode==='big'?900:440,H=Math.round(W*RATIO[mode]),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),T_=window.ART[s.art],lock=lvl>LEVEL,p=W*.055;
+ x.fillStyle=s.face;x.fillRect(0,0,W,H);
+ if(key==='d'){const g=x.createRadialGradient(W/2,H/2,W*.3,W/2,H/2,H*.72);g.addColorStop(0,'#0000');g.addColorStop(1,'#7a551f66');x.fillStyle=g;x.fillRect(0,0,W,H)}
+ const aH=mode==='big'?W*.86:mode==='mini'?H*.6:H*.665,aW=W-p*2;
+ if(!noArt){const img=await loadSVG((s.art==='c'?'<g filter="url(#rough)">':'<g>')+T_.art(k,200,200*aH/aW)+'</g>',T_.defs,200,200*aH/aW,aW,aH);x.save();shapePath(x,s.artShape,p,p,aW,aH);x.clip();x.drawImage(img,p,p,aW,aH);x.restore();shapePath(x,s.artShape,p,p,aW,aH);x.lineWidth=W*.012;x.strokeStyle=key==='f'?'#0c0d14':s.ink;x.stroke()}
+ x.fillStyle=s.ink;x.textAlign='center';x.textBaseline='middle';x.direction='ltr';
+ const F=(f,z)=>{x.font=f.replace('{}',Math.round(z))},top=p+aH;
+ const icon=(X,Y,z,n)=>{x.save();x.translate(X-z/2,Y-z/2);x.scale(z/24,z/24);x.lineWidth=2.4;x.lineJoin=x.lineCap='round';x.strokeStyle=s.ink;x.stroke(new Path2D(IC[n]));x.restore()};
+ const costRow=(Y,z,full)=>{x.font=`700 ${z}px Assistant`;const w=x.measureText(cost).width,gm=full&&slot?z*.62:0,st='Slot '+slot,w2=full?slot*gm+z*.3+x.measureText(st).width+z*.9:0;let X=W/2-(z*1.2+w+w2)/2;icon(X+z/2,Y,z,cost);X+=z*1.2;x.textAlign='left';x.fillText(cost,X,Y);X+=w+z*.9;if(full){x.fillStyle=s.slot;for(let i=0;i<slot;i++){x.save();x.translate(X+gm*(i+.5),Y);x.rotate(Math.PI/4);x.fillRect(-gm*.32,-gm*.32,gm*.64,gm*.64);x.restore()}x.fillStyle=s.ink;x.fillText(st,X+slot*gm+z*.3,Y)}x.textAlign='center'};
+ if(mode==='big'){F(s.font,W*.125);x.fillText(name,W/2,top+W*.115);costRow(top+W*.235,W*.055,1);x.globalAlpha=.35;x.fillRect(W*.2,top+W*.295,W*.6,W*.005);x.globalAlpha=1;x.font=`600 ${W*.056}px Assistant`;x.direction='rtl';x.fillText('\u20688d6\u2069 נזק \u2068Fire\u2069, לשתי השורות',W/2,top+W*.375);x.fillText('\u2068Dex Save\u2069 מצליח: חצי נזק',W/2,top+W*.455)}
+ else if(mode==='mini'){const w=name.split(' '),L=w.length>1?[w.slice(0,-1).join(' '),w.at(-1)]:w,z=W*.175;let q=z;F(s.font,q);const mx=Math.max(...L.map(l=>x.measureText(l).width));if(mx>aW)q*=aW/mx;F(s.font,q);const mid=top+(H-top)*.38;L.forEach((l,i)=>x.fillText(l,W/2,mid+(i-(L.length-1)/2)*z*1.0));costRow(H-W*.17,W*.15)}
+ else{let q=W*.135;F(s.font,q);const w=x.measureText(name).width;if(w>aW)F(s.font,q*aW/w);x.fillText(name,W/2,top+(H-top)*.36);costRow(top+(H-top)*.72,W*.1)}
+ if(lock){x.globalCompositeOperation='saturation';x.fillStyle='#888';x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';x.fillStyle=key==='f'?'#0b0c14a0':'#5b5a5880';x.fillRect(0,0,W,H)}
+ return c}
+const rrShape=(w,h,r)=>{const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s};
+export async function card3d(key,card,mode){const s=STY[key],h=RATIO[mode],lock=card[2]>LEVEL,G=new THREE.Group(),M=o=>new THREE.MeshStandardMaterial(o);const layered=key==='e'&&mode==='big'&&card[0]==='fireball';
+ const T=.035,body=new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(1,h,s.r),{depth:T,bevelSize:.008,bevelThickness:.008,bevelSegments:2}),M({color:s.body,roughness:.6}));body.position.z=-T;G.add(body);
+ const cv=await cardCanvas(key,card,mode,layered),g=new THREE.ShapeGeometry(rrShape(.985,h-.015,s.r)),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)+.5,p.getY(i)/h+.5);const t=tex(cv);const face=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,toneMapped:false}));face.position.z=.0095;G.add(face);
+ // raised frame
+ const o=rrShape(1.02,h+.02,s.r+.01),fw=key==='e'?.022:.032;o.holes.push(new THREE.Path(rrShape(1.02-fw*2,h+.02-fw*2,s.r*.8).getPoints(6)));const fr=new THREE.Mesh(new THREE.ExtrudeGeometry(o,{depth:.02,bevelSize:.006,bevelThickness:.008,bevelSegments:2}),M({color:lock?'#77747c':s.frame,metalness:s.metal,roughness:.35}));fr.position.z=.0;G.add(fr);
+ if(layered){const W=.89,H=.86,L=window.ART.e.layers(200,200*H/W);for(let i=0;i<L.length;i++){const im=await loadSVG(L[i],window.ART.e.defs,200,200*H/W,900,870),c=document.createElement('canvas');c.width=900;c.height=870;const x=c.getContext('2d');x.beginPath();x.roundRect(0,0,900,870,40);x.clip();x.drawImage(im,0,0);const q=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:tex(c),transparent:true,alphaTest:i?.02:0,toneMapped:false}));q.position.set(0,h/2-.055-H/2,.014+i*.022);G.add(q)}}
+ // level badge as a separate solid piece
+ const br=mode==='mini'?.165:mode==='mid'?.13:.1,bs=key==='f'?6:key==='d'?28:12,bd=new THREE.Mesh(new THREE.CylinderGeometry(br*.93,br,.05,bs).rotateX(Math.PI/2),M({color:lock?'#8a8794':s.badge,roughness:.3,metalness:key==='d'?.25:key==='f'?.3:0,flatShading:key!=='d'}));const bz=layered?.1:.035;bd.position.set(.5-br*.86,h/2-br*.86,bz);bd.castShadow=true;G.add(bd);
+ const nc=document.createElement('canvas');nc.width=nc.height=128;const nx=nc.getContext('2d');nx.fillStyle=lock?'#1c1a20':s.badgeInk;nx.font=s.num.replace('{}',96);nx.textAlign='center';nx.textBaseline='middle';nx.fillText(card[2],64,68);const n=new THREE.Mesh(new THREE.PlaneGeometry(br*1.7,br*1.7),new THREE.MeshBasicMaterial({map:tex(nc),transparent:true}));n.position.copy(bd.position);n.position.z+=.029;G.add(n);
+ if(lock){const m=M({color:key==='f'?'#ffd267':'#c8963c',metalness:.8,roughness:.3}),L=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(.34,.27,.09),m);const a=new THREE.Mesh(new THREE.TorusGeometry(.11,.032,10,24,Math.PI),m);a.position.y=.17;const a1=new THREE.Mesh(new THREE.CylinderGeometry(.032,.032,.08,10),m);a1.position.set(-.11,.14,0);const a2=a1.clone();a2.position.x=.11;const kh=new THREE.Mesh(new THREE.BoxGeometry(.035,.1,.1),M({color:'#1a1626'}));L.add(b,a,a1,a2,kh);L.position.set(0,h*.12,.07);if(mode==='mini')L.scale.setScalar(1.15);G.add(L)}
+ // soft contact shadow
+ const sc=document.createElement('canvas');sc.width=sc.height=128;const sx=sc.getContext('2d');sx.filter='blur(9px)';sx.fillStyle='#000';sx.fillRect(22,22,84,84);const sh=new THREE.Mesh(new THREE.PlaneGeometry(1.5,h*1.5),new THREE.MeshBasicMaterial({map:tex(sc),transparent:true,opacity:.5,depthWrite:false}));sh.position.set(.0,-.07,-.12);sh.renderOrder=-1;G.add(sh);
+ return G}

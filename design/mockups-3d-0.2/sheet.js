@@ -1,0 +1,6 @@
+// composes out/*.png into one sheet per direction
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch();
+const N={d:['ד. מיניאטורות במבוך','#15111f','#f6ead2'],e:['ה. ספר קופץ','#1c6a74','#fdf3df'],f:['ו. קתדרלת זכוכית','#0b0b16','#f1f3ff']};const im=f=>'data:image/png;base64,'+fs.readFileSync(`${__dirname}/out/${f}.png`,'base64');
+for(const t in N){const p=await b.newPage({viewport:{width:1360,height:1000},deviceScaleFactor:1.5});
+await p.setContent(`<html dir="rtl"><style>${fs.readFileSync(__dirname+'/vendor/fonts.css','utf8')}body{margin:0;padding:34px 40px 40px;background:${N[t][1]};color:${N[t][2]};font:400 46px 'Suez One';text-align:center}h1{font:inherit;margin:0 0 26px}.r{display:flex;justify-content:center;align-items:center;gap:120px;margin-bottom:34px}img{display:block}.s{box-shadow:0 0 0 2px ${N[t][2]}55}</style><h1>${N[t][0]}</h1><div class="r"><img class="s" src="${im(t+'-phone')}" width="390"><img src="${im(t+'-card')}" width="580"></div><img class="s" src="${im(t+'-desk')}" width="1280">`);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);
+await p.screenshot({path:`${__dirname}/direction-${t}-0.2.png`,fullPage:true})}await b.close()})();

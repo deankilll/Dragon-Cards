@@ -1,0 +1,4 @@
+- three.js 0.187.0 (three.module.js, three.core.js, SVGLoader, RoundedBoxGeometry, RoomEnvironment, BufferGeometryUtils): MIT, see vendor/three-LICENSE.txt
+- d3-delaunay: ISC, Copyright Observable, Inc. and Mapbox
+- fonts.css (Assistant, Frank Ruhl Libre, Karantina, Suez One; from Fontsource): SIL Open Font License 1.1, https://openfontlicense.org
+- All 3D models and artwork are original and generated in code. No external models or images.
