@@ -1,12 +1,27 @@
-// מנוע הכללים. לא מכיר שמות של קלפים, מקצועות או מצבים: הכול מגיע מהנתונים.
+// מנוע הכללים. לא מכיר שמות של קלפים, מקצועות, מצבים או שטחים: הכול מגיע מהנתונים.
 // כל פעולה היא generator שעוצר כששחקן צריך להחליט על Reaction ומקבל תשובה.
+// S.p הוא רשימת דמויות. לכל דמות יש side (צד) ו-pos (משבצת), אז אפשר יותר מדמות אחת לכל צד.
 (function(){
-const { cards, classes, statuses, granted } = DC, MAXLVL=10;
+const { cards, classes, statuses, granted, zones } = DC, MAXLVL=10;
+// ---------- לוח: 4 רוחב על 5 אורך. משבצת = y*4+x ----------
+const W=4, H=5, N=W*H, X=p=>p%W, Y=p=>(p/W)|0, DIRS=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
+const at=(x,y)=>x>=0&&x<W&&y>=0&&y<H?y*W+x:-1;
+const DIST=new Uint8Array(N*N), BETW=new Int32Array(N*N), NB=[...Array(N)].map((_,p)=>DIRS.map(d=>at(X(p)+d[0],Y(p)+d[1])).filter(q=>q>=0));
+// הקו בין שני מרכזים עובר בתוך משבצת c? נגיעה בפינה לא נחשבת
+function crosses(a,b,c){ let t0=0,t1=1; for(const f of [X,Y]){ const s=f(a),d=f(b)-s,lo=f(c)-.499,hi=f(c)+.499; if(!d){ if(s<lo||s>hi) return false; continue; } let u=(lo-s)/d,v=(hi-s)/d; if(u>v)[u,v]=[v,u]; t0=Math.max(t0,u); t1=Math.min(t1,v); } return t1-t0>1e-6; }
+for(let a=0;a<N;a++) for(let b=0;b<N;b++){ DIST[a*N+b]=Math.max(Math.abs(X(a)-X(b)),Math.abs(Y(a)-Y(b))); let m=0; for(let c=0;c<N;c++) if(c!==a&&c!==b&&crosses(a,b,c)) m|=1<<c; BETW[a*N+b]=m; }
+const dist=(a,b)=>DIST[a*N+b];
+const covered=(S,a,b)=>(BETW[a*N+b]&S.wall)!==0;
+// צורות של שטח. anchor = המשבצת שמייצגת אותו, אחרי הצמדה ללוח
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const SHAPES={ line3:{ a:p=>at(clamp(X(p),1,W-2),Y(p)), c:[[-1,0],[0,0],[1,0]] }, sq2:{ a:p=>at(clamp(X(p),0,W-2),clamp(Y(p),0,H-2)), c:[[0,0],[1,0],[0,1],[1,1]] }, sq3:{ a:p=>at(clamp(X(p),1,W-2),clamp(Y(p),1,H-2)), c:[-1,0,1].flatMap(y=>[-1,0,1].map(x=>[x,y])) } };
+const anchor=(shape,p)=>SHAPES[shape].a(p);
+const area=(S,shape,p)=>{ let m=0; for(const [x,y] of SHAPES[shape].c){ const q=at(X(p)+x,Y(p)+y); if(q>=0) m|=1<<q; } return m&~S.wall; };
+const cellsOf=m=>{ const o=[]; for(let i=0;i<N;i++) if(m>>i&1) o.push(i); return o; };
 // ---------- קבועים מחושבים מראש: סכום ה-mod של כל היכולות שנפתחו ----------
 const feat={};
-function features(cls,lvl){ const k=cls+lvl; if(feat[k]) return feat[k]; const o={hp:0,slots:0};
-  for(const f of classes[cls].features) if(f.lvl<=lvl) { o.slots+=f.slots||0; for(const m in f.mod||{}) o[m]=(o[m]||0)+f.mod[m]; }
-  return feat[k]=o; }
+function features(cls,lvl){ const f=feat[cls]; return f?f[lvl]:build(cls)[lvl]; }
+function build(cls){ const F=feat[cls]=[]; for(let l=0;l<=MAXLVL;l++){ const o={hp:0,slots:0}; for(const f of classes[cls].features) if(f.lvl<=l){ o.slots+=f.slots||0; for(const m in f.mod||{}) o[m]=(o[m]||0)+f.mod[m]; } F[l]=o; } return F; }
 // ---------- אקראיות עם seed ----------
 function rnd(S){ let t=S.rng=(S.rng+0x6D2B79F5)|0; t=Math.imul(t^t>>>15,1|t); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }
 const die=(S,n)=>1+Math.floor(rnd(S)*n);
@@ -19,49 +34,87 @@ const has=(P,k)=>{ if(features(P.cls,P.lvl)[k]) return true; for(const s of P.st
 const prof=l=>l>=9?4:l>=5?3:2;
 const mod=(P,a)=>classes[P.cls].mods[a]+sum(P,a);
 const AC=P=>classes[P.cls].ac+sum(P,'ac');
-const atkBonus=(P,by)=>prof(P.lvl)+mod(P,classes[P.cls].main)+(by==='weapon'?sum(P,'hit'):0);
+const atkBonus=(P,by,stat)=>prof(P.lvl)+mod(P,stat||classes[P.cls].main)+(by==='weapon'?sum(P,'hit'):0);
 const DCof=P=>8+prof(P.lvl)+mod(P,classes[P.cls].main);
 const saveBonus=(P,a)=>mod(P,a)+(classes[P.cls].saves.includes(a)?prof(P.lvl):0)+(a==='dex'?sum(P,'dexSave'):0);
-const foe=w=>1-w;
+const speed=P=>Math.max(0,DC.rules.speed+sum(P,'speed')-P.sp);
+const foesOf=(S,w)=>{ const o=[], s=S.p[w].side; for(let i=0;i<S.p.length;i++) if(S.p[i].side!==s&&S.p[i].hp>0) o.push(i); return o; };
+// היריב הקרוב. עם דמות אחת לכל צד זה פשוט היריב
+const foe=(S,w)=>{ let b=-1; for(const i of foesOf(S,w)) if(b<0||dist(S.p[w].pos,S.p[i].pos)<dist(S.p[w].pos,S.p[b].pos)) b=i; return b; };
+const near=(S,w,pos=S.p[w].pos)=>foesOf(S,w).some(i=>dist(pos,S.p[i].pos)===1);
+const unitAt=(S,p)=>S.p.findIndex(P=>P.pos===p&&P.hp>0);
+const free=(S,p)=>p>=0&&!(S.wall>>p&1)&&unitAt(S,p)<0;
 const emit=(S,e)=>{ if(S.ev) S.ev.push(e); return e; };
 // כמה Spell Slots יש בסך הכול ברמה הזאת. P.slots הוא כמה מהם פנויים
 const slotMax=P=>{ const K=classes[P.cls]; return K.slots?K.slots.start+features(P.cls,P.lvl).slots:0; };
 // הקוביות של אפקט, אחרי שדרוג Cantrip ותוספות קבועות
 function scaled(P,c,op){ let d=op.d?op.d.slice():null, count=op.count||1, plus=op.plus||0;
   if(c&&c.cantrip&&d) d[0]+=sum(P,'cantrip');
-  if(op.mod) plus+=mod(P,classes[P.cls].main);
-  if(op.by==='weapon'&&op.mod) plus+=sum(P,'dmg');
+  if(op.mod) plus+=mod(P,op.stat||classes[P.cls].main);
+  if(op.by==='weapon'&&op.mod&&!op.stat) plus+=sum(P,'dmg');
   return { d, count, plus }; }
-function strikeOp(P,o){ const w=classes[P.cls].weapon; return { op:'atk', kind:'melee', by:'weapon', d:w.d, mod:1, plus:w.plus, type:w.type, count:1, reach:o&&o.reach }; }
+function strikeOp(P){ const w=classes[P.cls].weapon; return { op:'atk', kind:'melee', by:'weapon', d:w.d, mod:1, plus:w.plus, type:w.type, count:1 }; }
+// ההתקפה של Opportunity Attack לפי הרמה
+function oppOf(P){ const l=classes[P.cls].opp.filter(o=>o.lvl<=P.lvl).at(-1); if(l.use){ const d=classes[P.cls].actions.find(a=>a.id===l.use); return { def:d, op:d.ops[0].op==='strike'?strikeOp(P):d.ops[0] }; } return { def:l, op:l.op }; }
 // ---------- חוקיות ----------
 function defOf(P,act){ if(act.k==='c') return cards[act.id]; if(act.k==='x') return classes[P.cls].actions.find(a=>a.id===act.id)||granted[act.id]; return null; }
-// מחזיר null אם אפשר, אחרת סיבה
-function blocked(S,w,def){ const P=S.p[w], F=S.p[foe(w)], cost=def.cost;
+const rangeOf=(P,def)=>def.range+(def.melee?sum(P,'reach'):0);
+// מה חוסם בלי קשר למיקום. null = אפשר
+function unpaid(S,w,def){ const P=S.p[w], cost=def.cost;
   if(def.level&&def.level>P.lvl) return 'lvl';
   if(def.react) return 'react';
   if(def.once&&P.used[def.id]) return 'used';
   if(def.perTurn&&P.tused[def.id]) return 'used';
   for(const c of cost) if(!P[c]) return c;
   if(def.needsUsed&&P[def.needsUsed]) return 'has'+def.needsUsed;
-  if(cost.includes('m')&&has(P,'noMove')) return 'stuck';
+  if(cost.includes('m')&&(has(P,'noMove')||speed(P)<1)) return 'stuck';
   if((cost.includes('a')&&!P.b||cost==='b'&&!P.a)&&has(P,'aOrB')) return 'slow';
   if(def.s&&P.slots<1) return 'slot';
   if(def.restore&&P.slots>=slotMax(P)) return 'full';
-  if(def.from&&P.row!==def.from) return 'from';
-  if(def.to&&F.row!==def.to&&!(def.melee&&has(P,'reach'))) return 'to';
   return null; }
-const moveBlocked=(S,w)=>{ const P=S.p[w]; return !P.m?'m':has(P,'noMove')?'stuck':null; };
-function legal(S,w){ const P=S.p[w], out=[], seen={};
-  for(let i=0;i<P.hand.length;i++){ const id=P.hand[i]; if(!seen[id]&&!blocked(S,w,cards[id])){ seen[id]=1; out.push({k:'c',id}); } }
-  for(const a of classes[P.cls].actions) if(a.lvl<=P.lvl&&!blocked(S,w,a)) out.push({k:'x',id:a.id});
-  for(const s of P.st){ const g=statuses[s.id].grant; if(g&&!blocked(S,w,granted[g])) out.push({k:'x',id:g}); }
-  if(!moveBlocked(S,w)) out.push({k:'m'});
+// null אם אפשר, אחרת סיבה. t = על מי
+function blocked(S,w,def,t){ const r=unpaid(S,w,def); if(r) return r; const P=S.p[w];
+  if(def.pick) return spots(S,w,def).length?null:def.pick==='charge'?(near(S,w)?'near':'line'):'spot';
+  if(def.range){ if(t===undefined) t=foe(S,w); if(t<0||dist(P.pos,S.p[t].pos)>rangeOf(P,def)) return 'far'; }
+  return null; }
+const moveBlocked=(S,w)=>{ const P=S.p[w]; return !P.m?'m':has(P,'noMove')||speed(P)<1?'stuck':null; };
+// משבצות שאפשר לבחור לפעולה. zone: שטח, tele/leap: לאן עוברים, charge: איפה עוצרים
+function spots(S,w,def){ const P=S.p[w], o=[];
+  if(def.pick==='zone'){ const sh=zones[def.zone].shape, seen={}; for(let p=0;p<N;p++){ const a=anchor(sh,p); if(seen[a]) continue; seen[a]=1; const m=area(S,sh,a); if(cellsOf(m).some(c=>dist(P.pos,c)<=def.range)) o.push({ to:a, cells:m }); } }
+  else if(def.pick==='charge'){ if(near(S,w)) return o; const n=speed(P)+1, F=foesOf(S,w); for(const [dx,dy] of DIRS){ const path=[]; for(let k=1;k<=n;k++){ const q=at(X(P.pos)+dx*k,Y(P.pos)+dy*k); if(!free(S,q)) break; path.push(q); const t=F.find(i=>dist(q,S.p[i].pos)===1); if(t!==undefined) o.push({ to:q, path:path.slice(), t }); } } }
+  else for(let p=0;p<N;p++) if(p!==P.pos&&dist(P.pos,p)<=def.range&&free(S,p)) o.push({ to:p });
+  return o; }
+// נזק צפוי מכניסה לשטח. לבחירת מסלול ול-AI
+const zoneHarm=z=>{ const d=zones[z.id]; return d.d?avg(d.d)*(d.save?.75:1):8; };
+const zonesAt=(S,p)=>S.zones.filter(z=>z.cells>>p&1);
+// לאן אפשר ללכת, ובאיזה מסלול. בין כמה מסלולים לאותה משבצת נבחר הכי פחות מסוכן
+// מחזיר {to, cost, oa, path()}; oa = מי יקבל Opportunity Attack (0 = אף אחד)
+function moves(S,w){ if(moveBlocked(S,w)) return []; const P=S.p[w], n=speed(P), F=[], best=new Array(N); let occ=S.wall; for(let i=0;i<S.p.length;i++){ const Q=S.p[i]; if(Q.hp<=0) continue; occ|=1<<Q.pos; if(Q.side!==P.side&&Q.r&&!has(Q,'noReact')) F.push(i); }
+  let cur=[{p:P.pos,c:0,o:0,b:null}];
+  for(let k=0;k<n;k++){ const nx=[], ix={}; for(const s of cur){ const nb=NB[s.p]; for(let j=0;j<nb.length;j++){ const q=nb[j]; if(occ>>q&1) continue; let c=s.c+.01, o=s.o;
+      for(const i of F){ const fp=S.p[i].pos; if(!(o>>i&1)&&dist(s.p,fp)===1&&dist(q,fp)>1){ o|=1<<i; c+=7+P.lvl; } }
+      for(const z of S.zones) if((z.cells>>q&1)&&!(z.cells>>s.p&1)&&!(z.hit>>w&1)) c+=zoneHarm(z);
+      const key=q+o*N, e=ix[key]; if(e){ if(e.c<=c) continue; e.c=c; e.b=s; } else nx.push(ix[key]={p:q,c,o,b:s}); } }
+    for(const s of nx){ const b=best[s.p]; if(!b||s.c<b.c) best[s.p]=s; } cur=nx; }
+  const out=[]; for(let q=0;q<N;q++){ const s=best[q]; if(s) out.push({to:q,cost:s.c,oa:s.o,s}); } return out; }
+const pathOf=m=>{ const o=[]; for(let s=m.s;s.b;s=s.b) o.unshift(s.p); return o; };
+// שטחים שהתזוזה תפגע דרכם: בכניסה או בסיום התור שם
+function moveZones(S,w,m){ const o=[]; let prev=S.p[w].pos; for(const q of pathOf(m)){ for(const z of S.zones) if((z.cells>>q&1)&&!(z.cells>>prev&1)&&!o.includes(z.id)) o.push(z.id); prev=q; } for(const z of zonesAt(S,m.to)) if(!o.includes(z.id)) o.push(z.id); return o; }
+function legal(S,w){ const P=S.p[w], out=[], seen={}, F=foesOf(S,w);
+  const add=(k,id,def)=>{ if(unpaid(S,w,def)) return; if(def.pick) for(const s of spots(S,w,def)) out.push({k,id,to:s.to}); else if(def.range){ const r=rangeOf(P,def); for(const t of F) if(dist(P.pos,S.p[t].pos)<=r) out.push({k,id,t}); } else out.push({k,id}); };
+  for(const id of P.hand) if(!seen[id]){ seen[id]=1; add('c',id,cards[id]); }
+  for(const a of classes[P.cls].actions) if(a.lvl<=P.lvl) add('x',a.id,a);
+  for(const s of P.st){ const g=statuses[s.id].grant; if(g) add('x',g,granted[g]); }
+  for(const m of moves(S,w)) out.push({k:'m',to:m.to});
   return out; }
-// ---------- מצבים וריכוז ----------
-function addSt(S,w,id,src,dc){ const P=S.p[w], d=statuses[id]; P.st=P.st.filter(s=>s.id!==id); P.st.push({ id, n:d.n||0, left:d.images||0, row:d.zone?P.row:null, src, dc:dc||0 }); emit(S,{t:'st',w,id}); }
+// ---------- מצבים, שטחים וריכוז ----------
+// zone = המצב הגיע משטח, ונעלם כשהשטח נעלם או כשיוצאים ממנו
+function addSt(S,w,id,src,dc,zone){ const P=S.p[w], d=statuses[id]; P.st=P.st.filter(s=>s.id!==id); P.st.push({ id, n:d.n||0, left:d.images||0, src, dc:dc||0, ...(zone?{zone}:{}) }); emit(S,{t:'st',w,id}); }
 function rmSt(S,w,id){ const P=S.p[w]; if(P.st.some(s=>s.id===id)){ P.st=P.st.filter(s=>s.id!==id); emit(S,{t:'unst',w,id});
-  for(const q of [0,1]) if(S.p[q].conc&&S.p[q].conc.id===id&&S.p[q].conc.on===w) { S.p[q].conc=null; } } }
-function endConc(S,w){ const c=S.p[w].conc; if(!c) return; S.p[w].conc=null; rmSt(S,c.on,c.id); }
+  for(const Q of S.p) if(Q.conc&&Q.conc.id===id&&Q.conc.on===w) Q.conc=null; } }
+function endConc(S,w){ const c=S.p[w].conc; if(!c) return; S.p[w].conc=null;
+  if(c.zone){ S.zones=S.zones.filter(z=>!(z.id===c.id&&z.src===w)); emit(S,{t:'unzone',w,id:c.id}); S.p.forEach((P,i)=>{ for(const s of P.st.slice()) if(s.zone===c.id&&s.src===w) rmSt(S,i,s.id); }); }
+  else rmSt(S,c.on,c.id); }
 // ---------- גלגולים ----------
 function d20(S,adv,dis){ const a=die(S,20); if(!!adv===!!dis) return { r:a, d:[a], m:0 }; const b=die(S,20); return { r:adv?Math.max(a,b):Math.min(a,b), d:[a,b], m:adv?1:-1 }; }
 // why = {name, free}: מה הפעיל את ה-Save. מחזיר את האירוע; מי שקרא מוסיף לו dmg או fx לפני שהוא מוצג
@@ -71,111 +124,143 @@ function save(S,w,stat,dc,quiet,check,why){ const P=S.p[w], b=check?mod(P,stat):
   if(!ok&&!quiet&&!check&&has(P,'reroll')&&!P.used.reroll){ P.used.reroll=1; e.re=1; x=d20(S,0,0); ok=x.r+b>=dc; e=emit(S,{t:'save',w,stat,...x,b,dc,ok,again:1,...why}); }
   return e; }
 // ---------- Reaction ----------
-function reactions(S,w,on){ const P=S.p[w]; if(!P.r||has(P,'noReact')) return []; const o=[];
-  for(const id of P.hand){ const c=cards[id]; if(c.react&&c.react.on===on&&c.level<=P.lvl&&(!c.s||P.slots>0)&&!o.includes(id)) o.push(id); } return o; }
+// from = מי פגע. קלף Reaction עם range עובד רק עליו, ורק בטווח
+function reactions(S,w,on,from){ const P=S.p[w]; if(!P.r||has(P,'noReact')) return []; const o=[];
+  for(const id of P.hand){ const c=cards[id]; if(c.react&&(!on||c.react.on===on)&&c.level<=P.lvl&&(!c.s||P.slots>0)&&!o.includes(id)&&!(c.range&&on&&(from===undefined||dist(P.pos,S.p[from].pos)>c.range))) o.push(id); } return o; }
 function payCard(S,w,id){ const P=S.p[w], c=cards[id]; P.hand.splice(P.hand.indexOf(id),1); P.disc.push(id); if(c.s) P.slots--; if(S.stat) S.stat.play(w,id); }
 function heal(S,w,n){ const P=S.p[w], v=Math.min(n,P.max-P.hp); P.hp+=v; emit(S,{t:'heal',w,n:v,hp:P.hp}); }
-// נזק. מחזיר כמה נכנס בפועל
-function* hurt(S,w,n,type,o){ const P=S.p[w]; if(S.over!==null||n<=0) return 0; let after=null;
-  if(w!==S.turn&&n>S.dec[w]){ const opts=reactions(S,w,'damage');
+// נזק. o = {src: מי, name: ממה, opp: בזמן Opportunity Attack}. מחזיר כמה נכנס בפועל
+function* hurt(S,w,n,type,o){ const P=S.p[w]; if(S.over!==null||n<=0||P.hp<=0) return 0; let after=null;
+  if((w!==S.turn||o.opp)&&n>(S.dec[w]||0)){ const opts=reactions(S,w,'damage',o.src);
     if(opts.length){ const id=yield { k:'react', w, on:'damage', n, type, opts };
       if(id){ const c=cards[id]; payCard(S,w,id); P.r=0; emit(S,{t:'react',w,id});
         if(c.react.reduce){ const r=c.react.reduce, cut=Math.min(n,roll(S,r.d)+(r.lvl?P.lvl:0)); n-=cut; emit(S,{t:'cut',w,n:cut}); }
         after=c.react.after?c:null; }
       else S.dec[w]=n; } }
-  P.hp=Math.max(0,P.hp-n); if(S.stat) S.stat.dmg(foe(w),n,o); emit(S,{t:'dmg',w,n,type,hp:P.hp});
-  if(P.hp<=0){ S.over=foe(w); emit(S,{t:'over',w:S.over}); return n; }
+  P.hp=Math.max(0,P.hp-n); if(S.stat) S.stat.dmg(o.src,n,o.name); emit(S,{t:'dmg',w,n,type,hp:P.hp});
+  if(P.hp<=0){ endConc(S,w); if(S.p.every(Q=>Q.side!==P.side||Q.hp<=0)){ S.over=1-P.side; emit(S,{t:'over',w:S.over}); } else emit(S,{t:'down',w}); return n; }
   if(P.conc&&n>0){ if(!save(S,w,'con',Math.max(10,n>>1),1).ok) { emit(S,{t:'lost',w,id:P.conc.id}); endConc(S,w); } }
-  if(after) yield* runOps(S,w,after,after.react.after,{});
+  if(after) yield* runOps(S,w,o.src,after,after.react.after,{});
   return n; }
+// ---------- תזוזה ----------
+// שטח פוגע בכל דמות לכל היותר פעם אחת בכל תור
+function* zoneHit(S,w,z,cast){ const P=S.p[w], d=zones[z.id]; if(P.hp<=0||S.over!==null||z.hit>>w&1||!S.zones.includes(z)) return; if(d.st&&P.st.some(s=>s.id===d.st)) return; z.hit|=1<<w; if(S.stat&&S.stat.zone) S.stat.zone(w,z.id);
+  if(!cast) emit(S,{t:'zone',w,id:z.id}); const sv=(cast&&d.castSave)||d.save, dc=DCof(S.p[z.src]); let e=null; if(sv) e=save(S,w,sv,dc,0,0,{name:d.name});
+  if(d.d){ let n=roll(S,d.d); if(cast) n+=cast.evo; if(e&&e.ok) n=n>>1; if(e) e.dmg=n; yield* hurt(S,w,n,d.type,{src:z.src,name:d.name}); }
+  else if(d.st){ e.fx=[d.st]; if(!e.ok) addSt(S,w,d.st,z.src,dc,z.id); } }
+// דמות מגיעה למשבצת. how: walk, dash, push, pull, tele, leap
+function* arrive(S,w,p,how){ const P=S.p[w], from=P.pos; P.pos=p; emit(S,{t:'move',w,from,to:p,how});
+  for(const s of P.st.slice()) if(s.zone&&!S.zones.some(z=>z.id===s.zone&&z.src===s.src&&z.cells>>p&1)) rmSt(S,w,s.id);
+  for(const z of S.zones.slice()) if((z.cells>>p&1)&&!(z.cells>>from&1)) yield* zoneHit(S,w,z); }
+// Opportunity Attack: w עומד לצאת מהמשבצות שליד q
+function* provoke(S,w,q){ const Q=S.p[q]; if(!Q.r||Q.hp<=0||has(Q,'noReact')) return; const o=oppOf(Q);
+  // שואלים רק כשיש קלף Reaction שאולי עדיף לשמור
+  if(reactions(S,q).length){ const y=yield { k:'opp', w:q, on:'opp', by:w, name:o.def.name, opts:[] }; if(!y) return; }
+  Q.r=0; emit(S,{t:'opp',w:q,by:w,name:o.def.name}); if(S.stat&&S.stat.opp) S.stat.opp(q); yield* attack(S,q,w,o.def,o.op,{i:0,of:1,opp:1},scaled(Q,o.def,o.op)); }
+function* walk(S,w,path,how){ const P=S.p[w], drag=(how==='push'||how==='pull')&&has(P,'noMove'); for(const p of path){ if(S.over!==null||P.hp<=0||has(P,'noMove')&&!drag) return;
+    if(how==='walk'||how==='dash') for(const q of foesOf(S,w)) if(dist(P.pos,S.p[q].pos)===1&&dist(p,S.p[q].pos)>1){ yield* provoke(S,w,q); if(S.over!==null||P.hp<=0) return; }
+    yield* arrive(S,w,p,how); } }
+// דחיפה ומשיכה בקו ישר. עמוד, קיר או דמות עוצרים
+function shovePath(S,w,t,n,pull){ const a=S.p[w].pos, o=[]; let p=S.p[t].pos; const vx=X(p)-X(a), vy=Y(p)-Y(a), m=Math.max(Math.abs(vx),Math.abs(vy))||1, dx=Math.round(vx/m), dy=Math.round(vy/m);
+  for(let i=0;i<n;i++){ let q=-1; if(pull){ if(dist(p,a)<=1) break; let b=1e9; for(const c of NB[p]) if(free(S,c)&&dist(c,a)<dist(p,a)){ const v=(X(c)-X(a))**2+(Y(c)-Y(a))**2; if(v<b){ b=v; q=c; } } } else { q=at(X(p)+dx,Y(p)+dy); if(!free(S,q)) q=-1; } if(q<0) break; o.push(q); p=q; } return o; }
 // ---------- התקפה אחת ----------
-function* attack(S,w,c,op,X,sc){ const A=S.p[w], T=S.p[foe(w)], t=foe(w), melee=op.kind==='melee', spell=op.by==='spell';
-  X.i=(X.i||0)+1;
-  const im=T.st.find(s=>s.id==='images'||statuses[s.id].images);
-  if(im&&!op.summon){ const need=im.left>=3?6:im.left===2?8:11, r=die(S,20); if(r>=need){ const x=d20(S,0,0), hit=x.r+atkBonus(A,op.by)+(op.hit||0)>=10+mod(T,'dex'); emit(S,{t:'image',w:t,hit,left:im.left-(hit?1:0),i:X.i,of:X.of}); if(hit&&--im.left<=0) rmSt(S,t,im.id); return; } }
+function* attack(S,w,t,c,op,V,sc){ const A=S.p[w], T=S.p[t], melee=op.kind==='melee', spell=op.by==='spell'; V.i=(V.i||0)+1;
+  const im=T.st.find(s=>statuses[s.id].images);
+  if(im&&!op.summon){ const need=im.left>=3?6:im.left===2?8:11, r=die(S,20); if(r>=need){ const x=d20(S,0,0), hit=x.r+atkBonus(A,op.by,op.stat)+(op.hit||0)>=10+mod(T,'dex'); emit(S,{t:'image',w:t,hit,left:im.left-(hit?1:0),i:V.i,of:V.of}); if(hit&&--im.left<=0) rmSt(S,t,im.id); return; } }
+  const close=!melee&&!op.summon&&near(S,w), cov=!op.summon&&covered(S,A.pos,T.pos)?DC.rules.cover:0;
   const adv=has(A,'adv')||has(T,'foeAdv')||(melee&&has(T,'meleeFoeAdv'))||(op.advMetal&&classes[T.cls].metal);
-  const dis=(!op.summon&&has(A,'dis'))||has(T,'foeDis')||(spell&&has(T,'spellFoeDis'))||(!melee&&(has(T,'rangedFoeDis')||(A.row==='f'&&T.row==='f')));
-  const x=d20(S,adv,dis), b=atkBonus(A,op.by)+(op.hit||0), crit=x.r>=20-(spell?0:sum(A,'crit')), fumble=x.r===1; let ac=AC(T), hit=!fumble&&(crit||x.r+b>=ac);
-  emit(S,{t:'roll',w,...x,b,ac,hit,crit:crit&&hit,fumble,name:c&&c.name,big:!(c&&c.basic),i:X.i,of:X.of});
-  if(hit&&!crit&&w===S.turn){ const opts=reactions(S,t,'hit').filter(id=>x.r+b<ac+(statuses[cards[id].react.st].ac||0));
+  const dis=(!op.summon&&has(A,'dis'))||has(T,'foeDis')||(spell&&has(T,'spellFoeDis'))||(!melee&&has(T,'rangedFoeDis'))||close;
+  const x=d20(S,adv,dis), b=atkBonus(A,op.by,op.stat)+(op.hit||0), crit=x.r>=20-(spell?0:sum(A,'crit')), fumble=x.r===1; let ac=AC(T)+cov, hit=!fumble&&(crit||x.r+b>=ac);
+  emit(S,{t:'roll',w,on:t,...x,b,ac,hit,crit:crit&&hit,fumble,name:c&&c.name,big:!(c&&c.basic),i:V.i,of:V.of,cov,close:close&&x.m<0});
+  if(hit&&!crit&&(w===S.turn||V.opp)){ const opts=reactions(S,t,'hit',w).filter(id=>x.r+b<ac+(statuses[cards[id].react.st].ac||0));
     if(opts.length){ const id=yield { k:'react', w:t, on:'hit', total:x.r+b, ac, opts, est:avg(sc.d||[0,0])+sc.plus };
-      if(id){ payCard(S,t,id); T.r=0; emit(S,{t:'react',w:t,id}); addSt(S,t,cards[id].react.st,t); ac=AC(T); hit=x.r+b>=ac; if(!hit) emit(S,{t:'blocked',w:t}); } } }
+      if(id){ payCard(S,t,id); T.r=0; emit(S,{t:'react',w:t,id}); addSt(S,t,cards[id].react.st,t); ac=AC(T)+cov; hit=x.r+b>=ac; if(!hit) emit(S,{t:'blocked',w:t}); } } }
   if(!hit){ emit(S,{t:'miss',w:t,fumble}); return; }
-  if(sc.d){ let n=roll(S,sc.d,crit?2:1)+sc.plus; if(crit&&op.critDice) n+=roll(S,op.critDice);
+  if(sc.d){ let n=roll(S,sc.d,crit?2:1)+sc.plus; if(crit&&op.critDice) n+=roll(S,op.critDice); n=Math.max(1,n);
     if(!spell&&op.type!=='none') for(const s of A.st){ const wd=statuses[s.id].wdice; if(wd) n+=roll(S,wd,crit?2:1); }
-    if(!X.evo&&c&&c.school==='evo'&&has(A,'evo')){ X.evo=1; n+=mod(A,'int'); }
-    const got=yield* hurt(S,t,n,op.type,c&&c.name); if(S.over!==null) return;
+    if(!V.evo&&c&&c.school==='evo'&&has(A,'evo')){ V.evo=1; n+=mod(A,'int'); }
+    const got=yield* hurt(S,t,n,op.type,{src:w,name:c&&c.name,opp:V.opp}); if(S.over!==null) return;
     if(op.drain&&got) heal(S,w,got>>1); }
-  if(op.on) yield* runOps(S,w,c,op.on,X); if(S.over!==null) return;
-  if(melee&&!op.summon&&sc.d) for(const s of T.st.slice()){ const th=statuses[s.id].thorns; if(th&&w===S.turn){ yield* hurt(S,w,roll(S,th.d),th.type,statuses[s.id].name); if(S.over!==null) return; } } }
+  if(op.on&&T.hp>0) yield* runOps(S,w,t,c,op.on,V); if(S.over!==null) return;
+  if(melee&&!op.summon&&sc.d&&dist(A.pos,T.pos)===1) for(const s of T.st.slice()){ const th=statuses[s.id].thorns; if(th){ yield* hurt(S,w,roll(S,th.d),th.type,{src:t,name:statuses[s.id].name}); if(S.over!==null) return; } } }
 const fxOf=ops=>(ops||[]).filter(o=>o.op==='st'||o.op==='conc').map(o=>o.id);
-// ---------- הפעלת אפקטים ----------
-function* runOps(S,w,c,ops,X){ const A=S.p[w], t=foe(w), T=S.p[t];
-  for(const op of ops){ if(S.over!==null) return;
+// ---------- הפעלת אפקטים. w = מי, t = על מי, V.to = המשבצת שנבחרה ----------
+function* runOps(S,w,t,c,ops,V){ const A=S.p[w], T=S.p[t];
+  const evo=()=>{ if(V.evo||!c||c.school!=='evo'||!has(A,'evo')) return 0; V.evo=1; return mod(A,'int'); };
+  for(const op of ops){ if(S.over!==null||A.hp<=0) return; const who=op.who==='self'?w:t;
     switch(op.op){
-      case 'strike': { const o=strikeOp(A,op), sc=scaled(A,null,o); if(!X.of) X.of=has(A,'oneAttack')?1:op.count||1; for(let i=0;i<(op.count||1)&&(i<1||!has(A,'oneAttack'));i++) yield* attack(S,w,c&&c.basic?c:{name:classes[A.cls].weapon.name,basic:1},o,X,sc); break; }
-      case 'atk': { const sc=scaled(A,c,op); if(!X.of) X.of=has(A,'oneAttack')&&!op.summon?1:sc.count; for(let i=0;i<sc.count&&S.over===null&&(i<1||op.summon||!has(A,'oneAttack'));i++) yield* attack(S,w,c,op,X,sc); break; }
-      case 'auto': { const sc=scaled(A,c,op); let n=0; for(let i=0;i<sc.count;i++) n+=roll(S,sc.d)+sc.plus; if(!X.evo&&c.school==='evo'&&has(A,'evo')){ X.evo=1; n+=mod(A,'int'); } emit(S,{t:'auto',w,count:sc.count,name:c.name}); yield* hurt(S,t,n,op.type,c.name); break; }
-      case 'save': { const e=save(S,t,op.stat,op.dc||DCof(A),0,0,{name:c&&c.name}), ok=e.ok; e.fx=fxOf(op.fail); if(op.d){ const sc=scaled(A,c,op); let n=roll(S,sc.d)+(op.d2?roll(S,op.d2):0)+sc.plus; if(!X.evo&&c.school==='evo'&&has(A,'evo')){ X.evo=1; n+=mod(A,'int'); }
-          if(ok) n=op.half?n>>1:0; e.dmg=n; if(n) yield* hurt(S,t,n,op.type,c.name); }
-        if(!ok&&op.fail&&S.over===null) yield* runOps(S,w,c,op.fail,X); break; }
-      case 'st': addSt(S,op.who==='self'?w:t,op.id,w,op.dc); break;
-      case 'conc': { if(A.conc) endConc(S,w); const on=op.who==='self'?w:t; addSt(S,on,op.id,w); A.conc={id:op.id,on}; break; }
+      case 'strike': { const o=strikeOp(A), sc=scaled(A,null,o); if(!V.of) V.of=has(A,'oneAttack')?1:op.count||1; for(let i=0;i<(op.count||1)&&T.hp>0&&S.over===null&&(i<1||!has(A,'oneAttack'));i++){ if(dist(A.pos,T.pos)>1+sum(A,'reach')) break; yield* attack(S,w,t,c&&c.basic?c:{name:classes[A.cls].weapon.name,basic:1},o,V,sc); } break; }
+      case 'atk': { const sc=scaled(A,c,op); if(!V.of) V.of=has(A,'oneAttack')&&!op.summon?1:sc.count; for(let i=0;i<sc.count&&S.over===null&&T.hp>0&&(i<1||op.summon||!has(A,'oneAttack'));i++) yield* attack(S,w,t,c,op,V,sc); break; }
+      case 'auto': { const sc=scaled(A,c,op); let n=0; for(let i=0;i<sc.count;i++) n+=roll(S,sc.d)+sc.plus; n+=evo(); emit(S,{t:'auto',w,on:t,count:sc.count,name:c.name}); yield* hurt(S,t,n,op.type,{src:w,name:c.name}); break; }
+      case 'save': { const e=save(S,t,op.stat,op.dc||DCof(A),0,0,{name:c&&c.name}), ok=e.ok; e.fx=fxOf(op.fail); if(op.d){ const sc=scaled(A,c,op); let n=roll(S,sc.d)+(op.d2?roll(S,op.d2):0)+sc.plus+evo();
+          if(ok) n=op.half?n>>1:0; e.dmg=n; if(n) yield* hurt(S,t,n,op.type,{src:w,name:c.name}); }
+        if(!ok&&op.fail&&S.over===null&&T.hp>0) yield* runOps(S,w,t,c,op.fail,V); break; }
+      case 'st': addSt(S,who,op.id,w,op.dc); break;
+      case 'conc': endConc(S,w); addSt(S,who,op.id,w); A.conc={id:op.id,on:who}; break;
+      case 'zone': { endConc(S,w); const z={ id:op.id, src:w, cells:area(S,zones[op.id].shape,V.to), hit:0 }; S.zones.push(z); A.conc={id:op.id,zone:1,on:w}; emit(S,{t:'newzone',w,id:op.id,cells:z.cells}); const b=evo(); for(let i=0;i<S.p.length;i++) if(S.p[i].hp>0&&z.cells>>S.p[i].pos&1) yield* zoneHit(S,i,z,{evo:b}); break; }
       case 'clear': for(const id of op.ids) rmSt(S,w,id); break;
-      case 'row': { const q=op.who==='self'?w:t, P=S.p[q], to=op.to==='x'?(P.row==='f'?'b':'f'):op.to; if(P.row!==to){ P.row=to; emit(S,{t:'row',w:q,row:to,forced:q!==w}); } break; }
+      case 'push': case 'pull': yield* walk(S,t,shovePath(S,w,t,op.n,op.op==='pull'),op.op); break;
+      case 'tele': case 'leap': yield* arrive(S,w,V.to,op.op); break;
+      case 'dash': yield* walk(S,w,V.path,'dash'); break;
       case 'heal': heal(S,w,roll(S,op.d)+(op.plus||0)+(op.lvl?A.lvl:0)); break;
       case 'gain': if(op.a) A.a+=op.a; if(op.slots) A.slots=Math.min(slotMax(A),A.slots+op.slots); emit(S,{t:'gain',w,a:op.a,slots:op.slots}); break;
     } } }
-// ---------- פעולה של שחקן ----------
+// ---------- פעולה של שחקן: {k:'m',to} | {k:'c'|'x', id, t?, to?} ----------
 function* act(S,ac){ const w=S.turn, P=S.p[w];
-  if(ac.k==='m'){ P.m=0; P.row=P.row==='f'?'b':'f'; emit(S,{t:'row',w,row:P.row}); return; }
-  const def=defOf(P,ac); for(const c of def.cost) P[c]--;
+  if(ac.k==='m'){ const m=moves(S,w).find(m=>m.to===ac.to); if(!m) throw Error('move '+ac.to); P.m=0; if(S.stat&&S.stat.move) S.stat.move(w,P.pos,m.to); yield* walk(S,w,pathOf(m),'walk'); return; }
+  const def=defOf(P,ac), t=ac.t===undefined?foe(S,w):ac.t, V={ i:0, of:0 };
+  if(def.pick){ const s=spots(S,w,def).find(s=>s.to===ac.to); if(!s) throw Error('spot '+ac.id+' '+ac.to); V.to=s.to; V.path=s.path; if(def.pick!=='zone'&&S.stat&&S.stat.move) S.stat.move(w,P.pos,s.to,def.pick); }
+  for(const c of def.cost) P[c]--;
   if(def.once) P.used[def.id]=1; if(def.perTurn) P.tused[def.id]=1;
   if(ac.k==='c'){ payCard(S,w,ac.id); emit(S,{t:'play',w,id:ac.id}); } else { if(S.stat) S.stat.use(w,ac.id); emit(S,{t:'use',w,id:ac.id}); }
-  // X.i, X.of: התקפה i מתוך of, כולל Extra Attack
-  const main=countAtk(P,def), X={ i:0, of:0 }; if(main) X.of=main+extraN(S,w,def);
-  yield* runOps(S,w,def,def.ops,X); if(S.over!==null) return;
-  const n=extraN(S,w,def); if(!main) X.of=n;
-  for(let i=0;i<n&&S.over===null;i++) yield* runOps(S,w,null,[{op:'strike',reach:def.charge||has(P,'reach')}],X); }
+  // V.i, V.of: התקפה i מתוך of, כולל Extra Attack
+  const main=countAtk(P,def); if(main) V.of=main+extraN(S,w,t,def,def.pick==='charge');
+  yield* runOps(S,w,t,def,def.ops,V); if(S.over!==null) return;
+  const n=extraN(S,w,t,def); if(!main) V.of=n;
+  for(let i=0;i<n&&S.over===null;i++) yield* runOps(S,w,t,null,[{op:'strike'}],V); }
 const countAtk=(P,def)=>{ let n=0; for(const o of def.ops) if(o.op==='strike') n+=o.count||1; else if(o.op==='atk') n+=scaled(P,def,o).count; return n&&has(P,'oneAttack')&&!def.ops.some(o=>o.summon)?1:n; };
 // Extra Attack: כמה מכות Longsword נוספות מגיעות אחרי התקפה ב-Action
-function extraN(S,w,def){ const P=S.p[w]; if(!def.attack||!def.cost.includes('a')||has(P,'oneAttack')||(def.charge&&!has(P,'chargeExtra'))) return 0;
-  return def.charge||has(P,'reach')||(P.row==='f'&&S.p[foe(w)].row==='f')?sum(P,'extra'):0; }
+function extraN(S,w,t,def,sure){ const P=S.p[w]; if(!def.attack||!def.cost.includes('a')||has(P,'oneAttack')||(def.pick==='charge'&&!has(P,'chargeExtra'))||S.p[t].hp<=0) return 0;
+  return sure||dist(P.pos,S.p[t].pos)<=1+sum(P,'reach')?sum(P,'extra'):0; }
 // ---------- תור ----------
 function draw(S,w,n=1){ const P=S.p[w]; for(let i=0;i<n;i++){ if(!P.deck.length){ if(!P.disc.length) return; P.deck=shuffle(S,P.disc); P.disc=[]; emit(S,{t:'reshuffle',w}); } if(P.hand.length>=10) return; const id=P.deck.pop(); P.hand.push(id); if(S.stat) S.stat.draw(w,id); emit(S,{t:'draw',w,id}); } }
-function* tick(S,w,at){ const P=S.p[w];
-  for(const s of P.st.slice()){ const tk=statuses[s.id].tick; if(!tk||tk.at!==at||S.over!==null) continue; if(s.row&&s.row!==P.row) continue;
-    const src=S.p[s.src], d=tk.d.slice(); let n=roll(S,d); emit(S,{t:'tick',w,id:s.id}); if(tk.save){ const e=save(S,w,tk.save,DCof(src),0,0,{name:statuses[s.id].name}); if(e.ok) n=tk.half?n>>1:0; e.dmg=n; } yield* hurt(S,w,n,tk.type,statuses[s.id].name); }
-  for(const s of S.p[foe(w)].st.slice()){ const tk=statuses[s.id].foeTick; if(!tk||tk.at!==at||S.over!==null) continue; let n=roll(S,tk.d); emit(S,{t:'tick',w,id:s.id}); const e=save(S,w,tk.save,DCof(S.p[foe(w)]),0,0,{name:statuses[s.id].name}); if(e.ok) n=tk.half?n>>1:0; e.dmg=n; yield* hurt(S,w,n,tk.type,statuses[s.id].name); } }
-function* begin(S){ const w=S.turn, P=S.p[w], K=classes[P.cls]; S.n++; if(w===S.first) S.round++;
-  emit(S,{t:'turn',w});
-  P.a=P.b=P.m=P.r=1; P.tused={}; S.dec=[0,0];
+// לחשים של היריבים שפוגעים בי בתחילת התור או בסופו, בלי משבצת על הלוח
+function* foeTicks(S,w,when){ for(const f of foesOf(S,w)) for(const s of S.p[f].st.slice()){ const tk=statuses[s.id].foeTick; if(!tk||tk.at!==when||S.over!==null) continue; let n=roll(S,tk.d); emit(S,{t:'tick',w,id:s.id}); const e=save(S,w,tk.save,DCof(S.p[f]),0,0,{name:statuses[s.id].name}); if(e.ok) n=tk.half?n>>1:0; e.dmg=n; yield* hurt(S,w,n,tk.type,{src:f,name:statuses[s.id].name}); } }
+function* begin(S){ const w=S.turn, P=S.p[w], K=classes[P.cls]; S.n++; const nr=S.n===1||S.wrap; if(nr) S.round++; S.wrap=0;
+  emit(S,{t:'turn',w,round:nr?S.round:0});
+  P.a=P.b=P.m=P.r=1; P.sp=0; P.tused={}; S.dec=[]; for(const z of S.zones) z.hit=0;
   P.st=P.st.filter(s=>{ if(statuses[s.id].at==='start'){ emit(S,{t:'unst',w,id:s.id}); return false; } return true; });
   if(P.started&&P.lvl<MAXLVL){ P.lvl++; let up=K.hpUp, sl=0; const nf=K.features.filter(f=>f.lvl===P.lvl); for(const f of nf){ up+=f.hp||0; sl+=f.slots||0; } P.max+=up; P.hp+=up; if(K.slots) P.slots=Math.min(slotMax(P),P.slots+sl); emit(S,{t:'level',w,lvl:P.lvl,up,sl,hp:P.hp,max:P.max,slots:P.slots,f:nf.map(f=>f.id)}); }
   P.started=1; const R=DC.rules;
   if(R.pick>1){ const o=[]; for(let i=0;i<R.pick;i++){ if(!P.deck.length&&P.disc.length){ P.deck=shuffle(S,P.disc); P.disc=[]; } if(P.deck.length) o.push(P.deck.pop()); }
     if(o.length){ const id=o.length>1?yield { k:'pick', w, opts:o }:o[0]; for(const x of o) if(x!==id) P.deck.unshift(x); P.deck.push(id); draw(S,w); } }
   else draw(S,w,R.draw);
-  if(P.st.some(s=>statuses[s.id].stand)){ P.m=0; for(const s of P.st.slice()) if(statuses[s.id].stand) rmSt(S,w,s.id); }
-  yield* tick(S,w,'start'); }
+  for(const s of P.st.slice()) if(statuses[s.id].stand){ P.sp+=statuses[s.id].stand; rmSt(S,w,s.id); }
+  yield* foeTicks(S,w,'start'); }
 function* finish(S){ const w=S.turn, P=S.p[w];
-  for(const s of P.st.slice()){ const o=statuses[s.id].endOps; if(o&&S.over===null) { emit(S,{t:'tick',w,id:s.id}); yield* runOps(S,w,{name:statuses[s.id].name},o,{}); } }
-  yield* tick(S,w,'end'); if(S.over!==null) return;
-  for(const s of P.st.slice()){ const d=statuses[s.id]; const sv=d.endSave||d.endCheck; if(sv){ if(save(S,w,sv,s.dc||DCof(S.p[s.src]),0,!!d.endCheck,{name:d.name,free:1}).ok) rmSt(S,w,s.id); } else if(d.at==='end') rmSt(S,w,s.id); else if(d.n&&--s.n<=0) rmSt(S,w,s.id); }
-  S.turn=foe(w); }
+  for(const s of P.st.slice()){ const o=statuses[s.id].endOps, t=foe(S,w); if(o&&S.over===null&&t>=0) { emit(S,{t:'tick',w,id:s.id}); yield* runOps(S,w,t,{name:statuses[s.id].name},o,{}); } }
+  if(P.hp>0) yield* foeTicks(S,w,'end'); if(S.over!==null) return;
+  // מי שמסיים תור בשטח נפגע. מי שכבר לכוד בו רק מנסה להשתחרר
+  const held=P.st.filter(s=>s.zone).map(s=>s.zone); for(const z of S.zones.slice()) if(z.cells>>P.pos&1&&!held.includes(z.id)) yield* zoneHit(S,w,z); if(S.over!==null) return;
+  if(P.hp>0) for(const s of P.st.slice()){ const d=statuses[s.id]; const sv=d.endSave||d.endCheck; if(sv){ if(s.zone&&!held.includes(s.zone)) continue; if(save(S,w,sv,s.dc||DCof(S.p[s.src]),0,!!d.endCheck,{name:d.name,free:1}).ok) rmSt(S,w,s.id); } else if(d.at==='end') rmSt(S,w,s.id); else if(d.n&&--s.n<=0) rmSt(S,w,s.id); }
+  const n=S.p.length; let q=w; do{ q=(q+1)%n; if(q===S.first) S.wrap=1; } while(S.p[q].hp<=0); S.turn=q; }
 // ---------- משחק חדש ----------
-function create(o){ const S={ rng:o.seed|0, n:0, round:0, turn:o.first, first:o.first, over:null, dec:[0,0], ev:o.log?[]:null, stat:o.stat||null, p:[] };
-  o.cls.forEach((id,w)=>{ const K=classes[id]; S.p.push({ cls:id, lvl:1, hp:K.hp+(w===o.first?0:DC.rules.secondHp), max:K.hp+(w===o.first?0:DC.rules.secondHp), row:K.row, deck:shuffle(S,DC.decks[id].slice()), hand:[], disc:[], a:1,b:1,m:1,r:1, slots:K.slots?K.slots.start:0, used:{}, tused:{}, st:[], conc:null, started:0 }); });
-  for(const w of [0,1]) deal(S,S.p[w],w===o.first?DC.rules.handFirst:DC.rules.handSecond);
+// o.cls = מקצוע לכל דמות. הצדדים מתחלפים: 0,1,0,1
+function create(o){ const S={ rng:o.seed|0, n:0, round:0, wrap:0, turn:o.first, first:o.first, over:null, dec:[], ev:o.log?[]:null, stat:o.stat||null, wall:0, pillars:[], zones:[], p:[] };
+  // עמוד במקום אקראי בשלוש השורות האמצעיות, והשני בסיבוב של 180 מעלות. גם מקומות ההתחלה סימטריים
+  const a=W+Math.floor(rnd(S)*(N-2*W)/2), x=1+Math.floor(rnd(S)*2); S.pillars=o.pillars||[a,N-1-a]; for(const p of S.pillars) S.wall|=1<<p;
+  const R=DC.rules, start=[at(x,H-1),at(W-1-x,0),at(x===1?2:1,H-1),at(x===1?1:2,0)], fs=o.first%2;
+  o.cls.forEach((id,w)=>{ const K=classes[id], hp=K.hp+(w%2===fs?0:R.secondHp); S.p.push({ cls:id, side:w%2, pos:start[w], sp:0, lvl:1, hp, max:hp, deck:shuffle(S,DC.decks[id].slice()), hand:[], disc:[], a:1,b:1,m:1,r:1, slots:K.slots?K.slots.start:0, used:{}, tused:{}, st:[], conc:null, started:0 }); });
+  for(const P of S.p) deal(S,P,P.side===fs?R.handFirst:R.handSecond);
   return S; }
 // יד פתיחה: מגרילים שוב עד שהיד עומדת בכללים, אז כל יד חוקית נשארת סבירה באותה מידה
 const okHand=h=>{ const r=DC.rules.open; let lo=0,hi=0; for(const id of h){ const l=cards[id].level; if(l<=r.low) lo++; if(l>r.high) hi++; } return lo>=r.minLow&&hi<=r.maxHigh; };
 function deal(S,P,n){ const keep=P.hand; for(let i=0;i<4000;i++){ shuffle(S,P.deck); const h=keep.concat(P.deck.slice(-n)); if(okHand(h)){ P.hand=h; P.deck.length-=n; return true; } } return false; }
-function mulligan(S,w,ids){ const P=S.p[w]; if(!ids.length) return; for(const id of ids) P.hand.splice(P.hand.indexOf(id),1); 
+function mulligan(S,w,ids){ const P=S.p[w]; if(!ids.length) return; for(const id of ids) P.hand.splice(P.hand.indexOf(id),1);
   // הקלפים שהוחזרו לא נשלפים שוב, אלא אם בלעדיהם אין יד חוקית
   if(deal(S,P,ids.length)) P.deck.push(...ids); else { P.deck.push(...ids); deal(S,P,ids.length); } shuffle(S,P.deck); }
-function clone(S){ return { rng:S.rng,n:S.n,round:S.round,turn:S.turn,first:S.first,over:S.over,dec:S.dec.slice(),ev:null,stat:null,p:S.p.map(P=>({ cls:P.cls,lvl:P.lvl,hp:P.hp,max:P.max,row:P.row,deck:P.deck.slice(),hand:P.hand.slice(),disc:P.disc.slice(),a:P.a,b:P.b,m:P.m,r:P.r,slots:P.slots,used:{...P.used},tused:{...P.tused},st:P.st.map(s=>({...s})),conc:P.conc?{...P.conc}:null,started:P.started })) }; }
-// open: לפחות minLow קלפים עד רמה low, ולכל היותר maxHigh קלפים מעל רמה high. draw/pick: שליפה בתור (pick=2: שולפים 2 ובוחרים אחד)
-DC.rules={ handFirst:5, handSecond:6, secondHp:15, open:{ low:3, minLow:2, high:7, maxHigh:1 }, draw:1, pick:1 };
-DC.engine={ create,mulligan,begin,act,finish,legal,blocked,moveBlocked,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,foe,MAXLVL };
+function clone(S){ return { rng:S.rng,n:S.n,round:S.round,wrap:S.wrap,turn:S.turn,first:S.first,over:S.over,dec:S.dec.slice(),ev:null,stat:null,wall:S.wall,pillars:S.pillars,zones:S.zones.map(z=>({...z})),p:S.p.map(P=>({ cls:P.cls,side:P.side,pos:P.pos,sp:P.sp,lvl:P.lvl,hp:P.hp,max:P.max,deck:P.deck.slice(),hand:P.hand.slice(),disc:P.disc.slice(),a:P.a,b:P.b,m:P.m,r:P.r,slots:P.slots,used:{...P.used},tused:{...P.tused},st:P.st.map(s=>({...s})),conc:P.conc?{...P.conc}:null,started:P.started })) }; }
+// speed: משבצות ב-Move. cover: תוספת AC של Half Cover. open: לפחות minLow קלפים עד רמה low, ולכל היותר maxHigh קלפים מעל רמה high. draw/pick: שליפה בתור (pick=2: שולפים 2 ובוחרים אחד)
+DC.rules={ speed:2, cover:2, handFirst:5, handSecond:6, secondHp:16, open:{ low:3, minLow:2, high:7, maxHigh:1 }, draw:1, pick:1 };
+DC.engine={ create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,anchor,area,cellsOf,zonesAt,zoneHarm,shovePath,dist,covered,near,unitAt,free,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
 })();

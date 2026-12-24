@@ -1,53 +1,92 @@
 // יריב מחשב. לכל פעולה חוקית משחק קדימה כמה עתידים אפשריים ובוחר את הטוב בממוצע.
 // לא רואה את היד של השני: בכל עתיד הקלפים הנסתרים מעורבבים מחדש. אין קוד לקלף מסוים.
 (function(){
-const E=DC.engine, { cards, classes, statuses, granted }=DC, { foe, avg, has, sum, mod }=E;
+const E=DC.engine, { cards, classes, statuses, granted, zones }=DC, { avg, has, sum, mod, dist }=E;
 const drive=(g,S)=>{ let r=g.next(); while(!r.done) r=g.next(react(S,r.value)); return r.value; };
 const pHit=(b,ac,m)=>{ let p=Math.max(.05,Math.min(.95,(21+b-ac)/20)); return m>0?1-(1-p)*(1-p):m<0?p*p:p; };
-// הערכה מהירה של פעולה, לפי תוחלת נזק ו-worth
-function value(S,w,def,ops){ const A=S.p[w], T=S.p[foe(w)]; let v=0;
-  for(const o0 of ops){ const op=o0.op==='strike'?E.strikeOp(A,o0):o0;
+// גאומטריה בין משבצת שלי ליריב: d מרחק, cov מחסה
+const geo=(S,pos,t)=>({ d:dist(pos,S.p[t].pos), cov:E.covered(S,pos,S.p[t].pos), pos });
+const inZone=(S,p,w)=>{ let v=0; for(const z of S.zones) if(z.cells>>p&1) v+=E.zoneHarm(z); return v; };
+// תוחלת של פעולה: נזק ו-worth, מהמשבצת g.pos על דמות t. to = משבצת שנבחרה לשטח
+function value(S,w,t,def,ops,g,to){ const A=S.p[w], T=S.p[t]; let v=0;
+  for(const o0 of ops){ const op=o0.op==='strike'?E.strikeOp(A):o0;
     switch(op.op){
-      case 'atk': { const sc=E.scaled(A,def,op), melee=op.kind==='melee'; const adv=has(T,'foeAdv')||(melee&&has(T,'meleeFoeAdv'))||(op.advMetal&&classes[T.cls].metal), dis=(!op.summon&&has(A,'dis'))||(op.by==='spell'&&has(T,'spellFoeDis'))||(!melee&&A.row==='f'&&T.row==='f');
-        const p=pHit(E.atkBonus(A,op.by)+(op.hit||0),E.AC(T),adv&&!dis?1:dis&&!adv?-1:0), n=o0.op==='strike'?(o0.count||1):sc.count; let d=sc.d?avg(sc.d)+sc.plus:0; if(sc.d&&op.by==='weapon') for(const s of A.st){ const x=statuses[s.id].wdice; if(x) d+=avg(x); }
-        v+=n*p*(d*(op.drain?1.4:1)+(op.on?value(S,w,def,op.on):0)); break; }
+      case 'atk': { const sc=E.scaled(A,def,op), melee=op.kind==='melee'; const adv=has(T,'foeAdv')||(melee&&has(T,'meleeFoeAdv'))||(op.advMetal&&classes[T.cls].metal), dis=(!op.summon&&has(A,'dis'))||(op.by==='spell'&&has(T,'spellFoeDis'))||(!melee&&!op.summon&&g.d===1);
+        const p=pHit(E.atkBonus(A,op.by,op.stat)+(op.hit||0),E.AC(T)+(g.cov&&!op.summon?DC.rules.cover:0),adv&&!dis?1:dis&&!adv?-1:0), n=o0.op==='strike'?(o0.count||1):sc.count; let d=sc.d?avg(sc.d)+sc.plus:0; if(sc.d&&op.by==='weapon') for(const s of A.st){ const x=statuses[s.id].wdice; if(x) d+=avg(x); }
+        v+=n*p*(d*(op.drain?1.4:1)+(op.on?value(S,w,t,def,op.on,g):0)); if(melee&&!op.summon&&g.d===1) for(const s of T.st){ const th=statuses[s.id].thorns; if(th) v-=n*p*avg(th.d)*.8; } break; }
       case 'auto': { const sc=E.scaled(A,def,op); v+=sc.count*(avg(sc.d)+sc.plus); break; }
-      case 'save': { const p=Math.max(0,Math.min(1,((op.dc||E.DCof(A))-E.saveBonus(T,op.stat)-1)/20)); if(op.d){ const sc=E.scaled(A,def,op), d=avg(sc.d)+(op.d2?avg(op.d2):0)+sc.plus; v+=d*(p+(op.half?(1-p)/2:0)); } if(op.fail) v+=p*value(S,w,def,op.fail); break; }
-      case 'st': case 'conc': { const on=S.p[op.who==='self'?w:foe(w)]; if(!on.st.some(s=>s.id===op.id)) v+=statuses[op.id].worth||0; if(op.op==='conc'&&A.conc) v-=statuses[A.conc.id].worth*.8; break; }
+      case 'save': { const p=Math.max(0,Math.min(1,((op.dc||E.DCof(A))-E.saveBonus(T,op.stat)-1)/20)); if(op.d){ const sc=E.scaled(A,def,op), d=avg(sc.d)+(op.d2?avg(op.d2):0)+sc.plus; v+=d*(p+(op.half?(1-p)/2:0)); } if(op.fail) v+=p*value(S,w,t,def,op.fail,g); break; }
+      case 'st': case 'conc': { const on=S.p[op.who==='self'?w:t]; if(!on.st.some(s=>s.id===op.id)) v+=statuses[op.id].worth||0; if(op.op==='conc') v-=concCost(A); break; }
+      case 'zone': { const z=zones[op.id], m=E.area(S,z.shape,to), hit=m>>T.pos&1, me=m>>g.pos&1; v+=(hit?(z.d?avg(z.d)*.75:0)+z.worth:z.worth*.35)-(me?E.zoneHarm(op):0)-concCost(A); break; }
       case 'heal': v+=Math.min(A.max-A.hp,avg(op.d)+(op.plus||0)+(op.lvl?A.lvl:0))*.8; break;
-      case 'row': if(op.who==='foe'&&T.row!==op.to) v+=op.to==='f'?(A.a?6:2):3; break;
+      case 'push': case 'pull': { if(g.pos!==A.pos) break; const path=E.shovePath(S,w,t,op.n,op.op==='pull'); let z=0; for(const q of path) z=Math.max(z,inZone(S,q)); v+=z*.8+(path.length?1.5:0); break; }
       case 'gain': v+=op.a?12:Math.min(op.slots,E.slotMax(A)-A.slots)*6; break;
     } } return v; }
-// שליפת 2 ובחירת אחד: הקלף הפתוח הכי חזק, ואם אין, זה שייפתח הכי מוקדם
+const concCost=A=>!A.conc?0:(A.conc.zone?zones[A.conc.id].worth*.5:statuses[A.conc.id].worth*.8);
+// ---------- Reaction ----------
 const pickBest=(S,q)=>{ const l=S.p[q.w].lvl, v=id=>{ const c=cards[id].level; return c<=l?100+c:50-c; }; return q.opts.reduce((a,b)=>v(b)>v(a)?b:a); };
-function react(S,q){ if(q.k==='pick') return pickBest(S,q); if(q.on==='hit') return q.est>=5||S.p[q.w].slots>2?q.opts[0]:null;
-  if(q.n<7&&q.n<S.p[q.w].hp) return null; let best=null,bv=0; const dead=q.n>=S.p[q.w].hp;
-  for(const id of q.opts){ const r=cards[id].react; let v=0; if(r.reduce) v=Math.min(q.n,avg(r.reduce.d)+(r.reduce.lvl?S.p[q.w].lvl:0))+(dead?100:0); if(r.after) v=dead?0:value(S,q.w,cards[id],r.after); if(v>bv){ bv=v; best=id; } } return best; }
-// מדיניות מהירה: מה עושים בתוך העתידים המדומים
-function quick(S,w){ const P=S.p[w], F=S.p[foe(w)]; let best=null, bv=1.5;
-  for(const a of E.legal(S,w)){ let v; if(a.k==='m') continue; const d=E.defOf(P,a); v=value(S,w,d,d.ops); if(d.attack&&d.cost.includes('a')&&!(d.charge&&!has(P,'chargeExtra'))) v+=sum(P,'extra')*4*(P.row==='f'&&F.row==='f'||d.charge?2:0);
-    if(d.s) v-=Math.max(0,3-P.slots)*2; if(d.cost==='b') v+=100; if(d.cost==='m') v+=F.row==='b'?101:-50; if(d.cost==='') v+=v>4?50:-50; v*=.85+E.rnd(S)*.3; if(v>bv){ bv=v; best=a; } }
-  if(best) return best;
-  if(P.row!==classes[P.cls].row&&!E.moveBlocked(S,w)) return {k:'m'};
-  return null; }
-function evalS(S,w){ if(S.over!==null) return S.over===w?3-S.n*.01:-3+S.n*.01; const a=S.p[w], b=S.p[foe(w)];
-  const side=P=>{ let v=P.hp/70+P.hand.length*.003+P.slots*.004; for(const x of classes[P.cls].actions) if(x.once&&!P.used[x.id]) v+=.06; return v; };
-  return side(a)-side(b); }
-function hide(S,w){ const F=S.p[foe(w)], n=F.hand.length, all=E.shuffle(S,F.deck.concat(F.hand)); F.hand=all.slice(0,n); F.deck=all.slice(n); E.shuffle(S,S.p[w].deck); }
-function playTurn(S){ const w=S.turn; for(let i=0;i<8&&S.over===null;i++){ const a=quick(S,w); if(!a) break; drive(E.act(S,a),S); } if(S.over===null) drive(E.finish(S),S); }
-function choose(S,o){ const w=S.turn, P=S.p[w], L=E.legal(S,w); if(!L.length) return {k:'e'};
+function react(S,q){ if(q.k==='pick') return pickBest(S,q);
+  // Opportunity Attack עולה את ה-Reaction. מוותרים רק כשהנזק הצפוי קטן ויש קלף תגובה טוב
+  if(q.k==='opp'){ const o=E.oppOf(S.p[q.w]); return value(S,q.w,q.by,o.def,[o.op],geo(S,S.p[q.w].pos,q.by))>=4; }
+  if(q.on==='hit') return q.est>=5||S.p[q.w].slots>2?q.opts[0]:null;
+  const P=S.p[q.w]; if(q.n<7&&q.n<P.hp) return null; let best=null,bv=0; const dead=q.n>=P.hp, f=E.foe(S,q.w);
+  for(const id of q.opts){ const r=cards[id].react; let v=0; if(r.reduce) v=Math.min(q.n,avg(r.reduce.d)+(r.reduce.lvl?P.lvl:0))+(dead?100:0); if(r.after) v=dead?0:value(S,q.w,f,cards[id],r.after,geo(S,P.pos,f)); if(v>bv){ bv=v; best=id; } } return best; }
+// ---------- הערכת מיקום ----------
+// כמה w יכול להוציא מהמשבצת g: הפעולה הטובה ב-Action ועוד הטובה ב-Bonus Action
+function potential(S,w,t,list,g){ const P=S.p[w]; let a=0,b=0;
+  for(const d of list){ if(d.pick||!d.range||g.d>E.rangeOf(P,d)) continue; let v=value(S,w,t,d,d.ops,g); if(d.attack&&g.d<=1+sum(P,'reach')) v+=extra(P,S,w,t,g); if(d.s) v-=slotCost(P); if(d.cost==='b') b=Math.max(b,v); else a=Math.max(a,v); } return a+b; }
+const slotCost=P=>Math.max(0,3-P.slots)*2;
+const extra=(P,S,w,t,g)=>{ const n=sum(P,'extra'); return n?n*value(S,w,t,null,[{op:'strike'}],g):0; };
+// כמה היריב יוציא ממני בתור הבא אם אעמוד ב-pos, לפי ההתקפות הבסיסיות שלו בלבד
+function threat(S,w,t,pos){ const F=S.p[t], d=dist(pos,F.pos), cov=E.covered(S,F.pos,pos), sp=E.speed(F); let m=0;
+  for(const a of classes[F.cls].actions){ if(!a.basic||a.pick||a.lvl>F.lvl) continue; const reach=E.rangeOf(F,a); let v;
+    if(a.melee){ if(d-sp>reach) continue; v=value(S,t,w,a,a.ops,{d:1,cov:false,pos:F.pos})+extra(F,S,t,w,{d:1,cov:false,pos:F.pos}); if(d-sp===reach) v*=.9; }
+    else { if(d-sp>reach) continue; v=value(S,t,w,a,a.ops,{d,cov,pos:F.pos}); }
+    m=Math.max(m,v); } return m; }
+const danger=(S,w,t,pos)=>threat(S,w,t,pos)*.8+inZone(S,pos);
+// ---------- מדיניות מהירה: מה עושים בתוך העתידים המדומים ----------
+function usable(S,w){ const P=S.p[w], o=[], seen={}; for(const id of P.hand) if(!seen[id]){ seen[id]=1; const d=cards[id]; if(!E.unpaid(S,w,d)) o.push({a:{k:'c',id},d}); }
+  for(const d of classes[P.cls].actions) if(d.lvl<=P.lvl&&!E.unpaid(S,w,d)) o.push({a:{k:'x',id:d.id},d}); for(const s of P.st){ const g=statuses[s.id].grant; if(g&&!E.unpaid(S,w,granted[g])) o.push({a:{k:'x',id:g},d:granted[g]}); } return o; }
+function quick(S,w){ const P=S.p[w], t=E.foe(S,w); if(t<0) return null; const U=usable(S,w), g=geo(S,P.pos,t); let best=null, bv=1.5;
+  const consider=(a,v)=>{ if(v>bv){ bv=v; best=a; } };
+  for(const {a,d} of U){ let v, to; if(d.pick==='zone'){ let z=-1e9; for(const s of E.spots(S,w,d)){ const x=value(S,w,t,d,d.ops,g,s.to); if(x>z){ z=x; to=s.to; } } v=z; }
+    else if(d.pick==='charge'){ let z=-1e9; for(const s of E.spots(S,w,d)){ let x=value(S,w,t,d,[d.ops[1]],{d:1,cov:false,pos:P.pos})-inZone(S,s.to); for(const q of s.path) x-=inZone(S,q)*.5; if(x>z){ z=x; to=s.to; } } if(to===undefined) continue; v=z; }
+    else if(d.pick) continue;
+    else if(d.range){ if(g.d>E.rangeOf(P,d)) continue; v=value(S,w,t,d,d.ops,g); if(d.attack&&g.d<=1+sum(P,'reach')) v+=extra(P,S,w,t,g); }
+    else { v=value(S,w,t,d,d.ops,g); if(d.cost===''&&!d.once) v=0; }
+    if(d.s) v-=slotCost(P); if(v<=1) continue; if(d.cost==='b') v+=100; if(d.cost==='') v+=v>4?50:-50; v*=.85+E.rnd(S)*.3; consider(to===undefined?a:{...a,to},v); }
+  // תזוזה: לפני ההתקפה אם מהמשבצת החדשה יוצא יותר, או אחריה אם נשאר מסוכן
+  const hops=[]; for(const m of E.moves(S,w)) hops.push({a:{k:'m',to:m.to},to:m.to,c:m.cost,m:1}); for(const {a,d} of U) if(d.pick==='tele'||d.pick==='leap') for(const s of E.spots(S,w,d)) hops.push({a:{...a,to:s.to},to:s.to,c:inZone(S,s.to)+(d.s?3+slotCost(P):2)});
+  if(hops.length){ const L=U.map(u=>u.d), memo={}, dm={}, dng=pos=>{ const k=dist(pos,S.p[t].pos)*2+(E.covered(S,S.p[t].pos,pos)?1:0); return (dm[k]??=threat(S,w,t,pos)*.8)+(S.zones.length?inZone(S,pos):0); }, pot=(pos)=>{ const h=geo(S,pos,t), k=h.d*2+(h.cov?1:0); return memo[k]??=potential(S,w,t,L,h); };
+    const act=P.a||P.b, here=(act?pot(P.pos):0)-dng(P.pos); let hb=null,hv=here+1.5; for(const h of hops){ const v=(act?pot(h.to):0)-dng(h.to)-h.c+E.rnd(S)*.5; if(v>hv){ hv=v; hb=h; } }
+    // אם יש התקפה טובה כבר עכשיו, קודם תוקפים וזזים אחר כך
+    if(hb&&(!best||(act&&pot(hb.to)>pot(P.pos)+1.5))) return hb.a; }
+  return best; }
+function evalS(S,w){ const me=S.p[w].side; if(S.over!==null) return S.over===me?3-S.n*.01:-3+S.n*.01;
+  let v=0; for(const P of S.p){ if(P.hp<=0) continue; let x=P.hp/70+P.hand.length*.003+P.slots*.004-inZone(S,P.pos)/140; for(const a of classes[P.cls].actions) if(a.once&&!P.used[a.id]) x+=.06; v+=P.side===me?x:-x; } return v; }
+function hide(S,w){ S.p.forEach((F,i)=>{ if(i===w||F.side===S.p[w].side) return; const n=F.hand.length, all=E.shuffle(S,F.deck.concat(F.hand)); F.hand=all.slice(0,n); F.deck=all.slice(n); }); E.shuffle(S,S.p[w].deck); }
+function playTurn(S){ const w=S.turn; for(let i=0;i<9&&S.over===null&&S.p[w].hp>0;i++){ const a=quick(S,w); if(!a) break; drive(E.act(S,a),S); } if(S.over===null) drive(E.finish(S),S); }
+// הבחירות ששווה לבדוק לעומק: כל הקלפים, ומכל בחירת משבצת רק כמה טובות
+function shortlist(S,w){ const P=S.p[w], t=E.foe(S,w), L=E.legal(S,w), out=[], by={}; if(t<0) return L; const U=usable(S,w).map(u=>u.d), mv=E.moves(S,w), g0=geo(S,P.pos,t);
+  for(const a of L){ if(a.to===undefined){ out.push(a); continue; } const d=E.defOf(P,a); let s;
+    if(d&&d.pick==='zone') s=value(S,w,t,d,d.ops,g0,a.to); else { const c=a.k==='m'?mv.find(m=>m.to===a.to).cost:inZone(S,a.to); s=(P.a||P.b?potential(S,w,t,U,geo(S,a.to,t)):0)-danger(S,w,t,a.to)-c; }
+    (by[a.k==='m'?'m':a.id]??=[]).push({a,s}); }
+  for(const k in by){ const l=by[k].sort((x,y)=>y.s-x.s), n=k==='m'?5:3; out.push(...l.slice(0,n).map(x=>x.a)); if(k==='m'&&l.length>n){ // וגם המשבצת הכי בטוחה
+      const r=l.slice(n).reduce((a,b)=>danger(S,w,t,b.a.to)<danger(S,w,t,a.a.to)?b:a); out.push(r.a); } }
+  return out; }
+function choose(S,o){ const w=S.turn, P=S.p[w], L=shortlist(S,w); if(!L.length) return {k:'e'};
   // התקפה בסיסית לא עולה כלום, אז לא מסיימים תור כשהיא עוד פנויה
   if(!L.some(a=>{ const d=E.defOf(P,a); return d&&d.basic; })) L.push({k:'e'}); if(L.length===1) return L[0];
-  const K=o.samples, depth=o.depth, N=L.length, tot=new Float64Array(N); let seed=(o.seed||S.rng)^0x5bd1e995;
+  const K=o.samples, depth=o.depth, n=L.length, tot=new Float64Array(n), t=E.foe(S,w), g=geo(S,P.pos,t); let seed=(o.seed||S.rng)^0x5bd1e995;
   const t0=o.ms?Date.now():0; let done=0;
-  for(let k=0;k<K;k++){ if(o.ms&&k>=10&&Date.now()-t0>o.ms) break; done++; const base=E.clone(S); seed=Math.imul(seed+k+1,1103515245)+12345|0; base.rng=seed; hide(base,w);
-    for(let i=0;i<N;i++){ const s=E.clone(base); if(L[i].k==='e') drive(E.finish(s),s); else { drive(E.act(s,L[i]),s); if(s.over===null) playTurn(s); }
+  for(let k=0;k<K;k++){ if(o.ms&&k>=8&&Date.now()-t0>o.ms) break; done++; const base=E.clone(S); seed=Math.imul(seed+k+1,1103515245)+12345|0; base.rng=seed; hide(base,w);
+    for(let i=0;i<n;i++){ const s=E.clone(base); if(L[i].k==='e') drive(E.finish(s),s); else { drive(E.act(s,L[i]),s); if(s.over===null) playTurn(s); }
       // אותו מזל לכל האפשרויות בתורות הבאים, כדי להשוות את הבחירה ולא את הקובייה
-      for(let t=0;t<depth&&s.over===null;t++){ s.rng=Math.imul(seed^(t+1)*0x9E3779B9,1597334677)|0; drive(E.begin(s),s); if(s.over===null) playTurn(s); }
+      for(let j=0;j<depth&&s.over===null;j++){ s.rng=Math.imul(seed^(j+1)*0x9E3779B9,1597334677)|0; drive(E.begin(s),s); if(s.over===null) playTurn(s); }
       tot[i]+=evalS(s,w); } }
-  let b=0,bv=-1e9; for(let i=0;i<N;i++){ const d=E.defOf(P,L[i]), v=tot[i]/done+(d?Math.min(20,value(S,w,d,d.ops))/70*PRIOR:0); if(v>bv+1e-9){ bv=v; b=i; } } return L[b]; }
+  let b=0,bv=-1e9; for(let i=0;i<n;i++){ const a=L[i], d=E.defOf(P,a), pr=!d?(a.k==='e'?.4:0):d.pick==='charge'?value(S,w,t,d,[d.ops[1]],{d:1,cov:false,pos:P.pos}):value(S,w,t,d,d.ops,g,a.to), v=tot[i]/done+Math.min(20,pr)/70*PRIOR; if(v>bv+1e-9){ bv=v; b=i; } } return L[b]; }
 const PRIOR=.35;
 const mull=(S,w)=>S.p[w].hand.filter(id=>cards[id].level>DC.rules.aiKeep);
 DC.rules.aiKeep=2;
-DC.ai={ choose, react, mull, quick, drive, value };
+DC.ai={ choose, react, mull, quick, drive, value, geo, danger };
 })();

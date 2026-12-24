@@ -39,4 +39,6 @@ const HUE={staff:[32,45,34],gem:[18,95,58],cloak:[268,45,34],robe:[222,68,44],tr
  cape:[354,74,42],plume:[354,82,50],leg:[205,16,58],leg2:[208,18,42],greave:[200,18,68],greave2:[206,16,50],tasset:[14,55,42],plate:[200,22,72],blade:[190,40,88],hilt:[44,85,54],arm:[204,16,62],paul:[198,24,80],helm:[200,20,76],visor:[240,40,12],shield:[354,76,46],emblem:[46,95,62]};
 const LEAD='#0c0d14';
 DC.figure=cls=>`<svg class="fig" viewBox="0 0 200 300" aria-hidden="true">${(cls==='wizard'?WIZ:FTR).map(([k,d])=>`<path d="${d}" fill="hsl(${HUE[k][0]} ${HUE[k][1]}% ${HUE[k][2]}%)" stroke="${LEAD}" stroke-width="3" stroke-linejoin="round"/>`).join('')}</svg>`;
+// עמוד אבן שטוח
+DC.pillar=()=>`<svg class="pl" viewBox="0 0 60 80" aria-hidden="true"><ellipse cx="30" cy="72" rx="25" ry="7" fill="#0b0a12"/><g stroke="#0b0c14" stroke-width="2.4" stroke-linejoin="round"><path d="M9 62h42v9H9z" fill="#756b8c"/><path d="M15 20h30v42H15z" fill="#a79dbd"/><path d="M35 20h10v42H35z" fill="#7f7598"/><path d="M10 9h40v11H10z" fill="#c3bad4"/></g><path d="M22 24v34M29 24v34" stroke="#7f7598" stroke-width="2"/></svg>`;
 })();
