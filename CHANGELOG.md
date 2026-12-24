@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.2 (24.12.2026)
+- Move ו-Charge רק למעלה, למטה, ימינה ושמאלה. טווחים, התקפות, מחסה, שטחים, Opportunity Attack, ‏Misty Step ו-Battle Leap לא השתנו.
+- יריב המחשב מחשב לאן אפשר להגיע לפי אותו כלל.
+- Ray of Frost ברמה 3, Shocking Grasp ברמה 7. ה-Opportunity Attack של ה-Wizard הוא Quarterstaff עד רמה 6.
+- `movetest.mjs` בודק בלחיצות את המשבצות של Move ו-Charge. ‏58 בדיקות כללים.
+- השוואה ל-0.7.1: `game/reports/move-0.7.2.md`, דוח מלא: `game/reports/balance-0.7.2.md`.
+
 ## 0.7.1 (24.12.2026)
 - Wizard: ‏Misty Step שוב פעמיים, Scorching Ray פעם אחת. ה-Fighter לא השתנה.
 - השוואה ל-0.7: `game/reports/deck-0.7.1.md`, דוח מלא: `game/reports/balance-0.7.1.md`.
