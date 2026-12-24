@@ -11,7 +11,7 @@ DC.str = {
   cost:{ a:'Action', b:'Bonus Action', m:'Move', r:'Reaction', am:'Action + Move', '':'חינם' },
   tip:{ a:'Action: אחד בכל תור.', b:'Bonus Action: אחד בכל תור.', m:n=>`Move: ‏${n===1?'משבצת אחת':n+' משבצות'} בכל תור, לא באלכסון. אפשר לפצל לפני ואחרי התקפה. יציאה ממשבצת צמודה ליריב מפעילה Opportunity Attack.`, r:'Reaction: אחד בין התורות. כשאפשר להגיב, תופיע שאלה.',
     ac:'Armor Class: התקפה צריכה להגיע למספר הזה כדי לפגוע.', slots:'כל לחש שהוא קלף עולה 1. מקבלים עוד 2 ברמות 3, 5, 7 ו-9, ו-Arcane Recovery ברמה 6 מחזיר 2 שנוצלו.', hand:'קלפים ביד', conc:'Concentration: לחש ריכוז אחד בכל פעם. נזק עלול לשבור אותו.' },
-  concEnd:n=>`יסיים את ${n}`, concMay:n=>`אם יצליח, יסיים את ${n}`, concSwap:'להחליף ריכוז', concOn:n=>`Concentration: ${n}`,
+  concEnd:n=>`יסיים את ${n}`, concSwap:'להחליף ריכוז', concOn:n=>`Concentration: ${n}`,
   play:'לשחק', use:'להשתמש',
   why:{ lvl:n=>`נפתח ברמה ${n}`, a:'ה-Action כבר נוצל', b:'ה-Bonus Action כבר נוצל', m:'ה-Move כבר נוצל', moved:'צריך Move שלם', total:'חסום: עמוד באמצע', stuck:'אין Move בתור הזה', slow:'Slow: ‏Action או Bonus Action', slot:'אין Spell Slot פנוי', full:'כל ה-Spell Slots פנויים', far:'היריב מחוץ לטווח', near:'היריב כבר צמוד', line:'אין קו ישר פנוי אל היריב', spot:'אין משבצת פנויה', react:'תופיע שאלה כשאפשר להגיב', used:'כבר נוצל', hasa:'קודם משתמשים ב-Action', wait:'תור היריב' },
   level:'Level Up', lvl:n=>`Level ${n}`, vs:'מול', hit:'פגיעה', miss:'החטאה, 0 נזק', missed:'החטאה', nat20:'Natural 20', crit:'Critical Hit', nat1:'Natural 1', blocked:'נחסם, 0 נזק', image:'פגע בהעתק', imageMiss:'החטיא את ההעתק', lost:n=>`${n} נשבר`, cut:n=>`${n} פחות נזק`, surge:'עוד Action',

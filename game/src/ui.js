@@ -47,10 +47,10 @@ function build(){ const cells=[...Array(E.N)].map((_,v)=>{ const p=vis(v), x=v%E
   render(); if(logs.length) $('.side-log').innerHTML=logs.join(''); }
 const openLog=()=>{ const m=modal(T.log,`<div class="ev">${logs.join('')}</div>`); const e=m.querySelector('.ev'); e.scrollTop=e.scrollHeight; };
 const openQuit=()=>{ const m=modal(T.quit,`<div class="row"><button class="btn" id="yes">${T.menu}</button></div>`); m.querySelector('#yes').onclick=()=>{ menu(); }; };
-// ריכוז: הקלף שמחזיק מצב או שטח. concWarn: מה הקלף הזה יסיים. קלף שהריכוז שלו תלוי ב-Save מחליף רק אם הצליח
+// ריכוז: הקלף שמחזיק מצב או שטח. concWarn: מה הקלף הזה יסיים.
 const holds=(ops,id)=>(ops||[]).some(o=>((o.op==='conc'||o.op==='zone')&&(!id||o.id===id))||holds(o.fail,id)||holds(o.on,id));
 const concCard=id=>Object.values(cards).find(c=>c.conc&&holds(c.ops,id));
-const concWarn=(P,d)=>!P.conc||!d||!d.conc?'':(d.ops.some(o=>o.op==='conc'||o.op==='zone')?T.concEnd:T.concMay)(concCard(P.conc.id).name);
+const concWarn=(P,d)=>!P.conc||!d||!d.conc?'':T.concEnd(concCard(P.conc.id).name);
 function concInfo(w){ const c=V.p[w].conc; if(c) info(T.concOn(concCard(c.id).name),`${num((zones[c.id]||statuses[c.id]).text.replace(w===FOE?'תור שלך':'\0','תור של היריב'))}<br>${T.tip.conc}`); }
 function chip(k,html,cls=''){ return `<button class="chip ${cls}" data-tip="${k}">${html}</button>`; }
 const coverNow=()=>E.cover(V,V.p[ME].pos,V.p[FOE].pos), cvIc=c=>`<i class="cv${c}">${icon(c===2?'shield':'half')}</i>`;

@@ -8,7 +8,7 @@ const pHit=(b,ac,m)=>{ let p=Math.max(.05,Math.min(.95,(21+b-ac)/20)); return m>
 const geo=(S,pos,t)=>({ d:dist(pos,S.p[t].pos), cov:E.cover(S,pos,S.p[t].pos), pos });
 const inZone=(S,p,w)=>{ let v=0; for(const z of S.zones) if(z.cells>>p&1) v+=E.zoneHarm(z); return v; };
 // תוחלת של פעולה: נזק ו-worth, מהמשבצת g.pos על דמות t. to = משבצת שנבחרה לשטח
-function value(S,w,t,def,ops,g,to){ const A=S.p[w], T=S.p[t]; let v=0;
+function value(S,w,t,def,ops,g,to){ const A=S.p[w], T=S.p[t]; let v=def&&def.conc&&ops===def.ops?-concCost(A):0;
   for(const o0 of ops){ const op=o0.op==='strike'?E.strikeOp(A):o0;
     switch(op.op){
       case 'atk': { const sc=E.scaled(A,def,op), melee=op.kind==='melee'; const adv=has(T,'foeAdv')||(melee&&has(T,'meleeFoeAdv'))||(op.advMetal&&classes[T.cls].metal), dis=(!op.summon&&has(A,'dis'))||(op.by==='spell'&&has(T,'spellFoeDis'))||(!melee&&!op.summon&&g.d===1);
@@ -16,8 +16,8 @@ function value(S,w,t,def,ops,g,to){ const A=S.p[w], T=S.p[t]; let v=0;
         v+=n*p*(d*(op.drain?1.4:1)+(op.on?value(S,w,t,def,op.on,g):0)); if(melee&&!op.summon&&g.d===1) for(const s of T.st){ const th=statuses[s.id].thorns; if(th) v-=n*p*avg(th.d)*.8; } break; }
       case 'auto': { const sc=E.scaled(A,def,op); v+=sc.count*(avg(sc.d)+sc.plus); break; }
       case 'save': { const p=Math.max(0,Math.min(1,((op.dc||E.DCof(A))-E.saveBonus(T,op.stat)-(op.stat==='dex'&&g.cov&&!op.summon?DC.rules.cover:0)-1)/20)); if(op.d){ const sc=E.scaled(A,def,op), d=avg(sc.d)+(op.d2?avg(op.d2):0)+sc.plus; v+=d*(p+(op.half?(1-p)/2:0)); } if(op.fail) v+=p*value(S,w,t,def,op.fail,g); break; }
-      case 'st': case 'conc': { const on=S.p[op.who==='self'?w:t]; if(!on.st.some(s=>s.id===op.id)) v+=statuses[op.id].worth||0; if(op.op==='conc') v-=concCost(A); break; }
-      case 'zone': { const z=zones[op.id], m=E.area(S,z.shape,to), hit=m>>T.pos&1, me=m>>g.pos&1; v+=(hit?(z.d?avg(z.d)*.75:0)+z.worth:z.worth*.35)-(me?E.zoneHarm(op):0)-concCost(A); break; }
+      case 'st': case 'conc': { const on=S.p[op.who==='self'?w:t]; if(!on.st.some(s=>s.id===op.id)) v+=statuses[op.id].worth||0; break; }
+      case 'zone': { const z=zones[op.id], m=E.area(S,z.shape,to), hit=m>>T.pos&1, me=m>>g.pos&1; v+=(hit?(z.d?avg(z.d)*.75:0)+z.worth:z.worth*.35)-(me?E.zoneHarm(op):0); break; }
       case 'heal': v+=Math.min(A.max-A.hp,avg(op.d)+(op.plus||0)+(op.lvl?A.lvl:0))*.8; break;
       case 'push': case 'pull': { if(g.pos!==A.pos) break; const path=E.shovePath(S,w,t,op.n,op.op==='pull'); let z=0; for(const q of path) z=Math.max(z,inZone(S,q)); v+=z*.8+(path.length?1.5:0); break; }
       case 'gain': v+=op.a?12:Math.min(op.slots,E.slotMax(A)-A.slots)*6; break;

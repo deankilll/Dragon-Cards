@@ -240,6 +240,8 @@ function* act(S,ac){ const w=S.turn, P=S.p[w];
   if(def.once) P.used[def.id]=1; if(def.perTurn) P.tused[def.id]=1;
   if(roots(def)) P.root=1;
   if(ac.k==='c'){ payCard(S,w,ac.id,ac.i); emit(S,{t:'play',w,id:ac.id,i:ac.i}); } else { if(S.stat) S.stat.use(w,ac.id); emit(S,{t:'use',w,id:ac.id}); }
+  // הטלה של לחש ריכוז מסיימת את הקודם מיד, גם אם ה-Save הצליח
+  if(def.conc) endConc(S,w);
   // V.i, V.of: התקפה i מתוך of, כולל Extra Attack
   const main=countAtk(P,def); if(main) V.of=main+extraN(S,w,t,def,def.pick==='charge');
   yield* runOps(S,w,t,def,def.ops,V); if(S.over!==null) return;
