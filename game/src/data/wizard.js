@@ -1,7 +1,7 @@
 DC.addClass({
   id:'wizard', name:'Wizard', main:'int', row:'b',
   hp:42, hpUp:10, ac:13, mods:{ str:-1, dex:3, con:2, int:3, wis:1, cha:0 }, saves:['int','wis'],
-  slots:{ start:2, max:8 },
+  slots:{ start:2 },
   features:[
     { lvl:1,  id:'fb',    name:'Fire Bolt', icon:'fire', text:'התקפת לחש שתמיד זמינה, לכל שורה.', use:'firebolt' },
     { lvl:2,  id:'armor', name:'Mage Armor', icon:'shield', text:'AC עולה ל-16.', mod:{ ac:3 } },
@@ -18,7 +18,7 @@ DC.addClass({
     { id:'firebolt', lvl:1, basic:1, cantrip:1, school:'evo', name:'Fire Bolt', cost:'a', icon:'fire', text:'Ranged: {d} נזק fire.', ops:[{ op:'atk', kind:'ranged', by:'spell', d:[1,10], mod:1, type:'fire' }] },
     { id:'shock', lvl:3, basic:1, cantrip:1, school:'evo', name:'Shocking Grasp', cost:'a', icon:'bolt', from:'f', to:'f', melee:1, text:'Melee: {d} נזק lightning. בלי Reaction ליריב.', ops:[{ op:'atk', kind:'melee', by:'spell', d:[1,8], mod:1, type:'lightning', advMetal:1, on:[{ op:'st', id:'shocked' }] }] },
     { id:'frostray', lvl:7, basic:1, cantrip:1, school:'evo', name:'Ray of Frost', cost:'a', icon:'cold', text:'Ranged: {d} נזק cold. בלי Move ליריב בתור הבא.', ops:[{ op:'atk', kind:'ranged', by:'spell', d:[1,8], mod:1, type:'cold', on:[{ op:'st', id:'frost' }] }] },
-    { id:'recovery', lvl:6, once:1, name:'Arcane Recovery', cost:'', icon:'slot', text:'מחזיר 2 Spell Slots. פעם במשחק.', ops:[{ op:'gain', slots:2 }] },
+    { id:'recovery', lvl:6, once:1, restore:1, name:'Arcane Recovery', cost:'', icon:'slot', text:'מחזיר 2 Spell Slots שנוצלו. פעם במשחק.', ops:[{ op:'gain', slots:2 }] },
   ],
 });
 // s = Spell Level. כל לחש נזרק ברמה שלו, בלי At Higher Levels, כדי שהמספר על הקלף לא ישתנה

@@ -16,9 +16,11 @@ function value(S,w,def,ops){ const A=S.p[w], T=S.p[foe(w)]; let v=0;
       case 'st': case 'conc': { const on=S.p[op.who==='self'?w:foe(w)]; if(!on.st.some(s=>s.id===op.id)) v+=statuses[op.id].worth||0; if(op.op==='conc'&&A.conc) v-=statuses[A.conc.id].worth*.8; break; }
       case 'heal': v+=Math.min(A.max-A.hp,avg(op.d)+(op.plus||0)+(op.lvl?A.lvl:0))*.8; break;
       case 'row': if(op.who==='foe'&&T.row!==op.to) v+=op.to==='f'?(A.a?6:2):3; break;
-      case 'gain': v+=op.a?12:Math.max(0,classes[A.cls].slots.max-2-A.slots)*4; break;
+      case 'gain': v+=op.a?12:Math.min(op.slots,E.slotMax(A)-A.slots)*6; break;
     } } return v; }
-function react(S,q){ if(q.on==='hit') return q.est>=5||S.p[q.w].slots>2?q.opts[0]:null;
+// שליפת 2 ובחירת אחד: הקלף הפתוח הכי חזק, ואם אין, זה שייפתח הכי מוקדם
+const pickBest=(S,q)=>{ const l=S.p[q.w].lvl, v=id=>{ const c=cards[id].level; return c<=l?100+c:50-c; }; return q.opts.reduce((a,b)=>v(b)>v(a)?b:a); };
+function react(S,q){ if(q.k==='pick') return pickBest(S,q); if(q.on==='hit') return q.est>=5||S.p[q.w].slots>2?q.opts[0]:null;
   if(q.n<7&&q.n<S.p[q.w].hp) return null; let best=null,bv=0; const dead=q.n>=S.p[q.w].hp;
   for(const id of q.opts){ const r=cards[id].react; let v=0; if(r.reduce) v=Math.min(q.n,avg(r.reduce.d)+(r.reduce.lvl?S.p[q.w].lvl:0))+(dead?100:0); if(r.after) v=dead?0:value(S,q.w,cards[id],r.after); if(v>bv){ bv=v; best=id; } } return best; }
 // מדיניות מהירה: מה עושים בתוך העתידים המדומים
