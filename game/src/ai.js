@@ -42,8 +42,13 @@ const reach=(S,p,n,occ)=>{ let m=1<<p; while(n-->0) m=grow(m,occ); return m; };
 const within=(r,p)=>WITHIN[r>5?5:r][p];
 // כמה w יכול להוציא מהמשבצת g: הפעולה הטובה ב-Action ועוד הטובה ב-Bonus Action
 function potential(S,w,t,list,g){ const P=S.p[w]; let a=0,b=0;
-  for(const d of list){ if(d.pick||!d.range||g.d>E.rangeOf(P,d)||g.cov===2&&!d.place) continue; let v=value(S,w,t,d,d.ops,g); if(d.attack&&g.cov<2&&g.d<=1+sum(P,'reach')) v+=extra(P,S,w,t,g); if(d.s) v-=slotCost(P); if(d.cost==='b') b=Math.max(b,v); else a=Math.max(a,v); } return a+b; }
-const slotCost=P=>Math.max(0,3-P.slots)*2;
+  for(const d of list){ if(d.pick||!d.range||g.d>E.rangeOf(P,d)||g.cov===2&&!d.place) continue; let v=value(S,w,t,d,d.ops,g); if(d.attack&&g.cov<2&&g.d<=1+sum(P,'reach')) v+=extra(P,S,w,t,g); if(d.s) v-=slotCost(P,d); if(d.cost==='b') b=Math.max(b,v); else a=Math.max(a,v); } return a+b; }
+// מקצוע עם keep (Stamina): כמה קלפים חזקים ביד יישארו בלי משאב, אחרי מה שעוד יתקבל עד שהם ייפתחו. n = כמה פנויים
+const STRONG=8;
+function short(P,n,than=0){ const K=classes[P.cls]; if(!K.slots||!K.slots.keep) return 0; let need=0, top=P.lvl; for(const id of P.hand){ const c=cards[id]; if(c.s&&c.level>=STRONG&&c.level>than){ need++; if(c.level>top) top=c.level; } } if(!need) return 0;
+  for(const f of K.features) if(f.slots&&f.lvl>P.lvl&&f.lvl<=top) n+=f.slots; return Math.max(0,need-n); }
+const slotCost=(P,d)=>Math.max(0,3-P.slots)*2+(short(P,P.slots-1,d.level)>short(P,P.slots,d.level)?KEEP:0);
+const KEEP=14;
 const extra=(P,S,w,t,g)=>{ const n=sum(P,'extra'); return n?n*value(S,w,t,null,[{op:'strike'}],g):0; };
 // מפת הסכנה של w מול t. מחזיר פונקציה: כמה t יוציא ממני בתור הבא אם אעמוד ב-pos.
 // מתחשב במשבצות ש-t באמת יכול להגיע אליהן, אז מחסה שווה רק כשהוא לא יכול פשוט לעקוף אותו. רק ההתקפות הבסיסיות שלו
@@ -74,9 +79,9 @@ function quick(S,w,ok){ const P=S.p[w], t=E.foe(S,w); if(t<0) return null; const
     else if(d.pick) continue;
     else if(d.range){ if(E.aim(S,w,d,t)) continue; v=value(S,w,t,d,d.ops,g); if(d.attack&&g.cov<2&&g.d<=1+sum(P,'reach')) v+=extra(P,S,w,t,g); }
     else { v=value(S,w,t,d,d.ops,g); if(d.cost===''&&!d.once) v=0; }
-    if(d.s) v-=slotCost(P); if(v<=1) continue; if(d.cost==='b') v+=100; if(d.cost==='') v+=v>4?50:-50; v*=.85+E.rnd(S)*.3; consider(to===undefined?a:{...a,to},v,E.roots(d)); }
+    if(d.s) v-=slotCost(P,d); if(v<=1) continue; if(d.cost==='b') v+=100; if(d.cost==='') v+=v>4?50:-50; v*=.85+E.rnd(S)*.3; consider(to===undefined?a:{...a,to},v,E.roots(d)); }
   // תזוזה: לפני ההתקפה אם מהמשבצת החדשה יוצא יותר, או אחריה אם נשאר מסוכן
-  const hops=[]; for(const m of E.moves(S,w)) if(!ok||ok.move(m)) hops.push({a:{k:'m',to:m.to},to:m.to,c:m.cost,n:m.n}); for(const {a,d} of U) if(d.pick==='tele'||d.pick==='leap') for(const s of E.spots(S,w,d)) if(!ok||ok.path([s.to])) hops.push({a:{...a,to:s.to},to:s.to,c:inZone(S,s.to)+(d.s?3+slotCost(P):2),n:d.cost==='m'?9:0});
+  const hops=[]; for(const m of E.moves(S,w)) if(!ok||ok.move(m)) hops.push({a:{k:'m',to:m.to},to:m.to,c:m.cost,n:m.n}); for(const {a,d} of U) if(d.pick==='tele'||d.pick==='leap') for(const s of E.spots(S,w,d)) if(!ok||ok.path([s.to])) hops.push({a:{...a,to:s.to},to:s.to,c:inZone(S,s.to)+(d.s?3+slotCost(P,d):2),n:d.cost==='m'?9:0});
   if(hops.length){ const sc=scout(S,w,t,U.map(u=>u.d)), here=sc.score(P.pos,0); let hb=null,hv=here+1.5; for(const h of hops){ const v=sc.score(h.to,h.n)-h.c+E.rnd(S)*.5; if(v>hv){ hv=v; hb=h; } }
     // אם יש התקפה טובה כבר עכשיו, קודם תוקפים וזזים אחר כך. לא לפני לחש שמסיים את ה-Move
     if(hb&&(!best||root||sc.pot(hb.to)>sc.pot(P.pos)+1.5)) return hb.a; }
@@ -95,13 +100,14 @@ function normal(S,w){ const P=S.p[w], t=E.foe(S,w); if(t<0) return null; const h
   const base=classes[P.cls].actions.filter(d=>d.basic&&!d.pick&&d.lvl<=P.lvl), hit=()=>{ const g=geo(S,P.pos,t); return base.filter(d=>!E.blocked(S,w,d)).map(d=>[d,value(S,w,t,d,d.ops,g)]).reduce((x,y)=>!x||y[1]>x[1]?y:x,null); };
   const h=hit(); if(h) return {k:'x',id:h[0].id}; const M=E.moves(S,w).filter(ok.move), pos=P.pos, best=(l,f)=>l.reduce((x,m)=>{ const v=f(m); return v>x[1]?[m,v]:x; },[null,-1e9])[0];
   if(P.a){ const m=best(M.filter(m=>!m.oa),m=>{ P.pos=m.to; const h=hit(); P.pos=pos; return h?h[1]-m.n*.1:-1e9; }); if(m) return {k:'m',to:m.to}; }
+  for(const d of classes[P.cls].actions) if(d.basic&&d.pick==='charge'&&d.lvl<=P.lvl&&!E.blocked(S,w,d)){ const s=E.spots(S,w,d).find(s=>ok.path(s.path)); if(s) return {k:'x',id:d.id,to:s.to}; }
   if(inside&&M.length){ const th=threats(S,w,t), m=best(M,m=>-th(m.to)-m.cost); return {k:'m',to:m.to}; }
   // משחק ארוך שבו שני הצדדים מחכים מאחורי עמוד: מתקרבים למקום שאפשר לתקוף ממנו
   if(S.round>12&&P.a&&!P.mu&&M.length){ const T=S.p[t].pos, see=sight(S), vis=see[0][T]|see[1][T], occ=S.wall|1<<T|S.zones.reduce((m,z)=>m|z.cells,0); let from=0; for(const d of base) from|=within(E.rangeOf(P,d),T)&vis; from&=~occ;
     const gap=p=>{ let m=1<<p, k=0; while(!(m&from)&&k<12){ m=grow(m,occ); k++; } return k; }, m=best(M,m=>-gap(m.to)-m.n*.1-(m.oa?.5:0)); if(m&&gap(m.to)<gap(P.pos)) return {k:'m',to:m.to}; }
   return null; }
 function evalS(S,w){ const me=S.p[w].side; if(S.over!==null) return S.over===me?3-S.n*.01:-3+S.n*.01;
-  let v=0; for(const P of S.p){ if(P.hp<=0) continue; let x=P.hp/70+P.hand.length*.003+P.slots*.004-inZone(S,P.pos)/140; for(const a of classes[P.cls].actions) if(a.once&&!P.used[a.id]) x+=.06; v+=P.side===me?x:-x; } return v; }
+  let v=0; for(const P of S.p){ if(P.hp<=0) continue; let x=P.hp/70+P.hand.length*.003+P.slots*.004-short(P,P.slots)*KEEP/70-inZone(S,P.pos)/140; for(const a of classes[P.cls].actions) if(a.once&&!P.used[a.id]) x+=.06; v+=P.side===me?x:-x; } return v; }
 function hide(S,w){ S.p.forEach((F,i)=>{ if(i===w||F.side===S.p[w].side) return; const n=F.hand.length, all=E.shuffle(S,F.deck.concat(F.hand)); F.hand=all.slice(0,n); F.deck=all.slice(n); }); E.shuffle(S,S.p[w].deck); }
 function playTurn(S){ const w=S.turn; for(let i=0;i<9&&S.over===null&&S.p[w].hp>0;i++){ const a=quick(S,w); if(!a) break; drive(E.act(S,a),S); } if(S.over===null) drive(E.finish(S),S); }
 // הבחירות ששווה לבדוק לעומק: כל הקלפים, ומכל בחירת משבצת רק כמה טובות

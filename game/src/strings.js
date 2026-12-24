@@ -10,14 +10,19 @@ DC.str = {
   oppQ:(n,a)=>`${n} מתרחק ממך. להשתמש ב-Reaction בשביל ${a}?`, oppYes:'לתקוף', oppNo:'לשמור את ה-Reaction',
   cost:{ a:'Action', b:'Bonus Action', m:'Move', r:'Reaction', am:'Action + Move', '':'חינם' },
   tip:{ a:'Action: אחד בכל תור.', b:'Bonus Action: אחד בכל תור.', m:n=>`Move: ‏${n===1?'משבצת אחת':n+' משבצות'} בכל תור, לא באלכסון. אפשר לפצל לפני ואחרי התקפה. יציאה ממשבצת צמודה ליריב מפעילה Opportunity Attack.`, r:'Reaction: אחד בין התורות. כשאפשר להגיב, תופיע שאלה.',
-    ac:'Armor Class: התקפה צריכה להגיע למספר הזה כדי לפגוע.', slots:'כל לחש שהוא קלף עולה 1. מקבלים עוד 2 ברמות 3, 5, 7 ו-9, ו-Arcane Recovery ברמה 6 מחזיר 2 שנוצלו.', hand:'קלפים ביד', conc:'Concentration: לחש ריכוז אחד בכל פעם. נזק עלול לשבור אותו.' },
+    ac:'Armor Class: התקפה צריכה להגיע למספר הזה כדי לפגוע.', hand:'קלפים ביד', conc:'Concentration: לחש ריכוז אחד בכל פעם. נזק עלול לשבור אותו.' },
   concEnd:n=>`יסיים את ${n}`, concSwap:'להחליף ריכוז', concOn:n=>`Concentration: ${n}`,
   play:'לשחק', use:'להשתמש',
-  why:{ lvl:n=>`נפתח ברמה ${n}`, a:'ה-Action כבר נוצל', b:'ה-Bonus Action כבר נוצל', m:'ה-Move כבר נוצל', moved:'צריך Move שלם', total:'חסום: עמוד באמצע', stuck:'אין Move בתור הזה', slow:'Slow: ‏Action או Bonus Action', slot:'אין Spell Slot פנוי', full:'כל ה-Spell Slots פנויים', far:'היריב מחוץ לטווח', near:'היריב כבר צמוד', line:'אין קו ישר פנוי אל היריב', spot:'אין משבצת פנויה', react:'תופיע שאלה כשאפשר להגיב', used:'כבר נוצל', hasa:'קודם משתמשים ב-Action', wait:'תור היריב' },
+  why:{ lvl:n=>`נפתח ברמה ${n}`, a:'ה-Action כבר נוצל', b:'ה-Bonus Action כבר נוצל', m:'ה-Move כבר נוצל', moved:'צריך Move שלם', total:'חסום: עמוד באמצע', stuck:'אין Move בתור הזה', slow:'Slow: ‏Action או Bonus Action', far:'היריב מחוץ לטווח', near:'היריב כבר צמוד', line:'אין קו ישר פנוי אל היריב', spot:'אין משבצת פנויה', react:'תופיע שאלה כשאפשר להגיב', used:'כבר נוצל', hasa:'קודם משתמשים ב-Action', wait:'תור היריב' },
   level:'Level Up', lvl:n=>`Level ${n}`, vs:'מול', hit:'פגיעה', miss:'החטאה, 0 נזק', missed:'החטאה', nat20:'Natural 20', crit:'Critical Hit', nat1:'Natural 1', blocked:'נחסם, 0 נזק', image:'פגע בהעתק', imageMiss:'החטיא את ההעתק', lost:n=>`${n} נשבר`, cut:n=>`${n} פחות נזק`, surge:'עוד Action',
   // תוצאה של Save, מנקודת המבט של מי שתקף
   save:{ full:n=>`נזק מלא: ${n}`, half:n=>`חצי נזק: ${n}`, none:'נחסם, 0 נזק', resist:'נחסם', free:n=>`השתחרר מ-${n}`, stay:n=>`עדיין ${n}`, again:'Save חוזר' },
-  atkOf:(i,n)=>`התקפה ${i} מתוך ${n}`, slots:'Spell Slots', slotCost:n=>`${n} Spell Slot`, moreSlots:(n,l)=>`עוד ${n} ב-Level ${l}`,
+  // המשאב של כל מקצוע, לפי slots.kind
+  res:{
+    slot:{ name:'Spell Slots', cost:'1 Spell Slot', none:'אין Spell Slot פנוי', full:'כל ה-Spell Slots פנויים', short:'אין Spell Slot', tip:'כל לחש שהוא קלף עולה 1. מקבלים עוד 2 ברמות 3, 5, 7 ו-9, ו-Arcane Recovery ברמה 6 מחזיר 2 שנוצלו.' },
+    stamina:{ name:'Stamina', cost:'1 Stamina', none:'אין Stamina פנוי', full:'כל ה-Stamina פנוי', short:'אין Stamina', tip:'קלף מ-Level 3 ומעלה עולה 1, חוץ מ-Potions. מקבלים עוד 1 ברמות 3, 5, 7 ו-9.' } },
+  noReact:(c,e)=>e.why==='ac'?`${c.name} לא היה עוצר: ${e.total} מול AC ${e.ac}`:`${c.name} לא הוצע: ${e.why==='crit'?'Critical Hit':e.why==='slot'?DC.str.res[DC.classes[c.cls].slots.kind||'slot'].short:'אין Reaction'}`,
+  atkOf:(i,n)=>`התקפה ${i} מתוך ${n}`, moreSlots:(n,l)=>`עוד ${n} ב-Level ${l}`,
   reactQ:{ hit:(t,ac)=>`התקפה פוגעת: ${t} מול AC ${ac}`, damage:n=>`${n} נזק בדרך אליך` }, no:'לא להגיב',
   win:'ניצחון', lose:'הפסד', round:n=>`סבב ${n}`, rounds:n=>`${n} סבבים`, again:'משחק נוסף', swap:'החלפת צד', menu:'למסך הראשי', quit:'יציאה למסך הראשי',
   aboutBody:`<p dir="ltr" lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.</p><p>החומר מה-SRD שונה: מספרים, סוגי פעולה ומשך של לחשים, יכולות וחפצים הותאמו למשחק קלפים.</p><p>5E compatible.</p><p>גופנים: Assistant ו-Frank Ruhl Libre, ברישיון SIL Open Font License 1.1.</p>`,

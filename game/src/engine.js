@@ -149,6 +149,10 @@ const dexCover=(S,a,w,stat)=>stat==='dex'&&cover(S,a,S.p[w].pos)?DC.rules.cover:
 // from = מי פגע. קלף Reaction עם range עובד רק עליו, ורק בטווח
 function reactions(S,w,on,from){ const P=S.p[w]; if(!P.r||has(P,'noReact')) return []; const o=[];
   for(const id of P.hand){ const c=cards[id]; if(c.react&&(!on||c.react.on===on)&&c.level<=P.lvl&&(!c.s||P.slots>0)&&!o.includes(id)&&!(c.range&&on&&(from===undefined||aim(S,w,c,from)))) o.push(id); } return o; }
+// פגעו ב-w, ויש לו ביד קלף תגובה לפגיעה (Shield) שלא יוצע. רק לדיווח: למה
+const has1=(P,id)=>P.st.some(s=>s.id===id);
+function noReact(S,w,crit,total,ac){ const P=S.p[w], id=P.hand.find(id=>{ const c=cards[id]; return c.react&&c.react.on==='hit'&&c.level<=P.lvl; }); if(!id) return; const c=cards[id], up=ac+(has1(P,c.react.st)?0:statuses[c.react.st].ac||0);
+  const why=crit?'crit':total>=up?'ac':!P.r||has(P,'noReact')?'react':c.s&&P.slots<1?'slot':null; if(why) emit(S,{t:'noreact',w,id,why,total,ac:up}); }
 // i = המקום ביד, כשיש שני עותקים ונבחר אחד מהם
 const take=(h,id,i)=>h.splice(h[i]===id?i:h.indexOf(id),1);
 function payCard(S,w,id,i){ const P=S.p[w], c=cards[id]; take(P.hand,id,i); P.disc.push(id); if(c.s) P.slots--; if(S.stat) S.stat.play(w,id); }
@@ -198,6 +202,7 @@ function* attack(S,w,t,c,op,V,sc){ const A=S.p[w], T=S.p[t], melee=op.kind==='me
   // saved: בלי המחסה זו הייתה פגיעה
   const saved=!hit&&!fumble&&cov>0&&x.r+b>=ac-cov, by=cov?coverBy(S,A.pos,T.pos):-1; if(saved&&S.stat&&S.stat.cover) S.stat.cover(t,'ac');
   emit(S,{t:'roll',w,on:t,...x,b,ac,hit,crit:crit&&hit,fumble,name:c&&c.name,big:!(c&&c.basic),i:V.i,of:V.of,cov,by,saved,close:close&&x.m<0});
+  if(hit&&S.ev&&(w===S.turn||V.opp)) noReact(S,t,crit,x.r+b,ac);
   if(hit&&!crit&&(w===S.turn||V.opp)){ const opts=reactions(S,t,'hit',w).filter(id=>x.r+b<ac+(statuses[cards[id].react.st].ac||0));
     if(opts.length){ const id=yield { k:'react', w:t, on:'hit', total:x.r+b, ac, opts, est:avg(sc.d||[0,0])+sc.plus };
       if(id){ payCard(S,t,id); T.r=0; emit(S,{t:'react',w:t,id}); addSt(S,t,cards[id].react.st,t); ac=AC(T)+cov; hit=x.r+b>=ac; if(!hit) emit(S,{t:'blocked',w:t}); } } }
