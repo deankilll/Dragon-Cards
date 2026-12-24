@@ -146,7 +146,9 @@ const dexCover=(S,a,w,stat)=>stat==='dex'&&cover(S,a,S.p[w].pos)?DC.rules.cover:
 // from = מי פגע. קלף Reaction עם range עובד רק עליו, ורק בטווח
 function reactions(S,w,on,from){ const P=S.p[w]; if(!P.r||has(P,'noReact')) return []; const o=[];
   for(const id of P.hand){ const c=cards[id]; if(c.react&&(!on||c.react.on===on)&&c.level<=P.lvl&&(!c.s||P.slots>0)&&!o.includes(id)&&!(c.range&&on&&(from===undefined||aim(S,w,c,from)))) o.push(id); } return o; }
-function payCard(S,w,id){ const P=S.p[w], c=cards[id]; P.hand.splice(P.hand.indexOf(id),1); P.disc.push(id); if(c.s) P.slots--; if(S.stat) S.stat.play(w,id); }
+// i = המקום ביד, כשיש שני עותקים ונבחר אחד מהם
+const take=(h,id,i)=>h.splice(h[i]===id?i:h.indexOf(id),1);
+function payCard(S,w,id,i){ const P=S.p[w], c=cards[id]; take(P.hand,id,i); P.disc.push(id); if(c.s) P.slots--; if(S.stat) S.stat.play(w,id); }
 function heal(S,w,n){ const P=S.p[w], v=Math.min(n,P.max-P.hp); P.hp+=v; emit(S,{t:'heal',w,n:v,hp:P.hp}); }
 // נזק. o = {src: מי, name: ממה, opp: בזמן Opportunity Attack}. מחזיר כמה נכנס בפועל
 function* hurt(S,w,n,type,o){ const P=S.p[w]; if(S.over!==null||n<=0||P.hp<=0) return 0; let after=null;
@@ -234,7 +236,7 @@ function* act(S,ac){ const w=S.turn, P=S.p[w];
   for(const c of def.cost) P[c]--;
   if(def.once) P.used[def.id]=1; if(def.perTurn) P.tused[def.id]=1;
   if(roots(def)) P.root=1;
-  if(ac.k==='c'){ payCard(S,w,ac.id); emit(S,{t:'play',w,id:ac.id}); } else { if(S.stat) S.stat.use(w,ac.id); emit(S,{t:'use',w,id:ac.id}); }
+  if(ac.k==='c'){ payCard(S,w,ac.id,ac.i); emit(S,{t:'play',w,id:ac.id,i:ac.i}); } else { if(S.stat) S.stat.use(w,ac.id); emit(S,{t:'use',w,id:ac.id}); }
   // V.i, V.of: התקפה i מתוך of, כולל Extra Attack
   const main=countAtk(P,def); if(main) V.of=main+extraN(S,w,t,def,def.pick==='charge');
   yield* runOps(S,w,t,def,def.ops,V); if(S.over!==null) return;
@@ -255,7 +257,7 @@ function* begin(S){ const w=S.turn, P=S.p[w], K=classes[P.cls]; S.n++; const nr=
   if(P.started&&P.lvl<MAXLVL){ P.lvl++; let up=K.hpUp, sl=0; const nf=K.features.filter(f=>f.lvl===P.lvl); for(const f of nf){ up+=f.hp||0; sl+=f.slots||0; } P.max+=up; P.hp+=up; if(K.slots) P.slots=Math.min(slotMax(P),P.slots+sl); emit(S,{t:'level',w,lvl:P.lvl,up,sl,hp:P.hp,max:P.max,slots:P.slots,f:nf.map(f=>f.id)}); }
   P.started=1; const R=DC.rules;
   if(R.pick>1){ const o=[]; for(let i=0;i<R.pick;i++){ if(!P.deck.length&&P.disc.length){ P.deck=shuffle(S,P.disc); P.disc=[]; } if(P.deck.length) o.push(P.deck.pop()); }
-    if(o.length){ const id=o.length>1?yield { k:'pick', w, opts:o }:o[0]; for(const x of o) if(x!==id) P.deck.unshift(x); P.deck.push(id); draw(S,w); } }
+    if(o.length){ const id=o.length>1?yield { k:'pick', w, opts:o }:o[0]; const j=o.indexOf(id); o.forEach((x,k)=>{ if(k!==j) P.deck.unshift(x); }); P.deck.push(id); draw(S,w); } }
   else draw(S,w,R.draw);
   for(const s of P.st.slice()) if(statuses[s.id].stand){ P.sp+=statuses[s.id].stand; rmSt(S,w,s.id); }
   yield* foeTicks(S,w,'start'); }
@@ -278,12 +280,14 @@ function create(o){ const S={ rng:o.seed|0, n:0, round:0, wrap:0, turn:o.first, 
 // יד פתיחה: מגרילים שוב עד שהיד עומדת בכללים, אז כל יד חוקית נשארת סבירה באותה מידה
 const okHand=h=>{ const r=DC.rules.open; let lo=0,hi=0; for(const id of h){ const l=cards[id].level; if(l<=r.low) lo++; if(l>r.high) hi++; } return lo>=r.minLow&&hi<=r.maxHigh; };
 function deal(S,P,n){ const keep=P.hand; for(let i=0;i<4000;i++){ shuffle(S,P.deck); const h=keep.concat(P.deck.slice(-n)); if(okHand(h)){ P.hand=h; P.deck.length-=n; return true; } } return false; }
-function mulligan(S,w,ids){ const P=S.p[w]; if(!ids.length) return; for(const id of ids) P.hand.splice(P.hand.indexOf(id),1);
+// picks: שם של קלף, או המקום שלו ביד. שם שמופיע פעמיים = שני העותקים
+function mulligan(S,w,picks){ const P=S.p[w], ix=new Set(); if(!picks.length) return; for(const x of picks) ix.add(typeof x==='number'?x:P.hand.findIndex((c,k)=>c===x&&!ix.has(k)));
+  const ids=P.hand.filter((_,k)=>ix.has(k)); P.hand=P.hand.filter((_,k)=>!ix.has(k));
   // הקלפים שהוחזרו לא נשלפים שוב, אלא אם בלעדיהם אין יד חוקית
   if(deal(S,P,ids.length)) P.deck.push(...ids); else { P.deck.push(...ids); deal(S,P,ids.length); } shuffle(S,P.deck); }
 function clone(S){ return { rng:S.rng,n:S.n,round:S.round,wrap:S.wrap,turn:S.turn,first:S.first,over:S.over,dec:S.dec.slice(),ev:null,stat:null,wall:S.wall,pillars:S.pillars,zones:S.zones.map(z=>({...z})),p:S.p.map(P=>({ cls:P.cls,side:P.side,pos:P.pos,sp:P.sp,mu:P.mu,root:P.root,lvl:P.lvl,hp:P.hp,max:P.max,deck:P.deck.slice(),hand:P.hand.slice(),disc:P.disc.slice(),a:P.a,b:P.b,m:P.m,r:P.r,slots:P.slots,used:{...P.used},tused:{...P.tused},st:P.st.map(s=>({...s})),conc:P.conc?{...P.conc}:null,started:P.started })) }; }
 // speed: משבצות ב-Move. root: 1 = לחש על היריב שעולה Spell Slot מסיים את ה-Move. cover: תוספת של Half Cover ל-AC ול-DEX Save. open: לפחות minLow קלפים עד רמה low, ולכל היותר maxHigh קלפים מעל רמה high. draw/pick: שליפה בתור (pick=2: שולפים 2 ובוחרים אחד)
 // layouts: סידורי העמודים האפשריים, לפי מספר משבצת
 DC.rules={ layouts:[[5,9,10,14],[6,9,10,13],[4,6,13,15],[5,7,12,14],[4,7,9,10,12,15]], speed:2, root:1, cover:2, handFirst:5, handSecond:6, secondHp:16, open:{ low:3, minLow:2, high:7, maxHigh:1 }, draw:1, pick:1 };
-DC.engine={ create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,anchor,area,cellsOf,zonesAt,zoneHarm,shovePath,dist,cover,coverBy,aim,canHit,left,roots,near,unitAt,free,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
+DC.engine={ take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,anchor,area,cellsOf,zonesAt,zoneHarm,shovePath,dist,cover,coverBy,aim,canHit,left,roots,near,unitAt,free,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
 })();

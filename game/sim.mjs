@@ -15,7 +15,7 @@ function reachHurt(S,w,DC){ const E=DC.engine, P=S.p[w], L=offence(S,w,DC), pos=
 function coverAt(S,w,DC){ const E=DC.engine, P=S.p[w], f=E.foe(S,w), F=S.p[f], wall=S.wall, blk=offence(S,w,DC).some(d=>d.range&&!d.pick&&E.aim(S,w,d,f)==='total'); let no=!reachHurt(S,w,DC); if(no){ S.wall=0; no=reachHurt(S,w,DC); S.wall=wall; } return { d:E.dist(P.pos,F.pos), c:E.cover(S,P.pos,F.pos), blk, no }; }
 function run({from,to,samples,depth,sets,q}){ const DC=load(sets), E=DC.engine, out=[];
   let cur={}; for(let g=from;g<to;g++){ const first=g%2, st={cv:{ac:[0,0],dex:[0,0]},mv:[0,0],away:[0,0],opp:[0,0],zn:{},dist:0,early:[{},{}],played:[{},{}],drawn:[{},{}],used:[{},{}],dmg:[0,0],by:[{},{}]}; // 0=fighter 1=wizard
-    const S=E.create({seed:g*7919+17,first,cls:['fighter','wizard'],stat:{cover:(w,k)=>st.cv[k][w]++,play:(w,i)=>st.played[w][i]=1,draw:(w,i)=>{ st.drawn[w][i]=1; if(S.p[w].lvl<=6) st.early[w][i]=1; },use:(w,i)=>st.used[w][i]=(st.used[w][i]||0)+1,move:(w,a,b,how)=>{ const f=S.p[E.foe(S,w)].pos; cur.mv=1; cur.run=(cur.run||0)+E.dist(b,f)-E.dist(a,f); if(how===undefined){ cur.walks=(cur.walks||0)+1; if(cur.walks>1&&cur.acted) cur.split=1; } },opp:w=>st.opp[w]++,zone:(w,z)=>st.zn[z]=(st.zn[z]||0)+1,dmg:(w,n,o)=>{ st.dmg[w]+=n; st.by[w][o]=(st.by[w][o]||0)+n; }}});
+    const S=E.create({seed:g*7919+17,first,cls:['fighter','wizard'],stat:{cover:(w,k)=>st.cv[k][w]++,play:(w,i)=>st.played[w][i]=(st.played[w][i]||0)+1,draw:(w,i)=>{ st.drawn[w][i]=1; if(S.p[w].lvl<=6) st.early[w][i]=1; },use:(w,i)=>st.used[w][i]=(st.used[w][i]||0)+1,move:(w,a,b,how)=>{ const f=S.p[E.foe(S,w)].pos; cur.mv=1; cur.run=(cur.run||0)+E.dist(b,f)-E.dist(a,f); if(how===undefined){ cur.walks=(cur.walks||0)+1; if(cur.walks>1&&cur.acted) cur.split=1; } },opp:w=>st.opp[w]++,zone:(w,z)=>st.zn[z]=(st.zn[z]||0)+1,dmg:(w,n,o)=>{ st.dmg[w]+=n; st.by[w][o]=(st.by[w][o]||0)+n; }}});
     for(const w of [0,1]) E.mulligan(S,w,DC.ai.mull(S,w)); for(const w of [0,1]) for(const c of S.p[w].hand) st.drawn[w][c]=st.early[w][c]=1;
     const turns=[]; let guard=0;
     while(S.over===null&&guard++<120){ const w=S.turn; DC.ai.drive(E.begin(S),S); if(S.over!==null) break; const P=S.p[w];
@@ -47,8 +47,12 @@ else if(process.argv[1]===fileURLToPath(import.meta.url)){
   R.coverTurns=pc(T.filter(x=>x[13].c1).length,T.length); R.coverPerGame=f2(perGame.reduce((a,b)=>a+b,0)/perGame.length); R.coverMedian=perGame[perGame.length>>1]; R.games2=pc(perGame.filter(x=>x>=2).length,perGame.length); R.noAttack=pc(T.filter(x=>x[13].no).length,T.length);
   console.log(R); for(const w of [0,1]) console.log('cover',['fighter','wizard'][w],JSON.stringify(CV[w],(k,v)=>typeof v==='number'?+v.toFixed(2):v)); console.log('move fighter',MV[0]); console.log('move wizard',MV[1]); const stuck=w=>{ const t=T.filter(x=>x[0]===w); return { stuck:pc(t.filter(x=>x[2]===1||x[2]===2).length,t.length), allLocked:pc(t.filter(x=>x[2]===2).length,t.length), onlyReaction:pc(t.filter(x=>x[2]===3).length,t.length), noCardPlayed:pc(t.filter(x=>!x[4]).length,t.length), byLevel:[...Array(10)].map((_,l)=>{ const u=t.filter(x=>x[1]===l+1); return u.length?Math.round(100*u.filter(x=>x[2]===1||x[2]===2).length/u.length):0; }).join(' '), maxHand:Math.max(...t.map(x=>x[5])) }; };
   console.log('fighter',stuck(0)); console.log('wizard',stuck(1));
-  const cardStats=[0,1].map(w=>DC.decks[['fighter','wizard'][w]].map(id=>{ const pl=done.filter(g=>g.st.played[w][id]), dr=done.filter(g=>g.st.drawn[w][id]), long=done.filter(g=>g.round>=7), wr=l=>l.length?l.filter(g=>g.win===w).length/l.length*100:NaN;
+  const cardStats=[0,1].map(w=>[...new Set(DC.decks[['fighter','wizard'][w]])].map(id=>{ const pl=done.filter(g=>g.st.played[w][id]), dr=done.filter(g=>g.st.drawn[w][id]), long=done.filter(g=>g.round>=7), wr=l=>l.length?l.filter(g=>g.win===w).length/l.length*100:NaN;
     return { id, lvl:DC.cards[id].level, drawn:dr.length, playedIfDrawn:Math.round(100*pl.length/dr.length), impact:+(wr(long.filter(g=>g.st.early[w][id]))-wr(long.filter(g=>!g.st.early[w][id]))).toFixed(1), winPlayed:+wr(pl).toFixed(1) }; }));
+  // עותקים: בכמה משחקים כל קלף כפול שוחק 0, 1, 2 או יותר פעמים. high = קלפים מרמות 8-10. idle = תורות בלי שום התקפה
+  const times=(w,id)=>[0,1,2,3].map(k=>pc(done.filter(g=>Math.min(3,g.st.played[w][id]||0)===k).length,done.length)), noAtk=[0,1].map(w=>{ const t=T.filter(x=>x[0]===w); return pc(t.filter(x=>!x[13].atk).length,t.length); });
+  const twice=[0,1].map(w=>{ const d=DC.decks[['fighter','wizard'][w]]; return [...new Set(d.filter((x,i)=>d.indexOf(x)!==i))].map(id=>({id,t:times(w,id)})); }), high=[0,1].map(w=>[...new Set(DC.decks[['fighter','wizard'][w]])].filter(id=>DC.cards[id].level>=8).map(id=>({id,p:pc(done.filter(g=>g.st.played[w][id]).length,done.length)})));
+  console.log('turns without attack',noAtk.join(' / ')); for(const w of [0,1]) console.log(twice[w].map(x=>x.id+' '+x.t.join(' ')).join(' | '),'\n ',high[w].map(x=>x.id+' '+x.p).join(', '));
   if(!a.includes('nocards')) cardStats.forEach(t=>console.table(t));
   const use=[0,1].map(w=>{ const o={}; for(const g of done) for(const k in g.st.used[w]) o[k]=(o[k]||0)+g.st.used[w][k]/done.length; for(const k in o) o[k]=+o[k].toFixed(2); return o; }); const by=[0,1].map(w=>{ const o={}; for(const g of done) for(const k in g.st.by[w]) o[k]=(o[k]||0)+g.st.by[w][k]/done.length; return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v.toFixed(1)).join(', '); }); console.log('dmgBy',by); if(a.includes('idle')) for(const w of [0,1]){ const c={}; const t=T.filter(x=>x[0]===w&&x[6]); for(const x of t) for(const id of x[6]) c[id]=(c[id]||0)+1; console.log('idle',t.length,'empty',t.filter(x=>!x[6].length).length,'slots0',t.filter(x=>x[7]===0).length, Object.entries(c).sort((a,b)=>b[1]-a[1]).map(x=>x.join(' ')).join(', '),'| by lvl',[...Array(10)].map((_,l)=>t.filter(x=>x[1]===l+1).length).join(' ')); } console.log(use, ((Date.now()-t0)/1000).toFixed(1)+'s');
   if(rep){ const nm=id=>DC.cards[id].name, U=[stuck(0),stuck(1)], all=T.filter(t=>t[2]===1||t[2]===2).length;
@@ -68,6 +72,8 @@ ${N} משחקים של מחשב נגד מחשב. לכל בחירה ה-AI משח�
 | משחקים שהגיעו ל-Level 10 | ${R.reach10} |
 | קלפים בתור | ${R.cardsPerTurn} |
 | תורות תקועים | ${pc(all,T.length)} |
+| תורות של Fighter בלי התקפה | ${noAtk[0]} |
+| תורות של Wizard בלי התקפה | ${noAtk[1]} |
 
 | תזוזה | Fighter | Wizard |
 |---|---|---|
@@ -107,6 +113,22 @@ ${N} משחקים של מחשב נגד מחשב. לכל בחירה ה-AI משח�
 |---|${'---|'.repeat(11)}
 | Fighter | ${U[0].byLevel.split(' ').map(x=>x+'%').join(' | ')} | ${U[0].stuck} |
 | Wizard | ${U[1].byLevel.split(' ').map(x=>x+'%').join(' | ')} | ${U[1].stuck} |
+
+## קלפים כפולים
+
+בכמה מהמשחקים הקלף שוחק. 3 ומעלה קורה רק אחרי שהחפיסה התערבבה מחדש.
+
+| קלף | 0 | 1 | 2 | 3 ומעלה |
+|---|---|---|---|---|
+${twice.flat().map(x=>`| ${nm(x.id)} | ${x.t.join(' | ')} |`).join('\n')}
+
+## קלפים מרמות 8 עד 10
+
+| קלף | Level | משחקים שבהם שוחק |
+|---|---|---|
+${high.flat().map(x=>`| ${nm(x.id)} | ${DC.cards[x.id].level} | ${x.p} |`).join('\n')}
+
+## כל הקלפים
 
 השפעה: הפרש אחוזי הניצחון בין משחקים שבהם הקלף נשלף עד Level 6 לבין משחקים שבהם לא, מתוך משחקים של 7 סבבים ומעלה. סטיית תקן של כ-${(100/Math.sqrt(N)*1.08).toFixed(0)} נקודות, אז רק הפרש גדול מפי שניים אומר משהו.
 

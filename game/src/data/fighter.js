@@ -1,6 +1,7 @@
 DC.addClass({
   id:'fighter', name:'Fighter', main:'str', metal:1,
   hp:48, hpUp:9, ac:15, mods:{ str:3, dex:1, con:3, int:-1, wis:0, cha:0 }, saves:['str','con'],
+  copies:{ handaxe:2, heavy:2, brace:2, potion:2, retaliate:0, spellguard:0, throw:0, thrower:0 },
   weapon:{ name:'Longsword', d:[1,8], plus:0, type:'slashing' },
   // Opportunity Attack לפי רמה. use = אותה התקפה כמו הפעולה הבסיסית
   opp:[{ lvl:1, use:'sword' }],

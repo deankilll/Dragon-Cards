@@ -34,7 +34,7 @@ async function start(cls,seed){ const g=++game; side=cls; store(null); ME=0; FOE
   await new Promise(done=>{ const pick=new Set(), P=S.p[ME];
     app.innerHTML=`<div class="screen"><h1 style="font-size:34px">${T.mullTitle}</h1><div>${first===ME?T.first:T.second(DC.rules.secondHp)}</div><div class="mull">${P.hand.map((id,i)=>cardHTML(id,P,{open:1,at:`data-i="${i}"`,cls:''})).join('')}</div><div>${T.mullHint}</div><button class="btn" id="ok">${T.mullKeep}</button><span class="ver">v${DC.version}</span></div>`;
     app.querySelectorAll('.mull .card').forEach(c=>{ c.style.setProperty('--w',innerWidth<900?'106px':'130px'); c.onclick=()=>{ const i=+c.dataset.i; pick.has(i)?pick.delete(i):pick.add(i); c.classList.toggle('pick',pick.has(i)); c.setAttribute('aria-pressed',pick.has(i)); $('#ok').textContent=pick.size?T.mullSwap(pick.size):T.mullKeep; }; });
-    $('#ok').onclick=()=>{ E.mulligan(S,ME,[...pick].map(i=>P.hand[i])); done(); }; });
+    $('#ok').onclick=()=>{ E.mulligan(S,ME,[...pick]); done(); }; });
   if(g!==game) return; E.mulligan(S,FOE,DC.ai.mull(S,FOE)); phase='main'; V=E.clone(S); build(); loop(g,false); }
 function resume(x){ const g=++game; S=x.S; S.ev=[]; ME=x.ME; FOE=1-ME; side=S.p[ME].cls; logs=x.logs||[]; phase='main'; V=E.clone(S); build(); loop(g,true); }
 // ---------- לוח ----------
@@ -73,13 +73,13 @@ function render(){ if(phase!=='main'||!$('.game')) return; panel(FOE); panel(ME)
   const more=ready&&E.legal(S,ME).some(a=>a.k!=='m'); $('.endb').disabled=!ready; $('.endb').classList.toggle('done',ready&&!more); paint(); }
 function hand(){ const P=V.p[ME], box=$('.hand .in'), n=P.hand.length, ready=canAct(), W=$('.hand').clientWidth-6, cw=parseFloat(getComputedStyle($('.hand')).getPropertyValue('--w'))||92, gap=n>1?Math.min(cw+8,Math.max(44,(W-cw)/(n-1))):0, tot=cw+gap*(n-1);
   box.style.width=Math.max(tot,0)+'px'; box.innerHTML=P.hand.map((id,i)=>{ const c=cards[id], r=E.blocked(V,ME,c); return cardHTML(id,P,{ cls:(ready&&!r?'ok':r&&!(c.react&&c.level<=P.lvl)?'off':'')+(fresh===i?' new':''), at:`data-i="${i}" style="left:${(i*gap).toFixed(1)}px;z-index:${i}"` }); }).join(''); fresh=null;
-  box.querySelectorAll('.card').forEach(b=>b.onclick=()=>pick({k:'c',id:b.dataset.id},b)); }
+  box.querySelectorAll('.card').forEach(b=>b.onclick=()=>pick({k:'c',id:b.dataset.id,i:+b.dataset.i},b)); }
 // ---------- בחירה ----------
 // נגיעה בקלף או ביכולת מסמנת את הטווח על הלוח ופותחת חלונית. נגיעה שנייה, כפתור, או נגיעה ביריב משחקים.
 // sel = {a, def, kind, ok, why, spots, to, tap}. kind: target על היריב, self על עצמי, zone שטח, go מעבר למשבצת
 function closePop(){ $('.pop')?.remove(); $('.sheet')?.remove(); document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); sel=null; paint(); }
 const foePos=()=>V.p[FOE].pos;
-function pick(a,node){ const key=a.k+(a.id||''); if(sel&&sel.key===key){ if(sel.ok&&(sel.kind==='target'||sel.kind==='self'||sel.kind==='zone')) return commit(); return closePop(); }
+function pick(a,node){ const key=a.k+(a.id||'')+(a.i??''); if(sel&&sel.key===key){ if(sel.ok&&(sel.kind==='target'||sel.kind==='self'||sel.kind==='zone')) return commit(); return closePop(); }
   closePop(); const P=V.p[ME], mv=a.k==='m', def=mv?null:E.defOf(P,a), ready=canAct(), r=mv?E.moveBlocked(V,ME):E.blocked(V,ME,def); node?.classList.add('sel');
   sel={ a, key, def, ok:ready&&!r, why:!r||(!ready&&r!=='lvl'&&r!=='react')?T.why.wait:whyText(r,def), kind:mv||(def.pick&&def.pick!=='zone')?'go':def.pick?'zone':def.range?'target':'self', spots:new Map() };
   if(!r||r==='react'){ if(mv) for(const m of E.moves(V,ME)) sel.spots.set(m.to,{to:m.to,oa:m.oa,z:E.moveZones(V,ME,m)}); else if(def.pick) for(const s of E.spots(V,ME,def)) sel.spots.set(s.to,{...s,z:def.pick==='zone'?[]:[...new Set([...(s.path||[]),s.to].flatMap(q=>E.zonesAt(V,q).map(z=>z.id)))]}); }
@@ -167,7 +167,7 @@ const H={
   async level(e){ const P=V.p[e.w]; P.lvl=e.lvl; P.hp=e.hp; P.max=e.max; P.slots=e.slots; render(); const fs=e.f.map(id=>classes[P.cls].features.find(f=>f.id===id)), me=e.w===ME; log('n',`${nameOf(e.w)} ${T.lvl(e.lvl)}: ${fs.map(f=>f.name).join(', ')}`,e.w);
     const n=el(`<div class="lvup ${me?'':'sm'}"><div class="l">${me?T.lvl(e.lvl):classes[P.cls].name+' '+T.lvl(e.lvl)}</div>${fs.map(f=>`<div class="n">${f.name}</div>${me?`<div class="t">${num(f.text)}</div>`:''}`).join('')}${me?`<div class="t">${num('+'+e.up)} HP${e.sl?` · ${num('+'+e.sl)} Spell Slots`:''}</div>`:''}</div>`,$('.arena')); await wait(me?1500:800); n.remove(); },
   async draw(e){ V.p[e.w].hand.push(e.id); if(e.w===ME){ fresh=V.p[ME].hand.length-1; render(); await wait(320); } else render(); },
-  async play(e){ const P=V.p[e.w], c=cards[e.id]; lastIcon=c.icon; P.hand.splice(P.hand.indexOf(e.id),1); if(c.s) P.slots--; if(E.roots(c)) P.root=1; P[c.cost]=Math.max(0,P[c.cost]-1); log('n',`${nameOf(e.w)}: ${c.name}`,e.w); render(); const n=el(`<div class="shown">${cardHTML(e.id,P,{big:1,tag:'div',open:1})}</div>`,$('.arena')); await wait(e.w===ME?420:1000); n.remove(); },
+  async play(e){ const P=V.p[e.w], c=cards[e.id]; lastIcon=c.icon; E.take(P.hand,e.id,e.i); if(c.s) P.slots--; if(E.roots(c)) P.root=1; P[c.cost]=Math.max(0,P[c.cost]-1); log('n',`${nameOf(e.w)}: ${c.name}`,e.w); render(); const n=el(`<div class="shown">${cardHTML(e.id,P,{big:1,tag:'div',open:1})}</div>`,$('.arena')); await wait(e.w===ME?420:1000); n.remove(); },
   async use(e){ const P=V.p[e.w], d=E.defOf(P,{k:'x',id:e.id}); lastIcon=d.icon; for(const c of d.cost) P[c]=Math.max(0,P[c]-1); if(d.once) P.used[d.id]=1; if(d.perTurn) P.tused[d.id]=1; log('n',`${nameOf(e.w)}: ${d.name}`,e.w); render(); if(e.w!==ME||!d.basic) await toast(d.name,e.w===ME?420:620); },
   async react(e){ const P=V.p[e.w], c=cards[e.id]; P.hand.splice(P.hand.indexOf(e.id),1); P.r=0; if(c.s) P.slots--; log('n',`${nameOf(e.w)}, Reaction: ${c.name}`,e.w); render(); const n=el(`<div class="shown">${cardHTML(e.id,P,{big:1,tag:'div',open:1})}</div>`,$('.arena')); await wait(e.w===ME?450:900); n.remove(); },
   async roll(e){ const tot=e.r+e.b, ok=(e.w===ME)===e.hit, eq=`<bdi>${e.r} ${sign(e.b)} = ${tot}</bdi> ${T.vs} AC ${e.ac}${e.cov?`<small>${T.cover}</small>`:''}${e.close?`<small>${T.closeAdj}</small>`:''}`, head=seriesHead(e); await dice(e,e.big||e.of>1||e.r===20||e.r===1,eq,e.crit?T.crit:e.r===1?`${T.nat1}. ${T.miss}`:e.hit?T.hit:T.miss,ok,head); mark(e,ok,e.hit?'✓':'✕');

@@ -2,6 +2,7 @@ DC.addClass({
   id:'wizard', name:'Wizard', main:'int',
   hp:43, hpUp:10, ac:14, mods:{ str:-1, dex:4, con:2, int:3, wis:1, cha:0 }, saves:['int','wis'],
   slots:{ start:2 },
+  copies:{ missile:2, shieldspell:2, misty:2, scorching:2, burning:0, sphere:0, icestorm:0, blight:0 },
   // Opportunity Attack לפי רמה. ברמות 1-2 מקל, ואז Shocking Grasp
   opp:[{ lvl:1, name:'Quarterstaff', basic:1, op:{ op:'atk', kind:'melee', by:'weapon', stat:'str', d:[1,6], mod:1, type:'bludgeoning' } },{ lvl:3, use:'shock' }],
   features:[
