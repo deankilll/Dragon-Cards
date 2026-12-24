@@ -1,0 +1,20 @@
+// גשר בין הממשק למי שמציג או משמיע. הממשק קורא ל-tell על כל אירוע של המנוע, ועל כמה רגעים בתוך ההצגה שלו:
+// rattle הקובייה מתגלגלת, land נעצרה, fly התקפה או לחש בדרך, pillar עמוד ספג, hold הריכוז החזיק, finale סוף המשחק.
+// fx.js ו-sound.js נרשמים ב-hear. המנוע לא מכיר אף אחד מהם.
+(function(){
+const ears=[], { cards, classes, statuses, granted, zones }=DC, names={};
+// סוג לפי הנתונים: סוג הנזק, ואיך זה מגיע. לא לפי שם של קלף
+const deep=(ops,f)=>{ for(const o of ops||[]){ if(f(o)) return o; const q=deep(o.on,f)||deep(o.fail,f); if(q) return q; } return null; };
+const typeOf=o=>o&&(o.type==='none'?'web':o.type);
+function sort(d){ const ops=d.ops||(d.react&&d.react.after)||(d.op?[d.op]:[]), hit=deep(ops,o=>o.op==='strike'||o.type), aim=deep(ops,o=>o.op==='save'||o.op==='atk'||o.op==='auto'||o.op==='strike'); if(!aim) return;
+  names[d.name]??={ kind:hit?hit.op==='strike'?classes[d.cls||d.own].weapon.type:typeOf(hit):'debuff', melee:aim.op==='strike'||aim.kind==='melee'&&!aim.summon&&(d.range||1)<2 }; }
+for(const id in zones) names[zones[id].name]={ kind:zones[id].type||'web', zone:1 };
+for(const id in classes){ const K=classes[id]; names[K.weapon?.name]={ kind:K.weapon?.type, melee:1 }; for(const a of K.actions) sort({...a,own:id}); for(const o of K.opp||[]) if(o.op) sort(o); }
+for(const l of [cards,granted]) for(const id in l) sort(l[id]);
+for(const id in statuses){ const s=statuses[id]; if(s.foeTick||s.endOps) names[s.name]??={ kind:s.foeTick?s.foeTick.type:typeOf(s.endOps[0]) }; }
+DC.cues={ hear:f=>ears.push(f), kind:n=>names[n]||{ kind:'force' },
+  // מצב שנכנס: מגן, כבילה, חיזוק או החלשה
+  state:d=>d.noMove?'web':d.bad?'debuff':d.ac>2?'shield':'buff',
+  // תקלה באפקט או בצליל לא עוצרת את המשחק
+  tell:(t,e,v)=>Promise.all(ears.map(async f=>{ try{ await f(t,e,v); }catch(x){ console.error(x); } })) };
+})();
