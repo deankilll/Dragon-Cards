@@ -5,18 +5,26 @@ const here=path.dirname(fileURLToPath(import.meta.url)), src=path.join(here,'src
 export const ORDER=['registry.js','data/statuses.js','data/fighter.js','data/wizard.js','engine.js','ai.js'];
 function load(sets){ for(const f of ORDER) vm.runInThisContext(fs.readFileSync(path.join(src,f),'utf8'),{filename:f});
   for(const s of sets){ const [p,v]=s.split('='); const k=p.split('.'); let o=globalThis.DC; for(const x of k.slice(0,-1)) o=o[x]; o[k.at(-1)]=JSON.parse(v); } return globalThis.DC; }
+// ---------- מחסה ----------
+const atkDef=d=>!d.react&&(d.pick==='zone'||d.pick==='charge'||(d.range&&d.pick===undefined));
+function offence(S,w,DC){ const E=DC.engine, P=S.p[w], l=P.hand.map(i=>DC.cards[i]).concat(DC.classes[P.cls].actions.filter(a=>a.lvl<=P.lvl),P.st.map(s=>DC.granted[DC.statuses[s.id].grant]).filter(Boolean)); return l.filter(d=>atkDef(d)&&!E.unpaid(S,w,d)); }
+// יש מהמשבצת הזאת מהלך שפוגע ביריב?
+function canHurt(S,w,DC,L){ const E=DC.engine, f=E.foe(S,w), F=S.p[f]; return L.some(d=>d.pick==='zone'?E.spots(S,w,d).some(s=>s.cells>>F.pos&1):d.pick==='charge'?E.spots(S,w,d).length>0:!E.aim(S,w,d,f)); }
+function reachHurt(S,w,DC){ const E=DC.engine, P=S.p[w], L=offence(S,w,DC), pos=P.pos; if(canHurt(S,w,DC,L)) return true; const M=E.moves(S,w), T=L.filter(d=>d.pick!=='charge'); let ok=false; for(const m of M){ P.pos=m.to; ok=canHurt(S,w,DC,T); P.pos=pos; if(ok) break; } return ok; }
+// מצב המחסה בתחילת תור: d מרחק, c מחסה, blk = יש התקפה בטווח ורק Total Cover חוסם אותה, no = אין אף התקפה גם אחרי Move, ובלי העמודים הייתה
+function coverAt(S,w,DC){ const E=DC.engine, P=S.p[w], f=E.foe(S,w), F=S.p[f], wall=S.wall, blk=offence(S,w,DC).some(d=>d.range&&!d.pick&&E.aim(S,w,d,f)==='total'); let no=!reachHurt(S,w,DC); if(no){ S.wall=0; no=reachHurt(S,w,DC); S.wall=wall; } return { d:E.dist(P.pos,F.pos), c:E.cover(S,P.pos,F.pos), blk, no }; }
 function run({from,to,samples,depth,sets,q}){ const DC=load(sets), E=DC.engine, out=[];
-  let cur={}; for(let g=from;g<to;g++){ const first=g%2, st={mv:[0,0],away:[0,0],opp:[0,0],zn:{},dist:0,early:[{},{}],played:[{},{}],drawn:[{},{}],used:[{},{}],dmg:[0,0],by:[{},{}]}; // 0=fighter 1=wizard
-    const S=E.create({seed:g*7919+17,first,cls:['fighter','wizard'],stat:{play:(w,i)=>st.played[w][i]=1,draw:(w,i)=>{ st.drawn[w][i]=1; if(S.p[w].lvl<=6) st.early[w][i]=1; },use:(w,i)=>st.used[w][i]=(st.used[w][i]||0)+1,move:(w,a,b,how)=>{ const f=S.p[E.foe(S,w)].pos; cur.mv=1; if(E.dist(b,f)>E.dist(a,f)) cur.away=1; if(E.dist(b,f)<E.dist(a,f)) cur.closer=1; },opp:w=>st.opp[w]++,zone:(w,z)=>st.zn[z]=(st.zn[z]||0)+1,dmg:(w,n,o)=>{ st.dmg[w]+=n; st.by[w][o]=(st.by[w][o]||0)+n; }}});
+  let cur={}; for(let g=from;g<to;g++){ const first=g%2, st={cv:{ac:[0,0],dex:[0,0]},mv:[0,0],away:[0,0],opp:[0,0],zn:{},dist:0,early:[{},{}],played:[{},{}],drawn:[{},{}],used:[{},{}],dmg:[0,0],by:[{},{}]}; // 0=fighter 1=wizard
+    const S=E.create({seed:g*7919+17,first,cls:['fighter','wizard'],stat:{cover:(w,k)=>st.cv[k][w]++,play:(w,i)=>st.played[w][i]=1,draw:(w,i)=>{ st.drawn[w][i]=1; if(S.p[w].lvl<=6) st.early[w][i]=1; },use:(w,i)=>st.used[w][i]=(st.used[w][i]||0)+1,move:(w,a,b,how)=>{ const f=S.p[E.foe(S,w)].pos; cur.mv=1; cur.run=(cur.run||0)+E.dist(b,f)-E.dist(a,f); if(how===undefined){ cur.walks=(cur.walks||0)+1; if(cur.walks>1&&cur.acted) cur.split=1; } },opp:w=>st.opp[w]++,zone:(w,z)=>st.zn[z]=(st.zn[z]||0)+1,dmg:(w,n,o)=>{ st.dmg[w]+=n; st.by[w][o]=(st.by[w][o]||0)+n; }}});
     for(const w of [0,1]) E.mulligan(S,w,DC.ai.mull(S,w)); for(const w of [0,1]) for(const c of S.p[w].hand) st.drawn[w][c]=st.early[w][c]=1;
     const turns=[]; let guard=0;
     while(S.over===null&&guard++<120){ const w=S.turn; DC.ai.drive(E.begin(S),S); if(S.over!==null) break; const P=S.p[w];
       // תור תקוע: אין ביד אף קלף פתוח שאפשר לשחק בתור הזה, גם אחרי Move
-      cur={}; const canNear=E.near(S,w)||E.moves(S,w).some(m=>E.dist(m.to,S.p[1-w].pos)===1)||E.spots(S,w,{pick:'charge'}).length>0; const can=()=>P.hand.some(id=>{ const c=DC.cards[id]; return !c.react&&!E.blocked(S,w,c); }), pos0=P.pos;
+      cur={}; const cv0=coverAt(S,w,DC); const canNear=E.near(S,w)||E.moves(S,w).some(m=>E.dist(m.to,S.p[1-w].pos)===1)||E.spots(S,w,{pick:'charge'}).length>0; const can=()=>P.hand.some(id=>{ const c=DC.cards[id]; return !c.react&&!E.blocked(S,w,c); }), pos0=P.pos;
       let ok=can(); if(!ok) for(const m of E.moves(S,w)){ P.pos=m.to; if(can()) ok=true; P.pos=pos0; if(ok) break; }
       const locked=P.hand.every(id=>DC.cards[id].level>P.lvl), re=P.hand.some(id=>DC.cards[id].react&&DC.cards[id].level<=P.lvl);
-      let acts=0,cardsN=0; const could=P.hand.filter(id=>{const c=DC.cards[id];return !c.react&&!E.blocked(S,w,c)}), sl=P.slots; for(let i=0;i<12&&S.over===null;i++){ const lv=q.includes('r'+w)?'r':q.includes('q'+w)||q.includes('quick')?'q':''; const L=lv==='r'?[...E.legal(S,w),{k:'e'}]:0; const a=lv==='r'?L[Math.floor(Math.random()*L.length)]:lv==='q'?(DC.ai.quick(S,w)||{k:'e'}):DC.ai.choose(S,{samples,depth}); if(a.k==='e') break; if(a.k!=='m') acts++; if(a.k==='c') cardsN++; DC.ai.drive(E.act(S,a),S); }
-      turns.push([w,P.lvl,ok?0:locked?2:re?3:1,acts,cardsN,P.hand.length,cardsN?null:could,sl,cur.mv?1:0,cur.away?1:0,S.over===null?E.dist(S.p[0].pos,S.p[1].pos):0,cur.closer?1:0,canNear?1:0]); if(S.over===null) DC.ai.drive(E.finish(S),S); }
+      let acts=0,cardsN=0; const could=P.hand.filter(id=>{const c=DC.cards[id];return !c.react&&!E.blocked(S,w,c)}), sl=P.slots; for(let i=0;i<12&&S.over===null;i++){ const lv=q.includes('r'+w)?'r':q.includes('q'+w)||q.includes('quick')?'q':''; const L=lv==='r'?[...E.legal(S,w),{k:'e'}]:0; const a=lv==='r'?L[Math.floor(Math.random()*L.length)]:lv==='q'?(DC.ai.quick(S,w)||{k:'e'}):DC.ai.choose(S,{samples,depth}); if(a.k==='e') break; if(a.k!=='m'){ acts++; if(cur.walks) cur.acted=1; if(atkDef(E.defOf(P,a))) cur.atk=1; } if(a.k==='c') cardsN++; DC.ai.drive(E.act(S,a),S); }
+      const live=S.over===null, d1=live?E.dist(P.pos,S.p[1-w].pos):0, c1=live?E.cover(S,P.pos,S.p[1-w].pos):0; cur.away=cur.run>0; cur.closer=cur.run<0; turns.push([w,P.lvl,ok?0:locked?2:re?3:1,acts,cardsN,P.hand.length,cardsN?null:could,sl,cur.mv?1:0,cur.away?1:0,S.over===null?E.dist(S.p[0].pos,S.p[1].pos):0,cur.closer?1:0,canNear?1:0,{...cv0,c1,d1,split:cur.split?1:0,atk:cur.atk?1:0}]); if(S.over===null) DC.ai.drive(E.finish(S),S); }
     out.push({first,win:S.over,round:S.round,n:S.n,turns,st,hp:S.over!==null?S.p[S.over].hp:0}); }
   return out; }
 if(!isMainThread){ parentPort.postMessage(run(workerData)); }
@@ -29,9 +37,15 @@ else if(process.argv[1]===fileURLToPath(import.meta.url)){
   const R={ games:N, unfinished:N-done.length, fighterWin:pc(done.filter(g=>g.win===0).length,done.length), firstWin:pc(done.filter(g=>g.win===g.first).length,done.length),
     fighterWhenFirst:pc(done.filter(g=>g.first===0&&g.win===0).length,done.filter(g=>g.first===0).length), wizardWhenFirst:pc(done.filter(g=>g.first===1&&g.win===1).length,done.filter(g=>g.first===1).length),
     rounds:`avg ${avg(done,g=>g.round).toFixed(1)}, p10 ${pct(.1)}, median ${pct(.5)}, p90 ${pct(.9)}, max ${rounds.at(-1)}`, reach10:pc(done.filter(g=>g.turns.some(t=>t[1]===10)).length,done.length), turnsPerGame:avg(done,g=>g.n).toFixed(1), actionsPerTurn:avg(T,t=>t[3]).toFixed(2), cardsPerTurn:avg(T,t=>t[4]).toFixed(2), winnerHp:avg(done,g=>g.hp).toFixed(0), dmg:['fighter','wizard'].map((c,w)=>c+' '+avg(done,g=>g.st.dmg[w]).toFixed(0)).join(', ') };
-  // תזוזה: בכמה תורות זזים, בכמה מתרחקים, ומה קורה למי שמתרחק ברוב התורות
+  // תזוזה, סך הכול בתור ורק מה שזז בעצמו: בכמה תורות זזים, בכמה מתרחקים, ומה קורה למי שמתרחק ברוב התורות
   const mvOf=w=>{ const t=T.filter(x=>x[0]===w), run=done.filter(g=>{ const u=g.turns.filter(x=>x[0]===w); return u.length>=4&&u.filter(x=>x[9]).length/u.length>=.6; }); return { moved:pc(t.filter(x=>x[8]).length,t.length), closer:pc(t.filter(x=>x[11]).length,t.length), away:pc(t.filter(x=>x[9]).length,t.length), kept:pc(t.filter(x=>x[12]&&x[10]>1).length,t.filter(x=>x[12]&&x[10]).length), opp:avg(done,g=>g.st.opp[w]).toFixed(2), runner:pc(run.length,done.length), runnerWin:pc(run.filter(g=>g.win===w).length,run.length) }; }, MV=[mvOf(0),mvOf(1)], dd=T.filter(t=>t[10]); R.endDist=[1,2,3,4].map(d=>d+': '+pc(dd.filter(t=>t[10]===d).length,dd.length)).join(', '); R.zones=Object.keys(DC.zones).map(z=>z+' '+avg(done,g=>g.st.zn[z]||0).toFixed(2)).join(', ');
-  console.log(R); console.log('move fighter',MV[0]); console.log('move wizard',MV[1]); const stuck=w=>{ const t=T.filter(x=>x[0]===w); return { stuck:pc(t.filter(x=>x[2]===1||x[2]===2).length,t.length), allLocked:pc(t.filter(x=>x[2]===2).length,t.length), onlyReaction:pc(t.filter(x=>x[2]===3).length,t.length), noCardPlayed:pc(t.filter(x=>!x[4]).length,t.length), byLevel:[...Array(10)].map((_,l)=>{ const u=t.filter(x=>x[1]===l+1); return u.length?Math.round(100*u.filter(x=>x[2]===1||x[2]===2).length/u.length):0; }).join(' '), maxHand:Math.max(...t.map(x=>x[5])) }; };
+  // מחסה. "מסתתר ובורח" = סיים תור עם Total Cover, או התרחק מהיריב בתזוזה שלו
+  const cvOf=w=>{ const t=T.filter(x=>x[0]===w), c=x=>x[13], hide=x=>c(x).c1===2||x[9], H=done.filter(g=>{ const u=g.turns.filter(x=>x[0]===w); return u.length>=4&&u.filter(hide).length/u.length>.5; }), n=done.length;
+    return { endTotal:pc(t.filter(x=>c(x).c1===2).length,t.length), endHalf:pc(t.filter(x=>c(x).c1===1).length,t.length), split:pc(t.filter(x=>c(x).split).length,t.length), peek:pc(t.filter(x=>c(x).atk&&c(x).c1===2).length,t.length), blocked:t.filter(x=>c(x).blk).length/n, gaveUp:t.filter(x=>c(x).blk&&!c(x).atk).length/n, noAttack:pc(t.filter(x=>c(x).no).length,t.length), savedAC:done.reduce((s,g)=>s+g.st.cv.ac[w],0)/n, savedDEX:done.reduce((s,g)=>s+g.st.cv.dex[w],0)/n, hider:pc(H.length,n), hiderWin:pc(H.filter(g=>g.win===w).length,H.length) }; }, CV=[cvOf(0),cvOf(1)], f2=x=>x.toFixed(2);
+  // בכל משחק: כמה פעמים עמוד חסם התקפה (פעם אחת לתור) או הפך פגיעה להחטאה, או Save שנכשל להצלחה
+  const perGame=done.map(g=>g.turns.filter(x=>x[13].blk).length+g.st.cv.ac[0]+g.st.cv.ac[1]+g.st.cv.dex[0]+g.st.cv.dex[1]).sort((a,b)=>a-b);
+  R.coverTurns=pc(T.filter(x=>x[13].c1).length,T.length); R.coverPerGame=f2(perGame.reduce((a,b)=>a+b,0)/perGame.length); R.coverMedian=perGame[perGame.length>>1]; R.games2=pc(perGame.filter(x=>x>=2).length,perGame.length); R.noAttack=pc(T.filter(x=>x[13].no).length,T.length);
+  console.log(R); for(const w of [0,1]) console.log('cover',['fighter','wizard'][w],JSON.stringify(CV[w],(k,v)=>typeof v==='number'?+v.toFixed(2):v)); console.log('move fighter',MV[0]); console.log('move wizard',MV[1]); const stuck=w=>{ const t=T.filter(x=>x[0]===w); return { stuck:pc(t.filter(x=>x[2]===1||x[2]===2).length,t.length), allLocked:pc(t.filter(x=>x[2]===2).length,t.length), onlyReaction:pc(t.filter(x=>x[2]===3).length,t.length), noCardPlayed:pc(t.filter(x=>!x[4]).length,t.length), byLevel:[...Array(10)].map((_,l)=>{ const u=t.filter(x=>x[1]===l+1); return u.length?Math.round(100*u.filter(x=>x[2]===1||x[2]===2).length/u.length):0; }).join(' '), maxHand:Math.max(...t.map(x=>x[5])) }; };
   console.log('fighter',stuck(0)); console.log('wizard',stuck(1));
   const cardStats=[0,1].map(w=>DC.decks[['fighter','wizard'][w]].map(id=>{ const pl=done.filter(g=>g.st.played[w][id]), dr=done.filter(g=>g.st.drawn[w][id]), long=done.filter(g=>g.round>=7), wr=l=>l.length?l.filter(g=>g.win===w).length/l.length*100:NaN;
     return { id, lvl:DC.cards[id].level, drawn:dr.length, playedIfDrawn:Math.round(100*pl.length/dr.length), impact:+(wr(long.filter(g=>g.st.early[w][id]))-wr(long.filter(g=>!g.st.early[w][id]))).toFixed(1), winPlayed:+wr(pl).toFixed(1) }; }));
@@ -66,6 +80,26 @@ ${N} משחקים של מחשב נגד מחשב. לכל בחירה ה-AI משח�
 | ניצחונות במשחקים האלה | ${MV[0].runnerWin} | ${MV[1].runnerWin} |
 
 מרחק בין הדמויות בסוף תור: ${R.endDist}. פגיעות משטחים במשחק: ${R.zones}.
+
+| מחסה | Fighter | Wizard |
+|---|---|---|
+| סיים תור עם Total Cover | ${CV[0].endTotal} | ${CV[1].endTotal} |
+| סיים תור עם Half Cover | ${CV[0].endHalf} | ${CV[1].endHalf} |
+| תורות שבהם תקף וסיים מאחורי Total Cover | ${CV[0].peek} | ${CV[1].peek} |
+| תורות שבהם פיצל את ה-Move לפני ואחרי פעולה | ${CV[0].split} | ${CV[1].split} |
+| התחיל תור כשעמוד חוסם לו התקפה שבטווח (במשחק) | ${f2(CV[0].blocked)} | ${f2(CV[1].blocked)} |
+| מתוכם, לא תקף בכלל באותו תור (במשחק) | ${f2(CV[0].gaveUp)} | ${f2(CV[1].gaveUp)} |
+| תורות בלי אף מהלך התקפה בגלל עמוד | ${CV[0].noAttack} | ${CV[1].noAttack} |
+| פגיעות שהמחסה שלו הפך להחטאה (במשחק) | ${f2(CV[0].savedAC)} | ${f2(CV[1].savedAC)} |
+| DEX Save שהמחסה שלו הציל (במשחק) | ${f2(CV[0].savedDEX)} | ${f2(CV[1].savedDEX)} |
+| משחקים שבהם רוב התורות הסתתר או ברח | ${CV[0].hider} | ${CV[1].hider} |
+| ניצחונות במשחקים האלה | ${CV[0].hiderWin} | ${CV[1].hiderWin} |
+
+- **תורות שמסתיימים במחסה כלשהו:** ${R.coverTurns}.
+- **המחסה חסם או הציל:** ${R.coverPerGame} פעמים במשחק בממוצע, חציון ${R.coverMedian}. לפחות פעמיים ב-${R.games2} מהמשחקים.
+- **תורות בלי אף מהלך התקפה בגלל עמוד:** ${R.noAttack}.
+
+"חסם" נספר לכל היותר פעם אחת בתור. "הסתתר או ברח" = סיים תור עם Total Cover, או התרחק מהיריב בתזוזה שלו.
 
 תור תקוע: אין ביד אף קלף שאפשר לשחק בתור הזה, גם אחרי Move, ואין Reaction פתוח. ההתקפה הבסיסית תמיד זמינה.
 

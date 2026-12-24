@@ -29,6 +29,6 @@ DC.zones = {
 };
 // פעולות שמצב נותן לבעליו
 DC.granted = {
-  ram: { id:'ram', range:4, name:'Flaming Sphere', cost:'b', icon:'fire', perTurn:1, text:'DEX Save: {d} נזק fire. הצלחה: חצי.', ops:[{ op:'save', stat:'dex', d:[2,6], half:1, type:'fire' }] },
-  fist: { id:'fist', range:4, name:'Clenched Fist', cost:'b', icon:'hand', perTurn:1, text:'התקפת לחש: {d} נזק force.', ops:[{ op:'atk', kind:'melee', by:'spell', d:[4,8], type:'force', summon:1 }] },
+  ram: { id:'ram', place:1, range:4, name:'Flaming Sphere', cost:'b', icon:'fire', perTurn:1, text:'DEX Save: {d} נזק fire. הצלחה: חצי.', ops:[{ op:'save', stat:'dex', d:[2,6], half:1, type:'fire', summon:1 }] },
+  fist: { id:'fist', place:1, range:4, name:'Clenched Fist', cost:'b', icon:'hand', perTurn:1, text:'התקפת לחש: {d} נזק force.', ops:[{ op:'atk', kind:'melee', by:'spell', d:[4,8], type:'force', summon:1 }] },
 };
