@@ -3,7 +3,7 @@
 משחק קלפים לדפדפן, שחקן נגד המחשב. קצב של משחק קלפים מהיר, קרב לפי כללי 5e. ממשק RTL.
 
 ## מצב
-- גרסה 0.7.5, שלב 2 (אב טיפוס), לוח 4×5 עם מחסה, קלפים בסיסיים פעמיים בחפיסה. מחכים לדין אחרי 0.7.5. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
+- גרסה 0.7.6, שלב 2 (אב טיפוס), לוח 4×5 עם מחסה, קלפים בסיסיים פעמיים בחפיסה. מחכים לדין אחרי 0.7.6. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
 - לא ממזגים ל-main בלי "תמזג" מדין.
 - עיצוב שנבחר לשלב 3: כיוון ד (מיניאטורות במבוך) עם קלפי ויטראז' של כיוון ו. מקור: `design/mockups-3d-0.2/` (`worlds.js` dungeon, `cards.js` STY.f).
 - מוקאפים ישנים: `design/mockups-0.1/`, `design/mockups-3d-0.2/`. לא קוד המשחק.
@@ -17,7 +17,7 @@
 - `src/ai.js`: משחק קדימה עתידים אפשריים. לא רואה את היד של השני. אין בו קוד לקלף מסוים.
 - `src/ui.js`, `ui.css`, `strings.js`, `icons.js`, `figures.js`: ממשק.
 - גרסה במקום אחד: `src/registry.js`. `node build.mjs` בונה `dragon-cards-<גרסה>.html` עצמאי.
-- בדיקות: `node test.mjs` (כללים), `node sim.mjs 1200 20 2 reports/balance-<גרסה>.md` (איזון, כ-5 דקות. לבדיקה מהירה: `400 6 2 nocards`), `node uitest.mjs phone|desk fighter|wizard 0.05 [תיקייה]` (משחק מלא בלחיצות), `node covertest.mjs` (מחסה ופיצול Move בלחיצות, שני הגדלים), `node copytest.mjs` (שני עותקים ביד בלחיצות), `node conctest.mjs` (אזהרת ריכוז, ביטול, החלפה וסימן בלחיצות), `node movetest.mjs` (משבצות של Move ו-Charge בלחיצות), `node trace.mjs <seed> <מי מתחיל>` (משחק כתוב).
+- בדיקות: `node test.mjs` (כללים), `node sim.mjs 1200 20 2 reports/balance-<גרסה>.md` (איזון, כ-5 דקות. לבדיקה מהירה: `400 6 2 nocards`. עם `q0` ה-Fighter משחק מהר, ודוח נפרד `balance-<גרסה>-q0.md`), `node uitest.mjs phone|desk fighter|wizard 0.05 [תיקייה]` (משחק מלא בלחיצות), `node covertest.mjs` (מחסה ופיצול Move בלחיצות, שני הגדלים), `node copytest.mjs` (שני עותקים ביד בלחיצות), `node conctest.mjs` (אזהרת ריכוז, ביטול, החלפה וסימן בלחיצות), `node movetest.mjs` (משבצות של Move ו-Charge בלחיצות), `node trace.mjs <seed> <מי מתחיל>` (משחק כתוב).
 - כל שינוי מספרים בקלף: להריץ שוב את `sim.mjs` ולעדכן את הדוח.
 
 ## שלבים (עוצרים בסוף כל שלב ומחכים לדין)
@@ -70,6 +70,10 @@
 - לחש Concentration נוסף: על הקלף "יסיים את [הלחש]" בצבע אזהרה, והכפתור "להחליף ריכוז". בלי חלון נוסף.
 - סימן קבוע ליד הדמות (`.tok .cn`) באיזה לחש היא מרוכזת, לשני הצדדים. לחיצה מסבירה.
 
+### החלטות של דין ל-0.7.6
+- Wizard: ‏47 HP ו-3 Spell Slots בהתחלה.
+- בדיקת איזון קבועה: 600 משחקים רגילים ועוד 600 עם `q0`, כולל מי מוביל באחוז HP בסוף סבבים 2, 4, 6, 8. שתיהן צריכות להיות ב-45-55%.
+
 ### החלטה של דין ל-0.7.5
 - הטלה של לחש Concentration מסיימת מיד את הריכוז הקודם, גם אם ה-Save הצליח (Slow). לפי 5e.
 
@@ -117,10 +121,10 @@
 - Opportunity Attack קורה לבד. השחקן נשאל רק אם יש לו ביד קלף Reaction פתוח. ה-Wizard תוקף עם Quarterstaff, ומ-Level 7 עם Shocking Grasp.
 - קימה מ-Prone, Slow, Ray of Frost ו-Ice Storm מורידים משבצת מה-Move. Potion of Speed: ‏2 משבצות נוספות (‏5 מ-0.7.3).
 - המסלול של Move נבחר לבד: הכי פחות נזק.
-- איזון: ל-Wizard ‏DEX 18 (AC 14), 43 HP (ו-11 בכל עליית רמה, מ-0.7.3), ונזק גבוה מה-SRD ב-Thunderwave (3d8), Burning Hands (5d6), Vampiric Touch (4d6), Wall of Fire (6d8) ו-Cloudkill (8d8). Potion of Speed קוצר ל-2 תורות. מי שמתחיל שני: 16 HP.
+- איזון: ל-Wizard ‏DEX 18 (AC 14), 47 HP (מ-0.7.6, ו-11 בכל עליית רמה, מ-0.7.3), ונזק גבוה מה-SRD ב-Thunderwave (3d8), Burning Hands (5d6), Vampiric Touch (4d6), Wall of Fire (6d8) ו-Cloudkill (8d8). Potion of Speed קוצר ל-2 תורות. מי שמתחיל שני: 16 HP.
 
 ### החלטות שהתקבלו לבד בשלב 2 (דין עוד לא אישר)
-- Spell Slots: מאגר אחד. כל לחש שהוא קלף עולה אחד, Cantrip חינם. מתחילים עם 2, ועוד 2 ברמות 3, 5, 7, 9.
+- Spell Slots: מאגר אחד. כל לחש שהוא קלף עולה אחד, Cantrip חינם. מתחילים עם 3 (מ-0.7.6), ועוד 2 ברמות 3, 5, 7, 9.
 - שונה סוג הפעולה מ-Action ל-Bonus Action: Web, Slow, Fire Shield, Vampiric Touch, Conjure Elemental. בלי זה ל-Wizard כמעט לא היה מה לעשות ב-Bonus Action, והוא הפסיד כ-80% מהמשחקים.
 - Cantrips מוסיפים INT לנזק. אין At Higher Levels.
 - מצבים שנמשכים דקה או שעה ב-SRD נמשכים 2 עד 4 תורות.

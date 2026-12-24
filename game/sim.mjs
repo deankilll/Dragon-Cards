@@ -14,7 +14,7 @@ function reachHurt(S,w,DC){ const E=DC.engine, P=S.p[w], L=offence(S,w,DC), pos=
 // מצב המחסה בתחילת תור: d מרחק, c מחסה, blk = יש התקפה בטווח ורק Total Cover חוסם אותה, no = אין אף התקפה גם אחרי Move, ובלי העמודים הייתה
 function coverAt(S,w,DC){ const E=DC.engine, P=S.p[w], f=E.foe(S,w), F=S.p[f], wall=S.wall, blk=offence(S,w,DC).some(d=>d.range&&!d.pick&&E.aim(S,w,d,f)==='total'); let no=!reachHurt(S,w,DC); if(no){ S.wall=0; no=reachHurt(S,w,DC); S.wall=wall; } return { d:E.dist(P.pos,F.pos), c:E.cover(S,P.pos,F.pos), blk, no }; }
 function run({from,to,samples,depth,sets,q}){ const DC=load(sets), E=DC.engine, out=[];
-  let cur={}; for(let g=from;g<to;g++){ const first=g%2, st={cv:{ac:[0,0],dex:[0,0]},mv:[0,0],away:[0,0],opp:[0,0],zn:{},dist:0,early:[{},{}],played:[{},{}],drawn:[{},{}],used:[{},{}],dmg:[0,0],by:[{},{}]}; // 0=fighter 1=wizard
+  let cur={}; for(let g=from;g<to;g++){ const first=g%2, st={cv:{ac:[0,0],dex:[0,0]},mv:[0,0],away:[0,0],opp:[0,0],zn:{},lead:{},dist:0,early:[{},{}],played:[{},{}],drawn:[{},{}],used:[{},{}],dmg:[0,0],by:[{},{}]}; // 0=fighter 1=wizard
     const S=E.create({seed:g*7919+17,first,cls:['fighter','wizard'],stat:{cover:(w,k)=>st.cv[k][w]++,play:(w,i)=>st.played[w][i]=(st.played[w][i]||0)+1,draw:(w,i)=>{ st.drawn[w][i]=1; if(S.p[w].lvl<=6) st.early[w][i]=1; },use:(w,i)=>st.used[w][i]=(st.used[w][i]||0)+1,move:(w,a,b,how)=>{ const f=S.p[E.foe(S,w)].pos; cur.mv=1; cur.run=(cur.run||0)+E.dist(b,f)-E.dist(a,f); if(how===undefined){ cur.walks=(cur.walks||0)+1; if(cur.walks>1&&cur.acted) cur.split=1; } },opp:w=>st.opp[w]++,zone:(w,z)=>st.zn[z]=(st.zn[z]||0)+1,dmg:(w,n,o)=>{ st.dmg[w]+=n; st.by[w][o]=(st.by[w][o]||0)+n; }}});
     for(const w of [0,1]) E.mulligan(S,w,DC.ai.mull(S,w)); for(const w of [0,1]) for(const c of S.p[w].hand) st.drawn[w][c]=st.early[w][c]=1;
     const turns=[]; let guard=0;
@@ -24,7 +24,9 @@ function run({from,to,samples,depth,sets,q}){ const DC=load(sets), E=DC.engine, 
       let ok=can(); if(!ok) for(const m of E.moves(S,w)){ P.pos=m.to; if(can()) ok=true; P.pos=pos0; if(ok) break; }
       const locked=P.hand.every(id=>DC.cards[id].level>P.lvl), re=P.hand.some(id=>DC.cards[id].react&&DC.cards[id].level<=P.lvl);
       let acts=0,cardsN=0; const could=P.hand.filter(id=>{const c=DC.cards[id];return !c.react&&!E.blocked(S,w,c)}), sl=P.slots; for(let i=0;i<12&&S.over===null;i++){ const lv=q.includes('r'+w)?'r':q.includes('q'+w)||q.includes('quick')?'q':''; const L=lv==='r'?[...E.legal(S,w),{k:'e'}]:0; const a=lv==='r'?L[Math.floor(Math.random()*L.length)]:lv==='q'?(DC.ai.quick(S,w)||{k:'e'}):DC.ai.choose(S,{samples,depth}); if(a.k==='e') break; if(a.k!=='m'){ acts++; if(cur.walks) cur.acted=1; if(atkDef(E.defOf(P,a))) cur.atk=1; } if(a.k==='c') cardsN++; DC.ai.drive(E.act(S,a),S); }
-      const live=S.over===null, d1=live?E.dist(P.pos,S.p[1-w].pos):0, c1=live?E.cover(S,P.pos,S.p[1-w].pos):0; cur.away=cur.run>0; cur.closer=cur.run<0; turns.push([w,P.lvl,ok?0:locked?2:re?3:1,acts,cardsN,P.hand.length,cardsN?null:could,sl,cur.mv?1:0,cur.away?1:0,S.over===null?E.dist(S.p[0].pos,S.p[1].pos):0,cur.closer?1:0,canNear?1:0,{...cv0,c1,d1,split:cur.split?1:0,atk:cur.atk?1:0}]); if(S.over===null) DC.ai.drive(E.finish(S),S); }
+      const live=S.over===null, d1=live?E.dist(P.pos,S.p[1-w].pos):0, c1=live?E.cover(S,P.pos,S.p[1-w].pos):0; cur.away=cur.run>0; cur.closer=cur.run<0; turns.push([w,P.lvl,ok?0:locked?2:re?3:1,acts,cardsN,P.hand.length,cardsN?null:could,sl,cur.mv?1:0,cur.away?1:0,S.over===null?E.dist(S.p[0].pos,S.p[1].pos):0,cur.closer?1:0,canNear?1:0,{...cv0,c1,d1,split:cur.split?1:0,atk:cur.atk?1:0}]); if(S.over===null) DC.ai.drive(E.finish(S),S);
+      // סוף סבב = אחרי התור של מי שמשחק שני. מי מוביל באחוז ה-HP: 1 = Fighter, 0 = תיקו, 1- = Wizard
+      if(S.over===null&&w!==first) st.lead[S.round]=Math.sign(S.p[0].hp/S.p[0].max-S.p[1].hp/S.p[1].max); }
     out.push({first,wall:S.pillars.join(),win:S.over,round:S.round,n:S.n,turns,st,hp:S.over!==null?S.p[S.over].hp:0}); }
   return out; }
 if(!isMainThread){ parentPort.postMessage(run(workerData)); }
@@ -45,6 +47,8 @@ else if(process.argv[1]===fileURLToPath(import.meta.url)){
   // בכל משחק: כמה פעמים עמוד חסם התקפה (פעם אחת לתור) או הפך פגיעה להחטאה, או Save שנכשל להצלחה
   const perGame=done.map(g=>g.turns.filter(x=>x[13].blk).length+g.st.cv.ac[0]+g.st.cv.ac[1]+g.st.cv.dex[0]+g.st.cv.dex[1]).sort((a,b)=>a-b);
   R.coverTurns=pc(T.filter(x=>x[13].c1).length,T.length); R.coverPerGame=f2(perGame.reduce((a,b)=>a+b,0)/perGame.length); R.coverMedian=perGame[perGame.length>>1]; R.games2=pc(perGame.filter(x=>x>=2).length,perGame.length); R.noAttack=pc(T.filter(x=>x[13].no).length,T.length);
+  const lead=[2,4,6,8].map(r=>{ const l=done.filter(g=>g.st.lead[r]!==undefined), f=l.filter(g=>g.st.lead[r]>0).length; return { round:r, games:l.length, fighter:f, pct:pc(f,l.length), tie:l.filter(g=>!g.st.lead[r]).length }; });
+  console.log('fighter leads in HP%'); console.table(lead);
   console.log(R); for(const w of [0,1]) console.log('cover',['fighter','wizard'][w],JSON.stringify(CV[w],(k,v)=>typeof v==='number'?+v.toFixed(2):v)); console.log('move fighter',MV[0]); console.log('move wizard',MV[1]); const stuck=w=>{ const t=T.filter(x=>x[0]===w); return { stuck:pc(t.filter(x=>x[2]===1||x[2]===2).length,t.length), allLocked:pc(t.filter(x=>x[2]===2).length,t.length), onlyReaction:pc(t.filter(x=>x[2]===3).length,t.length), noCardPlayed:pc(t.filter(x=>!x[4]).length,t.length), byLevel:[...Array(10)].map((_,l)=>{ const u=t.filter(x=>x[1]===l+1); return u.length?Math.round(100*u.filter(x=>x[2]===1||x[2]===2).length/u.length):0; }).join(' '), maxHand:Math.max(...t.map(x=>x[5])) }; };
   console.log('fighter',stuck(0)); console.log('wizard',stuck(1));
   const cardStats=[0,1].map(w=>[...new Set(DC.decks[['fighter','wizard'][w]])].map(id=>{ const pl=done.filter(g=>g.st.played[w][id]), dr=done.filter(g=>g.st.drawn[w][id]), long=done.filter(g=>g.round>=7), wr=l=>l.length?l.filter(g=>g.win===w).length/l.length*100:NaN;
@@ -61,8 +65,8 @@ else if(process.argv[1]===fileURLToPath(import.meta.url)){
   if(rep){ const nm=id=>DC.cards[id].name, U=[stuck(0),stuck(1)], all=T.filter(t=>t[2]===1||t[2]===2).length;
     fs.mkdirSync(path.dirname(path.resolve(rep)),{recursive:true}); fs.writeFileSync(rep,`# דוח איזון, גרסה ${DC.version}
 
-${N} משחקים של מחשב נגד מחשב. לכל בחירה ה-AI משחק קדימה ${samples} עתידים. שני הצדדים מתחילים מספר שווה של משחקים.
-הרצה: \`node sim.mjs ${N} ${samples} ${depth} ${rep}\`
+${N} משחקים של מחשב נגד מחשב. לכל בחירה ה-AI משחק קדימה ${samples} עתידים. שני הצדדים מתחילים מספר שווה של משחקים.${q.length?`\nמצב מיוחד: ${q.join(' ')} (q0 = Fighter משחק מהר, בלי לחשב קדימה).`:''}
+הרצה: \`node sim.mjs ${N} ${samples} ${depth}${q.length?' '+q.join(' '):''} ${rep}\`
 
 | | |
 |---|---|
@@ -78,6 +82,10 @@ ${N} משחקים של מחשב נגד מחשב. לכל בחירה ה-AI משח�
 | תורות שמסתיימים כשהדמויות צמודות | ${adj} |
 | תורות של Fighter בלי התקפה | ${noAtk[0]} |
 | תורות של Wizard בלי התקפה | ${noAtk[1]} |
+
+| סוף סבב | משחקים שעוד נמשכו | Fighter מוביל באחוז HP | חלק מהם |
+|---|---|---|---|
+${lead.map(x=>`| ${x.round} | ${x.games} | ${x.fighter} | ${x.pct} |`).join('\n')}
 
 | עמודים | משחקים | Fighter מנצח | תורות צמודים | Fighter בלי התקפה |
 |---|---|---|---|---|
