@@ -20,7 +20,7 @@ DC.addClass({
   ],
   actions:[
     { id:'sword',  lvl:1, basic:1, attack:1, name:'Longsword', cost:'a', icon:'sword', melee:1, range:1, text:'Melee: {w} נזק.', ops:[{ op:'strike' }] },
-    { id:'charge', lvl:1, basic:1, attack:1, name:'Charge', cost:'am', icon:'leap', melee:1, pick:'charge', text:'ריצה בקו ישר עד 3 משבצות, ואז מכת Longsword: {w} נזק. עמוד עוצר את הריצה.', ops:[{ op:'dash' },{ op:'strike' }] },
+    { id:'charge', lvl:1, basic:1, attack:1, name:'Charge', cost:'am', icon:'leap', melee:1, pick:'charge', text:'ריצה בקו ישר עד 3 משבצות, לא באלכסון, ואז מכת Longsword: {w} נזק. עמוד עוצר את הריצה.', ops:[{ op:'dash' },{ op:'strike' }] },
     { id:'wind',   lvl:1, once:1, name:'Second Wind', cost:'b', icon:'heal', text:'ריפוי {h}. פעם במשחק.', ops:[{ op:'heal', d:[1,10], lvl:1 }] },
     { id:'surge',  lvl:2, once:1, name:'Action Surge', cost:'', needsUsed:'a', icon:'speed', text:'עוד Action בתור הזה. פעם במשחק.', ops:[{ op:'gain', a:1 }] },
   ],

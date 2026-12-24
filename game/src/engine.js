@@ -6,7 +6,9 @@ const { cards, classes, statuses, granted, zones } = DC, MAXLVL=10;
 // ---------- לוח: 4 רוחב על 5 אורך. משבצת = y*4+x ----------
 const W=4, H=5, N=W*H, X=p=>p%W, Y=p=>(p/W)|0, DIRS=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
 const at=(x,y)=>x>=0&&x<W&&y>=0&&y<H?y*W+x:-1;
-const DIST=new Uint8Array(N*N), HALF=new Int32Array(N*N), TOTAL=new Int32Array(N*N), NB=[...Array(N)].map((_,p)=>DIRS.map(d=>at(X(p)+d[0],Y(p)+d[1])).filter(q=>q>=0));
+const DIST=new Uint8Array(N*N), HALF=new Int32Array(N*N), TOTAL=new Int32Array(N*N), around=D=>[...Array(N)].map((_,p)=>D.map(d=>at(X(p)+d[0],Y(p)+d[1])).filter(q=>q>=0)), NB=around(DIRS);
+// Move ו-Charge: רק למעלה, למטה, ימינה ושמאלה. כל השאר (טווח, צמידות, משיכה, שטחים) כולל אלכסון
+const STEPS=[[0,-1],[1,0],[0,1],[-1,0]], STEP=around(STEPS);
 // הקו בין שני מרכזים עובר בתוך משבצת c? נגיעה בפינה לא נחשבת
 function crosses(a,b,c){ let t0=0,t1=1; for(const f of [X,Y]){ const s=f(a),d=f(b)-s,lo=f(c)-.499,hi=f(c)+.499; if(!d){ if(s<lo||s>hi) return false; continue; } let u=(lo-s)/d,v=(hi-s)/d; if(u>v)[u,v]=[v,u]; t0=Math.max(t0,u); t1=Math.min(t1,v); } return t1-t0>1e-6; }
 // כמה הקו רחוק ממרכז המשבצת c. על הלוח הזה זה תמיד עד 0.32 או מ-0.40, אז אין מקרי ביניים סביב שליש
@@ -96,7 +98,7 @@ const moveBlocked=(S,w)=>{ const P=S.p[w]; return !P.m?'m':P.root?'root':has(P,'
 // משבצות שאפשר לבחור לפעולה. zone: שטח, tele/leap: לאן עוברים, charge: איפה עוצרים
 function spots(S,w,def){ const P=S.p[w], o=[];
   if(def.pick==='zone'){ const sh=zones[def.zone].shape, seen={}; for(let p=0;p<N;p++){ const a=anchor(sh,p); if(seen[a]) continue; seen[a]=1; const m=area(S,sh,a); if(cellsOf(m).some(c=>dist(P.pos,c)<=def.range)) o.push({ to:a, cells:m }); } }
-  else if(def.pick==='charge'){ if(near(S,w)) return o; const n=speed(P)+1, F=foesOf(S,w); for(const [dx,dy] of DIRS){ const path=[]; for(let k=1;k<=n;k++){ const q=at(X(P.pos)+dx*k,Y(P.pos)+dy*k); if(!free(S,q)) break; path.push(q); const t=F.find(i=>dist(q,S.p[i].pos)===1); if(t!==undefined) o.push({ to:q, path:path.slice(), t }); } } }
+  else if(def.pick==='charge'){ if(near(S,w)) return o; const n=speed(P)+1, F=foesOf(S,w); for(const [dx,dy] of STEPS){ const path=[]; for(let k=1;k<=n;k++){ const q=at(X(P.pos)+dx*k,Y(P.pos)+dy*k); if(!free(S,q)) break; path.push(q); const t=F.find(i=>dist(q,S.p[i].pos)===1); if(t!==undefined) o.push({ to:q, path:path.slice(), t }); } } }
   else for(let p=0;p<N;p++) if(p!==P.pos&&dist(P.pos,p)<=def.range&&free(S,p)) o.push({ to:p });
   return o; }
 // נזק צפוי מכניסה לשטח. לבחירת מסלול ול-AI
@@ -106,7 +108,7 @@ const zonesAt=(S,p)=>S.zones.filter(z=>z.cells>>p&1);
 // אפשר לפצל: כל תזוזה מורידה מ-left(P), עד שנגמרות המשבצות. מחזיר {to, cost, oa, n}; n = כמה משבצות, oa = מי יקבל Opportunity Attack (0 = אף אחד)
 function moves(S,w){ if(moveBlocked(S,w)) return []; const P=S.p[w], n=left(P), F=[], best=new Array(N); let occ=S.wall; for(let i=0;i<S.p.length;i++){ const Q=S.p[i]; if(Q.hp<=0) continue; occ|=1<<Q.pos; if(Q.side!==P.side&&Q.r&&!has(Q,'noReact')) F.push(i); }
   let cur=[{p:P.pos,c:0,o:0,b:null,n:0}];
-  for(let k=0;k<n;k++){ const nx=[], ix={}; for(const s of cur){ const nb=NB[s.p]; for(let j=0;j<nb.length;j++){ const q=nb[j]; if(occ>>q&1) continue; let c=s.c+.01, o=s.o;
+  for(let k=0;k<n;k++){ const nx=[], ix={}; for(const s of cur){ const nb=STEP[s.p]; for(let j=0;j<nb.length;j++){ const q=nb[j]; if(occ>>q&1) continue; let c=s.c+.01, o=s.o;
       for(const i of F){ const fp=S.p[i].pos; if(!(o>>i&1)&&dist(s.p,fp)===1&&dist(q,fp)>1){ o|=1<<i; c+=7+P.lvl; } }
       for(const z of S.zones) if((z.cells>>q&1)&&!(z.cells>>s.p&1)&&!(z.hit>>w&1)) c+=zoneHarm(z);
       const key=q+o*N, e=ix[key]; if(e){ if(e.c<=c) continue; e.c=c; e.b=s; } else nx.push(ix[key]={p:q,c,o,b:s,n:k+1}); } }
@@ -289,5 +291,5 @@ function clone(S){ return { rng:S.rng,n:S.n,round:S.round,wrap:S.wrap,turn:S.tur
 // speed: משבצות ב-Move. root: 1 = לחש על היריב שעולה Spell Slot מסיים את ה-Move. cover: תוספת של Half Cover ל-AC ול-DEX Save. open: לפחות minLow קלפים עד רמה low, ולכל היותר maxHigh קלפים מעל רמה high. draw/pick: שליפה בתור (pick=2: שולפים 2 ובוחרים אחד)
 // layouts: סידורי העמודים האפשריים, לפי מספר משבצת
 DC.rules={ layouts:[[5,9,10,14],[6,9,10,13],[4,6,13,15],[5,7,12,14],[4,7,9,10,12,15]], speed:2, root:1, cover:2, handFirst:5, handSecond:6, secondHp:16, open:{ low:3, minLow:2, high:7, maxHigh:1 }, draw:1, pick:1 };
-DC.engine={ take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,anchor,area,cellsOf,zonesAt,zoneHarm,shovePath,dist,cover,coverBy,aim,canHit,left,roots,near,unitAt,free,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
+DC.engine={ take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,anchor,area,cellsOf,zonesAt,zoneHarm,shovePath,dist,cover,coverBy,STEP,aim,canHit,left,roots,near,unitAt,free,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
 })();

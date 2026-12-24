@@ -35,7 +35,9 @@ function react(S,q){ if(q.k==='pick') return pickBest(S,q);
 // קבוצות של משבצות הן מסכות ביטים. לכל סידור עמודים: מאיפה רואים כל משבצת בלי מחסה (0), ועם Half Cover (1)
 const N=E.N, WITHIN=[0,1,2,3,4,5].map(r=>[...Array(N)].map((_,p)=>{ let m=0; for(let q=0;q<N;q++) if(q!==p&&dist(p,q)<=r) m|=1<<q; return m; })), SIGHT={};
 const sight=S=>SIGHT[S.wall]??=[0,1].map(c=>[...Array(N)].map((_,p)=>{ let m=0; for(let q=0;q<N;q++) if(q!==p&&!(S.wall>>q&1)&&E.cover(S,q,p)===c) m|=1<<q; return m; }));
-const grow=(m,occ)=>{ let o=m; for(let b=m;b;b&=b-1) o|=WITHIN[1][31-Math.clz32(b&-b)]; return o&~occ|m; };
+// צעד אחד של Move, בלי אלכסון
+const STEP=E.STEP.map(l=>l.reduce((m,q)=>m|1<<q,0));
+const grow=(m,occ)=>{ let o=m; for(let b=m;b;b&=b-1) o|=STEP[31-Math.clz32(b&-b)]; return o&~occ|m; };
 const reach=(S,p,n,occ)=>{ let m=1<<p; while(n-->0) m=grow(m,occ); return m; };
 const within=(r,p)=>WITHIN[r>5?5:r][p];
 // כמה w יכול להוציא מהמשבצת g: הפעולה הטובה ב-Action ועוד הטובה ב-Bonus Action

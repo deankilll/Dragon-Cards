@@ -25,7 +25,7 @@ function run({from,to,samples,depth,sets,q}){ const DC=load(sets), E=DC.engine, 
       const locked=P.hand.every(id=>DC.cards[id].level>P.lvl), re=P.hand.some(id=>DC.cards[id].react&&DC.cards[id].level<=P.lvl);
       let acts=0,cardsN=0; const could=P.hand.filter(id=>{const c=DC.cards[id];return !c.react&&!E.blocked(S,w,c)}), sl=P.slots; for(let i=0;i<12&&S.over===null;i++){ const lv=q.includes('r'+w)?'r':q.includes('q'+w)||q.includes('quick')?'q':''; const L=lv==='r'?[...E.legal(S,w),{k:'e'}]:0; const a=lv==='r'?L[Math.floor(Math.random()*L.length)]:lv==='q'?(DC.ai.quick(S,w)||{k:'e'}):DC.ai.choose(S,{samples,depth}); if(a.k==='e') break; if(a.k!=='m'){ acts++; if(cur.walks) cur.acted=1; if(atkDef(E.defOf(P,a))) cur.atk=1; } if(a.k==='c') cardsN++; DC.ai.drive(E.act(S,a),S); }
       const live=S.over===null, d1=live?E.dist(P.pos,S.p[1-w].pos):0, c1=live?E.cover(S,P.pos,S.p[1-w].pos):0; cur.away=cur.run>0; cur.closer=cur.run<0; turns.push([w,P.lvl,ok?0:locked?2:re?3:1,acts,cardsN,P.hand.length,cardsN?null:could,sl,cur.mv?1:0,cur.away?1:0,S.over===null?E.dist(S.p[0].pos,S.p[1].pos):0,cur.closer?1:0,canNear?1:0,{...cv0,c1,d1,split:cur.split?1:0,atk:cur.atk?1:0}]); if(S.over===null) DC.ai.drive(E.finish(S),S); }
-    out.push({first,win:S.over,round:S.round,n:S.n,turns,st,hp:S.over!==null?S.p[S.over].hp:0}); }
+    out.push({first,wall:S.pillars.join(),win:S.over,round:S.round,n:S.n,turns,st,hp:S.over!==null?S.p[S.over].hp:0}); }
   return out; }
 if(!isMainThread){ parentPort.postMessage(run(workerData)); }
 else if(process.argv[1]===fileURLToPath(import.meta.url)){
@@ -52,6 +52,9 @@ else if(process.argv[1]===fileURLToPath(import.meta.url)){
   // עותקים: בכמה משחקים כל קלף כפול שוחק 0, 1, 2 או יותר פעמים. high = קלפים מרמות 8-10. idle = תורות בלי שום התקפה
   const times=(w,id)=>[0,1,2,3].map(k=>pc(done.filter(g=>Math.min(3,g.st.played[w][id]||0)===k).length,done.length)), noAtk=[0,1].map(w=>{ const t=T.filter(x=>x[0]===w); return pc(t.filter(x=>!x[13].atk).length,t.length); });
   const twice=[0,1].map(w=>{ const d=DC.decks[['fighter','wizard'][w]]; return [...new Set(d.filter((x,i)=>d.indexOf(x)!==i))].map(id=>({id,t:times(w,id)})); }), high=[0,1].map(w=>[...new Set(DC.decks[['fighter','wizard'][w]])].filter(id=>DC.cards[id].level>=8).map(id=>({id,p:pc(done.filter(g=>g.st.played[w][id]).length,done.length)})));
+  // לכל סידור עמודים: ניצחונות Fighter, תורות שמסתיימים צמוד, ותורות של Fighter בלי התקפה
+  const byWall=DC.rules.layouts.map(l=>{ const g=done.filter(x=>x.wall===l.join()), t=g.flatMap(x=>x.turns), e=t.filter(x=>x[10]), f=t.filter(x=>x[0]===0); return { wall:l.join(' '), games:g.length, fighter:pc(g.filter(x=>x.win===0).length,g.length), near:pc(e.filter(x=>x[10]===1).length,e.length), noAtk:pc(f.filter(x=>!x[13].atk).length,f.length) }; }), adj=pc(dd.filter(t=>t[10]===1).length,dd.length);
+  console.log('adjacent',adj); console.table(byWall);
   console.log('turns without attack',noAtk.join(' / ')); for(const w of [0,1]) console.log(twice[w].map(x=>x.id+' '+x.t.join(' ')).join(' | '),'\n ',high[w].map(x=>x.id+' '+x.p).join(', '));
   if(!a.includes('nocards')) cardStats.forEach(t=>console.table(t));
   const use=[0,1].map(w=>{ const o={}; for(const g of done) for(const k in g.st.used[w]) o[k]=(o[k]||0)+g.st.used[w][k]/done.length; for(const k in o) o[k]=+o[k].toFixed(2); return o; }); const by=[0,1].map(w=>{ const o={}; for(const g of done) for(const k in g.st.by[w]) o[k]=(o[k]||0)+g.st.by[w][k]/done.length; return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v.toFixed(1)).join(', '); }); console.log('dmgBy',by); if(a.includes('idle')) for(const w of [0,1]){ const c={}; const t=T.filter(x=>x[0]===w&&x[6]); for(const x of t) for(const id of x[6]) c[id]=(c[id]||0)+1; console.log('idle',t.length,'empty',t.filter(x=>!x[6].length).length,'slots0',t.filter(x=>x[7]===0).length, Object.entries(c).sort((a,b)=>b[1]-a[1]).map(x=>x.join(' ')).join(', '),'| by lvl',[...Array(10)].map((_,l)=>t.filter(x=>x[1]===l+1).length).join(' ')); } console.log(use, ((Date.now()-t0)/1000).toFixed(1)+'s');
@@ -72,8 +75,13 @@ ${N} משחקים של מחשב נגד מחשב. לכל בחירה ה-AI משח�
 | משחקים שהגיעו ל-Level 10 | ${R.reach10} |
 | קלפים בתור | ${R.cardsPerTurn} |
 | תורות תקועים | ${pc(all,T.length)} |
+| תורות שמסתיימים כשהדמויות צמודות | ${adj} |
 | תורות של Fighter בלי התקפה | ${noAtk[0]} |
 | תורות של Wizard בלי התקפה | ${noAtk[1]} |
+
+| עמודים | משחקים | Fighter מנצח | תורות צמודים | Fighter בלי התקפה |
+|---|---|---|---|---|
+${byWall.map(x=>`| ${x.wall} | ${x.games} | ${x.fighter} | ${x.near} | ${x.noAtk} |`).join('\n')}
 
 | תזוזה | Fighter | Wizard |
 |---|---|---|

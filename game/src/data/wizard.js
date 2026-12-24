@@ -3,24 +3,24 @@ DC.addClass({
   hp:43, hpUp:10, ac:14, mods:{ str:-1, dex:4, con:2, int:3, wis:1, cha:0 }, saves:['int','wis'],
   slots:{ start:2 },
   copies:{ missile:2, shieldspell:2, misty:2, thunderwave:2, burning:0, sphere:0, icestorm:0, blight:0 },
-  // Opportunity Attack לפי רמה. ברמות 1-2 מקל, ואז Shocking Grasp
-  opp:[{ lvl:1, name:'Quarterstaff', basic:1, op:{ op:'atk', kind:'melee', by:'weapon', stat:'str', d:[1,6], mod:1, type:'bludgeoning' } },{ lvl:3, use:'shock' }],
+  // Opportunity Attack לפי רמה. ברמות 1-6 מקל, ואז Shocking Grasp
+  opp:[{ lvl:1, name:'Quarterstaff', basic:1, op:{ op:'atk', kind:'melee', by:'weapon', stat:'str', d:[1,6], mod:1, type:'bludgeoning' } },{ lvl:7, use:'shock' }],
   features:[
     { lvl:1,  id:'fb',    name:'Fire Bolt', icon:'fire', text:'התקפת לחש שתמיד זמינה, לכל הלוח.', use:'firebolt' },
     { lvl:2,  id:'armor', name:'Mage Armor', icon:'shield', text:'AC עולה ל-17.', mod:{ ac:3 } },
-    { lvl:3,  id:'sg',    name:'Shocking Grasp', icon:'bolt', text:'התקפת לחש Melee. פגיעה מבטלת ליריב Reaction, אז אפשר להתרחק בלי Opportunity Attack.', use:'shock', slots:2 },
+    { lvl:3,  id:'rf',    name:'Ray of Frost', icon:'cold', text:'התקפת לחש שמאטה את היריב במשבצת אחת.', use:'frostray', slots:2 },
     { lvl:4,  id:'asi4',  name:'INT 18', icon:'star', text:'עוד ‎+1 לפגיעה ול-DC.', mod:{ int:1 } },
     { lvl:5,  id:'can2',  name:'Cantrip Upgrade', icon:'fire', text:'כל Cantrip זורק עוד קוביית נזק.', mod:{ cantrip:1 }, slots:2 },
     { lvl:6,  id:'recF',  name:'Arcane Recovery', icon:'slot', text:'פעם במשחק: מחזיר 2 Spell Slots.', use:'recovery' },
-    { lvl:7,  id:'rf',    name:'Ray of Frost', icon:'cold', text:'התקפת לחש שמאטה את היריב במשבצת אחת.', use:'frostray', slots:2 },
+    { lvl:7,  id:'sg',    name:'Shocking Grasp', icon:'bolt', text:'התקפת לחש Melee. פגיעה מבטלת ליריב Reaction, אז אפשר להתרחק בלי Opportunity Attack.', use:'shock', slots:2 },
     { lvl:8,  id:'asi8',  name:'INT 20', icon:'star', text:'עוד ‎+1 לפגיעה ול-DC.', mod:{ int:1 } },
     { lvl:9,  id:'slot5', name:'5th-level Slots', icon:'slot', text:'עוד 2 Spell Slots.', slots:2 },
     { lvl:10, id:'emp',   name:'Empowered Evocation', icon:'star', text:'לחשי Evocation: עוד ‎+5 נזק.', mod:{ evo:1 } },
   ],
   actions:[
     { id:'firebolt', lvl:1, basic:1, cantrip:1, school:'evo', name:'Fire Bolt', cost:'a', icon:'fire', range:4, text:'Ranged: {d} נזק fire.', ops:[{ op:'atk', kind:'ranged', by:'spell', d:[1,10], mod:1, type:'fire' }] },
-    { id:'shock', lvl:3, basic:1, cantrip:1, school:'evo', name:'Shocking Grasp', cost:'a', icon:'bolt', melee:1, range:1, text:'Melee: {d} נזק lightning. בלי Reaction ליריב. Advantage נגד שריון מתכת.', ops:[{ op:'atk', kind:'melee', by:'spell', d:[1,8], mod:1, type:'lightning', advMetal:1, on:[{ op:'st', id:'shocked' }] }] },
-    { id:'frostray', lvl:7, basic:1, cantrip:1, school:'evo', name:'Ray of Frost', cost:'a', icon:'cold', range:3, text:'Ranged: {d} נזק cold. ה-Move הבא של היריב קטן במשבצת.', ops:[{ op:'atk', kind:'ranged', by:'spell', d:[1,8], mod:1, type:'cold', on:[{ op:'st', id:'frost' }] }] },
+    { id:'frostray', lvl:3, basic:1, cantrip:1, school:'evo', name:'Ray of Frost', cost:'a', icon:'cold', range:3, text:'Ranged: {d} נזק cold. ה-Move הבא של היריב קטן במשבצת.', ops:[{ op:'atk', kind:'ranged', by:'spell', d:[1,8], mod:1, type:'cold', on:[{ op:'st', id:'frost' }] }] },
+    { id:'shock', lvl:7, basic:1, cantrip:1, school:'evo', name:'Shocking Grasp', cost:'a', icon:'bolt', melee:1, range:1, text:'Melee: {d} נזק lightning. בלי Reaction ליריב. Advantage נגד שריון מתכת.', ops:[{ op:'atk', kind:'melee', by:'spell', d:[1,8], mod:1, type:'lightning', advMetal:1, on:[{ op:'st', id:'shocked' }] }] },
     { id:'recovery', lvl:6, once:1, restore:1, name:'Arcane Recovery', cost:'', icon:'slot', text:'מחזיר 2 Spell Slots שנוצלו. פעם במשחק.', ops:[{ op:'gain', slots:2 }] },
   ],
 });
