@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7 (24.12.2026)
+- חפיסה של 20 קלפים לצד: 4 בסיסיים פעמיים ו-12 פעם אחת. מוגדר ב-`copies` של כל מקצוע.
+- Wizard פעמיים: Magic Missile, Shield, Scorching Ray, Thunderwave. ‏Fighter פעמיים: Handaxe, Brace, Potion of Greater Healing, Twin Javelins.
+- מחוץ לחפיסה, עדיין בקוד: Burning Hands, Ice Storm, Blight, Flaming Sphere, Retaliate, Spellguard Shield, Grab & Throw, Dwarven Thrower.
+- שני עותקים ביד: בחירה, משחק והחלפה נוגעים רק בעותק שנלחץ.
+- מספרי הקלפים לא השתנו. השוואה ל-0.6: `game/reports/deck-0.7.md`, דוח מלא: `game/reports/balance-0.7.md`. ‏56 בדיקות כללים, ו-`copytest.mjs` בודק עותקים בלחיצות.
+
 ## 0.6 (24.12.2026)
 - שתי דרגות מחסה לפי הקו בין מרכזי המשבצות: Total Cover (אי אפשר לכוון, משני הצדדים) ו-Half Cover (‏+2 ל-AC ול-DEX Save).
 - Fireball, שטחים, כדור ויד מגיעים גם מאחורי עמוד. המחסה נותן מולם ‏+2 ל-DEX Save.
