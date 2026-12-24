@@ -1,0 +1,27 @@
+// אייקונים 24x24 וציור ויטראז' פשוט לקלפים. הכול מקורי.
+(function(){
+const I={
+ sword:'M20 3l-1 5-9 9-3-3 9-9zM5 13l6 6-1.5 1.5-2-2-3 3-2-2 3-3-2-2z', swords:'M20 3l-1 4-8 8-2-2 8-8zM4 3l4 1 8 8-2 2-8-8zM5 14l5 5-1.5 1.5-1.5-1.5-2.5 2.5-2-2L5 17l-1.5-1.500zM19 14l-5 5 1.5 1.5 1.5-1.5 2.5 2.5 2-2L19 17l1.5-1.500z',
+ axe:'M13 3c5 0 8 3 8 8-3-1-5-1-7 0l-9 11-2-2L12 11c1-3 1-5 1-8z', hammer:'M9 3h11v7H9zM5 4h4v5H5zM13 10h3v12h-3z', spear:'M21 3l-1 7-3-1L5 21l-2-2L15 7l-1-3z', hook:'M12 2a2 2 0 011 4v3h4v3h-4v7c3 0 5-2 5-5l-2 1 3-5 2 5h-1c0 5-3 7-8 7s-8-2-8-7H3l2-5 3 5-2-1c0 3 2 5 5 5v-7H7V9h4V6a2 2 0 011-4z',
+ shield:'M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5z', ward:'M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5zM12 6l-1.5 4H7l3 2.500L9 16l3-2 3 2-1-3.5 3-2.500h-3.500z',
+ fire:'M13 2c1 4 6 6 6 12a7 7 0 01-14 0c0-3 2-5 3-7 1 2 2 2 2 3 2-2 3-5 3-8zM12 13c-2 2-3 3-3 5a3 3 0 006 0c0-2-2-3-3-5z', cold:'M11 2h2v5l3-2 1 2-4 3v1l1-.5 4-2.5.500-4 2 .5V8l3 2-1 2-3-1.500L15 12l5 2 3-1 .5 2-2 1 1 3-2 .5-1-4-4-2.5-1.5-.5v1l4 3-1 2-3-2v5h-2v-5l-3 2-1-2 4-3v-1l-1.5.500-4 2.5-1 4-2-.5 1-3-2-1 .5-2 3 1 5-2-5-1.500L2 12l-1-2 3-2V5l2-.5.5 4 4 2.5 1 .5v-1L7 7l1-2 3 2z',
+ bolt:'M14 2L4 14h6l-2 8 11-13h-7z', missile:'M3 5l12 2-3 2zM21 11L9 9l3 3zM3 17l12-2-3-2zM16 4l5 7-5 7 2-7z', wave:'M3 8c3-4 6 4 9 0s6 4 9 0v3c-3 4-6-4-9 0s-6-4-9 0zM3 15c3-4 6 4 9 0s6 4 9 0v3c-3 4-6-4-9 0s-6-4-9 0z',
+ mist:'M4 8h12a3 3 0 10-3-3h2a1 1 0 111 1H4zM2 12h17a3 3 0 11-3 3h2a1 1 0 101-1H2zM5 18h7a2 2 0 11-2 2h1.500z', web:'M12 1l1 7 6-4-4 6 8 2-8 2 4 6-6-4-1 7-1-7-6 4 4-6-8-2 8-2-4-6 6 4zM12 9a3 3 0 100 6 3 3 0 000-6z', mirror:'M12 2c4 0 6 3 6 8s-2 9-6 9-6-4-6-9 2-8 6-8zM11 19h2v4h-2zM9 6l-1 5 5-6zM2 6h2v8H2zM20 6h2v8h-2z',
+ drain:'M12 2c4 5 7 8 7 12a7 7 0 01-14 0c0-4 3-7 7-12zM9 13c0 3 1 5 4 5-2-1-3-3-2-5z', slow:'M6 2h12v3l-4 6v2l4 6v3H6v-3l4-6v-2L6 5zM8 19h8l-4-4z', hand:'M7 12V5a1.5 1.5 0 013 0v5-7a1.5 1.5 0 013 0v7-6a1.5 1.5 0 013 0v7-4a1.5 1.5 0 013 0v8c0 4-3 7-7 7-3 0-5-2-6-4l-3-5a1.5 1.5 0 012-2z', fist:'M6 8a2 2 0 013-1 2 2 0 013-1 2 2 0 013 1 2 2 0 013 2v6c0 4-2 6-6 6s-7-2-7-6v-5a2 2 0 011-2z',
+ poison:'M12 2c5 0 8 3 8 8 0 3-1 5-3 6v3H7v-3c-2-1-3-3-3-6 0-5 3-8 8-8zM8 9a2 2 0 100 4 2 2 0 000-4zM16 9a2 2 0 100 4 2 2 0 000-4zM8 20h2v2H8zM14 20h2v2h-2z', rock:'M8 3l7-1 6 7-2 9-8 4-8-5 1-9zM9 6l-3 4 4 3 5-3z', heal:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z', potion:'M9 2h6v3l-1 1v3c4 1 6 4 6 7a7 7 0 01-7 7h-2a7 7 0 01-7-7c0-3 2-6 6-7V6L9 5zM7 15c3 2 7-1 10 0-1-3-3-4-5-4s-4 1-5 4z',
+ leap:'M4 20l6-1 3-5 5 2 3-6-4-6-2 4 1 3-5-1-4 3-1 5z', speed:'M3 5l9 7-9 7zM12 5l9 7-9 7z', star:'M12 2l3 7 7 .5-5.5 4.5 2 7.500L12 17l-6.5 4.5 2-7.500L2 9.5 9 9z', slot:'M12 1l8 11-8 11-8-11z', d20:'M12 1l10 5.500v11L12 23 2 17.500v-11zM12 6l-5 9h10z', down:'M4 4h5v9h4l-6.5 8L0 13h4zM13 17h10v4H13z', lock:'M7 10V7a5 5 0 0110 0v3h2v12H5V10zM10 10h4V7a2 2 0 00-4 0z', cards:'M4 5l9-2 4 16-9 2zM15 4l5 1-1 14z', conc:'M12 5a7 7 0 100 14 7 7 0 000-14zM12 1a11 11 0 110 22 11 11 0 010-22zM12 3a9 9 0 100 18 9 9 0 000-18z',
+ a:'M12 3a9 9 0 100 18 9 9 0 000-18z', b:'M12 3l10 18H2z', m:'M4 3l8 9-8 9h5l8-9-8-9zM13 3l8 9-8 9', r:'M12 1l3.2 7.800L23 12l-7.8 3.200L12 23l-3.2-7.800L1 12l7.8-3.200z' };
+DC.icon=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${I[k]||I.star}"/></svg>`;
+const HUES={ fire:18, cold:196, bolt:50, missile:268, wave:214, mist:180, web:220, mirror:286, drain:330, slow:250, hand:262, poison:112, rock:34, shield:206, ward:46, heal:158, potion:158, sword:352, swords:8, axe:20, hammer:36, spear:24, hook:200, fist:12, leap:88, speed:52, star:46, slot:280 };
+DC.hue=k=>HUES[k]??40;
+// חלון ויטראז': שברי זכוכית סביב האייקון, קבוע לכל קלף
+DC.glass=(k,seed)=>{ let s=0; for(const c of seed) s=s*31+c.charCodeAt(0)|0; const R=()=>{ s=Math.imul(s^s>>>15,0x2c1b3c6d)+0x6D2B79F5|0; return ((s^s>>>13)>>>0)/4294967296; };
+  const h=DC.hue(k), n=9, a0=R()*6.28, pt=(a,r)=>`${(60+Math.cos(a)*r).toFixed(1)} ${(48+Math.sin(a)*r).toFixed(1)}`; let o='';
+  const an=[...Array(n)].map((_,i)=>a0+(i+R()*.55)/n*6.283), inn=an.map(()=>24+R()*8), mid=an.map(()=>46+R()*12);
+  for(let i=0;i<n;i++){ const j=(i+1)%n, a=an[i], b=an[j]+(j?0:6.283), c=(l,d)=>`hsl(${h+(R()*44-22)} ${58+R()*22}% ${l+R()*d}%)`;
+    o+=`<path d="M${pt(a,inn[i])}L${pt(a,mid[i])}L${pt((a+b)/2,mid[i]+9)}L${pt(b,mid[j])}L${pt(b,inn[j])}Z" fill="${c(30,16)}"/><path d="M${pt(a,mid[i])}L${pt(a,120)}L${pt(b,120)}L${pt(b,mid[j])}L${pt((a+b)/2,mid[i]+9)}Z" fill="${c(17,14)}"/>`; }
+  o+=`<path d="M${an.map((a,i)=>pt(a,inn[i])).join('L')}Z" fill="hsl(${h} 72% 62%)"/>`;
+  return `<svg class="glass" viewBox="0 0 120 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#0b0c14" stroke-width="2.2" stroke-linejoin="round">${o}</g><g transform="translate(37 25) scale(1.920)"><path d="${I[k]||I.star}" fill="#fff6dc" stroke="#0b0c14" stroke-width="1.2" fill-rule="evenodd" stroke-linejoin="round"/></g></svg>`; };
+DC.die=()=>{ const o=[[50,3],[91,26],[91,74],[50,97],[9,74],[9,26]], t=[[50,24],[74,65],[26,65]], P=a=>a.map(p=>p.join(' ')).join('L'), f=[[t[0],t[1],t[2]],[o[0],o[1],t[0]],[o[1],t[1],t[0]],[o[1],o[2],t[1]],[o[2],o[3],t[1]],[o[3],t[2],t[1]],[o[3],o[4],t[2]],[o[4],o[5],t[2]],[o[5],t[0],t[2]],[o[5],o[0],t[0]]], L=[46,62,52,38,28,24,30,40,54,66];
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#0b0c14" stroke-width="1.8" stroke-linejoin="round">${f.map((q,i)=>`<path d="M${P(q)}Z" style="fill:hsl(var(--dh) var(--ds) ${L[i]}%)"/>`).join('')}</g></svg>`; };
+})();

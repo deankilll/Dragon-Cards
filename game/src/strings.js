@@ -1,0 +1,17 @@
+// כל הטקסטים של הממשק. שמות וטקסט של קלפים נמצאים ב-data/.
+DC.str = {
+  title:'Dragon Cards', choose:'בחירת צד', start:'התחלה', resume:'המשך משחק', about:'אודות', close:'סגירה',
+  mullTitle:'יד פתיחה', mullHint:'נגיעה מסמנת קלפים להחלפה', mullKeep:'להשאיר הכול', mullSwap:n=>n===1?'להחליף קלף אחד':`להחליף ${n} קלפים`,
+  first:'התור הראשון שלך', second:n=>`היריב מתחיל. קיבלת קלף נוסף ו-${n} HP`,
+  you:'שלך', foe:'היריב', yourTurn:'התור שלך', foeTurn:'תור היריב', end:'סיום תור', log:'יומן',
+  back:'אחורית', front:'קדמית', move:'Move',
+  cost:{ a:'Action', b:'Bonus Action', m:'Move', r:'Reaction', am:'Action + Move', '':'חינם' },
+  tip:{ a:'Action: אחד בכל תור.', b:'Bonus Action: אחד בכל תור.', m:'Move: אחד בכל תור. מעבר בין השורה הקדמית לאחורית.', r:'Reaction: אחד בין התורות. כשאפשר להגיב, תופיע שאלה.',
+    ac:'Armor Class: התקפה צריכה להגיע למספר הזה כדי לפגוע.', slots:'Spell Slots: כל לחש שהוא קלף עולה אחד. מתחדשים ברמות 3, 5, 7 ו-9.', hand:'קלפים ביד', conc:'Concentration: לחש ריכוז אחד בכל פעם. נזק עלול לשבור אותו.' },
+  play:'לשחק', use:'להשתמש',
+  why:{ lvl:n=>`נפתח ברמה ${n}`, a:'ה-Action כבר נוצל', b:'ה-Bonus Action כבר נוצל', m:'ה-Move כבר נוצל', stuck:'אין Move בתור הזה', slow:'Slow: ‏Action או Bonus Action', slot:'אין Spell Slot פנוי', from:'צריך לעמוד בשורה הקדמית', to:'היריב בשורה האחורית', react:'תופיע שאלה כשאפשר להגיב', used:'כבר נוצל', hasa:'קודם משתמשים ב-Action', wait:'תור היריב' },
+  level:'Level Up', lvl:n=>`Level ${n}`, vs:'מול', hit:'פגיעה', miss:'החטאה', saved:'הצליח', failed:'נכשל', nat20:'Natural 20', crit:'Critical Hit', nat1:'Natural 1', blocked:'נחסם', image:'פגע בהעתק', imageMiss:'החטיא את ההעתק', lost:n=>`${n} נשבר`, cut:n=>`${n} פחות נזק`, surge:'עוד Action',
+  reactQ:{ hit:(t,ac)=>`התקפה פוגעת: ${t} מול AC ${ac}`, damage:n=>`${n} נזק בדרך אליך` }, no:'לא להגיב',
+  win:'ניצחון', lose:'הפסד', round:n=>`סבב ${n}`, rounds:n=>`${n} סבבים`, again:'משחק נוסף', swap:'החלפת צד', menu:'למסך הראשי', quit:'יציאה למסך הראשי',
+  aboutBody:`<p dir="ltr" lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.</p><p>החומר מה-SRD שונה: מספרים, סוגי פעולה ומשך של לחשים, יכולות וחפצים הותאמו למשחק קלפים.</p><p>5E compatible.</p><p>גופנים: Assistant ו-Frank Ruhl Libre, ברישיון SIL Open Font License 1.1.</p>`,
+};
