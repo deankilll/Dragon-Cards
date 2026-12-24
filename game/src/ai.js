@@ -47,7 +47,7 @@ const slotCost=P=>Math.max(0,3-P.slots)*2;
 const extra=(P,S,w,t,g)=>{ const n=sum(P,'extra'); return n?n*value(S,w,t,null,[{op:'strike'}],g):0; };
 // מפת הסכנה של w מול t. מחזיר פונקציה: כמה t יוציא ממני בתור הבא אם אעמוד ב-pos.
 // מתחשב במשבצות ש-t באמת יכול להגיע אליהן, אז מחסה שווה רק כשהוא לא יכול פשוט לעקוף אותו. רק ההתקפות הבסיסיות שלו
-function threats(S,w,t){ const F=S.p[t], see=sight(S), R=reach(S,F.pos,has(F,'noMove')?0:Math.max(0,DC.rules.speed+sum(F,'speed')-sum(F,'stand')),S.wall), here=1<<F.pos, L=[], memo={};
+function threats(S,w,t){ const F=S.p[t], see=sight(S), R=reach(S,F.pos,has(F,'noMove')?0:Math.max(0,E.baseSpeed(F)+sum(F,'speed')-sum(F,'stand')),S.wall), here=1<<F.pos, L=[], memo={};
   for(const a of classes[F.cls].actions) if(a.basic&&!a.pick&&a.lvl<=F.lvl){ const v=(d,cov)=>value(S,t,w,a,a.ops,{d,cov,pos:F.pos}); L.push(a.melee?{m:1,r:E.rangeOf(F,a),v:v(1,0)+extra(F,S,t,w,{d:1,cov:0,pos:F.pos})}:{r:E.rangeOf(F,a),v0:v(2,0),v1:v(2,1),va:v(1,0)}); }
   return pos=>{ if(memo[pos]!==undefined) return memo[pos]; let m=0; for(const a of L){ const I=within(a.r,pos), adj=WITHIN[1][pos], vis=see[0][pos]|see[1][pos];
       for(const [set,v] of a.m?[[I&vis,a.v]]:[[I&see[0][pos]&~adj,a.v0],[I&see[1][pos],a.v1],[I&adj,a.va]]) if(R&set) m=Math.max(m,here&set?v:v*.92); }

@@ -1,5 +1,5 @@
 DC.addClass({
-  id:'fighter', name:'Fighter', main:'str', metal:1,
+  id:'fighter', name:'Fighter', main:'str', metal:1, speed:3,
   hp:48, hpUp:9, ac:15, mods:{ str:3, dex:1, con:3, int:-1, wis:0, cha:0 }, saves:['str','con'],
   copies:{ handaxe:2, brace:2, potion:2, javelins:2, retaliate:0, spellguard:0, throw:0, thrower:0 },
   weapon:{ name:'Longsword', d:[1,8], plus:0, type:'slashing' },
@@ -20,7 +20,7 @@ DC.addClass({
   ],
   actions:[
     { id:'sword',  lvl:1, basic:1, attack:1, name:'Longsword', cost:'a', icon:'sword', melee:1, range:1, text:'Melee: {w} נזק.', ops:[{ op:'strike' }] },
-    { id:'charge', lvl:1, basic:1, attack:1, name:'Charge', cost:'am', icon:'leap', melee:1, pick:'charge', text:'ריצה בקו ישר עד 3 משבצות, לא באלכסון, ואז מכת Longsword: {w} נזק. עמוד עוצר את הריצה.', ops:[{ op:'dash' },{ op:'strike' }] },
+    { id:'charge', lvl:1, basic:1, attack:1, name:'Charge', cost:'am', icon:'leap', melee:1, pick:'charge', text:'ריצה בקו ישר עד 4 משבצות, לא באלכסון, ואז מכת Longsword: {w} נזק. עמוד עוצר את הריצה.', ops:[{ op:'dash' },{ op:'strike' }] },
     { id:'wind',   lvl:1, once:1, name:'Second Wind', cost:'b', icon:'heal', text:'ריפוי {h}. פעם במשחק.', ops:[{ op:'heal', d:[1,10], lvl:1 }] },
     { id:'surge',  lvl:2, once:1, name:'Action Surge', cost:'', needsUsed:'a', icon:'speed', text:'עוד Action בתור הזה. פעם במשחק.', ops:[{ op:'gain', a:1 }] },
   ],
@@ -40,7 +40,7 @@ DC.addCards('fighter', [
   { id:'throw', level:6, name:'Grab & Throw', cost:'a', attack:1, icon:'fist', range:2, text:'STR Save: {d} נזק, נמשך אליך ו-Prone. הצלחה: חצי נזק.', ops:[{ op:'save', stat:'str', d:[3,6], mod:1, half:1, type:'bludgeoning', fail:[{ op:'pull', n:1 },{ op:'st', id:'prone' }] }] },
   { id:'leapcard', level:7, name:'Battle Leap', cost:'m', icon:'leap', pick:'leap', range:3, text:'קפיצה מעל כל דבר, בלי Opportunity Attack. בתור הזה Melee מגיע עוד משבצת.', ops:[{ op:'st', id:'leap', who:'self' },{ op:'leap' }] },
   { id:'thrower', level:7, name:'Dwarven Thrower', cost:'a', attack:1, icon:'hammer', range:3, text:'Ranged, ‎+3 לפגיעה: {d} נזק.', ops:[{ op:'atk', kind:'ranged', by:'weapon', hit:3, d:[2,8], mod:1, plus:3, type:'bludgeoning' }] },
-  { id:'speed', level:8, name:'Potion of Speed', cost:'b', icon:'speed', text:'2 תורות: AC ‎+2, Move של 4 משבצות, ועוד מכת Longsword בכל התקפה ב-Action.', ops:[{ op:'st', id:'haste', who:'self' }] },
+  { id:'speed', level:8, name:'Potion of Speed', cost:'b', icon:'speed', text:'2 תורות: AC ‎+2, Move של 5 משבצות, ועוד מכת Longsword בכל התקפה ב-Action.', ops:[{ op:'st', id:'haste', who:'self' }] },
   { id:'necklace', place:1, level:8, name:'Necklace of Fireballs', cost:'a', icon:'fire', range:3, text:'DC 15 DEX Save: {d} נזק fire. הצלחה: חצי.', ops:[{ op:'save', stat:'dex', dc:15, d:[8,6], half:1, type:'fire' }] },
   { id:'giantstr', level:9, name:'Potion of Giant Strength', cost:'b', icon:'fist', text:'STR 25 עד סוף המשחק: ‎+2 לפגיעה ולנזק.', ops:[{ op:'st', id:'giant', who:'self' }] },
   { id:'skull', level:9, name:'Skullsplitter', cost:'a', attack:1, melee:1, range:1, icon:'axe', text:'Melee: {d} נזק. STR Save או Prone.', ops:[{ op:'atk', kind:'melee', by:'weapon', d:[4,12], mod:1, type:'slashing', on:[{ op:'save', stat:'str', fail:[{ op:'st', id:'prone' }] }] }] },

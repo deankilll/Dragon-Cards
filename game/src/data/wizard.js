@@ -1,6 +1,6 @@
 DC.addClass({
   id:'wizard', name:'Wizard', main:'int',
-  hp:43, hpUp:10, ac:14, mods:{ str:-1, dex:4, con:2, int:3, wis:1, cha:0 }, saves:['int','wis'],
+  hp:43, hpUp:11, ac:14, mods:{ str:-1, dex:4, con:2, int:3, wis:1, cha:0 }, saves:['int','wis'],
   slots:{ start:2 },
   copies:{ missile:2, shieldspell:2, misty:2, thunderwave:2, burning:0, sphere:0, icestorm:0, blight:0 },
   // Opportunity Attack לפי רמה. ברמות 1-6 מקל, ואז Shocking Grasp

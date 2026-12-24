@@ -13,7 +13,7 @@ DC.statuses = {
   fireshield: { name:'Fire Shield', icon:'fire', thorns:{ d:[2,8], type:'fire' }, n:3, worth:11, text:'מי שפוגע בך ב-Melee סופג 2d8 נזק fire.' },
   leap:       { name:'Battle Leap', icon:'leap', reach:1, at:'end', worth:5, text:'בתור הזה התקפות Melee שלך מגיעות עד 2 משבצות.' },
   flame:      { name:'Flame Tongue', icon:'fire', wdice:[2,6,'fire'], n:2, worth:14, text:'כל פגיעת נשק: עוד 2d6 נזק fire.' },
-  haste:      { name:'Potion of Speed', icon:'speed', ac:2, dexAdv:1, extra:1, speed:2, n:2, worth:14, text:'AC ‎+2, Move של 4 משבצות, Advantage ב-DEX Save, ועוד מכת Longsword בכל התקפה.' },
+  haste:      { name:'Potion of Speed', icon:'speed', ac:2, dexAdv:1, extra:1, speed:2, n:2, worth:14, text:'AC ‎+2, Move של 5 משבצות, Advantage ב-DEX Save, ועוד מכת Longsword בכל התקפה.' },
   spellguard: { name:'Spellguard Shield', icon:'ward', saveAdv:1, spellFoeDis:1, n:4, worth:11, text:'Advantage בכל Save. התקפות לחש נגדך ב-Disadvantage.' },
   giant:      { name:'Giant Strength', icon:'fist', str:2, n:99, worth:12, text:'STR 25: עוד ‎+2 לפגיעה ולנזק.' },
   sphere:     { name:'Flaming Sphere', icon:'fire', grant:'ram', foeTick:{ at:'end', save:'dex', d:[2,6], half:1, type:'fire' }, worth:13, text:'בסוף כל תור של היריב: DEX Save או 2d6 נזק fire. ב-Bonus Action הכדור מתנגש בו.' },
