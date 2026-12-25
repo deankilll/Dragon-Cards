@@ -34,15 +34,19 @@ const kindOf=cls=>classes[cls].slots.kind||'slot', resOf=cls=>T.res[kindOf(cls)]
 // מתי מקבלים עוד
 const moreSlots=(P,pre='')=>{ const f=classes[P.cls].features.find(f=>f.slots&&f.lvl>P.lvl); return f?pre+T.moreSlots(f.slots,f.lvl):''; };
 // ---------- צלילים ----------
+// הטלות נזק: full = גדולה כשמגיע, fast = תמיד קטנה, off = רק ביומן. בנפרד למכות שלי ושל היריב
+const RKEY=KEY+'-rolls', rolls={ me:'full', foe:'fast' }; try{ const x=JSON.parse(localStorage.getItem(RKEY)||'{}'); for(const q in rolls) if(['full','fast','off'].includes(x[q])) rolls[q]=x[q]; }catch(e){}
+const rollRows=()=>Object.keys(rolls).map(q=>`<div class="rset" role="group" aria-label="${T.rolls[q]}"><h3>${T.rolls[q]}</h3>${['full','fast','off'].map(k=>`<button data-q="${q}" data-k="${k}" aria-pressed="${rolls[q]===k}">${T.rolls[k]}</button>`).join('')}</div>`).join('');
+const bindRolls=m=>m.querySelectorAll('.rset button').forEach(b=>b.onclick=()=>{ rolls[b.dataset.q]=b.dataset.k; try{ localStorage.setItem(RKEY,JSON.stringify(rolls)); }catch(e){} b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
 const sndIn=()=>icon(DC.sound.muted?'mute':'sound'), sndBtn=()=>`<button class="snd" aria-label="${T.sound}" aria-pressed="${!DC.sound.muted}">${sndIn()}</button>`;
 function bindSnd(){ const b=$('.snd'); b.onclick=()=>{ DC.sound.toggle(); b.innerHTML=sndIn(); b.setAttribute('aria-pressed',!DC.sound.muted); }; }
 // ---------- מסכים ----------
 function menu(){ game++; step=null; phase='menu'; S=null; const sv=saved();
-  app.innerHTML=`<div class="screen"><h1>${T.title}</h1><h2>${T.choose}</h2><div class="sides">${Object.keys(classes).map(c=>{ const K=classes[c]; return `<div class="sd"><button class="side" data-c="${c}" aria-pressed="${c===side}">${DC.figure(c)}<b>${K.name}</b><span class="row"><span class="stat">${icon('heal')}${K.hp}</span><span class="stat">${icon('shield')}${K.ac}</span></span></button><button class="lvo" data-c="${c}" aria-label="${T.lvls} ${K.name}">${T.lvls}</button></div>`; }).join('')}</div><h2>${T.chooseFoe}</h2><div class="vss"></div><div class="lvls" role="group" aria-label="${T.foeLevel}"><h3>${T.foeLevel}</h3>${Object.keys(T.levels).map(l=>`<button data-l="${l}" aria-pressed="${l===level}">${T.levels[l]}</button>`).join('')}</div><div class="row"><button class="btn" id="go">${T.start}</button>${sv?`<button class="btn alt" id="res">${T.resume}</button>`:''}</div><button class="chip" id="about" style="min-height:44px">${T.about}</button><span class="ver">v${DC.version}</span>${sndBtn()}</div>`; bindSnd();
+  app.innerHTML=`<div class="screen"><h1>${T.title}</h1><h2>${T.choose}</h2><div class="sides">${Object.keys(classes).map(c=>{ const K=classes[c]; return `<div class="sd"><button class="side" data-c="${c}" aria-pressed="${c===side}">${DC.figure(c)}<b>${K.name}</b><span class="row"><span class="stat">${icon('heal')}${K.hp}</span><span class="stat">${icon('shield')}${K.ac}</span></span></button><button class="lvo" data-c="${c}" aria-label="${T.lvls} ${K.name}">${T.lvls}</button></div>`; }).join('')}</div><h2>${T.chooseFoe}</h2><div class="vss"></div><div class="lvls" role="group" aria-label="${T.foeLevel}"><h3>${T.foeLevel}</h3>${Object.keys(T.levels).map(l=>`<button data-l="${l}" aria-pressed="${l===level}">${T.levels[l]}</button>`).join('')}</div><div class="row"><button class="btn" id="go">${T.start}</button>${sv?`<button class="btn alt" id="res">${T.resume}</button>`:''}</div><div class="row"><button class="chip" id="set" style="min-height:44px">${T.settings}</button><button class="chip" id="about" style="min-height:44px">${T.about}</button></div><span class="ver">v${DC.version}</span>${sndBtn()}</div>`; bindSnd();
   app.querySelectorAll('.side').forEach(b=>b.onclick=()=>{ side=b.dataset.c; app.querySelectorAll('.side').forEach(x=>x.setAttribute('aria-pressed',x===b)); foes(); }); foes();
   app.querySelectorAll('.lvo').forEach(b=>b.onclick=()=>levels(b.dataset.c));
   app.querySelectorAll('.lvls button').forEach(b=>b.onclick=()=>{ setLevel(b.dataset.l); app.querySelectorAll('.lvls button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
-  $('#go').onclick=()=>start(side,undefined,rival); $('#about').onclick=about; if(sv) $('#res').onclick=()=>resume(sv); }
+  $('#go').onclick=()=>start(side,undefined,rival); $('#about').onclick=about; $('#set').onclick=()=>bindRolls(modal(T.settings,rollRows())); if(sv) $('#res').onclick=()=>resume(sv); }
 // היריב: כל מקצוע חוץ משלי
 const foeFor=c=>c==='fighter'?'wizard':'fighter';
 function foes(){ if(!rival||rival===side) rival=foeFor(side); const box=$('.vss'); box.innerHTML=Object.keys(classes).filter(c=>c!==side).map(c=>`<button class="vs" data-c="${c}" aria-pressed="${c===rival}">${DC.figure(c)}<b>${classes[c].name}</b></button>`).join('');
@@ -67,7 +71,7 @@ function build(){ const cells=[...Array(E.N)].map((_,v)=>{ const p=vis(v), x=v%E
   app.querySelectorAll('.cell').forEach(c=>c.onclick=()=>tapCell(+c.dataset.p));
   render(); if(logs.length) $('.side-log').innerHTML=logs.join(''); }
 const openLog=()=>{ const m=modal(T.log,`<div class="ev">${logs.join('')}</div>`); const e=m.querySelector('.ev'); e.scrollTop=e.scrollHeight; };
-const openQuit=()=>{ const m=modal(T.quit,`<div class="row"><button class="btn" id="yes">${T.menu}</button></div>`); m.querySelector('#yes').onclick=()=>{ menu(); }; };
+const openQuit=()=>{ const m=modal(T.gameMenu,`${rollRows()}<div class="row"><button class="btn alt" id="yes">${T.quit}</button></div>`); bindRolls(m); m.querySelector('#yes').onclick=()=>{ menu(); }; };
 // ריכוז: הקלף שמחזיק מצב או שטח. concWarn: מה הקלף הזה יסיים.
 const holds=(ops,id)=>(ops||[]).some(o=>((o.op==='conc'||o.op==='zone')&&(!id||o.id===id))||holds(o.fail,id)||holds(o.on,id));
 const concCard=id=>Object.values(cards).find(c=>c.conc&&holds(c.ops,id));
@@ -91,7 +95,7 @@ function panel(w){ const P=V.p[w], K=classes[P.cls], me=w===ME, max=E.slotMax(P)
   const box=$(me?'.pan.me':'.pan.foe'); box.classList.toggle('on',V.turn===w);
   const st=P.st.map(s=>{ const d=statuses[s.id]; return chip('st:'+s.id,icon(d.icon)+(s.left||(d.n&&d.n<50?s.n:'')),'st '+(d.bad?'bad':'')); }).join('');
   const hp=Math.max(0,P.hp/P.max*100);
-  if(!box.firstChild) box.innerHTML=`<span class="who">${K.name}<button class="lvb" aria-haspopup="dialog"></button></span><span class="hp"><u></u><i></i><b></b></span><span class="meta"></span>${K.slots?`<button class="slots k-${kindOf(P.cls)}" data-tip="res:${kindOf(P.cls)}"></button>`:dice6(P)?`<button class="slots k-sneak" data-tip="sneak:${w}"></button>`:''}${me?`<button class="btn endb">${T.end}</button>`:`<span class="tools">${sndBtn()}<button class="lg" aria-label="${T.log}">${T.log}</button><button class="mn" aria-label="${T.menu}">✕</button></span>`}`;
+  if(!box.firstChild) box.innerHTML=`<span class="who">${K.name}<button class="lvb" aria-haspopup="dialog"></button></span><span class="hp"><u></u><i></i><b></b></span><span class="meta"></span>${K.slots?`<button class="slots k-${kindOf(P.cls)}" data-tip="res:${kindOf(P.cls)}"></button>`:dice6(P)?`<button class="slots k-sneak" data-tip="sneak:${w}"></button>`:''}${me?`<button class="btn endb">${T.end}</button>`:`<span class="tools">${sndBtn()}<button class="lg" aria-label="${T.log}">${T.log}</button><button class="mn" aria-label="${T.gameMenu}">☰</button></span>`}`;
   const lb=box.querySelector('.lvb'); lb.textContent=T.lvl(P.lvl); lb.onclick=()=>levels(P.cls,V.p[w].lvl); const h=box.querySelector('.hp'); h.classList.toggle('low',hp<30); h.querySelector('i').style.width=h.querySelector('u').style.width=hp+'%'; h.querySelector('b').textContent=`${P.hp} / ${P.max}`;
   box.querySelector('.meta').innerHTML=chip('ac',(cov?cvIc(cov):icon('shield'))+`<bdi>${E.AC(P)}${cov===1?` <b class="plus">+${DC.rules.cover}</b>`:''}</bdi>`,cov?'cov':'')+(me?'':chip('hand',icon('cards')+P.hand.length))+`<span class="sts">${st}</span>`+(me?`<span class="eco">${['a','b','m','r'].map(k=>chip(k,`<span class="c-${k}">${icon(k)}</span>`+(k==='m'?steps:P[k]>1?P[k]:''),(k==='m'?P.m&&steps:P[k])&&!(k==='r'&&E.has(P,'noReact'))?'':'no')).join('')}</span>`:'');
   if(K.slots) box.querySelector('.slots').innerHTML=`<b>${resOf(P.cls).name}</b><bdi>${P.slots}/${max}</bdi><span class="pips">${[...Array(max)].map((_,i)=>`<i class="${i<P.slots?'':'no'}">${icon(kindOf(P.cls))}</i>`).join('')}</span><small>${moreSlots(P)}</small>`;
@@ -208,6 +212,17 @@ async function dice(e,big,eq,res,ok,head=''){ const D=$('.dice'), mine=e.w===ME;
   ds.forEach((x,i)=>{ x.classList.remove('spin'); bs[i].textContent=e.d[i]; }); if(e.d.length>1) ds[e.d[0]===e.r?1:0].classList.add('x');
   if(e.r===20) D.classList.add('n20'); if(e.r===1) D.classList.add('n1');
   tell('land',{r:e.r,w:e.w,crit:e.crit,big}); D.querySelector('.eq').innerHTML=eq; const R=D.querySelector('.rs'); R.innerHTML=res; R.classList.add(good(ok)); await wait(e.r===20||e.r===1?1250:big?800:520); D.className='dice'; }
+// ---------- הטלות נזק ----------
+// הכול מהאירוע pool של המנוע. formula = הפירוט המלא, גם ליומן. cuts = מה שהוריד Reaction
+let hitNow=null, reacted=''; const minus=n=>n<0?' − ':' + ';
+const partName=p=>p.k==='sneak'?T.sneak.name+' ':p.k==='st'?statuses[p.id].name+' ':p.k==='crit'?T.crit+' ':'';
+function formula(e,cuts=[]){ let x='', all=0; for(const p of e.parts){ if(p.k==='half'||p.k==='evasion'){ x+=` = ${all} → ${p.k==='half'?'½':T.evasion}`; all=p.n; continue; } const v=p.r?p.r.reduce((a,b)=>a+b,0):p.n; all+=v; x+=(x?minus(p.r?1:v):v<0?'− ':'')+(p.r?`${p.k==='sneak'?'<em>':''}${partName(p)}${p.d[0]}d${p.d[1]} (${p.r.join(', ')})${p.k==='sneak'?'</em>':''}`:`${p.stat?p.stat.toUpperCase()+' ':p.k==='min'?'min ':''}${Math.abs(v)}`); } x+=` = ${all}`;
+  for(const c of cuts){ all-=c.n; x+=` → ${c.name} ${sign(-c.n)} = ${all}`; } return x; }
+const nDice=e=>e.parts.reduce((n,p)=>n+(p.r?p.r.length:0),0);
+async function rollPool(e,big){ const mine=e.by===ME, n=nDice(e), last=e.parts.at(-1), cut=last.k==='half'||last.k==='evasion', add=e.parts.reduce((s,p)=>s+(p.r||p===last&&cut?0:p.n),0), full=e.parts.reduce((s,p)=>s+(p.r?p.r.reduce((a,b)=>a+b,0):0),add);
+  const m=el(`<div class="pool ${big?'big':'sm'} ${mine?'':'foe'} ${n>8?'many':''} ${calm?'':'spin'}"><div class="ds">${e.parts.flatMap(p=>(p.r||[]).map(v=>`<i class="pd s${p.d[1]} p-${p.k}"><b>${v}</b></i>`)).join('')}${add?`<span class="ad">${sign(add)}</span>`:''}</div>${big?`<div class="eq">${formula(e)}</div>`:''}<div class="to">${cut?`<s>${full}</s> `:''}${e.n}</div></div>`,big?$('.arena'):floats());
+  if(!big){ const p=V.p[e.w].pos; m.style.cssText=`left:clamp(22%,${cx(p)}%,78%);top:max(3%,${cy(p)}% - 30cqh)`; }
+  tell('rattle',{big}); await wait(calm?0:big?300:120); if(!hurry){ m.classList.remove('spin'); if(!calm) tell('thud',{big}); await wait(big?620:330); } m.remove(); }
 let crit=false, series=[];
 // כותרת לכמה התקפות באותה פעולה: מה יצא מהקודמות, ואיזו עכשיו
 const seriesHead=e=>{ if(!(e.of>1)) return ''; if(e.i===1) series=[]; return `<span>${T.atkOf(e.i,e.of)}</span><span class="sr">${[...Array(e.of)].map((_,i)=>{ const s=series[i]; return `<i class="${s?s.k:i===e.i-1?'now':''}">${s?s.t:i+1}</i>`; }).join('')}</span>`; };
@@ -216,7 +231,7 @@ const mark=(e,ok,t)=>{ if(e.of>1) series[e.i-1]={k:good(ok),t}; };
 function outcome(e){ const mine=e.w===ME, n=e.name;
   if(e.re) return [T.save.again,mine];
   if(e.free) return [e.ok?T.save.free(n):T.save.stay(n),mine===e.ok];
-  if(e.dmg!==undefined) return [(e.dmg?(e.ok||e.ev?T.save.half:T.save.full)(`<bdi>${e.dmg}</bdi>`):T.save.none)+(e.ev?`<small class="ev">${T.evasion}</small>`:''),mine===!e.dmg];
+  if(e.dmg!==undefined) return [(e.dmg?(e.ok||e.ev?T.save.half:T.save.full)(`<bdi>${e.dmg}</bdi>`):T.save.none)+(e.ev?` <small class="ev">${T.evasion}</small>`:''),mine===!e.dmg];
   return [e.ok?T.save.resist:(e.fx||[]).map(i=>statuses[i].name).join(', ')||T.hit,mine===e.ok]; }
 const H={
   async turn(e){ closePop(); V.turn=e.w; V.p[e.w].a=V.p[e.w].b=V.p[e.w].m=V.p[e.w].r=1; V.p[e.w].mu=0; V.p[e.w].tused={}; series=[]; if(e.round) log('h',T.round(e.round)); await toast(e.w===ME?T.yourTurn:T.foeTurn,e.w===ME?620:480); },
@@ -225,21 +240,23 @@ const H={
   async draw(e){ V.p[e.w].hand.push(e.id); if(e.w===ME){ fresh=V.p[ME].hand.length-1; render(); await wait(320); } else render(); },
   async play(e){ const P=V.p[e.w], c=cards[e.id]; E.take(P.hand,e.id,e.i); if(c.s) P.slots--; for(const x of c.cost) P[x]=Math.max(0,P[x]-1); log('n',`${nameOf(e.w)}: ${c.name}`,e.w); render(); const n=el(`<div class="shown">${cardHTML(e.id,P,{big:1,tag:'div',open:1})}</div>`,$('.arena')); await wait(e.w===ME?420:1000); n.remove(); },
   async use(e){ const P=V.p[e.w], d=E.defOf(P,{k:'x',id:e.id}); for(const c of d.cost) P[c]=Math.max(0,P[c]-1); if(d.once) P.used[d.id]=1; if(d.perTurn) P.tused[d.id]=1; log('n',`${nameOf(e.w)}: ${d.name}`,e.w); render(); if(e.w!==ME||!d.basic) await toast(d.name,e.w===ME?420:620); },
-  async react(e){ const P=V.p[e.w], c=cards[e.id]; P.hand.splice(P.hand.indexOf(e.id),1); P.r=0; if(c.s) P.slots--; log('n',`${nameOf(e.w)}, Reaction: ${c.name}`,e.w); render(); const n=el(`<div class="shown">${cardHTML(e.id,P,{big:1,tag:'div',open:1})}</div>`,$('.arena')); await wait(e.w===ME?450:900); n.remove(); },
+  async react(e){ const P=V.p[e.w], c=cards[e.id]; reacted=c.name; P.hand.splice(P.hand.indexOf(e.id),1); P.r=0; if(c.s) P.slots--; log('n',`${nameOf(e.w)}, Reaction: ${c.name}`,e.w); render(); const n=el(`<div class="shown">${cardHTML(e.id,P,{big:1,tag:'div',open:1})}</div>`,$('.arena')); await wait(e.w===ME?450:900); n.remove(); },
   async roll(e){ const tot=e.r+e.b, ok=(e.w===ME)===e.hit, eq=`<bdi>${e.r} ${sign(e.b)} = ${tot}</bdi> ${T.vs} AC ${e.ac}${e.cov?`<small>${T.cover}</small>`:''}${e.close?`<small>${T.closeAdj}</small>`:''}`, head=seriesHead(e); await dice(e,e.big||e.of>1||e.r===20||e.r===1,eq,e.crit?T.crit:e.r===1?`${T.nat1}. ${T.miss}`:e.hit?T.hit:T.miss,ok,head); mark(e,ok,e.hit?'✓':'✕');
     log(good(ok),`${e.name||''}${e.of>1?`, ${T.atkOf(e.i,e.of)}`:''}: ${e.crit?T.crit:e.hit?T.hit:T.miss} (<bdi>${tot}</bdi> ${T.vs} AC ${e.ac})${e.saved?`. ${T.savedBy}`:''}`); crit=e.crit; if(e.hit) await fly(e.w,e.name); else if(e.saved){ await fly(e.w,e.name,{to:e.by}); await pillarHit(e.on,e.by); } else fly(e.w,e.name,{miss:1}); },
   // Save שקט הוא Concentration אחרי פגיעה. נכשל: האירוע lost מגיע מיד אחריו
   async save(e){ if(e.quiet){ if(!e.ok||!V.p[e.w].conc) return; tell('hold',e); float(e.w,T.held,'txt'); log(good(e.w===ME),T.heldLog(concCard(V.p[e.w].conc.id).name)); await wait(480); return; } const n=`${e.stat.toUpperCase()} ${e.check?'Check':'Save'}`, [t,ok]=outcome(e); await dice(e,true,`${nameOf(e.w)}: ${n} <bdi>${e.r+e.b}</bdi> ${T.vs} DC ${e.dc}${e.cov?`<small>${T.half2}</small>`:''}`,t,ok); log(good(ok),`${e.name&&!e.free?e.name+': ':''}${t} (${nameOf(e.w)}, ${n} <bdi>${e.r+e.b}</bdi> ${T.vs} DC ${e.dc})${e.saved?`. ${T.savedBy}`:''}`); if(e.saved&&e.by>=0) await pillarHit(e.w,e.by); const k=DC.cues.kind(e.name); if(e.name&&!e.free&&!e.re&&!k.zone&&(e.dmg||!e.ok)) await fly(1-e.w,e.name); },
   async auto(e){ await fly(e.w,e.name,{n:e.count}); },
-  async sneak(e){ V.p[e.w].tused.sneak=1; float(e.on,`${T.sneak.name} +${e.n}`,'txt snk'); log(good(e.w===ME),`${T.sneak.name}: <bdi>+${e.n}</bdi> (${e.d}d6)`); render(); await wait(520); },
+  async sneak(e){ V.p[e.w].tused.sneak=1; render(); if(rolls[e.w===ME?'me':'foe']!=='off') return wait(160); float(e.on,`${T.sneak.name} +${e.n}`,'txt snk'); await wait(520); },
+  // ההטלה באה אחרי שהפגיעה ודאית, ולפני שה-HP יורד. גדולה: Critical Hit, ‏Sneak Attack או 4 קוביות ומעלה
+  async pool(e){ hitNow={e,cuts:[]}; const k=rolls[e.by===ME?'me':'foe']; if(k!=='off') await rollPool(e,k==='full'&&(e.crit||nDice(e)>=4||e.parts.some(p=>p.k==='sneak'))); },
   async topple(e){ V.pillars=V.pillars.filter(p=>p!==e.p); V.wall&=~(1<<e.p); const c=cell(e.p); c.classList.remove('pil','blk','hlf'); c.querySelector('.pl')?.remove(); c.setAttribute('aria-label',T.cell(vis(e.p)%E.W,vis(e.p)/E.W|0)); log('n',T.fell); render(); await wait(520); },
   async miss(e){ if(e.saved) return; float(e.w,T.missed,'txt'); await wait(260); },
   // למה Shield לא הוצע. רק ביומן, ורק לצד שלי
   noreact(e){ if(e.w===ME) log('n',T.noReact(cards[e.id],e)); },
   async blocked(e){ float(e.w,T.blocked,'txt'); const s=series.length-1; if(s>=0) series[s]={k:good(e.w===ME),t:'✕'}; log(good(e.w===ME),T.blocked); await wait(420); },
   async image(e){ seriesHead(e); mark(e,e.w===ME,'✕'); log(good(e.w===ME),`${e.of>1?T.atkOf(e.i,e.of)+': ':''}${e.hit?T.image:T.imageMiss}`); float(e.w,(e.of>1?`${e.i}/${e.of} `:'')+(e.hit?T.image:T.imageMiss),'txt'); const s=V.p[e.w].st.find(x=>statuses[x.id].images); if(s) s.left=e.left; render(); await wait(620); },
-  async cut(e){ float(e.w,T.cut(e.n),'txt'); await wait(420); },
-  async dmg(e){ const P=V.p[e.w]; P.hp=e.hp; e.crit=crit; crit=false; pulse(e.w,'hurt'); float(e.w,'−'+e.n,e.n>=20?'big':''); log(good(e.w!==ME),`${nameOf(e.w)} <bdi>−${e.n}</bdi> HP`); render(); await wait(560); },
+  async cut(e){ const by=reacted; if(hitNow) hitNow.cuts.push({n:e.n,name:by}); float(e.w,`<bdi>${by} ${sign(-e.n)}</bdi>`,'txt sv'); log(good(e.w===ME),`${by}: ${T.cut(e.n)}`); await wait(480); },
+  async dmg(e){ const P=V.p[e.w]; P.hp=e.hp; e.crit=crit; crit=false; pulse(e.w,'hurt'); float(e.w,'−'+e.n,e.n>=20?'big':''); log(good(e.w!==ME),`${nameOf(e.w)} <bdi>−${e.n}</bdi> HP${hitNow?`<bdi class="fm">${formula(hitNow.e,hitNow.cuts)}</bdi>`:''}`); hitNow=null; render(); await wait(560); },
   // קלף שנזרק מהיד: שני הצדדים רואים איזה
   async discard(e){ const P=V.p[e.w], c=cards[e.id]; E.take(P.hand,e.id,e.i); log(good(e.w!==ME),`${T.dropped(nameOf(e.w))}: ${c.name}`); render(); const n=el(`<div class="shown drop"><div class="cap">${T.dropped(nameOf(e.w))}</div>${cardHTML(e.id,P,{big:1,tag:'div',open:1})}</div>`,$('.arena')); await wait(1100); n.remove(); },
   async heal(e){ V.p[e.w].hp=e.hp; float(e.w,'+'+e.n,'heal'); log(good(e.w===ME),`${nameOf(e.w)} <bdi>+${e.n}</bdi> HP`); render(); await wait(480); },

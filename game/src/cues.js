@@ -1,5 +1,5 @@
 // גשר בין הממשק למי שמציג או משמיע. הממשק קורא ל-tell על כל אירוע של המנוע, ועל כמה רגעים בתוך ההצגה שלו:
-// rattle הקובייה מתגלגלת, land נעצרה, fly התקפה או לחש בדרך, pillar עמוד ספג, hold הריכוז החזיק, finale סוף המשחק.
+// rattle הקובייה מתגלגלת, land נעצרה, thud קוביות הנזק נעצרו, fly התקפה או לחש בדרך, pillar עמוד ספג, hold הריכוז החזיק, finale סוף המשחק.
 // fx.js ו-sound.js נרשמים ב-hear. המנוע לא מכיר אף אחד מהם.
 (function(){
 const ears=[], { cards, classes, statuses, granted, zones }=DC, names={};

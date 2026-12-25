@@ -51,7 +51,7 @@ document.addEventListener('visibilitychange',back); addEventListener('pageshow',
 const far=(w,v)=>w===v.me?1:.75, ON={
   turn(e,v){ if(e.w===v.me) play('turn'); }, level(e,v){ play('level',e.w===v.me?1:.35); }, draw(){},
   play(e,v){ play('card',far(e.w,v)); const c=DC.cards[e.id]; if(c.s) play(DC.classes[c.cls].slots.kind||'slot',far(e.w,v)); }, react(e,v){ ON.play(e,v); },
-  rattle(e){ play('rattle',e.big?1:.7); }, land(e){ if(e.r===20||e.crit) play('nat20'); else if(e.r===1) play('nat1'); play('land',e.big?1:.7); },
+  rattle(e){ play('rattle',e.big?1:.7); }, thud(e){ play('land',e.big?.8:.5); }, land(e){ if(e.r===20||e.crit) play('nat20'); else if(e.r===1) play('nat1'); play('land',e.big?1:.7); },
   fly(e){ if(e.melee){ if(!e.miss) return; play('miss'); } else play(e.miss?'miss':e.kind,1,e.miss?undefined:'fly'); },
   dmg(e){ play(e.type,e.crit?.7:e.n>=20?1:.85); if(e.crit) play('crit'); }, blocked(){ play('shield'); }, cut(){ play('shield',.8); }, image(){ play('miss'); }, pillar(){ play('cover'); },
   heal(){ play('heal'); }, st(e){ play(DC.cues.state(DC.statuses[e.id]),.8); }, gain(){ play('buff'); }, move(e){ play({ tele:'tele', shade:'shade', slip:'dash' }[e.how]||'move',e.how==='walk'||e.how==='dash'?.7:1); },

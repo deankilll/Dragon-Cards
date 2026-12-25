@@ -32,6 +32,7 @@ while(Date.now()<cap){ const s=await p.evaluate(()=>({...DC.ui.state(),react:!!d
   if(s.end){ await p.waitForTimeout(100); await shot('9end'); { const n=await p.evaluate(()=>AI); if(!n[lvl]||n[lvl==='hard'?'normal':'hard']) errs.push('יריב לא נכון '+JSON.stringify(n)); } await chk('end'); break; }
   if(s.ev&&!seen[s.ev]&&dir){ seen[s.ev]=1; await shot('5'+s.ev); }
   if(s.react){ if(!re) { await shot('6react'); await chk('react'); } re++; await p.click(re%3?'.react .card,.react .yes':'.react .no'); continue; }
+  if(await p.$('.stepbar')){ const k=await p.evaluate(()=>{ STEPS++; const c=[...document.querySelectorAll('.cell.go:not(.hot)')].map(x=>+x.dataset.p); return STEPS%3&&c.length?c[STEPS%c.length]:null; }); if(k!==null) await p.click(`.cell[data-p="${k}"]`); else await p.click('.stepbar .no'); await p.waitForSelector('.stepbar',{state:'detached'}); if(await p.$('.stepbar')) issues.add('stepbar לא נסגר'); continue; }
   if(!s.ready){ await p.waitForTimeout(+speed>.3?60:8); continue; }
   if(s.round>+stop) break;
   if(s.round!==last){ last=s.round; turns++; if([1,4,8].includes(s.round)){ await shot('3turn'+s.round); } await chk('turn'+s.round); }
