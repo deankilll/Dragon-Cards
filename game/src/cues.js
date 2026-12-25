@@ -13,8 +13,8 @@ for(const id in classes){ const K=classes[id]; names[K.weapon?.name]={ kind:K.we
 for(const l of [cards,granted]) for(const id in l) sort(l[id]);
 for(const id in statuses){ const s=statuses[id]; if(s.endHurt) names[s.name]={ kind:s.endHurt.type, zone:1 }; if(s.foeTick||s.endOps) names[s.name]??={ kind:s.foeTick?s.foeTick.type:typeOf(s.endOps[0]) }; }
 DC.cues={ hear:f=>ears.push(f), kind:n=>names[n]||{ kind:'force' },
-  // מצב שנכנס: הסתתרות, מגן, כבילה, חיזוק או החלשה
-  state:d=>d.hush?'hide':d.noMove?'web':d.bad?'debuff':d.ac>2?'shield':'buff',
+  // מצב שנכנס: הסתתרות, מגן, כבילה, חיזוק או החלשה. look = סוג אחר, מהנתונים
+  state:d=>d.look?d.look:d.hush?'hide':d.noMove?'web':d.bad?'debuff':d.ac>2?'shield':'buff',
   // תקלה באפקט או בצליל לא עוצרת את המשחק
   tell:(t,e,v)=>Promise.all(ears.map(async f=>{ try{ await f(t,e,v); }catch(x){ console.error(x); } })) };
 })();

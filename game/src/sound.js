@@ -12,6 +12,8 @@ const KIT={
   force:{ fly:[t('sine',420,900,.2,.1,0,.05),t('sine',430,930,.2,.08,.02,.05)], hit:[t('sine',720,190,.24,.32),t('triangle',1080,285,.18,.12),n('bandpass',1800,600,1.2,.12,.18)] },
   necrotic:{ fly:[t('sine',300,180,.24,.16,0,.08)], hit:[t('triangle',208,92,.5,.28,0,.05),t('triangle',220,98,.5,.22,0,.05),n('lowpass',900,220,1.4,.45,.26,0,.12)] },
   poison:{ fly:[n('bandpass',900,1500,2,.22,.16,0,.08)], hit:[...[0,.07,.13,.22].map((d,i)=>t('sine',240+i*50,540+i*70,.08,.2,d,.01)),n('bandpass',2600,1500,.8,.42,.16,.02,.1)] },
+  radiant:{ fly:[t('sine',880,1760,.22,.08,0,.06),t('sine',1318,2637,.2,.05,.02,.06)], hit:[t('sine',1047,1047,.42,.15,0,.006),t('sine',1568,1568,.4,.11,.03,.006),t('sine',2093,2080,.36,.07,.06,.006),n('highpass',4200,3200,.6,.22,.14,0,.02),t('triangle',196,130,.2,.26)] },
+  swarm:{ hit:[t('sawtooth',168,214,.5,.07,0,.1),t('sawtooth',181,158,.5,.06,.05,.1),n('bandpass',3800,2600,5,.5,.2,0,.12)] }, ward:{ hit:[...up([392,523,659,784],.07,.6,.1,'sine'),t('triangle',131,131,.6,.2,0,.03)] },
   slashing:{ fly:[n('bandpass',1400,3600,1.2,.15,.22,0,.05)], hit:[n('bandpass',5200,1700,1.1,.13,.4),t('triangle',2100,1700,.1,.045),n('lowpass',900,300,.6,.09,.42,.02)] },
   piercing:{ fly:[n('bandpass',2600,4200,2,.16,.2,0,.04)], hit:[n('highpass',3000,2200,.7,.05,.26),t('triangle',820,210,.1,.28),n('lowpass',1200,400,.6,.07,.3,.02)] },
   bludgeoning:{ fly:[n('lowpass',500,900,.7,.18,.25,0,.08)], hit:[t('sine',190,58,.18,.55),n('lowpass',1300,240,.7,.11,.6),t('triangle',320,130,.08,.2)] },
@@ -54,7 +56,7 @@ const far=(w,v)=>w===v.me?1:.75, ON={
   rattle(e){ play('rattle',e.big?1:.7); }, thud(e){ play('land',e.big?.8:.5); }, land(e){ if(e.r===20||e.crit) play('nat20'); else if(e.r===1) play('nat1'); play('land',e.big?1:.7); },
   fly(e){ if(e.melee){ if(!e.miss) return; play('miss'); } else play(e.miss?'miss':e.kind,1,e.miss?undefined:'fly'); },
   dmg(e){ play(e.type,e.crit?.7:e.n>=20?1:.85); if(e.crit) play('crit'); }, blocked(){ play('shield'); }, cut(){ play('shield',.8); }, image(){ play('miss'); }, pillar(){ play('cover'); },
-  heal(){ play('heal'); }, st(e){ play(DC.cues.state(DC.statuses[e.id]),.8); }, gain(){ play('buff'); }, move(e){ play({ tele:'tele', shade:'shade', slip:'dash' }[e.how]||'move',e.how==='walk'||e.how==='dash'?.7:1); },
+  heal(){ play('heal'); }, st(e){ play(DC.cues.state(DC.statuses[e.id]),.8); }, gain(){ play('buff'); }, ward(){ play('ward'); }, move(e){ play({ tele:'tele', shade:'shade', slip:'dash' }[e.how]||'move',e.how==='walk'||e.how==='dash'?.7:1); },
   newzone(e){ play(DC.zones[e.id].look||DC.zones[e.id].type||'web'); }, sneak(){ play('sneak'); }, discard(){ play('steal'); }, topple(){ play('cover'); play('bludgeoning'); }, collapse(){ play('over'); play('bludgeoning',.8); }, hold(){ play('hold'); }, lost(){ play('lost'); }, over(){ play('over'); }, finale(e){ play(e.win?'win':'lose'); } };
 DC.cues.hear((k,e,v)=>{ ON[k]&&ON[k](e,v); });
 DC.sound={ kinds:Object.keys(KIT), list:Object.keys(ONE), play, get heard(){ return heard; }, get state(){ return ctx?ctx.state:'none'; }, get muted(){ return muted; },

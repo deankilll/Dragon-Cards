@@ -34,7 +34,7 @@ DC.statuses = {
   faith:      { name:'Shield of Faith', icon:'aegis', ac:2, look:'shield', worth:9, text:'AC ‎+2.' },
   lit:        { name:'Guiding Bolt', icon:'beam', bad:1, foeAdv:1, n:2, bySrc:1, worth:3, text:'Advantage להתקפות נגדך עד סוף התור הבא של היריב.' },
   halt:       { name:'Command', icon:'voice', bad:1, noMove:1, look:'debuff', n:1, worth:3, text:'בלי Move עד סוף התור הבא שלך.' },
-  spirit:     { name:'Spiritual Weapon', icon:'mace', grant:'spiritw', n:3, worth:14, text:'ב-Bonus Action בתור שלך הנשק תוקף, עד סוף התור השני הבא שלך.' },
+  spirit:     { name:'Spiritual Weapon', icon:'hammer', grant:'spiritw', n:3, worth:14, text:'ב-Bonus Action בתור שלך הנשק תוקף, עד סוף התור השני הבא שלך.' },
   guardians:  { name:'Spirit Guardians', icon:'spirits', foeTick:{ at:'end', r:1, save:'wis', d:[4,8], half:1, type:'radiant' }, worth:15, text:'כל תור של היריב שנגמר כשהוא צמוד: WIS Save, ‏4d8 נזק radiant. הצלחה: חצי.' },
   deathward:  { name:'Death Ward', icon:'ward', deathWard:1, look:'shield', worth:16, text:'פעם אחת: נזק שמוריד ל-0 משאיר 1 HP.' },
   spiked:     { name:'Caltrops', icon:'caltrops', bad:1, noMove:1, n:1, worth:4, text:'בלי Move עד סוף התור שלך. ‏Teleport או דחיפה מהשטח משחררים.' },
@@ -47,13 +47,13 @@ DC.zones = {
   cloud: { name:'Cloudkill', icon:'poison', shape:'sq3', save:'con', d:[8,8], type:'poison', worth:10, text:'מי שנכנס או מסיים כאן תור: CON Save, 8d8 נזק poison. הצלחה: חצי.' },
   // foes: פוגע רק ביריבים של מי שהניח
   guardian: { name:'Guardian of Faith', icon:'guardian', shape:'sq2', save:'dex', d:[4,8], type:'radiant', turns:3, foes:1, worth:5, text:'פוגע רק ביריב של מי שהטיל. נכנס או מסיים כאן תור: DEX Save, ‏4d8 נזק radiant. הצלחה: חצי.' },
-  locusts: { name:'Insect Plague', icon:'locust', shape:'sq3', save:'con', d:[6,10], type:'piercing', turns:3, worth:9, text:'מי שנכנס או מסיים כאן תור, גם מי שהטיל: CON Save, ‏6d10 נזק piercing. הצלחה: חצי.' },
+  locusts: { name:'Insect Plague', icon:'locust', shape:'sq3', save:'con', d:[6,10], type:'piercing', look:'swarm', turns:3, worth:9, text:'מי שנכנס או מסיים כאן תור, גם מי שהטיל: CON Save, ‏6d10 נזק piercing. הצלחה: חצי.' },
   // enter: פוגע רק במי שנכנס. turns: נשאר על הלוח בלי ריכוז. harm: כמה ה-AI נזהר
   caltrops: { name:'Caltrops', icon:'caltrops', shape:'sq2', save:'dex', st:'spiked', enter:1, turns:3, look:'piercing', harm:4, worth:4, text:'מי שנכנס לכאן, גם מי שהניח: DEX Save או בלי Move עד סוף התור שלו.' },
 };
 // פעולות שמצב נותן לבעליו
 DC.granted = {
   ram: { id:'ram', place:1, range:4, name:'Flaming Sphere', cost:'b', icon:'fire', perTurn:1, text:'DEX Save: {d} נזק fire. הצלחה: חצי.', ops:[{ op:'save', stat:'dex', d:[2,6], half:1, type:'fire', summon:1 }] },
-  spiritw: { id:'spiritw', place:1, range:3, name:'Spiritual Weapon', cost:'b', icon:'mace', perTurn:1, text:'התקפת לחש: {d} נזק force.', ops:[{ op:'atk', kind:'melee', by:'spell', d:[2,6], mod:1, type:'force', summon:1 }] },
+  spiritw: { id:'spiritw', place:1, range:3, name:'Spiritual Weapon', cost:'b', icon:'hammer', perTurn:1, text:'התקפת לחש: {d} נזק force.', ops:[{ op:'atk', kind:'melee', by:'spell', d:[2,6], mod:1, type:'force', summon:1 }] },
   fist: { id:'fist', place:1, range:4, name:'Clenched Fist', cost:'b', icon:'hand', perTurn:1, text:'התקפת לחש: {d} נזק force.', ops:[{ op:'atk', kind:'melee', by:'spell', d:[4,8], type:'force', summon:1 }] },
 };
