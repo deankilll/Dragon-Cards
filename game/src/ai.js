@@ -25,12 +25,12 @@ function value(S,w,t,def,ops,g,to){ const A=S.p[w], T=S.p[t]; let v=def&&def.con
 const concCost=A=>!A.conc?0:(A.conc.zone?zones[A.conc.id].worth*.5:statuses[A.conc.id].worth*.8);
 // ---------- Reaction ----------
 const pickBest=(S,q)=>{ const l=S.p[q.w].lvl, v=id=>{ const c=cards[id].level; return c<=l?100+c:50-c; }; return q.opts.reduce((a,b)=>v(b)>v(a)?b:a); };
-function react(S,q){ if(q.k==='pick') return pickBest(S,q);
+function react(S,q){ if(q.k==='pick') return pickBest(S,q); if(q.k==='swap') return swapGood(S,q.w,q.t);
   // Opportunity Attack עולה את ה-Reaction. מוותרים רק כשהנזק הצפוי קטן ויש קלף תגובה טוב
   if(q.k==='opp'){ const o=E.oppOf(S.p[q.w]); return value(S,q.w,q.by,o.def,[o.op],geo(S,S.p[q.w].pos,q.by))>=4; }
   if(q.on==='hit') return q.est>=5||S.p[q.w].slots>2?q.opts[0]:null;
   const P=S.p[q.w]; if(q.n<7&&q.n<P.hp) return null; let best=null,bv=0; const dead=q.n>=P.hp, f=E.foe(S,q.w);
-  for(const id of q.opts){ const r=cards[id].react; let v=0; if(r.reduce) v=Math.min(q.n,avg(r.reduce.d)+(r.reduce.lvl?P.lvl:0))+(dead?100:0); if(r.after) v=dead?0:value(S,q.w,f,cards[id],r.after,geo(S,P.pos,f)); if(v>bv){ bv=v; best=id; } } return best; }
+  for(const id of q.opts){ const r=cards[id].react; let v=0; if(r.reduce) v=r.reduce.half?q.n/2+(q.n>>1<P.hp&&dead?100:0):Math.min(q.n,avg(r.reduce.d)+(r.reduce.lvl?P.lvl:0))+(dead?100:0); if(r.after) v=dead?0:value(S,q.w,f,cards[id],r.after,geo(S,P.pos,f)); if(v>bv){ bv=v; best=id; } } return best; }
 // ---------- הערכת מיקום ----------
 // קבוצות של משבצות הן מסכות ביטים. לכל סידור עמודים: מאיפה רואים כל משבצת בלי מחסה (0), ועם Half Cover (1)
 const N=E.N, WITHIN=[0,1,2,3,4,5].map(r=>[...Array(N)].map((_,p)=>{ let m=0; for(let q=0;q<N;q++) if(q!==p&&dist(p,q)<=r) m|=1<<q; return m; })), SIGHT={};
@@ -68,6 +68,10 @@ function scout(S,w,t,L){ const P=S.p[w], F=S.p[t], th=threats(S,w,t), act=P.a||P
   const gap=p=>{ let m=1<<p, k=0; while(!(m&from)&&k<8){ m=grow(m,occ); k++; } return k; };
   // n = כמה משבצות הדרך לשם לוקחת. שתי תוכניות: לתקוף ולהמשיך לזוז, או לחש גדול שמסיים את ה-Move
   return { pot, dng, score(p,n){ const v=of(p,fm,free), k=from>>p&1?0:gap(p), a=v-(v>0?after(p,Math.max(0,left-n)):dng(p)); return (fm===pm?a:Math.max(a,pot(p)-dng(p)))-(k?Math.max(0,k-2)*.8+k*.15:0); } }; }
+// להחליף משבצות? רק אם זה מכניס את היריב לשטח, מוציא אותי ממנו, או משאיר אותי במקום בטוח יותר
+function swapGood(S,w,t){ const A=S.p[w], T=S.p[t], a=A.pos, b=T.pos, z=p=>S.zones.reduce((v,q)=>v+(q.cells>>p&1?E.zoneHarm(q):0),0);
+  const calm=()=>{ const th=threats(S,w,t), n=E.moveBlocked(S,w)?0:E.left(A); let v=1e9; for(let m=reach(S,A.pos,n,S.wall|1<<T.pos);m;m&=m-1){ const q=31-Math.clz32(m&-m), oa=T.r&&!has(A,'safe')&&q!==A.pos&&dist(q,T.pos)>1?8:0; v=Math.min(v,th(q)+oa); } return v; };
+  const now=calm(); A.pos=b; T.pos=a; const then=calm(); A.pos=a; T.pos=b; return z(a)-z(b)+now-then>1; }
 // ---------- מדיניות מהירה: מה עושים בתוך העתידים המדומים ----------
 function usable(S,w){ const P=S.p[w], o=[], seen={}; for(const id of P.hand) if(!seen[id]){ seen[id]=1; const d=cards[id]; if(!E.unpaid(S,w,d)) o.push({a:{k:'c',id},d}); }
   for(const d of classes[P.cls].actions) if(d.lvl<=P.lvl&&!E.unpaid(S,w,d)) o.push({a:{k:'x',id:d.id},d}); for(const s of P.st){ const g=statuses[s.id].grant; if(g&&!E.unpaid(S,w,granted[g])) o.push({a:{k:'x',id:g},d:granted[g]}); } return o; }

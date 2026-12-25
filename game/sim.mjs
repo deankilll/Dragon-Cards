@@ -2,7 +2,7 @@
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url'; import os from 'node:os';
 const here=path.dirname(fileURLToPath(import.meta.url)), src=path.join(here,'src');
-export const ORDER=['registry.js','data/statuses.js','data/fighter.js','data/wizard.js','engine.js','ai.js'];
+export const ORDER=['registry.js','data/statuses.js','data/fighter.js','data/wizard.js','data/rogue.js','engine.js','ai.js'];
 function load(sets){ for(const f of ORDER) vm.runInThisContext(fs.readFileSync(path.join(src,f),'utf8'),{filename:f});
   for(const s of sets){ const [p,v]=s.split('='); const k=p.split('.'); let o=globalThis.DC; for(const x of k.slice(0,-1)) o=o[x]; o[k.at(-1)]=JSON.parse(v); } return globalThis.DC; }
 // ---------- מחסה ----------
