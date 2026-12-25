@@ -9,13 +9,17 @@ const game=(h,cls,seed,mode)=>{ const S=E.create({seed:seed*7919+17,first:seed%2
 const WANT={
   'fighter-wizard normal':'4082ac6c2a52c7a5fbb937f8', 'fighter-wizard hard':'0b4c3359834c5e14b023b7f0',
   'rogue-fighter normal':'916de84c3c240c4bd2eae22c', 'rogue-fighter hard':'803dd89535d3a939977c7399',
-  'rogue-wizard normal':'36491073f2f386cfaf015519', 'rogue-wizard hard':'7493dbdaadebd460b0a37b19' };
-for(const cls of [['fighter','wizard'],['rogue','fighter'],['rogue','wizard']]) for(const [mode,N] of [['normal',80],['hard',8]]) t(`${cls.join('-')} ${mode}: אותו משחק`,()=>{ const h=crypto.createHash('sha256'); for(let s=0;s<N;s++) game(h,cls,s,mode); const x=h.digest('hex').slice(0,24), k=cls.join('-')+' '+mode; if(process.env.SHOW) console.log(`  '${k}':'${x}',`); assert.equal(x,WANT[k],k); });
+  'rogue-wizard normal':'36491073f2f386cfaf015519', 'rogue-wizard hard':'7493dbdaadebd460b0a37b19',
+  // Cleric נרשם ב-0.10
+  'cleric-fighter normal':'76fb59d985da42ad501779ec', 'cleric-fighter hard':'625f288b7a96a7369afe1fb6',
+  'cleric-wizard normal':'8bf26f18d9c280956c2dae5f', 'cleric-wizard hard':'02505c7765166f01e3b0dd3f',
+  'cleric-rogue normal':'04ba8c18f6d007d2da24c291', 'cleric-rogue hard':'2f46788723028cc287cc7da6' };
+for(const cls of [['fighter','wizard'],['rogue','fighter'],['rogue','wizard'],['cleric','fighter'],['cleric','wizard'],['cleric','rogue']]) for(const [mode,N] of [['normal',80],['hard',8]]) t(`${cls.join('-')} ${mode}: אותו משחק`,()=>{ const h=crypto.createHash('sha256'); for(let s=0;s<N;s++) game(h,cls,s,mode); const x=h.digest('hex').slice(0,24), k=cls.join('-')+' '+mode; if(process.env.SHOW) console.log(`  '${k}':'${x}',`); assert.equal(x,WANT[k],k); });
 // סכום החלקים = הנזק. half ו-evasion מחליפים את הסכום
 const total=ps=>ps.reduce((a,p)=>p.k==='half'||p.k==='evasion'?p.n:a+(p.r?p.r.reduce((x,y)=>x+y,0):p.n),0);
 t('כל הטלה: הקוביות בטווח, הסכום הוא הנזק, וכל נזק מגיע עם הטלה',()=>{ let c=0,crit=0,half=0,cut=0; const kinds=new Set(); for(const L of POOL){ let p=null,left=0; for(const e of L){ if(e.t==='pool'){ assert.equal(p,null); p=e; left=e.n; c++; crit+=e.crit; assert.equal(total(e.parts),e.n,JSON.stringify(e)); for(const x of e.parts){ kinds.add(x.k); if(x.r){ assert.equal(x.r.length,x.d[0]); assert.ok(x.r.every(v=>v>=1&&v<=x.d[1])); } } half+=e.parts.some(x=>x.k==='half'||x.k==='evasion'); }
     if(e.t==='cut'){ cut++; left-=e.n; if(e.parts[0].k!=='half') assert.ok(e.n<=total(e.parts)); } if(e.t==='dmg'){ assert.ok(p,'נזק בלי הטלה'); assert.equal(e.n,left); assert.equal(e.type,p.type); p=null; } } assert.equal(p,null); }
-  assert.ok(c>2000&&crit>30&&half>30&&cut>20,[c,crit,half,cut].join()); for(const k of ['dice','stat','sneak','half','evasion','st','crit']) assert.ok(kinds.has(k),'לא נבדק '+k); });
+  assert.ok(c>2000&&crit>30&&half>30&&cut>20,[c,crit,half,cut].join()); for(const k of ['dice','stat','sneak','half','evasion','st','crit','holy']) assert.ok(kinds.has(k),'לא נבדק '+k); });
 t('Critical Hit מכפיל קוביות ולא תוספות, גם ב-Sneak Attack',()=>{ let n=0; for(const L of POOL) for(const e of L) if(e.t==='pool'&&e.name==='Shortsword'){ const w=e.parts[0]; assert.deepEqual(w.d,[e.crit?2:1,6]); const s=e.parts.find(x=>x.k==='sneak'); if(s&&e.crit){ n++; assert.equal(s.d[0]%2,0); } assert.equal(e.parts.filter(x=>x.k==='stat'&&x.stat==='dex').length,1); } assert.ok(n>5,n); });
 t('הסימולציה של היריב לא רושמת כלום',()=>{ const S=E.create({seed:4,first:0,cls:['rogue','wizard']}); DC.ai.drive(E.begin(S),S); assert.equal(E.clone(S).ev,null); });
 console.log(n+' בדיקות של הטלות נזק עברו');
