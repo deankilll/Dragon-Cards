@@ -91,6 +91,7 @@
 
 ### החלטה של דין ל-0.9.2
 - Rogue: ‏40 HP בהתחלה. ‏`hpUp` נשאר 8.
+- ניצחונות Rogue, 600 משחקים בכל תא: ברגיל 54.2% מול Fighter ו-53.2% מול Wizard, בקשה 47.0% ו-47.0%. דוח: `reports/balance-0.9.2.md`.
 
 ### החלטות של דין ל-0.9.1
 - ‏Trade Places יצא לגמרי. במקומו Cutpurse ו-Hit and Run, ו-Shadow Step במקום עותק אחד של Steady Aim. 18 קלפים שונים, Aimed Bolt ו-Uncanny Dodge פעמיים.
