@@ -359,18 +359,18 @@ DC.addCards('wizard', [
 // sneak ב-mod = כמה קוביות d6 של Sneak Attack. הכלל עצמו במנוע (noSneak)
 DC.addClass({
   id:'rogue', name:'Rogue', main:'dex', speed:3,
-  hp:42, hpUp:8, ac:14, mods:{ str:0, dex:3, con:2, int:1, wis:1, cha:0 }, saves:['dex','int'],
+  hp:45, hpUp:8, ac:16, mods:{ str:0, dex:3, con:2, int:1, wis:1, cha:0 }, saves:['dex','int'],
   copies:{ steady:2, bolt:2, trade:2, uncanny:2 },
   weapon:{ name:'Shortsword', d:[1,6], plus:0, type:'piercing' },
   opp:[{ lvl:1, use:'shortsword' }],
   features:[
-    { lvl:1,  id:'sneak1', name:'Sneak Attack', icon:'dagger', text:'פעם בתור שלך, פגיעה מוסיפה 1d6. צמוד: תמיד. מרחוק: רק עם Advantage.', mod:{ sneak:1 } },
+    { lvl:1,  id:'sneak1', name:'Sneak Attack', icon:'dagger', text:'פעם בתור שלך, פגיעה מוסיפה 2d6. צמוד: תמיד. מרחוק: רק עם Advantage.', mod:{ sneak:2 } },
     { lvl:2,  id:'cunning', name:'Cunning Action', icon:'hide', text:'Bonus Action: ‏Hide מאחורי Total Cover, או Disengage.', use:'hide' },
-    { lvl:3,  id:'fastF', name:'Fast Hands', icon:'speed', text:'פעם במשחק: עוד Bonus Action. ‏Sneak Attack עולה ל-2d6.', use:'fasthands', mod:{ sneak:1 } },
+    { lvl:3,  id:'fastF', name:'Fast Hands', icon:'speed', text:'פעם במשחק: עוד Bonus Action. ‏Sneak Attack עולה ל-3d6.', use:'fasthands', mod:{ sneak:1 } },
     { lvl:4,  id:'asi4',  name:'DEX 18', icon:'leap', text:'עוד ‎+1 לפגיעה, לנזק, ל-AC ול-DEX Save.', mod:{ dex:1, ac:1 } },
-    { lvl:5,  id:'sneak3', name:'Sneak Attack 3d6', icon:'dagger', text:'עוד 1d6 ל-Sneak Attack.', mod:{ sneak:1 } },
+    { lvl:5,  id:'sneak3', name:'Sneak Attack 4d6', icon:'dagger', text:'עוד 1d6 ל-Sneak Attack.', mod:{ sneak:1 } },
     { lvl:6,  id:'expert', name:'Expertise', icon:'fist', text:'עוד ‎+3 ל-STR Save ול-STR Check.', mod:{ strSave:3 } },
-    { lvl:7,  id:'evade', name:'Evasion', icon:'leap', text:'DEX Save על חצי נזק: הצלחה 0, כישלון חצי. ‏Sneak Attack עולה ל-4d6.', mod:{ evasion:1, sneak:1 } },
+    { lvl:7,  id:'evade', name:'Evasion', icon:'leap', text:'DEX Save על חצי נזק: הצלחה 0, כישלון חצי. ‏Sneak Attack עולה ל-5d6.', mod:{ evasion:1, sneak:1 } },
     { lvl:8,  id:'asi8',  name:'DEX 20', icon:'leap', text:'עוד ‎+1 לפגיעה, לנזק, ל-AC ול-DEX Save.', mod:{ dex:1, ac:1 } },
     { lvl:9,  id:'supreme', name:'Supreme Sneak', icon:'hide', text:'Hide עובד גם מאחורי Half Cover.', mod:{ sneakHalf:1 } },
     { lvl:10, id:'con16', name:'CON 16', icon:'heal', text:'עוד 10 HP.', mod:{ con:1 }, hp:10 },
