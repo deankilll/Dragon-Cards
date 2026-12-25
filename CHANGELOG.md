@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.1 (25.12.2026)
+שלושה קלפים חדשים ל-Rogue. החפיסה נשארת 20 קלפים. Fighter נגד Wizard לא השתנה.
+- Cutpurse (רמה 2, Action): ‏1d6 + DEX, ופגיעה זורקת ליריב קלף אקראי מהיד. שני הצדדים רואים איזה.
+- Hit and Run (רמה 2, Action): ‏1d6 + DEX, ואז עד 2 משבצות חינם בלי Opportunity Attack, גם אחרי החטאה.
+- Shadow Step (רמה 2, Bonus Action): קפיצה עד 2 משבצות למקום עם Total Cover, ו-Hide עד סוף התור.
+- Trade Places יצא לגמרי. ‏Steady Aim ירד לעותק אחד.
+- היריב, בשתי הרמות, משתמש בשלושתם.
+
 ## 0.9 (25.12.2026)
 מקצוע חדש: Rogue. Fighter נגד Wizard לא השתנה: באותם seeds הסימולציה זהה ל-0.8.
 - Rogue: ‏45 HP, ‏AC 16, ‏Move 3, בלי משאב. ‏Sneak Attack של 2d6, ועוד 1d6 ברמות 3, 5 ו-7. ‏Hide, Disengage, Fast Hands, Evasion, Supreme Sneak. ‏16 קלפים שונים, 4 מהם פעמיים.

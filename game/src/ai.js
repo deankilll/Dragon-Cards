@@ -25,7 +25,8 @@ function value(S,w,t,def,ops,g,to){ const A=S.p[w], T=S.p[t]; let v=def&&def.con
       // שטח שעוצר תזוזה: שווה כשהוא בדרך של היריב, או כשאפשר לדחוף אותו לשם
       case 'trap': { const m=E.area(S,zones[op.id].shape,to); let k=0; for(const q of E.STEP[T.pos]) if(m>>q&1) k++; v+=S.zones.some(z=>z.id===op.id&&z.src===w)?0:zones[op.id].worth*k/2; break; }
       case 'topple': { const s=E.fallSpots(S,g.pos,def.fall).find(s=>(to===undefined||s.to===to)&&s.cells>>T.pos&1); if(s) v+=value(S,w,t,def,op.on,g); break; }
-      case 'swap': v+=1; break;
+      case 'discard': if(T.hand.length) v+=3.5; break;
+      case 'slip': v+=slipGain(S,w,t,op.n,g); break;
       case 'heal': v+=Math.min(A.max-A.hp,avg(op.d)+(op.plus||0)+(op.lvl?A.lvl:0))*.8; break;
       case 'push': case 'pull': { if(g.pos!==A.pos) break; const path=E.shovePath(S,w,t,op.n,op.op==='pull'); let z=0; for(const q of path) z=Math.max(z,inZone(S,q)); v+=z*.8+(path.length?1.5:0); break; }
       case 'gain': v+=op.a?12:op.b?bonusLeft(S,w,t,g):Math.min(op.slots,E.slotMax(A)-A.slots)*6; break;
@@ -35,7 +36,7 @@ function bonusLeft(S,w,t,g){ const P=S.p[w]; let b=0; P.b++; for(const id of P.h
 const concCost=A=>!A.conc?0:(A.conc.zone?zones[A.conc.id].worth*.5:statuses[A.conc.id].worth*.8);
 // ---------- Reaction ----------
 const pickBest=(S,q)=>{ const l=S.p[q.w].lvl, v=id=>{ const c=cards[id].level; return c<=l?100+c:50-c; }; return q.opts.reduce((a,b)=>v(b)>v(a)?b:a); };
-function react(S,q){ if(q.k==='pick') return pickBest(S,q); if(q.k==='swap') return swapGood(S,q.w,q.t);
+function react(S,q){ if(q.k==='pick') return pickBest(S,q); if(q.k==='step') return stepBest(S,q);
   // Opportunity Attack עולה את ה-Reaction. מוותרים רק כשהנזק הצפוי קטן ויש קלף תגובה טוב
   if(q.k==='opp'){ const o=E.oppOf(S.p[q.w]); return value(S,q.w,q.by,o.def,[o.op],geo(S,S.p[q.w].pos,q.by))>=4; }
   if(q.on==='hit') return q.est>=5||S.p[q.w].slots>2?q.opts[0]:null;
@@ -74,17 +75,19 @@ const danger=(S,w,t,pos)=>threats(S,w,t)(pos)+inZone(S,pos);
 // הערכת משבצת לתזוזה: מה יוצא ממנה עכשיו, כמה מסוכן להישאר שם או במקום שאפשר עוד לחזור אליו אחרי ההתקפה (פיצול Move),
 // וכמה רחוק ממנה עד מקום שאפשר לתקוף ממנו. כך עוקפים עמוד כשהיריב מסתתר
 function scout(S,w,t,L){ const P=S.p[w], F=S.p[t], th=threats(S,w,t), act=P.a||P.b, left=E.moveBlocked(S,w)?0:E.left(P), occ=S.wall|1<<F.pos, oa=F.r&&!has(F,'noReact')&&!has(P,'safe')?7+P.lvl:0, pm={}, am={}, odd=sly(P), free=L.filter(d=>!E.roots(d)), fm=free.length<L.length?{}:pm;
-  const dng=p=>th(p)+(S.zones.length?inZone(S,p):0), of=(p,m,l)=>{ if(!act) return 0; const g=geo(S,p,t), k=odd?p:g.d*3+g.cov; return m[k]??=potential(S,w,t,l,g); }, pot=p=>of(p,pm,L);
+  const dng=p=>th(p)+(S.zones.length?inZone(S,p):0), of=(p,m,l)=>{ if(!act) return 0; const g=geo(S,p,t), k=odd?p:g.d*3+g.cov; g.after=after; return m[k]??=potential(S,w,t,l,g); }, pot=p=>of(p,pm,L);
   const after=(p,n)=>{ const k=p*8+n; if(am[k]!==undefined) return am[k]; let b=dng(p); if(n>0) for(let m=reach(S,p,n,occ)&~(1<<p);m;m&=m-1){ const q=31-Math.clz32(m&-m), v=dng(q)+.3+(oa&&dist(p,F.pos)===1&&dist(q,F.pos)>1?oa:0); if(v<b) b=v; } return am[k]=b; };
   // משבצות שמהן התקפה בסיסית מגיעה ליריב
   const see=sight(S), vis=see[0][F.pos]|see[1][F.pos]; let from=0; for(const a of classes[P.cls].actions) if(a.basic&&!a.pick&&a.lvl<=P.lvl) from|=within(E.rangeOf(P,a),F.pos)&vis; from&=~S.wall;
   const gap=p=>{ let m=1<<p, k=0; while(!(m&from)&&k<8){ m=grow(m,occ); k++; } return k; };
   // n = כמה משבצות הדרך לשם לוקחת. שתי תוכניות: לתקוף ולהמשיך לזוז, או לחש גדול שמסיים את ה-Move
-  return { pot, dng, score(p,n){ const v=of(p,fm,free), k=from>>p&1?0:gap(p), a=v-(v>0?after(p,Math.max(0,left-n)):dng(p)); return (fm===pm?a:Math.max(a,pot(p)-dng(p)))-(k?Math.max(0,k-2)*.8+k*.15:0); } }; }
-// להחליף משבצות? רק אם זה מכניס את היריב לשטח, מוציא אותי ממנו, או משאיר אותי במקום בטוח יותר
-function swapGood(S,w,t){ const A=S.p[w], T=S.p[t], a=A.pos, b=T.pos, z=p=>S.zones.reduce((v,q)=>v+(q.cells>>p&1?E.zoneHarm(q):0),0);
-  const calm=()=>{ const th=threats(S,w,t), n=E.moveBlocked(S,w)?0:E.left(A); let v=1e9; for(let m=reach(S,A.pos,n,S.wall|1<<T.pos);m;m&=m-1){ const q=31-Math.clz32(m&-m), oa=T.r&&!has(A,'safe')&&q!==A.pos&&dist(q,T.pos)>1?8:0; v=Math.min(v,th(q)+oa); } return v; };
-  const now=calm(); A.pos=b; T.pos=a; const then=calm(); A.pos=a; T.pos=b; return z(a)-z(b)+now-then>1; }
+  return { pot, dng, after, score(p,n){ const v=of(p,fm,free), k=from>>p&1?0:gap(p), a=v-(v>0?after(p,Math.max(0,left-n)):dng(p)); return (fm===pm?a:Math.max(a,pot(p)-dng(p)))-(k?Math.max(0,k-2)*.8+k*.15:0); } }; }
+// תזוזה חינם אחרי התקפה. slipGain: כמה סכנה היא חוסכת מהמשבצת g.pos, מול מה שה-Move שנשאר נותן בלעדיה. stepBest: לאן, או null להישאר
+const shelter=(S,p,t)=>E.cover(S,p,S.p[t].pos)*.6;
+function slipGain(S,w,t,n,g){ const A=S.p[w]; if(g.next||has(A,'noMove')) return 0; const af=g.after||scout(S,w,t,[]).after, l=E.moveBlocked(S,w)?0:E.left(A), f=p=>af(p,l)-shelter(S,p,t); let b=1e9; const now=f(g.pos);
+  for(let m=reach(S,g.pos,n,S.wall|1<<S.p[t].pos)&~(1<<g.pos);m;m&=m-1) b=Math.min(b,f(31-Math.clz32(m&-m))+.3); return Math.max(0,now-b); }
+function stepBest(S,q){ const { w, t }=q, P=S.p[w], sc=scout(S,w,t,usable(S,w).map(u=>u.d)), l=E.moveBlocked(S,w)?0:E.left(P), f=p=>sc.pot(p)-sc.after(p,l)+shelter(S,p,t); let b=null, bv=f(P.pos)+.3;
+  for(const m of q.opts){ const v=f(m.to)-m.cost; if(v>bv){ bv=v; b=m.to; } } return b; }
 // ---------- מדיניות מהירה: מה עושים בתוך העתידים המדומים ----------
 function usable(S,w){ const P=S.p[w], o=[], seen={}; for(const id of P.hand) if(!seen[id]){ seen[id]=1; const d=cards[id]; if(!E.unpaid(S,w,d)) o.push({a:{k:'c',id},d}); }
   for(const d of classes[P.cls].actions) if(d.lvl<=P.lvl&&!E.unpaid(S,w,d)) o.push({a:{k:'x',id:d.id},d}); for(const s of P.st){ const g=statuses[s.id].grant; if(g&&!E.unpaid(S,w,granted[g])) o.push({a:{k:'x',id:g},d:granted[g]}); } return o; }
@@ -98,7 +101,7 @@ function setup(S,w,t,U,ok,need=1){ const P=S.p[w], self=d=>(d.ops||[]).filter(o=
   let best=top()+need, act=null; const k={ st:P.st, b:P.b, m:P.m, mu:P.mu, pos:P.pos, hand:P.hand }, back=()=>Object.assign(P,k);
   const test=(d,first,cost)=>{ const ids=self(d); P.st=[...P.st,...ids.map(id=>({ id, n:statuses[id].n||0, left:0, src:w, dc:0 }))]; if(d.cost[0]==='b') P.b--; if(d.cost.includes('m')) P.m=0; if(cards[d.id]) P.hand=P.hand.filter(x=>x!==d.id);
     const v=top()-cost+ids.reduce((s,i)=>s+statuses[i].worth,0); back(); if(v>best){ best=v; act=first; } };
-  for(const {a,d} of D){ if(!d.hide){ test(d,a,cards[d.id]?.level>5?3:0); continue; } if(E.hideAt(S,w,P.pos)){ test(d,a,0); continue; }
+  for(const {a,d} of D){ if(d.pick){ for(const s of E.spots(S,w,d)) if(!ok||ok.path([s.to])){ P.pos=s.to; test(d,{...a,to:s.to},inZone(S,s.to)+1); } continue; } if(!d.hide){ test(d,a,cards[d.id]?.level>5?3:0); continue; } if(E.hideAt(S,w,P.pos)){ test(d,a,0); continue; }
     if(!E.moveBlocked(S,w)) for(const m of E.moves(S,w).filter(m=>go(m)&&E.hideAt(S,w,m.to)).sort((x,y)=>x.n+x.cost-y.n-y.cost).slice(0,4)){ P.pos=m.to; P.mu+=m.n; test(d,{k:'m',to:m.to},m.cost); } }
   return act; }
 // ok: סינון של פעולות ומשבצות, רק ליריב הרגיל. בלי סינון = המדיניות שבתוך העתידים של היריב הקשה
@@ -113,7 +116,7 @@ function quick(S,w,ok){ const P=S.p[w], t=E.foe(S,w); if(t<0) return null; const
     else { v=value(S,w,t,d,d.ops,g); if(d.cost===''&&!d.once&&!d.ops.some(o=>o.sneak)) v=0; }
     if(d.s) v-=slotCost(P,d); if(v<=1) continue; if(d.cost==='b') v+=100; if(d.cost==='') v+=v>4?50:-50; v*=.85+E.rnd(S)*.3; consider(to===undefined?a:{...a,to},v,E.roots(d)); }
   // תזוזה: לפני ההתקפה אם מהמשבצת החדשה יוצא יותר, או אחריה אם נשאר מסוכן
-  const hops=[]; for(const m of E.moves(S,w)) if(!ok||ok.move(m)) hops.push({a:{k:'m',to:m.to},to:m.to,c:m.cost,n:m.n}); for(const {a,d} of U) if(d.pick==='tele'||d.pick==='leap') for(const s of E.spots(S,w,d)) if(!ok||ok.path([s.to])) hops.push({a:{...a,to:s.to},to:s.to,c:inZone(S,s.to)+(d.s?3+slotCost(P,d):2),n:d.cost==='m'?9:0});
+  const hops=[]; for(const m of E.moves(S,w)) if(!ok||ok.move(m)) hops.push({a:{k:'m',to:m.to},to:m.to,c:m.cost,n:m.n}); for(const {a,d} of U) if((d.pick==='tele'||d.pick==='leap')&&!d.shade) for(const s of E.spots(S,w,d)) if(!ok||ok.path([s.to])) hops.push({a:{...a,to:s.to},to:s.to,c:inZone(S,s.to)+(d.s?3+slotCost(P,d):2),n:d.cost==='m'?9:0});
   if(hops.length){ const sc=scout(S,w,t,U.map(u=>u.d)), here=sc.score(P.pos,0); let hb=null,hv=here+1.5; for(const h of hops){ const v=sc.score(h.to,h.n)-h.c+E.rnd(S)*.5; if(v>hv){ hv=v; hb=h; } }
     // אם יש התקפה טובה כבר עכשיו, קודם תוקפים וזזים אחר כך. לא לפני לחש שמסיים את ה-Move
     if(hb&&(!best||root||sc.pot(hb.to)>sc.pot(P.pos)+1.5)) return hb.a; }

@@ -4,6 +4,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, TAU=Math.PI*2,
 // צבעים לכל סוג: בהיר, עיקרי, כהה
 const C={ fire:['#ffe08a','#ff8a2a','#d8431f'], cold:['#effcff','#8fdcff','#3a9be0'], lightning:['#fffbd0','#ffe14a','#7db4ff'], thunder:['#f0e8ff','#a99bff','#5b6bd8'], force:['#ffe0f8','#ff86e4','#b04bff'], necrotic:['#e6b8f7','#a655c0','#5a2470'], poison:['#e2ff94','#96d63c','#4c8a22'],
   slashing:['#ffffff','#dfe9ff','#ff5b5b'], piercing:['#ffffff','#ffd9a0','#ff5b5b'], bludgeoning:['#fff0cf','#e0b277','#8a5a2a'], heal:['#e0fff0','#74efc9','#3ecfae'], shield:['#e6f5ff','#8cc8ff','#3f7fd0'], tele:['#eaffff','#8ef0e0','#4aa8a0'], move:['#a99dbd','#8d829f','#5c5470'],
+  steal:['#fff3c4','#ffcf4a','#a8741e'], dash:['#ffffff','#ff8ad8','#8a2f7a'], shade:['#b9a8ff','#4a3a86','#120c22'],
   hide:['#d9c6ff','#7a63b8','#2a2140'], sneak:['#ffffff','#ff5b8a','#7a1038'],
   web:['#ffffff','#e8ecf5','#b9c2d6'], buff:['#fff3c4','#ffd267','#e2b04f'], debuff:['#d8c8f0','#9a7fc4','#5b4680'], slot:['#ead6ff','#b06bff','#7a3fd0'], stamina:['#ffd9e2','#ff7f9d','#d04a6c'] };
 let cv,g,parts=[],raf=0,last=0,slow=0,q=1,W=0,H=0;
@@ -65,6 +66,12 @@ const HIT={
   shield(c,x,y,u,m){ add({ s:'hex',x,y,r:u*.56*m,gr:.12,life:.5,c:c[1],w:5 }); add({ s:'hex',x,y,r:u*.4*m,gr:.5,life:.35,c:c[0],w:2 }); },
   tele(c,x,y,u){ many(12,()=>({ s:'streak',x:x+R(-.32,.32)*u,y:y+R(-.2,.5)*u,rot:Math.PI/2,a:-Math.PI/2,v:u*R(1,3),r:u*R(.08,.22),life:R(.3,.5),c:any(c),w:3,glow:1 })); ring(c[1],x,y+u*.4,u,{gr:2}); },
   move(c,x,y,u){ many(4,()=>({ s:'puff',x:x+R(-.2,.2)*u,y:y+u*.5,a:R(-3.1,0),v:u*.7,r:u*.07,gr:.8,life:.32,c:any(c) })); },
+  // מטבעות שנשפכים מכיס חתוך
+  steal(c,x,y,u,m,a){ add({ s:'slash',x,y:y+u*.1,r:u*.34,rot:a,life:.24,c:c[0],glow:1 }); many(16,i=>({ s:i%3?'dot':'ring',x:x+R(-.12,.12)*u,y:y+u*.1,a:-Math.PI/2+R(-1.1,1.1),v:u*R(1.6,3.4),up:-u*7,drag:.6,r:u*R(.045,.08),w:3,life:R(.5,.8),at:.06+i*.012,c:any(c) })); },
+  // פסים של ריצה, בכיוון ההפוך לתנועה
+  dash(c,x,y,u,m,a){ many(11,i=>({ s:'streak',x:x+R(-.2,.2)*u,y:y+R(-.35,.4)*u,rot:a,a:a+Math.PI,v:u*R(.4,1.6),r:u*R(.12,.32),life:R(.22,.42),at:i*.01,c:any(c),w:R(2,4.5),glow:1 })); many(4,()=>({ s:'puff',x,y:y+u*.45,a:a+Math.PI+R(-.6,.6),v:u*.9,r:u*.07,gr:.9,life:.36,c:C.move[1] })); },
+  // הצל נשאב לרצפה ועולה ממנה
+  shade(c,x,y,u){ many(16,(i,n)=>({ s:'streak',x:x+((i+.5)/n-.5)*u*.8,y:y+R(-.35,.35)*u,rot:Math.PI/2,a:Math.PI/2*(i%2?1:-1),v:u*R(.4,1.5),r:u*R(.16,.36),life:R(.35,.6),at:i*.008,c:i%4?any([c[1],c[2]]):c[0],w:R(4,8) })); add({ s:'puff',x,y:y+u*.4,r:u*.42,gr:-.6,life:.55,c:c[2] }); add({ s:'ring',x,y:y+u*.4,r:u*.14,gr:2.6,life:.45,c:c[0],w:3 }); },
   // עשן כהה שנסגר על הדמות
   hide(c,x,y,u){ many(18,(i,n)=>{ const a=i/n*TAU; return { s:'puff',x:x+Math.cos(a)*u*.62,y:y+Math.sin(a)*u*.5,a:a+2.4,v:u*1.5,drag:1.2,r:u*R(.12,.22),gr:.3,life:R(.5,.85),at:i*.012,c:any([c[1],c[2],c[2]]) }; }); add({ s:'ring',x,y,r:u*.65,gr:-.75,life:.5,c:c[0],w:3 }); },
   // שני חתכים מצטלבים ונקודה אחת מדויקת
@@ -98,7 +105,8 @@ const ON={
   heal(e,v){ const B=v.at(v.pos(e.w)); hit('heal',B.x,B.y,B.u); },
   st(e,v){ const B=v.at(v.pos(e.w)); hit(DC.cues.state(DC.statuses[e.id]),B.x,B.y,B.u); },
   gain(e,v){ const B=v.at(v.pos(e.w)); hit('buff',B.x,B.y,B.u); },
-  move(e,v){ const A=v.at(e.from), B=v.at(e.to), k=e.how==='tele'?'tele':'move'; hit(k,A.x,A.y,A.u); if(k==='tele'||e.how==='leap') hit(k,B.x,B.y,B.u); },
+  move(e,v){ const A=v.at(e.from), B=v.at(e.to), k={ tele:'tele', shade:'shade', slip:'dash' }[e.how]||'move'; hit(k,A.x,A.y,A.u,1,ang(A,B)); if(k==='tele'||k==='shade'||e.how==='leap') hit(k,B.x,B.y,B.u); },
+  discard(e,v){ const B=v.at(v.pos(e.w)), A=v.at(v.pos(1-e.w)); hit('steal',B.x,B.y,B.u,1,ang(A,B)); },
   newzone(e,v){ const k=DC.zones[e.id].look||DC.zones[e.id].type||'web'; for(let p=0;p<DC.engine.N;p++) if(e.cells>>p&1){ const B=v.at(p); hit(k,B.x,B.y,B.u,.9); } },
   // המשאב יוצא מהמקום שהתרוקן בפס ומגיע לדמות
   play(e,v){ const c=DC.cards[e.id]; if(c.s) spend(e.w,v,DC.classes[c.cls].slots.kind||'slot'); }, react(e,v){ ON.play(e,v); },

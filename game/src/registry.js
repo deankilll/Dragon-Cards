@@ -1,6 +1,6 @@
 // copies במקצוע = כמה עותקים מכל קלף בחפיסה. קלף שלא כתוב שם נמצא פעם אחת, ו-0 = נשאר בקוד ולא בחפיסה.
 // saves = גרסאות שמשחק שמור מהן עדיין נפתח.
 // רישום נתונים. קלף או מקצוע חדש נכנס דרך כאן, בלי לגעת במנוע.
-var DC = globalThis.DC = { version:'0.9', saves:['0.8','0.9'],  classes:{}, cards:{}, decks:{}, statuses:{}, zones:{}, granted:{},
+var DC = globalThis.DC = { version:'0.9.1', saves:['0.8','0.9','0.9.1'],  classes:{}, cards:{}, decks:{}, statuses:{}, zones:{}, granted:{},
   addClass(c){ DC.classes[c.id]=c; DC.decks[c.id]=DC.decks[c.id]||[]; },
   addCards(cls,list){ for(const c of list){ c.cls=cls; DC.cards[c.id]=c; for(let n=DC.classes[cls].copies?.[c.id]??1;n-->0;) DC.decks[cls].push(c.id); } } };

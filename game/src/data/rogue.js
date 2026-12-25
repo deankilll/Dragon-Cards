@@ -2,7 +2,7 @@
 DC.addClass({
   id:'rogue', name:'Rogue', main:'dex', speed:3,
   hp:45, hpUp:8, ac:16, mods:{ str:0, dex:3, con:2, int:1, wis:1, cha:0 }, saves:['dex','int'],
-  copies:{ steady:2, bolt:2, trade:2, uncanny:2 },
+  copies:{ bolt:2, uncanny:2 },
   weapon:{ name:'Shortsword', d:[1,6], plus:0, type:'piercing' },
   opp:[{ lvl:1, use:'shortsword' }],
   features:[
@@ -28,7 +28,9 @@ DC.addClass({
 DC.addCards('rogue', [
   { id:'steady', level:1, name:'Steady Aim', cost:'bm', icon:'range', text:'Advantage להתקפה הבאה בתור הזה. רק אם עוד לא זזת.', ops:[{ op:'st', id:'aimed', who:'self' }] },
   { id:'bolt', level:1, name:'Aimed Bolt', cost:'a', icon:'arrow', range:3, text:'Ranged: {d} נזק.', ops:[{ op:'atk', kind:'ranged', by:'weapon', d:[2,6], mod:1, type:'piercing' }] },
-  { id:'trade', level:2, name:'Trade Places', cost:'a', icon:'swap', melee:1, range:1, text:'Melee: {d} נזק. פגיעה: אפשר להחליף משבצות עם היריב.', ops:[{ op:'atk', kind:'melee', by:'weapon', d:[1,6], mod:1, type:'piercing', on:[{ op:'swap' }] }] },
+  { id:'cutpurse', level:2, name:'Cutpurse', cost:'a', icon:'purse', melee:1, range:1, text:'Melee: {d} נזק. פגיעה: היריב זורק קלף אקראי מהיד.', ops:[{ op:'atk', kind:'melee', by:'weapon', d:[1,6], mod:1, type:'piercing', on:[{ op:'discard' }] }] },
+  { id:'hitrun', level:2, name:'Hit and Run', cost:'a', icon:'dash', melee:1, range:1, text:'Melee: {d} נזק. אחר כך, גם אם החטאת: עד 2 משבצות חינם, בלי Opportunity Attack.', ops:[{ op:'atk', kind:'melee', by:'weapon', d:[1,6], mod:1, type:'piercing' },{ op:'slip', n:2 }] },
+  { id:'shadowstep', level:2, name:'Shadow Step', cost:'b', icon:'shade', pick:'tele', range:2, shade:1, text:'קפיצה למשבצת עם Total Cover מהיריב, ו-Hide עד סוף התור.', ops:[{ op:'tele', how:'shade' },{ op:'st', id:'hidden', who:'self' }] },
   { id:'caltropsC', level:2, name:'Caltrops', cost:'b', icon:'caltrops', pick:'zone', zone:'caltrops', range:2, text:'שטח של 2×2 ל-3 תורות. מי שנכנס: DEX Save או שאין לו Move עד סוף התור שלו.', ops:[{ op:'trap', id:'caltrops' }] },
   { id:'trip', level:3, name:'Trip', cost:'b', icon:'down', melee:1, range:1, text:'STR Save: {d} נזק ו-Prone. הצלחה: חצי נזק.', ops:[{ op:'save', stat:'str', d:[1,6], half:1, type:'bludgeoning', fail:[{ op:'st', id:'prone' }] }] },
   { id:'serpent', level:3, name:'Serpent Venom', cost:'a', icon:'poison', melee:1, range:1, text:'Melee: {d} נזק. פגיעה: 3 תורות, בסוף תור היריב CON Save, 2d6 נזק poison. הצלחה: חצי.', ops:[{ op:'atk', kind:'melee', by:'weapon', d:[1,6], mod:1, type:'piercing', on:[{ op:'st', id:'venom' }] }] },

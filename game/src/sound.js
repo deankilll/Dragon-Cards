@@ -18,6 +18,7 @@ const KIT={
   heal:{ hit:up([523,659,784],.08,.34,.13,'sine') }, shield:{ hit:[t('triangle',587,575,.36,.2),t('sine',1180,1160,.3,.09),n('bandpass',2600,2000,2,.06,.26)] },
   tele:{ hit:[t('sine',320,1400,.24,.14,0,.04),n('bandpass',900,4200,1.4,.28,.16,0,.08),t('sine',1500,620,.2,.1,.2)] }, move:{ hit:[n('lowpass',620,260,.8,.07,.26),n('lowpass',520,240,.8,.06,.16,.1)] },
   web:{ fly:[n('bandpass',1800,900,1.4,.18,.18,0,.05)], hit:[n('bandpass',2800,800,1.6,.18,.28),t('triangle',480,180,.12,.12)] },
+  steal:{ hit:[n('highpass',4200,2400,.8,.07,.28),t('triangle',2350,2300,.12,.12,.07),t('triangle',2960,2900,.12,.1,.13),t('triangle',2637,2600,.2,.1,.2),n('bandpass',1500,3600,.9,.12,.16,.26,.03)] }, dash:{ hit:[n('bandpass',700,3400,1.1,.16,.34,0,.04),n('lowpass',700,240,.8,.07,.3,.13)] }, shade:{ hit:[t('sine',420,70,.3,.24,0,.03),n('lowpass',1400,180,1.2,.3,.34,0,.05),t('sine',90,240,.26,.2,.24,.05)] },
   hide:{ hit:[n('bandpass',2400,500,.9,.42,.3,0,.1),t('sine',330,196,.36,.1,.04,.08)] }, sneak:{ hit:[n('highpass',5200,2600,.8,.07,.3),n('highpass',5600,3000,.8,.07,.26,.08),t('triangle',1320,440,.16,.2,.08),t('sine',170,70,.2,.34,.08)] },
   buff:{ hit:up([440,660,880],.06,.24,.12) }, debuff:{ fly:[t('sine',500,360,.22,.12,0,.06)], hit:[t('triangle',392,233,.32,.17),t('sine',370,220,.32,.12,.03)] } };
 const ONE={ miss:[n('bandpass',1700,520,.9,.17,.22,0,.05)], rattle:[n('bandpass',2500,1900,1.6,.035,.34),t('triangle',620,520,.03,.12)], land:[n('lowpass',1700,600,.8,.06,.42),t('triangle',260,150,.08,.24)],
@@ -53,8 +54,8 @@ const far=(w,v)=>w===v.me?1:.75, ON={
   rattle(e){ play('rattle',e.big?1:.7); }, land(e){ if(e.r===20||e.crit) play('nat20'); else if(e.r===1) play('nat1'); play('land',e.big?1:.7); },
   fly(e){ if(e.melee){ if(!e.miss) return; play('miss'); } else play(e.miss?'miss':e.kind,1,e.miss?undefined:'fly'); },
   dmg(e){ play(e.type,e.crit?.7:e.n>=20?1:.85); if(e.crit) play('crit'); }, blocked(){ play('shield'); }, cut(){ play('shield',.8); }, image(){ play('miss'); }, pillar(){ play('cover'); },
-  heal(){ play('heal'); }, st(e){ play(DC.cues.state(DC.statuses[e.id]),.8); }, gain(){ play('buff'); }, move(e){ play(e.how==='tele'?'tele':'move',e.how==='walk'||e.how==='dash'?.7:1); },
-  newzone(e){ play(DC.zones[e.id].look||DC.zones[e.id].type||'web'); }, sneak(){ play('sneak'); }, topple(){ play('cover'); play('bludgeoning'); }, hold(){ play('hold'); }, lost(){ play('lost'); }, over(){ play('over'); }, finale(e){ play(e.win?'win':'lose'); } };
+  heal(){ play('heal'); }, st(e){ play(DC.cues.state(DC.statuses[e.id]),.8); }, gain(){ play('buff'); }, move(e){ play({ tele:'tele', shade:'shade', slip:'dash' }[e.how]||'move',e.how==='walk'||e.how==='dash'?.7:1); },
+  newzone(e){ play(DC.zones[e.id].look||DC.zones[e.id].type||'web'); }, sneak(){ play('sneak'); }, discard(){ play('steal'); }, topple(){ play('cover'); play('bludgeoning'); }, hold(){ play('hold'); }, lost(){ play('lost'); }, over(){ play('over'); }, finale(e){ play(e.win?'win':'lose'); } };
 DC.cues.hear((k,e,v)=>{ ON[k]&&ON[k](e,v); });
 DC.sound={ kinds:Object.keys(KIT), list:Object.keys(ONE), play, get heard(){ return heard; }, get state(){ return ctx?ctx.state:'none'; }, get muted(){ return muted; },
   toggle(){ muted=!muted; try{ localStorage.setItem(KEY,muted?'1':'0'); }catch(e){} if(muted){ if(ctx) ctx.suspend().catch(()=>{}); } else { wake(); play('turn'); } return muted; },
