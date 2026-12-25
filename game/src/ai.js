@@ -14,7 +14,7 @@ const inZone=(S,p,w)=>{ let v=0; for(const z of S.zones) if(z.cells>>p&1&&!zones
 function value(S,w,t,def,ops,g,to){ const A=S.p[w], T=S.p[t]; let v=def&&def.conc&&ops===def.ops?-concCost(A):0;
   for(const o0 of ops){ const op=o0.op==='strike'?E.strikeOp(A):o0;
     switch(op.op){
-      case 'atk': { const sc=E.scaled(A,def,op), melee=op.kind==='melee'; const odd=sly(A)||sly(T), adv=has(T,'foeAdv')||odd&&!op.summon&&(g.adv||has(A,'adv'))||(melee&&has(T,'meleeFoeAdv'))||(op.advMetal&&classes[T.cls].metal), dis=(!op.summon&&has(A,'dis'))||odd&&has(T,'foeDis')||(op.by==='spell'&&has(T,'spellFoeDis'))||(!melee&&!op.summon&&g.d===1);
+      case 'atk': { const sc=E.scaled(A,def,op), melee=op.kind==='melee'; const odd=sly(A)||sly(T), adv=has(T,'foeAdv')||odd&&!op.summon&&(g.adv||has(A,'adv'))||(melee&&has(T,'meleeFoeAdv'))||(op.advMetal&&classes[T.cls].metal), dis=(!op.summon&&has(A,'dis'))||(g.opp&&has(A,'oppDis'))||odd&&has(T,'foeDis')||(op.by==='spell'&&has(T,'spellFoeDis'))||(!melee&&!op.summon&&g.d===1);
         const p=pHit(E.atkBonus(A,op.by,op.stat)+(op.hit||0),E.AC(T)+(g.cov&&!op.summon?DC.rules.cover:0),adv&&!dis?1:dis&&!adv?-1:0), n=o0.op==='strike'?(o0.count||1):sc.count; let d=sc.d?avg(sc.d)+sc.plus:0; if(sc.d&&op.by==='weapon') for(const s of A.st){ const x=statuses[s.id].wdice; if(x) d+=avg(x); }
         if(odd&&op.by==='weapon'&&!op.summon&&!dis&&(adv||melee&&g.d===1)&&(g.next||S.turn===w&&!A.tused.sneak)) v+=(1-(1-p)**n)*3.5*sum(A,'sneak');
         v+=n*p*(d*(op.drain?1.4:1)+(op.on?value(S,w,t,def,op.on,g):0)); if(melee&&!op.summon&&g.d===1) for(const s of T.st){ const th=statuses[s.id].thorns; if(th) v-=n*p*avg(th.d)*.8; } break; }
@@ -38,7 +38,7 @@ const concCost=A=>!A.conc?0:(A.conc.zone?zones[A.conc.id].worth*.5:statuses[A.co
 const pickBest=(S,q)=>{ const l=S.p[q.w].lvl, v=id=>{ const c=cards[id].level; return c<=l?100+c:50-c; }; return q.opts.reduce((a,b)=>v(b)>v(a)?b:a); };
 function react(S,q){ if(q.k==='pick') return pickBest(S,q); if(q.k==='step') return stepBest(S,q);
   // Opportunity Attack עולה את ה-Reaction. מוותרים רק כשהנזק הצפוי קטן ויש קלף תגובה טוב
-  if(q.k==='opp'){ const o=E.oppOf(S.p[q.w]); return value(S,q.w,q.by,o.def,[o.op],geo(S,S.p[q.w].pos,q.by))>=4; }
+  if(q.k==='opp'){ const o=E.oppOf(S.p[q.w]); return value(S,q.w,q.by,o.def,[o.op],{...geo(S,S.p[q.w].pos,q.by),opp:1})>=4; }
   if(q.on==='hit') return q.est>=5||S.p[q.w].slots>2?q.opts[0]:null;
   const P=S.p[q.w]; if(q.n<7&&q.n<P.hp) return null; let best=null,bv=0; const dead=q.n>=P.hp, f=E.foe(S,q.w);
   for(const id of q.opts){ const r=cards[id].react; let v=0; if(r.reduce) v=r.reduce.half?q.n/2+(q.n>>1<P.hp&&dead?100:0):Math.min(q.n,avg(r.reduce.d)+(r.reduce.lvl?P.lvl:0))+(dead?100:0); if(r.after) v=dead?0:value(S,q.w,f,cards[id],r.after,geo(S,P.pos,f)); if(v>bv){ bv=v; best=id; } } return best; }
@@ -74,7 +74,7 @@ function threats(S,w,t){ const F=S.p[t], see=sight(S), R=reach(S,F.pos,has(F,'no
 const danger=(S,w,t,pos)=>threats(S,w,t)(pos)+inZone(S,pos);
 // הערכת משבצת לתזוזה: מה יוצא ממנה עכשיו, כמה מסוכן להישאר שם או במקום שאפשר עוד לחזור אליו אחרי ההתקפה (פיצול Move),
 // וכמה רחוק ממנה עד מקום שאפשר לתקוף ממנו. כך עוקפים עמוד כשהיריב מסתתר
-function scout(S,w,t,L){ const P=S.p[w], F=S.p[t], th=threats(S,w,t), act=P.a||P.b, left=E.moveBlocked(S,w)?0:E.left(P), occ=S.wall|1<<F.pos, oa=F.r&&!has(F,'noReact')&&!has(P,'safe')?7+P.lvl:0, pm={}, am={}, odd=sly(P), free=L.filter(d=>!E.roots(d)), fm=free.length<L.length?{}:pm;
+function scout(S,w,t,L){ const P=S.p[w], F=S.p[t], th=threats(S,w,t), act=P.a||P.b, left=E.moveBlocked(S,w)?0:E.left(P), occ=S.wall|1<<F.pos, oa=F.r&&!has(F,'noReact')&&!has(P,'safe')?E.oaCost(S,t,w):0, pm={}, am={}, odd=sly(P), free=L.filter(d=>!E.roots(d)), fm=free.length<L.length?{}:pm;
   const dng=p=>th(p)+(S.zones.length?inZone(S,p):0), of=(p,m,l)=>{ if(!act) return 0; const g=geo(S,p,t), k=odd?p:g.d*3+g.cov; g.after=after; return m[k]??=potential(S,w,t,l,g); }, pot=p=>of(p,pm,L);
   const after=(p,n)=>{ const k=p*8+n; if(am[k]!==undefined) return am[k]; let b=dng(p); if(n>0) for(let m=reach(S,p,n,occ)&~(1<<p);m;m&=m-1){ const q=31-Math.clz32(m&-m), v=dng(q)+.3+(oa&&dist(p,F.pos)===1&&dist(q,F.pos)>1?oa:0); if(v<b) b=v; } return am[k]=b; };
   // משבצות שמהן התקפה בסיסית מגיעה ליריב
