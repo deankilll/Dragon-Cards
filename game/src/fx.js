@@ -97,6 +97,7 @@ const ON={
   dmg(e,v){ const B=v.at(v.pos(e.w)), A=v.at(v.pos(1-e.w)), m=e.crit?1.6:e.n>=20?1.3:1; hit(e.type,B.x,B.y,B.u,m,ang(A,B)); if(e.crit){ ring(C.buff[1],B.x,B.y,B.u,{gr:6,w:8,life:.5}); } if(e.crit||e.n>=20) shake(v,e.crit?9:5); },
   sneak(e,v){ const B=v.at(v.pos(e.on)), A=v.at(v.pos(e.w)); hit('sneak',B.x,B.y,B.u,1,ang(A,B)); },
   topple(e,v){ const A=v.at(e.p), c=['#c3bad4','#a79dbd','#756b8c']; for(let p=0;p<DC.engine.N;p++) if(e.cells>>p&1){ const B=v.at(p); hit('bludgeoning',B.x,B.y,B.u,1.1); if(!calm) chips(c,B.x,B.y,B.u,12,1); } if(!calm) chips(c,A.x,A.y,A.u,10,1); shake(v,8); },
+  collapse(e,v){ const c=['#c3bad4','#a79dbd','#756b8c']; for(const p of e.pillars){ const A=v.at(p); hit('bludgeoning',A.x,A.y,A.u,.9); if(!calm) chips(c,A.x,A.y,A.u,10,1); } for(const m of e.zones) for(let p=0;p<DC.engine.N;p++) if(m>>p&1){ const B=v.at(p); hit('debuff',B.x,B.y,B.u); } shake(v,8); },
   miss(e,v){ body(v,e.w,[{translate:'0 0'},{translate:'14px 0',offset:.35},{translate:'0 0'}]); },
   image(e,v){ const B=v.at(v.pos(e.w)); hit('buff',B.x,B.y,B.u); },
   blocked(e,v){ const B=v.at(v.pos(e.w)); hit('shield',B.x,B.y,B.u,1.15); },

@@ -55,7 +55,7 @@ const far=(w,v)=>w===v.me?1:.75, ON={
   fly(e){ if(e.melee){ if(!e.miss) return; play('miss'); } else play(e.miss?'miss':e.kind,1,e.miss?undefined:'fly'); },
   dmg(e){ play(e.type,e.crit?.7:e.n>=20?1:.85); if(e.crit) play('crit'); }, blocked(){ play('shield'); }, cut(){ play('shield',.8); }, image(){ play('miss'); }, pillar(){ play('cover'); },
   heal(){ play('heal'); }, st(e){ play(DC.cues.state(DC.statuses[e.id]),.8); }, gain(){ play('buff'); }, move(e){ play({ tele:'tele', shade:'shade', slip:'dash' }[e.how]||'move',e.how==='walk'||e.how==='dash'?.7:1); },
-  newzone(e){ play(DC.zones[e.id].look||DC.zones[e.id].type||'web'); }, sneak(){ play('sneak'); }, discard(){ play('steal'); }, topple(){ play('cover'); play('bludgeoning'); }, hold(){ play('hold'); }, lost(){ play('lost'); }, over(){ play('over'); }, finale(e){ play(e.win?'win':'lose'); } };
+  newzone(e){ play(DC.zones[e.id].look||DC.zones[e.id].type||'web'); }, sneak(){ play('sneak'); }, discard(){ play('steal'); }, topple(){ play('cover'); play('bludgeoning'); }, collapse(){ play('over'); play('bludgeoning',.8); }, hold(){ play('hold'); }, lost(){ play('lost'); }, over(){ play('over'); }, finale(e){ play(e.win?'win':'lose'); } };
 DC.cues.hear((k,e,v)=>{ ON[k]&&ON[k](e,v); });
 DC.sound={ kinds:Object.keys(KIT), list:Object.keys(ONE), play, get heard(){ return heard; }, get state(){ return ctx?ctx.state:'none'; }, get muted(){ return muted; },
   toggle(){ muted=!muted; try{ localStorage.setItem(KEY,muted?'1':'0'); }catch(e){} if(muted){ if(ctx) ctx.suspend().catch(()=>{}); } else { wake(); play('turn'); } return muted; },
