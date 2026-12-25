@@ -3,7 +3,7 @@
 // hush: הדמות מוסתרת, רק לתצוגה. nextAtk: נגמר אחרי ההתקפה הבאה שלי. safe: תזוזה בלי Opportunity Attack. endHurt: נזק בסוף התור של מי שהמצב עליו.
 // at:'start' = נגמר בתחילת התור הבא שלי. n = כמה סופי תור שלי זה מחזיק. worth = הערכה גסה ל-AI המהיר.
 DC.statuses = {
-  prone:      { name:'Prone', icon:'down', bad:1, stand:1, meleeFoeAdv:1, rangedFoeDis:1, worth:4, text:'התקפות Melee נגדך ב-Advantage, Ranged ב-Disadvantage, עד תחילת התור הבא שלך. אז קמים, ויש משבצת אחת פחות ב-Move.' },
+  prone:      { name:'Prone', icon:'down', bad:1, stand:1, meleeFoeAdv:1, rangedFoeDis:1, oppDis:1, worth:4, text:'התקפות Melee נגדך ב-Advantage, Ranged ב-Disadvantage, ו-Opportunity Attack שלך ב-Disadvantage, עד תחילת התור הבא שלך. אז קמים, ויש משבצת אחת פחות ב-Move.' },
   restrained: { name:'Restrained', icon:'web', bad:1, noMove:1, dis:1, foeAdv:1, dexDis:1, endCheck:'str', worth:9, text:'בלי Move. התקפות שלך ב-Disadvantage, נגדך ב-Advantage. STR Check בסוף התור משחרר.' },
   slow:       { name:'Slow', icon:'slow', bad:1, ac:-2, dexSave:-2, speed:-1, noReact:1, aOrB:1, oneAttack:1, endSave:'wis', worth:11, text:'AC ו-DEX Save ‎−2. Move קטן במשבצת. בלי Reaction. Action או Bonus Action, לא שניהם. התקפה אחת בתור. WIS Save בסוף התור משחרר.' },
   frost:      { name:'Ray of Frost', icon:'cold', bad:1, speed:-1, n:1, worth:1.5, text:'ה-Move הבא קטן במשבצת.' },
