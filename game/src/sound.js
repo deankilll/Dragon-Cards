@@ -18,6 +18,7 @@ const KIT={
   heal:{ hit:up([523,659,784],.08,.34,.13,'sine') }, shield:{ hit:[t('triangle',587,575,.36,.2),t('sine',1180,1160,.3,.09),n('bandpass',2600,2000,2,.06,.26)] },
   tele:{ hit:[t('sine',320,1400,.24,.14,0,.04),n('bandpass',900,4200,1.4,.28,.16,0,.08),t('sine',1500,620,.2,.1,.2)] }, move:{ hit:[n('lowpass',620,260,.8,.07,.26),n('lowpass',520,240,.8,.06,.16,.1)] },
   web:{ fly:[n('bandpass',1800,900,1.4,.18,.18,0,.05)], hit:[n('bandpass',2800,800,1.6,.18,.28),t('triangle',480,180,.12,.12)] },
+  hide:{ hit:[n('bandpass',2400,500,.9,.42,.3,0,.1),t('sine',330,196,.36,.1,.04,.08)] }, sneak:{ hit:[n('highpass',5200,2600,.8,.07,.3),n('highpass',5600,3000,.8,.07,.26,.08),t('triangle',1320,440,.16,.2,.08),t('sine',170,70,.2,.34,.08)] },
   buff:{ hit:up([440,660,880],.06,.24,.12) }, debuff:{ fly:[t('sine',500,360,.22,.12,0,.06)], hit:[t('triangle',392,233,.32,.17),t('sine',370,220,.32,.12,.03)] } };
 const ONE={ miss:[n('bandpass',1700,520,.9,.17,.22,0,.05)], rattle:[n('bandpass',2500,1900,1.6,.035,.34),t('triangle',620,520,.03,.12)], land:[n('lowpass',1700,600,.8,.06,.42),t('triangle',260,150,.08,.24)],
   nat20:up([1047,1319,1568],.07,.4,.13), nat1:[t('triangle',220,138,.4,.24),t('sine',165,104,.45,.2,.06)], crit:[t('sine',150,46,.32,.5),t('triangle',1047,1047,.4,.11,.02),t('triangle',1568,1568,.4,.09,.07),n('highpass',2600,1600,.7,.14,.18)],
@@ -53,7 +54,7 @@ const far=(w,v)=>w===v.me?1:.75, ON={
   fly(e){ if(e.melee){ if(!e.miss) return; play('miss'); } else play(e.miss?'miss':e.kind,1,e.miss?undefined:'fly'); },
   dmg(e){ play(e.type,e.crit?.7:e.n>=20?1:.85); if(e.crit) play('crit'); }, blocked(){ play('shield'); }, cut(){ play('shield',.8); }, image(){ play('miss'); }, pillar(){ play('cover'); },
   heal(){ play('heal'); }, st(e){ play(DC.cues.state(DC.statuses[e.id]),.8); }, gain(){ play('buff'); }, move(e){ play(e.how==='tele'?'tele':'move',e.how==='walk'||e.how==='dash'?.7:1); },
-  newzone(e){ play(DC.zones[e.id].type||'web'); }, hold(){ play('hold'); }, lost(){ play('lost'); }, over(){ play('over'); }, finale(e){ play(e.win?'win':'lose'); } };
+  newzone(e){ play(DC.zones[e.id].look||DC.zones[e.id].type||'web'); }, sneak(){ play('sneak'); }, topple(){ play('cover'); play('bludgeoning'); }, hold(){ play('hold'); }, lost(){ play('lost'); }, over(){ play('over'); }, finale(e){ play(e.win?'win':'lose'); } };
 DC.cues.hear((k,e,v)=>{ ON[k]&&ON[k](e,v); });
 DC.sound={ kinds:Object.keys(KIT), list:Object.keys(ONE), play, get heard(){ return heard; }, get state(){ return ctx?ctx.state:'none'; }, get muted(){ return muted; },
   toggle(){ muted=!muted; try{ localStorage.setItem(KEY,muted?'1':'0'); }catch(e){} if(muted){ if(ctx) ctx.suspend().catch(()=>{}); } else { wake(); play('turn'); } return muted; },

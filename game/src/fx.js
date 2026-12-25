@@ -4,6 +4,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, TAU=Math.PI*2,
 // צבעים לכל סוג: בהיר, עיקרי, כהה
 const C={ fire:['#ffe08a','#ff8a2a','#d8431f'], cold:['#effcff','#8fdcff','#3a9be0'], lightning:['#fffbd0','#ffe14a','#7db4ff'], thunder:['#f0e8ff','#a99bff','#5b6bd8'], force:['#ffe0f8','#ff86e4','#b04bff'], necrotic:['#e6b8f7','#a655c0','#5a2470'], poison:['#e2ff94','#96d63c','#4c8a22'],
   slashing:['#ffffff','#dfe9ff','#ff5b5b'], piercing:['#ffffff','#ffd9a0','#ff5b5b'], bludgeoning:['#fff0cf','#e0b277','#8a5a2a'], heal:['#e0fff0','#74efc9','#3ecfae'], shield:['#e6f5ff','#8cc8ff','#3f7fd0'], tele:['#eaffff','#8ef0e0','#4aa8a0'], move:['#a99dbd','#8d829f','#5c5470'],
+  hide:['#d9c6ff','#7a63b8','#2a2140'], sneak:['#ffffff','#ff5b8a','#7a1038'],
   web:['#ffffff','#e8ecf5','#b9c2d6'], buff:['#fff3c4','#ffd267','#e2b04f'], debuff:['#d8c8f0','#9a7fc4','#5b4680'], slot:['#ead6ff','#b06bff','#7a3fd0'], stamina:['#ffd9e2','#ff7f9d','#d04a6c'] };
 let cv,g,parts=[],raf=0,last=0,slow=0,q=1,W=0,H=0;
 // ---------- מנוע חלקיקים ----------
@@ -64,6 +65,10 @@ const HIT={
   shield(c,x,y,u,m){ add({ s:'hex',x,y,r:u*.56*m,gr:.12,life:.5,c:c[1],w:5 }); add({ s:'hex',x,y,r:u*.4*m,gr:.5,life:.35,c:c[0],w:2 }); },
   tele(c,x,y,u){ many(12,()=>({ s:'streak',x:x+R(-.32,.32)*u,y:y+R(-.2,.5)*u,rot:Math.PI/2,a:-Math.PI/2,v:u*R(1,3),r:u*R(.08,.22),life:R(.3,.5),c:any(c),w:3,glow:1 })); ring(c[1],x,y+u*.4,u,{gr:2}); },
   move(c,x,y,u){ many(4,()=>({ s:'puff',x:x+R(-.2,.2)*u,y:y+u*.5,a:R(-3.1,0),v:u*.7,r:u*.07,gr:.8,life:.32,c:any(c) })); },
+  // עשן כהה שנסגר על הדמות
+  hide(c,x,y,u){ many(18,(i,n)=>{ const a=i/n*TAU; return { s:'puff',x:x+Math.cos(a)*u*.62,y:y+Math.sin(a)*u*.5,a:a+2.4,v:u*1.5,drag:1.2,r:u*R(.12,.22),gr:.3,life:R(.5,.85),at:i*.012,c:any([c[1],c[2],c[2]]) }; }); add({ s:'ring',x,y,r:u*.65,gr:-.75,life:.5,c:c[0],w:3 }); },
+  // שני חתכים מצטלבים ונקודה אחת מדויקת
+  sneak(c,x,y,u,m,a){ add({ s:'slash',x,y,r:u*.62,rot:a+.75,life:.3,c:c[0],glow:1 }); add({ s:'slash',x,y,r:u*.62,rot:a-.75,life:.3,at:.07,c:c[1],glow:1 }); add({ s:'star',x,y,r:u*.34,gr:.7,life:.32,at:.1,c:c[1],rot:a }); chips([c[1],c[2],c[0]],x,y,u,12,1); },
   web(c,x,y,u,m){ add({ s:'net',x,y,r:u*.55*m,life:.55,c:c[0],w:2,rot:R(0,1) }); },
   buff(c,x,y,u){ many(14,i=>({ s:'star',n:8,x:x+R(-.42,.42)*u,y:y+R(-.1,.5)*u,a:-Math.PI/2,v:u*R(.5,1.3),drag:.8,r:u*R(.07,.13),life:.6,at:i*.012,c:any(c),glow:1 })); },
   debuff(c,x,y,u){ many(9,i=>({ s:'puff',x:x+R(-.35,.35)*u,y:y-u*.4,a:Math.PI/2,v:u*R(.5,1.1),drag:.7,r:u*R(.05,.1),life:.55,at:i*.025,c:any(c) })); add({ s:'ring',x,y,r:u*.6,gr:-.6,life:.4,c:c[1],w:4 }); } };
@@ -83,6 +88,8 @@ const ON={
     else for(let i=0;i<n;i++) add({ s:'fly',kind:e.kind,u:n>1?u*.75:u,x:A.x,y:A.y,x0:A.x,y0:A.y,x1,y1,arc:n>1?(i-(n-1)/2)*u*.9:0,at:i*.07,life:ms/1000,drag:0,fade:9 });
     if(!e.miss) await v.wait(ms+(n-1)*70); },
   dmg(e,v){ const B=v.at(v.pos(e.w)), A=v.at(v.pos(1-e.w)), m=e.crit?1.6:e.n>=20?1.3:1; hit(e.type,B.x,B.y,B.u,m,ang(A,B)); if(e.crit){ ring(C.buff[1],B.x,B.y,B.u,{gr:6,w:8,life:.5}); } if(e.crit||e.n>=20) shake(v,e.crit?9:5); },
+  sneak(e,v){ const B=v.at(v.pos(e.on)), A=v.at(v.pos(e.w)); hit('sneak',B.x,B.y,B.u,1,ang(A,B)); },
+  topple(e,v){ const A=v.at(e.p), c=['#c3bad4','#a79dbd','#756b8c']; for(let p=0;p<DC.engine.N;p++) if(e.cells>>p&1){ const B=v.at(p); hit('bludgeoning',B.x,B.y,B.u,1.1); if(!calm) chips(c,B.x,B.y,B.u,12,1); } if(!calm) chips(c,A.x,A.y,A.u,10,1); shake(v,8); },
   miss(e,v){ body(v,e.w,[{translate:'0 0'},{translate:'14px 0',offset:.35},{translate:'0 0'}]); },
   image(e,v){ const B=v.at(v.pos(e.w)); hit('buff',B.x,B.y,B.u); },
   blocked(e,v){ const B=v.at(v.pos(e.w)); hit('shield',B.x,B.y,B.u,1.15); },
@@ -92,7 +99,7 @@ const ON={
   st(e,v){ const B=v.at(v.pos(e.w)); hit(DC.cues.state(DC.statuses[e.id]),B.x,B.y,B.u); },
   gain(e,v){ const B=v.at(v.pos(e.w)); hit('buff',B.x,B.y,B.u); },
   move(e,v){ const A=v.at(e.from), B=v.at(e.to), k=e.how==='tele'?'tele':'move'; hit(k,A.x,A.y,A.u); if(k==='tele'||e.how==='leap') hit(k,B.x,B.y,B.u); },
-  newzone(e,v){ const k=DC.zones[e.id].type||'web'; for(let p=0;p<DC.engine.N;p++) if(e.cells>>p&1){ const B=v.at(p); hit(k,B.x,B.y,B.u,.9); } },
+  newzone(e,v){ const k=DC.zones[e.id].look||DC.zones[e.id].type||'web'; for(let p=0;p<DC.engine.N;p++) if(e.cells>>p&1){ const B=v.at(p); hit(k,B.x,B.y,B.u,.9); } },
   // המשאב יוצא מהמקום שהתרוקן בפס ומגיע לדמות
   play(e,v){ const c=DC.cards[e.id]; if(c.s) spend(e.w,v,DC.classes[c.cls].slots.kind||'slot'); }, react(e,v){ ON.play(e,v); },
   land(e,v){ if(e.r===20||e.crit){ const b=v.dice(); if(b&&!calm){ ring(C.buff[1],b.x,b.y,b.u,{gr:7,w:7,life:.55}); many(16,()=>({ s:'star',n:8,x:b.x,y:b.y,a:R(0,TAU),v:b.u*R(2,5),r:b.u*.07,life:.6,c:any(C.buff),glow:1 })); } } },

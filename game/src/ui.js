@@ -6,7 +6,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches; DC.speed=1; DC
 const naps=new Set(); let hurry=false,ate=false;
 const wait=ms=>new Promise(r=>{ const f=()=>{ clearTimeout(id); naps.delete(f); r(); }, id=setTimeout(f,ms*DC.speed*(calm?.75:1)); naps.add(f); });
 const el=(h,p)=>{ const t=document.createElement('template'); t.innerHTML=h.trim(); const n=t.content.firstElementChild; if(p) p.append(n); return n; };
-let S=null,V=null,ME=0,FOE=1,game=0,sel=null,resolveTurn=null,logs=[],phase='menu',side='fighter',busy=false,fresh=null;
+let S=null,V=null,ME=0,FOE=1,game=0,sel=null,resolveTurn=null,logs=[],phase='menu',side='fighter',busy=false,fresh=null,rival=null;
 // ---------- שמירה ----------
 const KEY='dragon-cards-save';
 // רמת היריב: normal או hard. נשמרת בין משחקים, ומשחק שממשיכים שומר על הרמה שבה התחיל
@@ -14,7 +14,9 @@ let level='normal'; const LKEY=KEY+'-level'; try{ if(localStorage.getItem(LKEY)=
 const setLevel=l=>{ level=l==='hard'?'hard':'normal'; try{ localStorage.setItem(LKEY,level); }catch(e){} };
 const snap=()=>S&&phase==='main'&&S.over===null&&!busy&&S.turn===ME?{ v:DC.version, S:{...S,ev:[],stat:null}, ME, foe:playing, logs:logs.slice(-60) }:null;
 let kept=null; function store(x){ kept=x; try{ x?localStorage.setItem(KEY,JSON.stringify(x)):localStorage.removeItem(KEY); }catch(e){} }
-function saved(){ try{ const x=JSON.parse(localStorage.getItem(KEY)); if(x&&x.v===DC.version) return x; }catch(e){} return kept&&kept.v===DC.version?kept:null; }
+function saved(){ try{ const x=JSON.parse(localStorage.getItem(KEY)); if(fits(x)) return x; }catch(e){} return fits(kept)?kept:null; }
+// משחק מגרסה שעדיין מתאימה, וכל הקלפים והמקצועות שבו מוכרים
+function fits(x){ try{ return !!x&&DC.saves.includes(x.v)&&x.S.p.every(P=>classes[P.cls]&&[...P.hand,...P.deck,...P.disc].every(id=>cards[id])); }catch(e){ return false; } }
 // ---------- טקסט ----------
 const num=s=>s.replace(/\u200e/g,'').replace(/\d+d\d+(?:[+\u2212-]\d+)*(?:\+\d+d\d+)*|[+\u2212]\d+/g,m=>`<bdi>${m}</bdi>`);
 const dstr=(d,p,x)=>d?`${d[0]}d${d[1]}${x?`+${x[0]}d${x[1]}`:''}${p?(p>0?'+':'−')+Math.abs(p):''}`:'';
@@ -23,7 +25,7 @@ function describe(P,def){ const ops=def.ops||(def.react&&def.react.after)||[], o
   return num(def.text.replace('{d}',o?dstr(sc.d,sc.plus,o.d2):'').replace('{n}',sc.count||'').replace('{w}',w?dstr(w.d,w.plus):'').replace('{h}',h?dstr(h.d,(h.plus||0)+(h.lvl?P.lvl:0)):'')); }
 const costIc=c=>[...c].map(x=>`<span class="c-${x}">${icon(x)}</span>`).join('');
 function cardHTML(id,P,o={}){ const c=cards[id], locked=c.level>P.lvl;
-  return `<${o.tag||'button'} class="card ${o.big?'big':''} ${locked&&!o.open?'locked':''} ${o.cls||''}" data-id="${id}" ${o.at||''} aria-label="${c.name}, Level ${c.level}, ${T.cost[c.cost]}${locked?', '+T.why.lvl(c.level):''}">${DC.glass(c.icon,id)}<span class="nm">${c.name}</span>${o.big?`<span class="tx">${describe(P,c)}</span><span class="ty"><span class="c-${c.cost}">${icon(c.cost)}</span>${T.cost[c.cost]}${c.s?`<span class="c-s k-${kindOf(c.cls)}">${icon(kindOf(c.cls))}</span>${resOf(c.cls).cost}`:''}${c.conc?`<span>${icon('conc')}</span>`:''}${c.range?`<span>${T.range(c.range)}</span>`:''}</span>`:''}<span class="lv">${c.level}</span>${c.range?`<span class="rg">${icon('range')}${c.range}</span>`:''}<span class="co">${costIc(c.cost)}${c.s?`<span class="c-s sl k-${kindOf(c.cls)}">1${icon(kindOf(c.cls))}</span>`:''}</span><span class="lock">${icon('lock')}</span></${o.tag||'button'}>`; }
+  return `<${o.tag||'button'} class="card ${o.big?'big':''} ${locked&&!o.open?'locked':''} ${o.cls||''}" data-id="${id}" ${o.at||''} aria-label="${c.name}, Level ${c.level}, ${T.cost[c.cost]}${locked?', '+T.why.lvl(c.level):''}">${DC.glass(c.icon,id)}<span class="nm">${c.name}</span>${o.big?`<span class="tx">${describe(P,c)}</span><span class="ty"><span>${costIc(c.cost)}</span>${T.cost[c.cost]}${c.s?`<span class="c-s k-${kindOf(c.cls)}">${icon(kindOf(c.cls))}</span>${resOf(c.cls).cost}`:''}${c.conc?`<span>${icon('conc')}</span>`:''}${c.range?`<span>${T.range(c.range)}</span>`:''}</span>`:''}<span class="lv">${c.level}</span>${c.range?`<span class="rg">${icon('range')}${c.range}</span>`:''}<span class="co">${costIc(c.cost)}${c.s?`<span class="c-s sl k-${kindOf(c.cls)}">1${icon(kindOf(c.cls))}</span>`:''}</span><span class="lock">${icon('lock')}</span></${o.tag||'button'}>`; }
 const whyText=(r,def)=>r==='lvl'?T.why.lvl(def.level):r==='slot'?`${resOf(V.p[ME].cls).none}${moreSlots(V.p[ME],'. ')}`:r==='full'?resOf(V.p[ME].cls).full:T.why[r]||T.why.wait;
 // המשאב של המקצוע: slot = Spell Slots, stamina = Stamina. אותו שם לאייקון, לצבע ולטקסטים
 const kindOf=cls=>classes[cls].slots.kind||'slot', resOf=cls=>T.res[kindOf(cls)];
@@ -34,21 +36,25 @@ const sndIn=()=>icon(DC.sound.muted?'mute':'sound'), sndBtn=()=>`<button class="
 function bindSnd(){ const b=$('.snd'); b.onclick=()=>{ DC.sound.toggle(); b.innerHTML=sndIn(); b.setAttribute('aria-pressed',!DC.sound.muted); }; }
 // ---------- מסכים ----------
 function menu(){ game++; phase='menu'; S=null; const sv=saved();
-  app.innerHTML=`<div class="screen"><h1>${T.title}</h1><h2>${T.choose}</h2><div class="sides">${['fighter','wizard'].map(c=>{ const K=classes[c]; return `<button class="side" data-c="${c}" aria-pressed="${c===side}">${DC.figure(c)}<b>${K.name}</b><span class="row"><span class="stat">${icon('heal')}${K.hp}</span><span class="stat">${icon('shield')}${K.ac}</span></span></button>`; }).join('')}</div><div class="lvls" role="group" aria-label="${T.foeLevel}"><h3>${T.foeLevel}</h3>${Object.keys(T.levels).map(l=>`<button data-l="${l}" aria-pressed="${l===level}">${T.levels[l]}</button>`).join('')}</div><div class="row"><button class="btn" id="go">${T.start}</button>${sv?`<button class="btn alt" id="res">${T.resume}</button>`:''}</div><button class="chip" id="about" style="min-height:44px">${T.about}</button><span class="ver">v${DC.version}</span>${sndBtn()}</div>`; bindSnd();
-  app.querySelectorAll('.side').forEach(b=>b.onclick=()=>{ side=b.dataset.c; app.querySelectorAll('.side').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
+  app.innerHTML=`<div class="screen"><h1>${T.title}</h1><h2>${T.choose}</h2><div class="sides">${Object.keys(classes).map(c=>{ const K=classes[c]; return `<button class="side" data-c="${c}" aria-pressed="${c===side}">${DC.figure(c)}<b>${K.name}</b><span class="row"><span class="stat">${icon('heal')}${K.hp}</span><span class="stat">${icon('shield')}${K.ac}</span></span></button>`; }).join('')}</div><h2>${T.chooseFoe}</h2><div class="vss"></div><div class="lvls" role="group" aria-label="${T.foeLevel}"><h3>${T.foeLevel}</h3>${Object.keys(T.levels).map(l=>`<button data-l="${l}" aria-pressed="${l===level}">${T.levels[l]}</button>`).join('')}</div><div class="row"><button class="btn" id="go">${T.start}</button>${sv?`<button class="btn alt" id="res">${T.resume}</button>`:''}</div><button class="chip" id="about" style="min-height:44px">${T.about}</button><span class="ver">v${DC.version}</span>${sndBtn()}</div>`; bindSnd();
+  app.querySelectorAll('.side').forEach(b=>b.onclick=()=>{ side=b.dataset.c; app.querySelectorAll('.side').forEach(x=>x.setAttribute('aria-pressed',x===b)); foes(); }); foes();
   app.querySelectorAll('.lvls button').forEach(b=>b.onclick=()=>{ setLevel(b.dataset.l); app.querySelectorAll('.lvls button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
-  $('#go').onclick=()=>start(side); $('#about').onclick=about; if(sv) $('#res').onclick=()=>resume(sv); }
+  $('#go').onclick=()=>start(side,undefined,rival); $('#about').onclick=about; if(sv) $('#res').onclick=()=>resume(sv); }
+// היריב: כל מקצוע חוץ משלי
+const foeFor=c=>c==='fighter'?'wizard':'fighter';
+function foes(){ if(!rival||rival===side) rival=foeFor(side); const box=$('.vss'); box.innerHTML=Object.keys(classes).filter(c=>c!==side).map(c=>`<button class="vs" data-c="${c}" aria-pressed="${c===rival}">${DC.figure(c)}<b>${classes[c].name}</b></button>`).join('');
+  box.querySelectorAll('.vs').forEach(b=>b.onclick=()=>{ rival=b.dataset.c; box.querySelectorAll('.vs').forEach(x=>x.setAttribute('aria-pressed',x===b)); }); }
 function modal(title,html){ const m=el(`<div class="modal" role="dialog" aria-label="${title}"><div class="bx"><h2>${title}</h2>${html}<button class="btn">${T.close}</button></div></div>`,app); const x=()=>m.remove(); m.querySelector('.bx>.btn').onclick=x; m.onclick=e=>{ if(e.target===m) x(); }; return m; }
 const about=()=>modal(T.about,T.aboutBody+`<p>${T.title} v${DC.version}</p>`);
 let playing='normal';
-async function start(cls,seed){ const g=++game; side=cls; playing=level; store(null); ME=0; FOE=1; logs=[]; const other=cls==='fighter'?'wizard':'fighter', first=Math.random()<.5?0:1;
+async function start(cls,seed,vs){ const g=++game; side=cls; const other=vs&&vs!==cls?vs:foeFor(cls); rival=other; playing=level; store(null); ME=0; FOE=1; logs=[]; const first=Math.random()<.5?0:1;
   S=E.create({seed:seed??(Math.random()*2**31|0),first,cls:[cls,other],log:1}); phase='mull';
   await new Promise(done=>{ const pick=new Set(), P=S.p[ME];
     app.innerHTML=`<div class="screen"><h1 style="font-size:34px">${T.mullTitle}</h1><div>${first===ME?T.first:T.second(DC.rules.secondHp)}</div><div class="mull">${P.hand.map((id,i)=>cardHTML(id,P,{open:1,at:`data-i="${i}"`,cls:''})).join('')}</div><div>${T.mullHint}</div><button class="btn" id="ok">${T.mullKeep}</button><span class="ver">v${DC.version}</span></div>`;
     app.querySelectorAll('.mull .card').forEach(c=>{ c.style.setProperty('--w',innerWidth<900?'106px':'130px'); c.onclick=()=>{ const i=+c.dataset.i; pick.has(i)?pick.delete(i):pick.add(i); c.classList.toggle('pick',pick.has(i)); c.setAttribute('aria-pressed',pick.has(i)); $('#ok').textContent=pick.size?T.mullSwap(pick.size):T.mullKeep; }; });
     $('#ok').onclick=()=>{ E.mulligan(S,ME,[...pick]); done(); }; });
   if(g!==game) return; E.mulligan(S,FOE,DC.ai.mull(S,FOE)); phase='main'; V=E.clone(S); build(); loop(g,false); }
-function resume(x){ const g=++game; S=x.S; S.ev=[]; ME=x.ME; FOE=1-ME; side=S.p[ME].cls; playing=x.foe||'normal'; logs=x.logs||[]; phase='main'; V=E.clone(S); build(); loop(g,true); }
+function resume(x){ const g=++game; S=x.S; S.ev=[]; ME=x.ME; FOE=1-ME; side=S.p[ME].cls; rival=S.p[FOE].cls; playing=x.foe||'normal'; logs=x.logs||[]; phase='main'; V=E.clone(S); build(); loop(g,true); }
 // ---------- לוח ----------
 // השחקן תמיד למטה
 const vis=p=>ME===0?p:E.N-1-p, cx=p=>(vis(p)%E.W+.5)*100/E.W, cy=p=>((vis(p)/E.W|0)+.93)*100/E.H;
@@ -64,28 +70,38 @@ const holds=(ops,id)=>(ops||[]).some(o=>((o.op==='conc'||o.op==='zone')&&(!id||o
 const concCard=id=>Object.values(cards).find(c=>c.conc&&holds(c.ops,id));
 const concWarn=(P,d)=>!P.conc||!d||!d.conc?'':T.concEnd(concCard(P.conc.id).name);
 function concInfo(w){ const c=V.p[w].conc; if(c) info(T.concOn(concCard(c.id).name),`${num((zones[c.id]||statuses[c.id]).text.replace(w===FOE?'תור שלך':'\0','תור של היריב'))}<br>${T.tip.conc}`); }
+// ---------- Sneak Attack ----------
+const dice6=P=>E.sum(P,'sneak'), hideDef=P=>classes[P.cls].actions.find(a=>a.hide&&a.lvl<=P.lvl);
+// האם Sneak Attack זמין עכשיו ל-w, ולמה. [זמין?, הטקסט]
+function sneakNow(w){ const t=1-w, L=T.sneak; if(V.turn!==w) return ['',L.wait]; const at=op=>E.noSneak(V,w,t,op,E.edge(V,w,t,op)), r=at({kind:'ranged',by:'weapon'}), m=at({kind:'melee',by:'weapon'}); return r==='used'?['no',L.used]:!r?['yes',L.any]:!m?['yes',L.near]:['no',m==='dis'?L.dis:L.adv]; }
+// הערה בחלונית של התקפה: כמה Sneak Attack מוסיף, או למה לא
+function sneakNote(def){ const P=V.p[ME], o=dice6(P)&&(def.ops||[]).find(x=>x.op==='strike'||x.op==='atk'); if(!o||V.turn!==ME||E.dist(P.pos,foePos())>E.rangeOf(P,def)) return null; const op=o.op==='strike'?E.strikeOp(P):o, r=E.noSneak(V,ME,FOE,op,E.edge(V,ME,FOE,op)); return r==='none'?null:r?['cov',T.sneak.no[r]]:['snk',icon('dagger')+num(T.sneak.add(dice6(P)))]; }
+// אפשר להתחבא מהמשבצת p?
+const canHide=p=>{ const P=V.p[ME]; return !!hideDef(P)&&P.b>0&&!P.st.some(s=>statuses[s.id].adv&&s.id===hideDef(P).ops[0].id)&&E.hideAt(V,ME,p); };
 function chip(k,html,cls=''){ return `<button class="chip ${cls}" data-tip="${k}">${html}</button>`; }
 const coverNow=()=>E.cover(V,V.p[ME].pos,V.p[FOE].pos), cvIc=c=>`<i class="cv${c}">${icon(c===2?'shield':'half')}</i>`;
 function panel(w){ const P=V.p[w], K=classes[P.cls], me=w===ME, max=E.slotMax(P), cov=coverNow(), steps=E.has(P,'noMove')?0:E.left(P);
   const box=$(me?'.pan.me':'.pan.foe'); box.classList.toggle('on',V.turn===w);
   const st=P.st.map(s=>{ const d=statuses[s.id]; return chip('st:'+s.id,icon(d.icon)+(s.left||(d.n&&d.n<50?s.n:'')),'st '+(d.bad?'bad':'')); }).join('');
   const hp=Math.max(0,P.hp/P.max*100);
-  if(!box.firstChild) box.innerHTML=`<span class="who">${K.name}<small></small></span><span class="hp"><u></u><i></i><b></b></span><span class="meta"></span>${K.slots?`<button class="slots k-${kindOf(P.cls)}" data-tip="res:${kindOf(P.cls)}"></button>`:''}${me?`<button class="btn endb">${T.end}</button>`:`<span class="tools">${sndBtn()}<button class="lg" aria-label="${T.log}">${T.log}</button><button class="mn" aria-label="${T.menu}">✕</button></span>`}`;
+  if(!box.firstChild) box.innerHTML=`<span class="who">${K.name}<small></small></span><span class="hp"><u></u><i></i><b></b></span><span class="meta"></span>${K.slots?`<button class="slots k-${kindOf(P.cls)}" data-tip="res:${kindOf(P.cls)}"></button>`:dice6(P)?`<button class="slots k-sneak" data-tip="sneak:${w}"></button>`:''}${me?`<button class="btn endb">${T.end}</button>`:`<span class="tools">${sndBtn()}<button class="lg" aria-label="${T.log}">${T.log}</button><button class="mn" aria-label="${T.menu}">✕</button></span>`}`;
   box.querySelector('small').textContent=T.lvl(P.lvl); const h=box.querySelector('.hp'); h.classList.toggle('low',hp<30); h.querySelector('i').style.width=h.querySelector('u').style.width=hp+'%'; h.querySelector('b').textContent=`${P.hp} / ${P.max}`;
   box.querySelector('.meta').innerHTML=chip('ac',(cov?cvIc(cov):icon('shield'))+`<bdi>${E.AC(P)}${cov===1?` <b class="plus">+${DC.rules.cover}</b>`:''}</bdi>`,cov?'cov':'')+(me?'':chip('hand',icon('cards')+P.hand.length))+`<span class="sts">${st}</span>`+(me?`<span class="eco">${['a','b','m','r'].map(k=>chip(k,`<span class="c-${k}">${icon(k)}</span>`+(k==='m'?steps:P[k]>1?P[k]:''),(k==='m'?P.m&&steps:P[k])&&!(k==='r'&&E.has(P,'noReact'))?'':'no')).join('')}</span>`:'');
   if(K.slots) box.querySelector('.slots').innerHTML=`<b>${resOf(P.cls).name}</b><bdi>${P.slots}/${max}</bdi><span class="pips">${[...Array(max)].map((_,i)=>`<i class="${i<P.slots?'':'no'}">${icon(kindOf(P.cls))}</i>`).join('')}</span><small>${moreSlots(P)}</small>`;
+  if(dice6(P)&&!K.slots){ const [k,x]=sneakNow(w); box.querySelector('.slots').innerHTML=`${icon('dagger')}<b>${T.sneak.name}</b><bdi>${dice6(P)}d6</bdi><small class="${k}">${x}</small>`; }
   box.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>tip(b.dataset.tip)); if(me) box.querySelector('.endb').onclick=()=>endTurn(); else { box.querySelector('.lg').onclick=openLog; bindSnd(); box.querySelector('.mn').onclick=openQuit; } }
-function tip(k){ let t,x; if(k.startsWith('st:')){ const s=statuses[k.slice(3)]; t=s.name; x=num(s.text); } else if(k.startsWith('res:')){ const q=T.res[k.slice(4)]; t=q.name; x=q.tip; } else { x=k==='m'?T.tip.m(E.speed(V.p[ME])):T.tip[k]; t={ac:'AC',hand:T.foe,a:'Action',b:'Bonus Action',m:'Move',r:'Reaction'}[k]; } if(k.startsWith('ac')&&coverNow()) x+=`<br>${num(T.coverTip[coverNow()])}`; if(k==='hand') x=`${T.tip.hand}: ${V.p[FOE].hand.length}`;
+function tip(k){ let t,x; if(k.startsWith('st:')){ const s=statuses[k.slice(3)]; t=s.name; x=num(s.text); } else if(k.startsWith('sneak:')){ t=T.sneak.name; x=num(T.sneak.tip(dice6(V.p[+k.slice(6)]))); } else if(k.startsWith('res:')){ const q=T.res[k.slice(4)]; t=q.name; x=q.tip; } else { x=k==='m'?T.tip.m(E.speed(V.p[ME])):T.tip[k]; t={ac:'AC',hand:T.foe,a:'Action',b:'Bonus Action',m:'Move',r:'Reaction'}[k]; } if(k.startsWith('ac')&&coverNow()) x+=`<br>${num(T.coverTip[coverNow()])}`; if(k==='hand') x=`${T.tip.hand}: ${V.p[FOE].hand.length}`;
   info(t,x); }
 function info(t,x){ closePop(); const p=el(`<div class="pop"><div class="tipbox"><h3>${t}</h3>${x}</div></div>`,app); p.onclick=()=>p.remove(); }
 const canAct=()=>resolveTurn&&!busy;
 function render(){ if(phase!=='main'||!$('.game')) return; panel(FOE); panel(ME); const P=V.p[ME], ready=canAct();
-  for(const w of [FOE,ME]){ const t=tok(w), Q=V.p[w]; t.style.left=cx(Q.pos)+'%'; t.style.top=cy(Q.pos)+'%'; t.style.zIndex=4+(vis(Q.pos)/E.W|0); t.classList.toggle('prone',Q.st.some(s=>statuses[s.id].stand)); t.classList.toggle('held',E.has(Q,'noMove')); const cv=coverNow(); t.querySelector('.cv').innerHTML=cv?cvIc(cv):''; const cn=t.querySelector('.cn'), cc=Q.conc&&concCard(Q.conc.id); cn.hidden=!cc; if(cc&&cn.dataset.id!==cc.id){ cn.dataset.id=cc.id; cn.innerHTML=icon(cc.icon); cn.setAttribute('aria-label',`${nameOf(w)}, ${T.concOn(cc.name)}`); } cn.onclick=()=>concInfo(w); t.classList.toggle('edge',vis(Q.pos)%E.W===E.W-1); }
+  for(const w of [FOE,ME]){ const t=tok(w), Q=V.p[w]; t.style.left=cx(Q.pos)+'%'; t.style.top=cy(Q.pos)+'%'; t.style.zIndex=4+(vis(Q.pos)/E.W|0); t.classList.toggle('prone',Q.st.some(s=>statuses[s.id].stand)); t.classList.toggle('hush',Q.st.some(s=>statuses[s.id].hush)); t.classList.toggle('held',E.has(Q,'noMove')); const cv=coverNow(); t.querySelector('.cv').innerHTML=cv?cvIc(cv):''; const cn=t.querySelector('.cn'), cc=Q.conc&&concCard(Q.conc.id); cn.hidden=!cc; if(cc&&cn.dataset.id!==cc.id){ cn.dataset.id=cc.id; cn.innerHTML=icon(cc.icon); cn.setAttribute('aria-label',`${nameOf(w)}, ${T.concOn(cc.name)}`); } cn.onclick=()=>concInfo(w); t.classList.toggle('edge',vis(Q.pos)%E.W===E.W-1); }
   document.querySelectorAll('.cell').forEach(c=>{ const p=+c.dataset.p; for(const z in zones) c.classList.toggle('z-'+z,V.zones.some(q=>q.id===z&&q.cells>>p&1)); });
   // יכולות. Move ראשון
   const list=classes[P.cls].actions.filter(a=>a.lvl<=P.lvl).concat(P.st.map(s=>granted[statuses[s.id].grant]).filter(Boolean)), box=$('.acts'); box.innerHTML='';
   { const ok=ready&&!E.moveBlocked(S,ME), b=el(`<button class="ab ${ok?'ok':'off'}" data-x="move"><span class="tp">${costIc('m')}<bdi class="stp">${E.has(P,'noMove')?0:E.left(P)}/${E.speed(P)}</bdi></span><span>${T.move}</span></button>`,box); b.setAttribute('aria-label',`${T.move}, ${T.left(E.left(P),E.speed(P))}`); b.onclick=()=>pick({k:'m'},b); }
   for(const a of list){ const r=E.blocked(V,ME,a), ok=ready&&!r; if(a.once&&P.used[a.id]) continue; const b=el(`<button class="ab ${ok?'ok':'off'}" data-x="${a.id}"><span class="tp">${costIc(a.cost)}<span class="k">${icon(a.icon,'k')}</span></span><span>${a.name}</span></button>`,box); b.onclick=()=>pick({k:'x',id:a.id},b); }
+  box.classList.toggle('tight',box.children.length>5);
   hand();
   const more=ready&&E.legal(S,ME).some(a=>a.k!=='m'); $('.endb').disabled=!ready; $('.endb').classList.toggle('done',ready&&!more); paint(); }
 function hand(){ const P=V.p[ME], box=$('.hand .in'), n=P.hand.length, ready=canAct(), W=$('.hand').clientWidth-6, cw=parseFloat(getComputedStyle($('.hand')).getPropertyValue('--w'))||92, gap=n>1?Math.min(cw+8,Math.max(44,(W-cw)/(n-1))):0, tot=cw+gap*(n-1);
@@ -98,13 +114,13 @@ function closePop(){ $('.pop')?.remove(); $('.sheet')?.remove(); document.queryS
 const foePos=()=>V.p[FOE].pos;
 function pick(a,node){ const key=a.k+(a.id||'')+(a.i??''); if(sel&&sel.key===key){ if(sel.ok&&(sel.kind==='target'||sel.kind==='self'||sel.kind==='zone')) return commit(); return closePop(); }
   closePop(); const P=V.p[ME], mv=a.k==='m', def=mv?null:E.defOf(P,a), ready=canAct(), r=mv?E.moveBlocked(V,ME):E.blocked(V,ME,def); node?.classList.add('sel');
-  sel={ a, key, def, ok:ready&&!r, why:!r||(!ready&&r!=='lvl'&&r!=='react')?T.why.wait:whyText(r,def), kind:mv||(def.pick&&def.pick!=='zone')?'go':def.pick?'zone':def.range?'target':'self', spots:new Map() };
-  if(!r||r==='react'){ if(mv) for(const m of E.moves(V,ME)) sel.spots.set(m.to,{to:m.to,oa:m.oa,z:E.moveZones(V,ME,m)}); else if(def.pick) for(const s of E.spots(V,ME,def)) sel.spots.set(s.to,{...s,z:def.pick==='zone'?[]:[...new Set([...(s.path||[]),s.to].flatMap(q=>E.zonesAt(V,q).map(z=>z.id)))]}); }
+  sel={ a, key, def, ok:ready&&!r, why:!r||(!ready&&r!=='lvl'&&r!=='react')?T.why.wait:whyText(r,def), kind:mv||(def.pick&&def.pick!=='zone'&&def.pick!=='pillar')?'go':def.pick?'zone':def.range?'target':'self', spots:new Map() };
+  if(!r||r==='react'){ if(mv) for(const m of E.moves(V,ME)) sel.spots.set(m.to,{to:m.to,oa:m.oa,z:E.moveZones(V,ME,m)}); else if(def.pick) for(const s of E.spots(V,ME,def)) sel.spots.set(s.to,{...s,z:s.cells!==undefined?[]:[...new Set([...(s.path||[]),s.to].flatMap(q=>E.zonesAt(V,q).map(z=>z.id)))]}); }
   // שטח מתחיל מהמקום שפוגע ביריב ולא בי, ואפשר להזיז
   if(sel.kind==='zone'&&sel.spots.size){ const g=DC.ai.geo(V,P.pos,FOE); sel.to=[...sel.spots.keys()].map(t=>[t,DC.ai.value(V,ME,FOE,def,def.ops,g,t)]).reduce((x,y)=>y[1]>x[1]?y:x)[0]; }
   paint(); sheet(); }
 // מה Half Cover נותן ליריב מול הקלף הזה: AC, DEX Save, או כלום
-const gains=d=>d.pick==='zone'?((zones[d.zone].castSave||zones[d.zone].save)==='dex'?'dex':''):(d.ops||[]).some(o=>o.op==='strike'||o.op==='atk'&&!o.summon)?'ac':(d.ops||[]).some(o=>o.op==='save'&&o.stat==='dex'&&!o.summon)?'dex':'';
+const gains=d=>d.pick==='zone'?zones[d.zone].enter?'':((zones[d.zone].castSave||zones[d.zone].save)==='dex'?'dex':''):(d.ops||[]).some(o=>o.op==='strike'||o.op==='atk'&&!o.summon)?'ac':(d.ops||[]).some(o=>o.op==='save'&&o.stat==='dex'&&!o.summon)?'dex':'';
 // הקו מהתוקף ליריב. st: ok פנוי, half חותך צד של עמוד, no חסום, far מחוץ לטווח
 function aimLine(){ if(!sel||!sel.def||!(sel.kind==='target'||sel.kind==='zone')) return null; const d=sel.def, a=V.p[ME].pos, b=foePos(), c=E.cover(V,a,b), by=E.coverBy(V,a,b), g=c?gains(d):'';
   if(sel.kind==='zone'){ const s=sel.spots.get(sel.to); return s&&s.cells>>b&1&&g?{a,b,by,st:'half',t:T.gain[g]}:null; }
@@ -116,24 +132,27 @@ function ray(){ const L=aimLine(), R=$('.ray'); document.querySelectorAll('.pil'
   // חסום: הקו נעצר בעמוד, והמשך שלו מקווקו
   if(L.st==='no'){ const vx=(bx-ax)/100*E.W,vy=(by-ay)/100*E.H,wx=(mx(L.by)-ax)/100*E.W,wy=(my(L.by)-ay)/100*E.H,k=(vx*wx+vy*wy)/(vx*vx+vy*vy),qx=ax+(bx-ax)*k,qy=ay+(by-ay)*k; h=ln(ax,ay,qx,qy,'no')+ln(qx,qy,bx,by,'dead'); } else h=ln(ax,ay,bx,by,L.st);
   R.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`; }
-const MARKS=['rng','tgt','go','opp','hot','area','at'];
+const MARKS=['hid','rng','tgt','go','opp','hot','area','at'];
 function paint(){ const B=document.querySelectorAll('.cell'); if(!B.length) return; const me=V.p[ME].pos, rg=sel&&sel.def&&sel.def.range?E.rangeOf(V.p[ME],sel.def):0, area=sel&&sel.kind==='zone'&&sel.to!==undefined?sel.spots.get(sel.to).cells:0;
+  // משבצות שאפשר להתחבא בהן: כשבוחרים Move או Hide
+  const hides=new Set(); if(sel&&(sel.a.k==='m'||sel.def?.hide)){ if(canHide(me)) hides.add(me); if(!E.moveBlocked(V,ME)) for(const m of E.moves(V,ME)) if(canHide(m.to)) hides.add(m.to); }
   $('.board').classList.toggle('pickd',!!sel);
   B.forEach(c=>{ const p=+c.dataset.p, on=new Set(); let mk=''; if(sel){ const s=sel.kind==='go'&&sel.spots.get(p); if(s){ on.add('go'); if(s.oa){ on.add('opp'); mk+=icon('swords'); } if(s.z.length){ on.add('hot'); mk+=icon(zones[s.z[0]].icon); } if(sel.to===p) on.add('at'); const cv=E.cover(V,p,foePos()); if(cv) mk+=cvIc(cv); }
-      if((sel.kind==='target'||sel.kind==='zone')&&p!==me&&E.dist(me,p)<=rg&&!c.classList.contains('pil')&&(sel.kind==='zone'||sel.def.place||E.cover(V,me,p)<2)){ on.add('rng'); if(sel.kind==='target'&&p===foePos()) on.add('tgt'); } if(sel.kind==='self'&&p===me) on.add('rng'); if(area>>p&1) on.add('area'); }
+      if((sel.kind==='target'||sel.kind==='zone')&&p!==me&&E.dist(me,p)<=rg&&!c.classList.contains('pil')&&(sel.kind==='zone'||sel.def.place||E.cover(V,me,p)<2)){ on.add('rng'); if(sel.kind==='target'&&p===foePos()) on.add('tgt'); } if(sel.kind==='self'&&p===me) on.add('rng'); if(sel.def?.pick==='pillar'&&sel.spots.has(p)){ on.add('rng'); if(sel.to===p) on.add('at'); } if(area>>p&1) on.add('area'); if(hides.has(p)){ on.add('hid'); mk+=`<i class="hd">${icon('hide')}</i>`; } }
     for(const k of MARKS) c.classList.toggle(k,on.has(k)); c.querySelector('.mk').innerHTML=mk; }); ray(); }
-function notes(){ const o=[], P=V.p[ME], s=sel.spots.get(sel.to); if(sel.kind==='zone'&&sel.ok) o.push(['',T.pickZone]); if(sel.kind==='go'){ const all=s?[s]:[...sel.spots.values()]; if(s){ if(s.oa) o.push(['opp',T.oaWarn(nameOf(FOE))]); if(s.z.length) o.push(['hot',T.zoneWarn(zones[s.z[0]].name)]); } else { if(all.some(x=>x.oa)) o.push(['opp',icon('swords')+T.oa]); const z=all.find(x=>x.z.length); if(z) o.push(['hot',icon(zones[z.z[0]].icon)+zones[z.z[0]].name]); }
+function notes(){ const o=[], P=V.p[ME], s=sel.spots.get(sel.to); if(sel.kind==='zone'&&sel.ok&&(sel.def.pick==='zone'||sel.spots.size>1)) o.push(['',sel.def.pick==='zone'?T.pickZone:T.pickPillar]); if(sel.kind==='go'){ const all=s?[s]:[...sel.spots.values()]; if(s){ if(s.oa) o.push(['opp',T.oaWarn(nameOf(FOE))]); if(s.z.length) { const z=zones[s.z[0]]; o.push(['hot',(z.enter?T.trapWarn:T.zoneWarn)(z.name)]); } } else { if(all.some(x=>x.oa)) o.push(['opp',icon('swords')+T.oa]); const z=all.find(x=>x.z.length); if(z) o.push(['hot',icon(zones[z.z[0]].icon)+zones[z.z[0]].name]); }
     for(const c of [2,1]) if(all.some(x=>E.cover(V,x.to,foePos())===c)) o.push(['c'+c,cvIc(c)+(c===2?T.total:T.half)]); }
+  if((sel.a.k==='m'||sel.def?.hide)&&document.querySelector('.cell.hid')) o.push(['hdn',icon('hide')+T.hideHere]); if(sel.kind==='target'){ const q=sneakNote(sel.def); if(q) o.push(q); }
   const atk=sel.def&&(sel.def.ops||[]).find(x=>x.op==='atk'); const L=aimLine(); if(L&&L.st==='no') o.push(['c2',cvIc(2)+T.total]); if(L&&L.st==='half'){ const c=coverNow(); o.push(['c'+c,cvIc(c)+`<bdi>${c===2?T.total:T.half}: ${L.t}</bdi>`]); } if(sel.kind==='target'&&atk&&E.dist(P.pos,foePos())<=E.rangeOf(P,sel.def)){ if(atk.kind==='ranged'&&E.near(V,ME)) o.push(['cov',T.closeAdj]); } return o; }
 function sheet(){ $('.sheet')?.remove(); const P=V.p[ME], d=sel.def, a=sel.a, mv=a.k==='m', go=sel.kind==='go', s=sel.spots.get(sel.to), can=sel.ok&&(!go||s), cw=sel.ok?concWarn(P,d):'';
   const meta=mv?`${costIc('m')} ${T.cost.m}`:`${costIc(d.cost)} ${T.cost[d.cost]}${d.range?`<span class="tg">${icon('range')}${T.range(d.range)}</span>`:''}${d.s?`<span class="tg c-s k-${kindOf(d.cls)}">1${icon(kindOf(d.cls))}</span>`:''}${d.conc?`<span class="tg">Concentration</span>`:''}`;
   const n=el(`<div class="sheet"><div class="tx"><h3>${mv?T.move:d.name}${d&&d.level?` <small>${T.lvl(d.level)}</small>`:''}</h3>${cw?`<div class="cwarn">${icon('conc')}${cw}</div>`:''}<div class="mt">${meta}</div><p>${mv?T.moveText(E.left(P),E.speed(P)):describe(P,d)}</p><div class="nt">${notes().map(([k,t])=>`<span class="${k}">${t}</span>`).join('')}</div></div><div class="bt"><button class="x" aria-label="${T.close}">✕</button>${can?`<button class="btn go${cw?' swap':''}">${cw?T.concSwap:go?T.go:a.k==='c'?T.play:T.use}</button>`:`<span class="why">${sel.ok?T.pickCell:sel.why}</span>`}</div></div>`,$('.game'));
   n.onclick=e=>{ if(e.target.closest('.x')) return closePop(); if(sel&&sel.ok&&(e.target.closest('.go')||sel.kind==='target'||sel.kind==='self')) commit(); }; }
 function commit(){ const s=sel; if(!s||!s.ok||!canAct()) return; const a={...s.a}; if(s.kind==='go'||s.kind==='zone'){ if(s.to===undefined) return; a.to=s.to; } doAct(a); }
-function tapCell(p){ if(ate) return; if(!sel){ if(p===V.p[ME].pos){ const b=$('.ab[data-x=move]'); return pick({k:'m'},b); } const z=E.zonesAt(V,p)[0]; if(z) return info(zones[z.id].name,num(zones[z.id].text)); if(S.pillars.includes(p)) return info(T.pillar,num(T.pillarText)); return; }
+function tapCell(p){ if(ate) return; if(!sel){ if(p===V.p[ME].pos){ const b=$('.ab[data-x=move]'); return pick({k:'m'},b); } const z=E.zonesAt(V,p)[0]; if(z) return info(zones[z.id].name,num(zones[z.id].text)+(z.left?`<br>${T.turnsLeft(z.left)}`:'')); if(S.pillars.includes(p)) return info(T.pillar,num(T.pillarText)); return; }
   if(sel.ok){ if(sel.kind==='go'){ const s=sel.spots.get(p); if(s){ // משבצת מסוכנת צריכה אישור
         const sure=!(s.oa||s.z.length)||sel.to===p; sel.to=p; if(sure) return commit(); paint(); return sheet(); } }
-    else if(sel.kind==='zone'){ const t=E.anchor(zones[sel.def.zone].shape,p); if(sel.spots.has(t)){ if(sel.tap===p&&sel.to===t) return commit(); sel.to=t; sel.tap=p; paint(); return sheet(); } }
+    else if(sel.kind==='zone'){ const t=sel.def.pick==='pillar'?(sel.spots.has(p)?p:[...sel.spots.values()].find(s=>s.cells>>p&1)?.to):E.anchor(zones[sel.def.zone].shape,p); if(sel.spots.has(t)){ if(sel.tap===p&&sel.to===t) return commit(); sel.to=t; sel.tap=p; paint(); return sheet(); } }
     else if(p===foePos()||sel.kind==='self') return commit(); }
   closePop(); }
 async function doAct(a){ if(!canAct()) return; closePop(); busy=true; const g=game; render(); await drive(E.act(S,a),g); if(g!==game) return; busy=false; sync(); store(snap()); if(S.over!==null&&resolveTurn){ resolveTurn(); resolveTurn=null; } }
@@ -147,12 +166,13 @@ async function loop(g,mid){ while(S.over===null&&g===game){ const w=S.turn;
     else for(let i=0;i<14&&S.over===null;i++){ await wait(i?260:120); const a=playing==='hard'?DC.ai.choose(S,{samples:DC.aiSamples,depth:2,ms:DC.aiMs}):DC.ai.normal(S,w)||{k:'e'}; if(g!==game) return; if(a.k==='e') break; await drive(E.act(S,a),g); if(g!==game) return; sync(); }
     if(S.over===null){ await drive(E.finish(S),g); if(g!==game) return; sync(); } }
   if(g===game) finale(); }
-function ask(q,g){ return new Promise(done=>{ const P=S.p[ME], one=q.opts.length===1; closePop(); render();
+function ask(q,g){ return new Promise(done=>{ const P=S.p[ME], one=q.opts?.length===1; closePop(); render();
+  if(q.k==='swap'){ const m=el(`<div class="react peek" role="dialog"><div class="q">${T.swapQ(nameOf(q.t))}</div><div class="row"><button class="btn yes">${T.swapYes}</button><button class="btn alt no">${T.swapNo}</button></div></div>`,app); const end=v=>{ m.remove(); if(g===game) done(v); }; m.querySelector('.yes').onclick=()=>end(true); m.querySelector('.no').onclick=()=>end(false); return; }
   if(q.k==='opp'){ const m=el(`<div class="react" role="dialog"><h2>${T.oa}</h2><div class="q">${T.oppQ(nameOf(q.by),q.name)}</div><div class="row"><button class="btn yes">${T.oppYes}</button><button class="btn alt no">${T.oppNo}</button></div></div>`,app); const end=v=>{ m.remove(); if(g===game) done(v); }; m.querySelector('.yes').onclick=()=>end(true); m.querySelector('.no').onclick=()=>end(false); return; }
   const m=el(`<div class="react" role="dialog"><h2>Reaction</h2><div class="q">${T.reactQ[q.on](q.on==='hit'?q.total:q.n,q.ac)}</div><div class="opts ${one?'one':''}">${q.opts.map(id=>cardHTML(id,P,{big:1})).join('')}</div><button class="btn alt no">${T.no}</button></div>`,app);
   const end=v=>{ m.remove(); if(g===game) done(v); }; m.querySelector('.no').onclick=()=>end(null); m.querySelectorAll('.card').forEach(c=>c.onclick=()=>end(c.dataset.id)); }); }
 function finale(){ store(null); phase='end'; const w=S.over===ME; tell('finale',{win:w}); el(`<div class="modal"><div class="bx" style="border:0;background:none">${DC.figure(S.p[S.over].cls).replace('class="fig"','class="fig" style="height:30dvh"')}<div class="endt ${w?'w':'l'}">${w?T.win:T.lose}</div><div>${T.rounds(S.round)}</div><div class="row"><button class="btn" id="ag">${T.again}</button><button class="btn alt" id="sw">${T.swap}</button></div><button class="chip" id="mn" style="min-height:44px">${T.menu}</button></div></div>`,app);
-  $('#ag').onclick=()=>start(side); $('#sw').onclick=()=>start(side==='fighter'?'wizard':'fighter'); $('#mn').onclick=menu; }
+  $('#ag').onclick=()=>start(side,undefined,rival); $('#sw').onclick=()=>start(rival,undefined,side); $('#mn').onclick=menu; }
 // ---------- אירועים ----------
 // k: h כותרת, n פעולה, g טוב לשחקן, b רע לשחקן
 const good=x=>x?'g':'b', nameOf=w=>classes[S.p[w].cls].name;
@@ -186,14 +206,14 @@ const mark=(e,ok,t)=>{ if(e.of>1) series[e.i-1]={k:good(ok),t}; };
 function outcome(e){ const mine=e.w===ME, n=e.name;
   if(e.re) return [T.save.again,mine];
   if(e.free) return [e.ok?T.save.free(n):T.save.stay(n),mine===e.ok];
-  if(e.dmg!==undefined) return [e.dmg?(e.ok?T.save.half:T.save.full)(`<bdi>${e.dmg}</bdi>`):T.save.none,mine===!e.dmg];
+  if(e.dmg!==undefined) return [(e.dmg?(e.ok||e.ev?T.save.half:T.save.full)(`<bdi>${e.dmg}</bdi>`):T.save.none)+(e.ev?`<small class="ev">${T.evasion}</small>`:''),mine===!e.dmg];
   return [e.ok?T.save.resist:(e.fx||[]).map(i=>statuses[i].name).join(', ')||T.hit,mine===e.ok]; }
 const H={
-  async turn(e){ closePop(); V.turn=e.w; V.p[e.w].a=V.p[e.w].b=V.p[e.w].m=V.p[e.w].r=1; V.p[e.w].mu=0; series=[]; if(e.round) log('h',T.round(e.round)); await toast(e.w===ME?T.yourTurn:T.foeTurn,e.w===ME?620:480); },
+  async turn(e){ closePop(); V.turn=e.w; V.p[e.w].a=V.p[e.w].b=V.p[e.w].m=V.p[e.w].r=1; V.p[e.w].mu=0; V.p[e.w].tused={}; series=[]; if(e.round) log('h',T.round(e.round)); await toast(e.w===ME?T.yourTurn:T.foeTurn,e.w===ME?620:480); },
   async level(e){ const P=V.p[e.w]; P.lvl=e.lvl; P.hp=e.hp; P.max=e.max; P.slots=e.slots; render(); const fs=e.f.map(id=>classes[P.cls].features.find(f=>f.id===id)), me=e.w===ME; log('n',`${nameOf(e.w)} ${T.lvl(e.lvl)}: ${fs.map(f=>f.name).join(', ')}`,e.w);
     const n=el(`<div class="lvup ${me?'':'sm'}"><div class="l">${me?T.lvl(e.lvl):classes[P.cls].name+' '+T.lvl(e.lvl)}</div>${fs.map(f=>`<div class="n">${f.name}</div>${me?`<div class="t">${num(f.text)}</div>`:''}`).join('')}${me?`<div class="t">${num('+'+e.up)} HP${e.sl?` · ${num('+'+e.sl)} ${resOf(P.cls).name}`:''}</div>`:''}</div>`,$('.arena')); await wait(me?1500:800); n.remove(); },
   async draw(e){ V.p[e.w].hand.push(e.id); if(e.w===ME){ fresh=V.p[ME].hand.length-1; render(); await wait(320); } else render(); },
-  async play(e){ const P=V.p[e.w], c=cards[e.id]; E.take(P.hand,e.id,e.i); if(c.s) P.slots--; P[c.cost]=Math.max(0,P[c.cost]-1); log('n',`${nameOf(e.w)}: ${c.name}`,e.w); render(); const n=el(`<div class="shown">${cardHTML(e.id,P,{big:1,tag:'div',open:1})}</div>`,$('.arena')); await wait(e.w===ME?420:1000); n.remove(); },
+  async play(e){ const P=V.p[e.w], c=cards[e.id]; E.take(P.hand,e.id,e.i); if(c.s) P.slots--; for(const x of c.cost) P[x]=Math.max(0,P[x]-1); log('n',`${nameOf(e.w)}: ${c.name}`,e.w); render(); const n=el(`<div class="shown">${cardHTML(e.id,P,{big:1,tag:'div',open:1})}</div>`,$('.arena')); await wait(e.w===ME?420:1000); n.remove(); },
   async use(e){ const P=V.p[e.w], d=E.defOf(P,{k:'x',id:e.id}); for(const c of d.cost) P[c]=Math.max(0,P[c]-1); if(d.once) P.used[d.id]=1; if(d.perTurn) P.tused[d.id]=1; log('n',`${nameOf(e.w)}: ${d.name}`,e.w); render(); if(e.w!==ME||!d.basic) await toast(d.name,e.w===ME?420:620); },
   async react(e){ const P=V.p[e.w], c=cards[e.id]; P.hand.splice(P.hand.indexOf(e.id),1); P.r=0; if(c.s) P.slots--; log('n',`${nameOf(e.w)}, Reaction: ${c.name}`,e.w); render(); const n=el(`<div class="shown">${cardHTML(e.id,P,{big:1,tag:'div',open:1})}</div>`,$('.arena')); await wait(e.w===ME?450:900); n.remove(); },
   async roll(e){ const tot=e.r+e.b, ok=(e.w===ME)===e.hit, eq=`<bdi>${e.r} ${sign(e.b)} = ${tot}</bdi> ${T.vs} AC ${e.ac}${e.cov?`<small>${T.cover}</small>`:''}${e.close?`<small>${T.closeAdj}</small>`:''}`, head=seriesHead(e); await dice(e,e.big||e.of>1||e.r===20||e.r===1,eq,e.crit?T.crit:e.r===1?`${T.nat1}. ${T.miss}`:e.hit?T.hit:T.miss,ok,head); mark(e,ok,e.hit?'✓':'✕');
@@ -201,6 +221,8 @@ const H={
   // Save שקט הוא Concentration אחרי פגיעה. נכשל: האירוע lost מגיע מיד אחריו
   async save(e){ if(e.quiet){ if(!e.ok||!V.p[e.w].conc) return; tell('hold',e); float(e.w,T.held,'txt'); log(good(e.w===ME),T.heldLog(concCard(V.p[e.w].conc.id).name)); await wait(480); return; } const n=`${e.stat.toUpperCase()} ${e.check?'Check':'Save'}`, [t,ok]=outcome(e); await dice(e,true,`${nameOf(e.w)}: ${n} <bdi>${e.r+e.b}</bdi> ${T.vs} DC ${e.dc}${e.cov?`<small>${T.half2}</small>`:''}`,t,ok); log(good(ok),`${e.name&&!e.free?e.name+': ':''}${t} (${nameOf(e.w)}, ${n} <bdi>${e.r+e.b}</bdi> ${T.vs} DC ${e.dc})${e.saved?`. ${T.savedBy}`:''}`); if(e.saved&&e.by>=0) await pillarHit(e.w,e.by); const k=DC.cues.kind(e.name); if(e.name&&!e.free&&!e.re&&!k.zone&&(e.dmg||!e.ok)) await fly(1-e.w,e.name); },
   async auto(e){ await fly(e.w,e.name,{n:e.count}); },
+  async sneak(e){ V.p[e.w].tused.sneak=1; float(e.on,`${T.sneak.name} +${e.n}`,'txt snk'); log(good(e.w===ME),`${T.sneak.name}: <bdi>+${e.n}</bdi> (${e.d}d6)`); render(); await wait(520); },
+  async topple(e){ V.pillars=V.pillars.filter(p=>p!==e.p); V.wall&=~(1<<e.p); const c=cell(e.p); c.classList.remove('pil','blk','hlf'); c.querySelector('.pl')?.remove(); c.setAttribute('aria-label',T.cell(vis(e.p)%E.W,vis(e.p)/E.W|0)); log('n',T.fell); render(); await wait(520); },
   async miss(e){ if(e.saved) return; float(e.w,T.missed,'txt'); await wait(260); },
   // למה Shield לא הוצע. רק ביומן, ורק לצד שלי
   noreact(e){ if(e.w===ME) log('n',T.noReact(cards[e.id],e)); },
@@ -213,13 +235,13 @@ const H={
   async opp(e){ V.p[e.w].r=0; log('n',`${nameOf(e.w)}: ${T.oa}, ${e.name}`,e.w); render(); await toast(T.oa,560); },
   async zone(e){ const z=zones[e.id]; log('n',z.name); await toast(z.name,420); },
   async conc(e){ V.p[e.w].conc=e.id?{id:e.id}:null; render(); },
-  async newzone(e){ V.zones.push({id:e.id,src:e.w,cells:e.cells,hit:0}); render(); await wait(420); },
+  async newzone(e){ V.zones.push({id:e.id,src:e.w,cells:e.cells,hit:0,left:zones[e.id].turns}); render(); await wait(420); },
   async unzone(e){ V.zones=V.zones.filter(z=>!(z.id===e.id&&z.src===e.w)); render(); },
   async st(e){ const d=statuses[e.id], P=V.p[e.w]; P.st=P.st.filter(s=>s.id!==e.id); P.st.push({id:e.id,n:d.n||0,left:d.images||0}); float(e.w,d.name,'txt'); log(good(!d.bad===(e.w===ME)),`${nameOf(e.w)}: ${d.name}`); render(); await wait(420); },
   async unst(e){ V.p[e.w].st=V.p[e.w].st.filter(s=>s.id!==e.id); render(); },
   async lost(e){ const n=concCard(e.id).name; float(e.w,T.lost(n),'txt'); log(good(e.w!==ME),T.lost(n)); await wait(560); },
   async tick(e){ await toast(statuses[e.id].name,460); },
-  async gain(e){ if(e.a) V.p[e.w].a+=e.a; if(e.slots) V.p[e.w].slots=S.p[e.w].slots; render(); await wait(200); },
+  async gain(e){ if(e.a) V.p[e.w].a+=e.a; if(e.b) V.p[e.w].b+=e.b; if(e.sneak) V.p[e.w].tused.sneak=0; if(e.slots) V.p[e.w].slots=S.p[e.w].slots; render(); await wait(200); },
   async over(){ await wait(700); },
   async reshuffle(){}
 };

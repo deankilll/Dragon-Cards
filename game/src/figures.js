@@ -35,10 +35,27 @@ const FTR=[ // faces right
  ['shield','M118 134 C136 134 156 130 172 120 C184 152 178 190 156 214 C130 198 116 168 118 134Z'],
  ['emblem','M147 142 L155 160 L170 160 L158 172 L162 190 L148 180 L135 192 L138 173 L126 163 L141 161Z'],
 ];
-const HUE={staff:[32,45,34],gem:[18,95,58],cloak:[268,45,34],robe:[222,68,44],trim:[44,88,55],belt:[44,90,58],sleeve2:[232,60,36],sleeve:[214,74,52],skin:[28,70,74],beard:[205,30,86],hat:[258,58,46],hatband:[46,92,58],
+const ROG=[ // faces right
+ ['shade','M94 78 C62 88 42 130 32 186 C26 222 18 250 10 278 L34 264 L48 284 L66 258 L86 276 L106 200 L118 110Z'],
+ ['rleg2','M82 186 L112 182 L92 234 L62 236Z'],['boot2','M62 234 L93 231 L80 272 L92 291 L44 291 L53 270Z'],
+ ['rleg','M100 180 L136 176 L158 222 L130 237Z'],['boot','M130 235 L158 221 L160 268 L186 284 L186 291 L133 291Z'],
+ ['point','M42 172 L55 177 L42 218 L32 236 L32 212Z'],['grip','M33 166 L64 178 L61 186 L30 174Z'],
+ ['sleeveR','M82 106 C66 112 50 134 44 156 L62 166 C70 150 80 140 92 134Z'],['glove','M42 152 L64 163 L58 178 L37 169Z'],
+ ['vest','M76 104 C94 92 122 92 136 106 C140 130 136 156 142 190 L124 183 L108 198 L92 184 L72 194 C78 160 70 130 76 104Z'],
+ ['strap','M82 104 L96 98 L139 156 L138 172Z'],['strap','M75 158 L138 154 L139 167 L74 171Z'],['pouch','M106 162 L127 160 L129 183 L108 185Z'],
+ ['point','M170 128 L186 90 L198 68 L196 94 L181 134Z'],['grip','M160 122 L189 134 L186 142 L157 130Z'],
+ ['sleeveR','M118 104 C136 104 152 114 162 128 L150 148 C138 142 126 138 112 134Z'],['glove','M154 124 L176 134 L168 152 L147 146Z'],
+ ['scarf','M92 90 C72 92 58 84 38 94 C50 98 48 106 36 114 C60 116 82 112 100 102Z'],
+ ['hood','M72 98 C58 66 70 34 104 18 C112 32 140 42 143 68 C143 82 136 94 126 102 C108 110 88 110 72 98Z'],
+ ['dark','M100 46 C118 46 134 56 136 70 C136 84 126 94 112 96 C98 94 90 82 90 68 C90 58 94 50 100 46Z'],
+ ['eye','M104 65 L118 69 L105 73Z'],['eye','M123 69 L134 65 L133 73Z'],
+ ['scarf','M88 80 C104 88 124 88 137 77 L133 96 C120 108 98 108 84 96Z'],
+];
+const FIG={ wizard:WIZ, fighter:FTR, rogue:ROG };
+const HUE={shade:[164,34,20],rleg2:[258,14,24],rleg:[258,16,34],boot2:[24,38,20],boot:[24,42,28],vest:[166,40,30],strap:[32,52,40],pouch:[28,56,32],sleeveR:[160,26,42],glove:[24,40,24],grip:[44,80,52],point:[190,30,86],hood:[164,48,25],dark:[250,40,9],eye:[48,100,66],scarf:[338,72,46],staff:[32,45,34],gem:[18,95,58],cloak:[268,45,34],robe:[222,68,44],trim:[44,88,55],belt:[44,90,58],sleeve2:[232,60,36],sleeve:[214,74,52],skin:[28,70,74],beard:[205,30,86],hat:[258,58,46],hatband:[46,92,58],
  cape:[354,74,42],plume:[354,82,50],leg:[205,16,58],leg2:[208,18,42],greave:[200,18,68],greave2:[206,16,50],tasset:[14,55,42],plate:[200,22,72],blade:[190,40,88],hilt:[44,85,54],arm:[204,16,62],paul:[198,24,80],helm:[200,20,76],visor:[240,40,12],shield:[354,76,46],emblem:[46,95,62]};
 const LEAD='#0c0d14';
-DC.figure=cls=>`<svg class="fig" viewBox="0 0 200 300" aria-hidden="true">${(cls==='wizard'?WIZ:FTR).map(([k,d])=>`<path d="${d}" fill="hsl(${HUE[k][0]} ${HUE[k][1]}% ${HUE[k][2]}%)" stroke="${LEAD}" stroke-width="3" stroke-linejoin="round"/>`).join('')}</svg>`;
+DC.figure=cls=>`<svg class="fig" viewBox="0 0 200 300" aria-hidden="true">${FIG[cls].map(([k,d])=>`<path d="${d}" fill="hsl(${HUE[k][0]} ${HUE[k][1]}% ${HUE[k][2]}%)" stroke="${LEAD}" stroke-width="3" stroke-linejoin="round"/>`).join('')}</svg>`;
 // עמוד אבן שטוח
 DC.pillar=()=>`<svg class="pl" viewBox="0 0 60 80" aria-hidden="true"><ellipse cx="30" cy="72" rx="25" ry="7" fill="#0b0a12"/><g stroke="#0b0c14" stroke-width="2.4" stroke-linejoin="round"><path d="M9 62h42v9H9z" fill="#756b8c"/><path d="M15 20h30v42H15z" fill="#a79dbd"/><path d="M35 20h10v42H35z" fill="#7f7598"/><path d="M10 9h40v11H10z" fill="#c3bad4"/></g><path d="M22 24v34M29 24v34" stroke="#7f7598" stroke-width="2"/></svg>`;
 })();

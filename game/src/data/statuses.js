@@ -1,6 +1,6 @@
 // מצבים שיושבים על דמות. המנוע קורא רק את המפתחות, בלי לדעת מה שם המצב.
 // ac/hit/dmg/str/int: תוספת. adv/dis: על ההתקפות שלי. foeAdv/foeDis: על התקפות נגדי.
-// nextAtk: נגמר אחרי ההתקפה הבאה שלי. safe: תזוזה בלי Opportunity Attack. endHurt: נזק בסוף התור של מי שהמצב עליו.
+// hush: הדמות מוסתרת, רק לתצוגה. nextAtk: נגמר אחרי ההתקפה הבאה שלי. safe: תזוזה בלי Opportunity Attack. endHurt: נזק בסוף התור של מי שהמצב עליו.
 // at:'start' = נגמר בתחילת התור הבא שלי. n = כמה סופי תור שלי זה מחזיק. worth = הערכה גסה ל-AI המהיר.
 DC.statuses = {
   prone:      { name:'Prone', icon:'down', bad:1, stand:1, meleeFoeAdv:1, rangedFoeDis:1, worth:4, text:'התקפות Melee נגדך ב-Advantage, Ranged ב-Disadvantage. הקימה עולה משבצת אחת מה-Move הבא.' },
@@ -23,13 +23,13 @@ DC.statuses = {
   hidden:     { name:'Hide', icon:'hide', adv:1, hush:1, at:'end', worth:0, text:'Advantage להתקפות שלך עד סוף התור, גם אחרי שיוצאים מהמחסה.' },
   aimed:      { name:'Steady Aim', icon:'range', adv:1, nextAtk:1, at:'end', worth:0, text:'Advantage להתקפה הבאה בתור הזה.' },
   disengage:  { name:'Disengage', icon:'dodge', safe:1, at:'end', worth:0, text:'תזוזה בלי Opportunity Attack עד סוף התור.' },
-  unseen:     { name:'Eversmoking Bottle', icon:'mist', adv:1, at:'end', worth:0, text:'Advantage להתקפות שלך עד סוף התור.' },
+  unseen:     { name:'Eversmoking Bottle', icon:'mist', adv:1, hush:1, at:'end', worth:0, text:'Advantage להתקפות שלך עד סוף התור.' },
   smoke:      { name:'Smoke', icon:'mist', foeDis:1, at:'start', worth:5, text:'Disadvantage להתקפות נגדך עד תחילת התור הבא שלך.' },
-  invisible:  { name:'Greater Invisibility', icon:'mirror', adv:1, foeDis:1, n:2, worth:7, text:'Advantage להתקפות שלך, Disadvantage להתקפות נגדך.' },
+  invisible:  { name:'Greater Invisibility', icon:'mirror', adv:1, foeDis:1, hush:1, n:2, worth:7, text:'Advantage להתקפות שלך, Disadvantage להתקפות נגדך.' },
   blinded:    { name:'Blinded', icon:'blind', bad:1, dis:1, foeAdv:1, n:1, worth:7, text:'התקפות שלך ב-Disadvantage, נגדך ב-Advantage.' },
   poisoned:   { name:'Poisoned', icon:'poison', bad:1, dis:1, n:1, worth:5, text:'התקפות שלך ב-Disadvantage.' },
   pinned:     { name:'Pinning Shot', icon:'arrow', bad:1, noMove:1, n:1, worth:4, text:'בלי Move עד סוף התור הבא.' },
-  venom:      { name:'Serpent Venom', icon:'poison', bad:1, endHurt:{ save:'con', d:[2,6], half:1, type:'poison' }, n:3, worth:13, text:'בסוף התור: CON Save, ‏2d6 נזק poison. הצלחה: חצי.' },
+  venom:      { name:'Venom', icon:'poison', bad:1, endHurt:{ save:'con', d:[2,6], half:1, type:'poison' }, n:3, worth:13, text:'בסוף התור: CON Save, ‏2d6 נזק poison. הצלחה: חצי.' },
   spiked:     { name:'Caltrops', icon:'caltrops', bad:1, noMove:1, n:1, worth:4, text:'בלי Move עד סוף התור.' },
 };
 // שטחים על הלוח. shape: צורה מתוך המנוע. נפגעים כשנכנסים וכשמסיימים שם תור, לכל היותר פעם אחת בכל תור.
@@ -39,7 +39,7 @@ DC.zones = {
   web:   { name:'Web', icon:'web', shape:'sq2', save:'dex', st:'restrained', worth:4, text:'מי שנכנס או מסיים כאן תור: DEX Save או Restrained.' },
   cloud: { name:'Cloudkill', icon:'poison', shape:'sq3', save:'con', d:[8,8], type:'poison', worth:10, text:'מי שנכנס או מסיים כאן תור: CON Save, 8d8 נזק poison. הצלחה: חצי.' },
   // enter: פוגע רק במי שנכנס. turns: נשאר על הלוח בלי ריכוז. harm: כמה ה-AI נזהר
-  caltrops: { name:'Caltrops', icon:'caltrops', shape:'sq2', save:'dex', st:'spiked', enter:1, turns:3, harm:4, worth:4, text:'מי שנכנס לכאן: DEX Save או שאין לו Move עד סוף התור שלו.' },
+  caltrops: { name:'Caltrops', icon:'caltrops', shape:'sq2', save:'dex', st:'spiked', enter:1, turns:3, look:'piercing', harm:4, worth:4, text:'מי שנכנס לכאן: DEX Save או שאין לו Move עד סוף התור שלו.' },
 };
 // פעולות שמצב נותן לבעליו
 DC.granted = {
