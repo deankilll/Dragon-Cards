@@ -3,7 +3,7 @@
 // burn = הקלף יוצא מהמשחק אחרי השימוש. cap = הריפוי נעצר בחלק הזה של ה-HP המקסימלי. healer, holy, deathWard: כללים במנוע
 DC.addClass({
   id:'cleric', name:'Cleric', sub:{ id:'life', name:'Life Domain' }, main:'wis', metal:1, speed:2,
-  hp:48, hpUp:9, ac:19, mods:{ str:3, dex:0, con:3, int:0, wis:3, cha:1 }, saves:['wis','cha'],
+  hp:48, hpUp:8, ac:19, mods:{ str:3, dex:0, con:3, int:0, wis:3, cha:1 }, saves:['wis','cha'],
   slots:{ start:2, note:'Pearl of Power מחזיר 2 שנוצלו, ו-Divine Intervention מחזיר 1.' },
   copies:{ gbolt:2 },
   opp:[{ lvl:1, use:'mace' }],

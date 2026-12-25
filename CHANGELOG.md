@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1 (26.12.2026)
+- Cleric מקבל 8 HP בכל רמה במקום 9. שום מספר אחר לא השתנה, והזוגות בלי Cleric זהים.
+- ניצחונות Cleric, 600 משחקים בכל תא: ברגיל 45.8% מול Fighter, ‏50.5% מול Wizard ו-47.0% מול Rogue. בקשה 53.8%, ‏58.3% ו-52.8%. רק מול Wizard בקשה נשאר מעל היעד. דוח: `game/reports/matrix-0.10.1.md`.
+
 ## 0.10 (25.12.2026)
 מקצוע חדש: Cleric, עם Life Domain בלבד. הזוגות של Fighter, Wizard ו-Rogue זהים ל-0.9.4 באותם seeds.
 - Cleric: ‏48 HP, ‏AC 19, ‏Move 2, ‏Spell Slots כמו ל-Wizard. ‏Sacred Flame מרחוק ו-Mace צמוד. ‏Preserve Life, ‏Disciple of Life, ‏Blessed Strikes, ‏Divine Spark, ‏Divine Intervention. ‏19 קלפים שונים, ו-Guiding Bolt פעמיים.
