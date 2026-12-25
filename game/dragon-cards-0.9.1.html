@@ -29,8 +29,9 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .screen h1{font-size:clamp(38px,9vw,64px);color:var(--gold);line-height:1}
 .screen h2{font-size:24px}
 .sides{display:flex;gap:14px;justify-content:center;width:100%;max-width:560px}
-.side{flex:1;min-width:0;background:var(--panel);border:2px solid var(--edge);border-radius:16px;padding:12px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;transition:transform .15s,border-color .15s}
-.side .fig{height:min(24dvh,220px);width:auto;max-width:100%}
+.sd{flex:1;min-width:0;display:grid;gap:6px}.lvo{min-height:44px;border-radius:12px;background:var(--panel);border:1px solid var(--edge);color:var(--gold);font-weight:700;font-size:15px}
+.side{min-width:0;background:var(--panel);border:2px solid var(--edge);border-radius:16px;padding:12px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;transition:transform .15s,border-color .15s}
+.side .fig{height:min(20dvh,220px);width:auto;max-width:100%}
 .side[aria-pressed=true]{border-color:var(--gold);background:#2a2138;transform:translateY(-4px)}
 .side b{font:800 24px var(--h)}
 .lvls{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:280px}.lvls h3{grid-column:1/-1;font-size:18px}.lvls button{min-height:46px;border-radius:12px;background:var(--panel);border:2px solid var(--edge);font-weight:700;font-size:17px}.lvls button[aria-pressed=true]{border-color:var(--gold);background:#3a2f1a;color:#ffe3a1}
@@ -59,7 +60,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .pan{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:6px 10px;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:center;position:relative;min-width:0}
 .pan.on{border-color:var(--gold)}
 .pan .who{font:800 17px/1 var(--h);display:flex;gap:7px;align-items:center;white-space:nowrap}
-.pan .who small{font:700 13px var(--f);color:var(--gold)}
+.pan .who .lvb{font:700 13px var(--f);color:var(--gold);position:relative;z-index:1;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.pan .who .lvb::after{content:'';position:absolute;inset:-15px -6px}
 .hp{position:relative;height:22px;border-radius:99px;background:#0c0a13;overflow:hidden;border:1px solid #000}
 .hp i,.hp u{position:absolute;inset:0 0 0 auto;border-radius:99px;transition:width .45s}
 .hp i{background:linear-gradient(#5fe0bd,#219a7e)}.hp u{background:#f7d58a;transition:width .9s .25s}
@@ -158,6 +159,10 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .modal p{margin:0;overflow-wrap:anywhere;font-weight:600}.modal .ev{width:100%;max-height:60dvh;overflow:auto;text-align:right;display:grid;gap:2px;font-size:14.5px}
 .ln{padding:3px 8px;border-radius:6px}.ln.n{background:#ffffff0d;font-weight:700}.ln.n.m{border-inline-start:3px solid var(--good)}.ln.n.f{border-inline-start:3px solid var(--bad)}.ln.b{background:#4a2230}.ln.g{background:#1b4038}.ln.h{background:none;color:var(--gold);text-align:center;font:800 16px var(--h);padding-top:8px}
 .endt{font:800 clamp(52px,14vw,92px)/1 var(--h)}.endt.w{color:#ffd267}.endt.l{color:#b9aecb}
+/* מסך רמות */
+.modal.lvm .bx{max-height:calc(100dvh - 32px);grid-template-rows:auto minmax(0,1fr) auto;padding:16px 12px}.lvs{list-style:none;margin:0;padding:3px;width:100%;overflow:auto;display:grid;gap:6px;text-align:start}
+.lvs li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#ffffff0d;border:2px solid transparent}.lvs .n{font:800 24px var(--h);text-align:center;color:var(--gold)}.lvs .ft{display:grid;gap:6px;min-width:0}.lvs h3{font-size:17px;display:flex;gap:6px;align-items:center;justify-content:flex-start;text-align:start}.lvs p{font-size:14px;line-height:1.35}.lvs .up{display:grid;gap:3px;justify-items:end;font-weight:700;font-size:14px;color:#8fe6cd;white-space:nowrap;font-variant-numeric:tabular-nums}.lvs .up span{display:flex;gap:4px;align-items:center;direction:ltr}.lvs .up .k-slot{color:var(--slot)}.lvs .up .k-stamina{color:var(--stamina)}
+.lvs .got{background:#24443f}.lvs .now{border-color:var(--gold);background:#4a3c1c}.lvs .next{background:none;border-color:#ffffff14}.lvs .next>*{opacity:.68}
 .side-log{display:none}
 .tools{grid-column:3;grid-row:1/3;display:flex;gap:2px;align-self:start}.tools button{min-width:44px;height:44px;display:grid;place-items:center;color:#cabfdb;font-weight:700;font-size:13px;border-radius:10px;background:#120e1bb0}
 .pan.foe{grid-template-columns:auto 1fr auto}.pan.foe .meta{grid-column:1/3;grid-row:2}
@@ -919,7 +924,7 @@ DC.ai={ choose, react, mull, quick, normal, drive, value, geo, danger };
 
 // כל הטקסטים של הממשק. שמות וטקסט של קלפים נמצאים ב-data/.
 DC.str = {
-  title:'Dragon Cards', choose:'הדמות שלך', chooseFoe:'היריב', foeLevel:'רמת היריב', levels:{ normal:'רגיל', hard:'קשה' }, start:'התחלה', resume:'המשך משחק', about:'אודות', close:'סגירה',
+  title:'Dragon Cards', choose:'הדמות שלך', chooseFoe:'היריב', foeLevel:'רמת היריב', levels:{ normal:'רגיל', hard:'קשה' }, start:'התחלה', resume:'המשך משחק', about:'אודות', lvls:'רמות', close:'סגירה',
   mullTitle:'יד פתיחה', mullHint:'נגיעה מסמנת קלפים להחלפה', mullKeep:'להשאיר הכול', mullSwap:n=>n===1?'להחליף קלף אחד':`להחליף ${n} קלפים`,
   first:'התור הראשון שלך', second:n=>`היריב מתחיל. קיבלת קלף נוסף ו-${n} HP`,
   you:'שלך', foe:'היריב', yourTurn:'התור שלך', foeTurn:'תור היריב', end:'סיום תור', log:'יומן',
@@ -1303,8 +1308,9 @@ const sndIn=()=>icon(DC.sound.muted?'mute':'sound'), sndBtn=()=>`<button class="
 function bindSnd(){ const b=$('.snd'); b.onclick=()=>{ DC.sound.toggle(); b.innerHTML=sndIn(); b.setAttribute('aria-pressed',!DC.sound.muted); }; }
 // ---------- מסכים ----------
 function menu(){ game++; step=null; phase='menu'; S=null; const sv=saved();
-  app.innerHTML=`<div class="screen"><h1>${T.title}</h1><h2>${T.choose}</h2><div class="sides">${Object.keys(classes).map(c=>{ const K=classes[c]; return `<button class="side" data-c="${c}" aria-pressed="${c===side}">${DC.figure(c)}<b>${K.name}</b><span class="row"><span class="stat">${icon('heal')}${K.hp}</span><span class="stat">${icon('shield')}${K.ac}</span></span></button>`; }).join('')}</div><h2>${T.chooseFoe}</h2><div class="vss"></div><div class="lvls" role="group" aria-label="${T.foeLevel}"><h3>${T.foeLevel}</h3>${Object.keys(T.levels).map(l=>`<button data-l="${l}" aria-pressed="${l===level}">${T.levels[l]}</button>`).join('')}</div><div class="row"><button class="btn" id="go">${T.start}</button>${sv?`<button class="btn alt" id="res">${T.resume}</button>`:''}</div><button class="chip" id="about" style="min-height:44px">${T.about}</button><span class="ver">v${DC.version}</span>${sndBtn()}</div>`; bindSnd();
+  app.innerHTML=`<div class="screen"><h1>${T.title}</h1><h2>${T.choose}</h2><div class="sides">${Object.keys(classes).map(c=>{ const K=classes[c]; return `<div class="sd"><button class="side" data-c="${c}" aria-pressed="${c===side}">${DC.figure(c)}<b>${K.name}</b><span class="row"><span class="stat">${icon('heal')}${K.hp}</span><span class="stat">${icon('shield')}${K.ac}</span></span></button><button class="lvo" data-c="${c}" aria-label="${T.lvls} ${K.name}">${T.lvls}</button></div>`; }).join('')}</div><h2>${T.chooseFoe}</h2><div class="vss"></div><div class="lvls" role="group" aria-label="${T.foeLevel}"><h3>${T.foeLevel}</h3>${Object.keys(T.levels).map(l=>`<button data-l="${l}" aria-pressed="${l===level}">${T.levels[l]}</button>`).join('')}</div><div class="row"><button class="btn" id="go">${T.start}</button>${sv?`<button class="btn alt" id="res">${T.resume}</button>`:''}</div><button class="chip" id="about" style="min-height:44px">${T.about}</button><span class="ver">v${DC.version}</span>${sndBtn()}</div>`; bindSnd();
   app.querySelectorAll('.side').forEach(b=>b.onclick=()=>{ side=b.dataset.c; app.querySelectorAll('.side').forEach(x=>x.setAttribute('aria-pressed',x===b)); foes(); }); foes();
+  app.querySelectorAll('.lvo').forEach(b=>b.onclick=()=>levels(b.dataset.c));
   app.querySelectorAll('.lvls button').forEach(b=>b.onclick=()=>{ setLevel(b.dataset.l); app.querySelectorAll('.lvls button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
   $('#go').onclick=()=>start(side,undefined,rival); $('#about').onclick=about; if(sv) $('#res').onclick=()=>resume(sv); }
 // היריב: כל מקצוע חוץ משלי
@@ -1345,14 +1351,18 @@ function sneakNow(w){ const t=1-w, L=T.sneak; if(V.turn!==w) return ['',L.wait];
 function sneakNote(def){ const P=V.p[ME], o=dice6(P)&&(def.ops||[]).find(x=>x.op==='strike'||x.op==='atk'); if(!o||V.turn!==ME||E.dist(P.pos,foePos())>E.rangeOf(P,def)) return null; const op=o.op==='strike'?E.strikeOp(P):o, r=E.noSneak(V,ME,FOE,op,E.edge(V,ME,FOE,op)); return r==='none'?null:r?['cov',T.sneak.no[r]]:['snk',icon('dagger')+num(T.sneak.add(dice6(P)))]; }
 // אפשר להתחבא מהמשבצת p?
 const canHide=p=>{ const P=V.p[ME]; return !!hideDef(P)&&P.b>0&&!P.st.some(s=>statuses[s.id].adv&&s.id===hideDef(P).ops[0].id)&&E.hideAt(V,ME,p); };
+// כל הרמות של מקצוע, מהנתונים שלו בלבד. now = הרמה עכשיו, ובלי now (מסך הבחירה) כולן נראות אותו דבר
+function levels(c,now){ const K=classes[c]; const m=modal(K.name,`<ol class="lvs">${[...Array(E.MAXLVL)].map((_,i)=>{ const l=i+1, F=K.features.filter(f=>f.lvl===l), sum=(k,v)=>F.reduce((n,f)=>n+(f[k]||0),v), sl=K.slots?sum('slots',l===1?K.slots.start:0):0, plus=n=>`<bdi>${l===1?'':'+'}${n}</bdi>`;
+  return `<li class="${!now?'':l<now?'got':l===now?'got now':'next'}"${l===now?' aria-current="step"':''}><b class="n">${l}</b><div class="ft">${F.map(f=>`<div><h3>${icon(f.icon)}${f.name}</h3><p>${num(f.text)}</p></div>`).join('')}</div><span class="up"><span>${plus(sum('hp',l===1?K.hp:K.hpUp))} HP</span>${sl?`<span class="k-${kindOf(c)}">${plus(sl)} ${icon(kindOf(c))}</span>`:''}</span></li>`; }).join('')}</ol>`);
+  m.classList.add('lvm'); const at=m.querySelector('.now'), box=m.querySelector('.lvs'); if(at) box.scrollTop=at.offsetTop-box.offsetTop-box.clientHeight/2+at.offsetHeight/2; m.querySelector('.bx>.btn').focus({preventScroll:true}); }
 function chip(k,html,cls=''){ return `<button class="chip ${cls}" data-tip="${k}">${html}</button>`; }
 const coverNow=()=>E.cover(V,V.p[ME].pos,V.p[FOE].pos), cvIc=c=>`<i class="cv${c}">${icon(c===2?'shield':'half')}</i>`;
 function panel(w){ const P=V.p[w], K=classes[P.cls], me=w===ME, max=E.slotMax(P), cov=coverNow(), steps=E.has(P,'noMove')?0:E.left(P);
   const box=$(me?'.pan.me':'.pan.foe'); box.classList.toggle('on',V.turn===w);
   const st=P.st.map(s=>{ const d=statuses[s.id]; return chip('st:'+s.id,icon(d.icon)+(s.left||(d.n&&d.n<50?s.n:'')),'st '+(d.bad?'bad':'')); }).join('');
   const hp=Math.max(0,P.hp/P.max*100);
-  if(!box.firstChild) box.innerHTML=`<span class="who">${K.name}<small></small></span><span class="hp"><u></u><i></i><b></b></span><span class="meta"></span>${K.slots?`<button class="slots k-${kindOf(P.cls)}" data-tip="res:${kindOf(P.cls)}"></button>`:dice6(P)?`<button class="slots k-sneak" data-tip="sneak:${w}"></button>`:''}${me?`<button class="btn endb">${T.end}</button>`:`<span class="tools">${sndBtn()}<button class="lg" aria-label="${T.log}">${T.log}</button><button class="mn" aria-label="${T.menu}">✕</button></span>`}`;
-  box.querySelector('small').textContent=T.lvl(P.lvl); const h=box.querySelector('.hp'); h.classList.toggle('low',hp<30); h.querySelector('i').style.width=h.querySelector('u').style.width=hp+'%'; h.querySelector('b').textContent=`${P.hp} / ${P.max}`;
+  if(!box.firstChild) box.innerHTML=`<span class="who">${K.name}<button class="lvb" aria-haspopup="dialog"></button></span><span class="hp"><u></u><i></i><b></b></span><span class="meta"></span>${K.slots?`<button class="slots k-${kindOf(P.cls)}" data-tip="res:${kindOf(P.cls)}"></button>`:dice6(P)?`<button class="slots k-sneak" data-tip="sneak:${w}"></button>`:''}${me?`<button class="btn endb">${T.end}</button>`:`<span class="tools">${sndBtn()}<button class="lg" aria-label="${T.log}">${T.log}</button><button class="mn" aria-label="${T.menu}">✕</button></span>`}`;
+  const lb=box.querySelector('.lvb'); lb.textContent=T.lvl(P.lvl); lb.onclick=()=>levels(P.cls,V.p[w].lvl); const h=box.querySelector('.hp'); h.classList.toggle('low',hp<30); h.querySelector('i').style.width=h.querySelector('u').style.width=hp+'%'; h.querySelector('b').textContent=`${P.hp} / ${P.max}`;
   box.querySelector('.meta').innerHTML=chip('ac',(cov?cvIc(cov):icon('shield'))+`<bdi>${E.AC(P)}${cov===1?` <b class="plus">+${DC.rules.cover}</b>`:''}</bdi>`,cov?'cov':'')+(me?'':chip('hand',icon('cards')+P.hand.length))+`<span class="sts">${st}</span>`+(me?`<span class="eco">${['a','b','m','r'].map(k=>chip(k,`<span class="c-${k}">${icon(k)}</span>`+(k==='m'?steps:P[k]>1?P[k]:''),(k==='m'?P.m&&steps:P[k])&&!(k==='r'&&E.has(P,'noReact'))?'':'no')).join('')}</span>`:'');
   if(K.slots) box.querySelector('.slots').innerHTML=`<b>${resOf(P.cls).name}</b><bdi>${P.slots}/${max}</bdi><span class="pips">${[...Array(max)].map((_,i)=>`<i class="${i<P.slots?'':'no'}">${icon(kindOf(P.cls))}</i>`).join('')}</span><small>${moreSlots(P)}</small>`;
   if(dice6(P)&&!K.slots){ const [k,x]=sneakNow(w); box.querySelector('.slots').innerHTML=`${icon('dagger')}<b>${T.sneak.name}</b><bdi>${dice6(P)}d6</bdi><small class="${k}">${x}</small>`; }
