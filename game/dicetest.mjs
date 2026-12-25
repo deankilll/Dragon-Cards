@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import vm from 'node:vm'; import crypto from 'node:crypto'; import assert from 'node:assert/strict'; import { ORDER } from './sim.mjs';
 const g=globalThis; g.window??=g; for(const f of ORDER) vm.runInThisContext(fs.readFileSync(new URL('./src/'+f,import.meta.url),'utf8'),f); const DC=g.DC, E=DC.engine; let n=0; const t=(name,f)=>{ try{ f(); n++; }catch(e){ console.log('✕',name,'\n ',e.message.slice(0,900)); process.exitCode=1; } };
 // הוספנו רק את האירוע pool ואת השדה parts. בלעדיהם הכול חייב להיות זהה
-const plain=ev=>JSON.stringify(ev.filter(e=>e.t!=='pool'),(k,v)=>k==='parts'?undefined:v), POOL=[];
+const plain=ev=>JSON.stringify(ev.filter(e=>e.t!=='pool'),(k,v)=>k==='parts'||k==='ed'?undefined:v), POOL=[];
 const game=(h,cls,seed,mode)=>{ const S=E.create({seed:seed*7919+17,first:seed%2,cls,log:1}); for(const i of [0,1]) E.mulligan(S,i,DC.ai.mull(S,i)); let k=0; const flush=()=>{ h.update(plain(S.ev)); POOL.push(S.ev.splice(0)); };
   while(S.over===null&&k++<120){ const w=S.turn; DC.ai.drive(E.begin(S),S); for(let i=0;i<14&&S.over===null;i++){ const a=mode==='normal'?DC.ai.normal(S,w):DC.ai.choose(S,{samples:4,depth:1,seed:seed*31+k*7+i}); if(!a||a.k==='e') break; h.update(JSON.stringify(a)); DC.ai.drive(E.act(S,a),S); } if(S.over===null) DC.ai.drive(E.finish(S),S); flush(); } h.update(JSON.stringify([S.over,S.round,S.rng,S.p.map(p=>[p.hp,p.pos,p.hand])])); };
 // נרשם מהקוד שלפני הטלות הנזק. הזוגות של Rogue עודכנו ב-0.9.2 (40 HP). שינוי בחוקים, במספרים או ביריב משנה אותם בכוונה: SHOW=1 מדפיס את החדשים

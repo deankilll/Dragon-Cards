@@ -8,7 +8,7 @@ DC.str = {
   stepQ:n=>`אפשר לזוז עד ${n} משבצות`, stepFree:'חינם, בלי Opportunity Attack', stay:'להישאר', dropped:n=>`${n} זורק קלף`,
   sneak:{ name:'Sneak Attack', any:'זמין', near:'זמין, צמוד', used:'נוצל בתור הזה', dis:'Disadvantage חוסם', adv:'צריך צמוד או Advantage', wait:'פעם בתור', add:n=>`Sneak Attack: +${n}d6`, no:{ used:'Sneak Attack כבר נוצל בתור הזה', dis:'בלי Sneak Attack: ‏Disadvantage', adv:'בלי Sneak Attack: צריך Advantage' }, tip:n=>`פעם בתור, פגיעה מוסיפה ${n}d6. צמוד: תמיד. מרחוק: רק עם Advantage. עם Disadvantage אף פעם. לא ב-Opportunity Attack.` }, go:'לזוז',
   cell:(x,y)=>`משבצת ${x+1}, ${y+1}`, pillar:'עמוד', pillarText:'חוסם מעבר. כשהקו ליריב עובר במרכז העמוד: Total Cover, אי אפשר לכוון. כשהקו רק חותך את הצד: Half Cover, ‏+2 ל-AC ול-DEX Save. Fireball ושטחים מגיעים גם מאחוריו.', total:'Total Cover', half:'Half Cover', cover:'Half Cover: AC +2', half2:'מחסה: DEX Save +2', blockedBy:'חסום', gain:{ ac:'AC +2', dex:'DEX Save +2' }, savedBy:'המחסה הציל',
-  coverTip:{ 1:'Half Cover: ‏+2 ל-AC ול-DEX Save.', 2:'Total Cover: אי אפשר לכוון, משני הצדדים. ל-DEX Save יש +2.' }, closeAdj:'היריב צמוד: Disadvantage', oa:'Opportunity Attack', oaWarn:n=>`${n} יקבל Opportunity Attack`, zoneWarn:n=>`תיפגע מ-${n}`,
+  coverTip:{ 1:'Half Cover: ‏+2 ל-AC ול-DEX Save.', 2:'Total Cover: אי אפשר לכוון, משני הצדדים. ל-DEX Save יש +2.' }, oa:'Opportunity Attack', oaWarn:n=>`${n} יקבל Opportunity Attack`, zoneWarn:n=>`תיפגע מ-${n}`,
   oppQ:(n,a)=>`${n} מתרחק ממך. להשתמש ב-Reaction בשביל ${a}?`, oppYes:'לתקוף', oppNo:'לשמור את ה-Reaction',
   cost:{ a:'Action', b:'Bonus Action', m:'Move', r:'Reaction', am:'Action + Move', bm:'Bonus Action + Move', '':'חינם' },
   tip:{ a:'Action: אחד בכל תור.', b:'Bonus Action: אחד בכל תור.', m:n=>`Move: ‏${n===1?'משבצת אחת':n+' משבצות'} בכל תור, לא באלכסון. אפשר לפצל לפני ואחרי התקפה. יציאה ממשבצת צמודה ליריב מפעילה Opportunity Attack.`, r:'Reaction: אחד בין התורות. כשאפשר להגיב, תופיע שאלה.',
@@ -24,6 +24,10 @@ DC.str = {
     slot:{ name:'Spell Slots', cost:'1 Spell Slot', none:'אין Spell Slot פנוי', full:'כל ה-Spell Slots פנויים', short:'אין Spell Slot', tip:'כל לחש שהוא קלף עולה 1. מקבלים עוד 2 ברמות 3, 5, 7 ו-9, ו-Arcane Recovery ברמה 6 מחזיר 2 שנוצלו.' },
     stamina:{ name:'Stamina', cost:'1 Stamina', none:'אין Stamina פנוי', full:'כל ה-Stamina פנוי', short:'אין Stamina', tip:'קלף מ-Level 3 ומעלה עולה 1, חוץ מ-Potions. מקבלים עוד 1 ברמות 3, 5, 7 ו-9.' } },
   noReact:(c,e)=>e.why==='ac'?`${c.name} לא היה עוצר: ${e.total} מול AC ${e.ac}`:`${c.name} לא הוצע: ${e.why==='crit'?'Critical Hit':e.why==='slot'?DC.str.res[DC.classes[c.cls].slots.kind||'slot'].short:'אין Reaction'}`,
+  // למה יש Advantage או Disadvantage
+  edge:{ close:'היריב צמוד', metal:'שריון מתכת', target:n=>`המטרה ${n}`, cancel:'מבטלים זה את זה', dice:(d,r)=>`קוביות ${d[0]} ו-${d[1]}, נבחרה ${r}` },
+  // ed = {adv,dis} מהמנוע. הטקסט, או '' כשאין סיבה
+  edgeText(ed){ if(!ed) return ''; const E=DC.str.edge, one=y=>y.k?E[y.k]:y.on==='foe'&&y.bad?E.target(y.name):y.name, list=l=>[...new Set(l.map(one))].join(', '), a=list(ed.adv), d=list(ed.dis); return a&&d?`Advantage (${a}) ו-Disadvantage (${d}) ${E.cancel}`:a?`Advantage: ${a}`:d?`Disadvantage: ${d}`:''; },
   atkOf:(i,n)=>`התקפה ${i} מתוך ${n}`, moreSlots:(n,l)=>`עוד ${n} ב-Level ${l}`,
   reactQ:{ hit:(t,ac)=>`התקפה פוגעת: ${t} מול AC ${ac}`, damage:n=>`${n} נזק בדרך אליך` }, no:'לא להגיב',
   win:'ניצחון', lose:'הפסד', round:n=>`סבב ${n}`, rounds:n=>`${n} סבבים`, again:'משחק נוסף', swap:'החלפת צד', menu:'למסך הראשי', quit:'יציאה למסך הראשי',

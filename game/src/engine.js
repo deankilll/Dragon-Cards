@@ -153,8 +153,8 @@ function d20(S,adv,dis){ const a=die(S,20); if(!!adv===!!dis) return { r:a, d:[a
 // why = {name, free}: מה הפעיל את ה-Save. מחזיר את האירוע; מי שקרא מוסיף לו dmg או fx לפני שהוא מוצג
 // why.cov = תוספת של מחסה. saved = בלי המחסה זה היה נכשל
 function save(S,w,stat,dc,quiet,check,why){ const P=S.p[w], cov=why&&why.cov||0, b=(check?mod(P,stat)+(stat==='str'?sum(P,'strSave'):0):saveBonus(P,stat))+cov;
-  let x=d20(S,has(P,'saveAdv')||(stat==='dex'&&has(P,'dexAdv')),stat==='dex'&&has(P,'dexDis')), ok=x.r+b>=dc;
-  let e=emit(S,{t:'save',w,stat,...x,b,dc,ok,quiet,check,...why});
+  const y=saveWhy(S,w,stat); let x=d20(S,y.adv.length,y.dis.length), ok=x.r+b>=dc;
+  let e=emit(S,{t:'save',w,stat,...x,b,dc,ok,quiet,check,...why,...told(y)});
   if(!ok&&!quiet&&!check&&has(P,'reroll')&&!P.used.reroll){ P.used.reroll=1; e.re=1; x=d20(S,0,0); ok=x.r+b>=dc; e=emit(S,{t:'save',w,stat,...x,b,dc,ok,again:1,...why}); }
   if(cov&&ok&&x.r+b-cov<dc){ e.saved=1; if(S.stat&&S.stat.cover) S.stat.cover(w,'dex'); }
   return e; }
@@ -214,8 +214,24 @@ function shovePath(S,w,t,n,pull){ const a=S.p[w].pos, o=[]; let p=S.p[t].pos; co
 // פעם בתור שלי: עם Advantage תמיד, בלי Advantage רק ב-Melee כשצמודים, עם Disadvantage אף פעם. m = 1, 0, 1-
 // מחזיר null אם אפשר, אחרת סיבה: none אין יכולת, used, dis, adv צריך Advantage
 function noSneak(S,w,t,op,m){ const A=S.p[w]; if(!sum(A,'sneak')||op.by!=='weapon'||op.summon||op.type==='none'||w!==S.turn) return 'none'; if(A.tused.sneak) return 'used'; if(m<0) return 'dis'; return m>0||op.kind==='melee'&&dist(A.pos,S.p[t].pos)===1?null:'adv'; }
-// Advantage ו-Disadvantage של התקפה, אחרי שהם מבטלים זה את זה: 1, 0, 1-
-function edge(S,w,t,op){ const A=S.p[w], T=S.p[t], melee=op.kind==='melee', adv=(!op.summon&&has(A,'adv'))||has(T,'foeAdv')||(melee&&has(T,'meleeFoeAdv'))||(op.advMetal&&classes[T.cls].metal), dis=(!op.summon&&has(A,'dis'))||has(T,'foeDis')||(op.by==='spell'&&has(T,'spellFoeDis'))||(!melee&&has(T,'rangedFoeDis'))||(!melee&&!op.summon&&near(S,w)); return !!adv===!!dis?0:adv?1:-1; }
+// מאיפה בא מפתח אצל דמות: מצבים ויכולות. on: me = התוקף, foe = המטרה. bad = מצב רע, לטקסט
+function whence(P,k,on){ const o=[]; if(features(P.cls,P.lvl)[k]) for(const f of classes[P.cls].features) if(f.lvl<=P.lvl&&f.mod&&f.mod[k]) o.push({name:f.name,on}); for(const s of P.st){ const d=statuses[s.id]; if(d[k]) o.push({name:d.name,on,...(d.bad?{bad:1}:{})}); } return o; }
+// כל הסיבות ל-Advantage ול-Disadvantage של התקפה. המקום היחיד שבו הכלל כתוב: edge והתצוגה קוראים מכאן
+function edgeWhy(S,w,t,op){ const A=S.p[w], T=S.p[t], melee=op.kind==='melee', adv=[], dis=[];
+  if(!melee&&!op.summon&&near(S,w)) dis.push({k:'close'});
+  if(!op.summon){ adv.push(...whence(A,'adv','me')); dis.push(...whence(A,'dis','me')); }
+  adv.push(...whence(T,'foeAdv','foe')); dis.push(...whence(T,'foeDis','foe'));
+  if(melee) adv.push(...whence(T,'meleeFoeAdv','foe')); else dis.push(...whence(T,'rangedFoeDis','foe'));
+  if(op.by==='spell') dis.push(...whence(T,'spellFoeDis','foe'));
+  if(op.advMetal&&classes[T.cls].metal) adv.push({k:'metal'});
+  return { adv, dis }; }
+// אותו דבר ל-Save
+function saveWhy(S,w,stat){ const P=S.p[w], adv=whence(P,'saveAdv','me'), dis=[]; if(stat==='dex'){ adv.push(...whence(P,'dexAdv','me')); dis.push(...whence(P,'dexDis','me')); } return { adv, dis }; }
+// אחרי שהם מבטלים זה את זה: 1, 0, 1-
+const net=y=>!!y.adv.length===!!y.dis.length?0:y.adv.length?1:-1;
+const edge=(S,w,t,op)=>net(edgeWhy(S,w,t,op));
+// השדה ed באירוע, רק כשיש סיבה. לתצוגה בלבד
+const told=y=>y.adv.length||y.dis.length?{ed:y}:{};
 // מצב שמחזיק רק להתקפה הבאה
 const spend=(S,w)=>{ for(const s of S.p[w].st.slice()) if(statuses[s.id].nextAtk) rmSt(S,w,s.id); };
 // ---------- התקפה אחת ----------
@@ -223,10 +239,10 @@ function* attack(S,w,t,c,op,V,sc){ const A=S.p[w], T=S.p[t], melee=op.kind==='me
   const im=T.st.find(s=>statuses[s.id].images);
   if(im&&!op.summon){ const need=im.left>=3?6:im.left===2?8:11, r=die(S,20); if(r>=need){ const x=d20(S,0,0), hit=x.r+atkBonus(A,op.by,op.stat)+(op.hit||0)>=10+mod(T,'dex'); emit(S,{t:'image',w:t,hit,left:im.left-(hit?1:0),i:V.i,of:V.of}); if(hit&&--im.left<=0) rmSt(S,t,im.id); spend(S,w); return; } }
   const close=!melee&&!op.summon&&near(S,w), cov=!op.summon&&cover(S,A.pos,T.pos)?DC.rules.cover:0;
-  const eg=edge(S,w,t,op), x=d20(S,eg>0,eg<0), sneak=!noSneak(S,w,t,op,x.m); if(!op.summon) spend(S,w); const b=atkBonus(A,op.by,op.stat)+(op.hit||0), crit=x.r>=20-(spell?0:sum(A,'crit')), fumble=x.r===1; let ac=AC(T)+cov, hit=!fumble&&(crit||x.r+b>=ac);
+  const y=edgeWhy(S,w,t,op), eg=net(y), x=d20(S,eg>0,eg<0), sneak=!noSneak(S,w,t,op,x.m); if(!op.summon) spend(S,w); const b=atkBonus(A,op.by,op.stat)+(op.hit||0), crit=x.r>=20-(spell?0:sum(A,'crit')), fumble=x.r===1; let ac=AC(T)+cov, hit=!fumble&&(crit||x.r+b>=ac);
   // saved: בלי המחסה זו הייתה פגיעה
   const saved=!hit&&!fumble&&cov>0&&x.r+b>=ac-cov, by=cov?coverBy(S,A.pos,T.pos):-1; if(saved&&S.stat&&S.stat.cover) S.stat.cover(t,'ac');
-  emit(S,{t:'roll',w,on:t,...x,b,ac,hit,crit:crit&&hit,fumble,name:c&&c.name,big:!(c&&c.basic),i:V.i,of:V.of,cov,by,saved,close:close&&x.m<0});
+  emit(S,{t:'roll',w,on:t,...x,b,ac,hit,crit:crit&&hit,fumble,name:c&&c.name,big:!(c&&c.basic),i:V.i,of:V.of,cov,by,saved,close:close&&x.m<0,...told(y)});
   if(hit&&S.ev&&(w===S.turn||V.opp)) noReact(S,t,crit,x.r+b,ac);
   if(hit&&!crit&&(w===S.turn||V.opp)){ const opts=reactions(S,t,'hit',w).filter(id=>x.r+b<ac+(statuses[cards[id].react.st].ac||0));
     if(opts.length){ const id=yield { k:'react', w:t, on:'hit', total:x.r+b, ac, opts, est:avg(sc.d||[0,0])+sc.plus };
@@ -336,5 +352,5 @@ function clone(S){ return { rng:S.rng,n:S.n,round:S.round,wrap:S.wrap,turn:S.tur
 // speed: משבצות ב-Move, למקצוע שלא קבע אחרת. root: 1 = לחש על היריב שעולה Spell Slot מסיים את ה-Move (כבוי מ-0.7.4). cover: תוספת של Half Cover ל-AC ול-DEX Save. open: לפחות minLow קלפים עד רמה low, ולכל היותר maxHigh קלפים מעל רמה high. draw/pick: שליפה בתור (pick=2: שולפים 2 ובוחרים אחד)
 // layouts: סידורי העמודים האפשריים, לפי מספר משבצת
 DC.rules={ layouts:[[5,9,10,14],[6,9,10,13],[4,6,13,15],[5,7,12,14]], speed:2, root:0, cover:2, handFirst:5, handSecond:6, secondHp:16, open:{ low:3, minLow:2, high:7, maxHigh:1 }, draw:1, pick:1 };
-DC.engine={ take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,edge,anchor,area,cellsOf,zonesAt,zoneHarm,shovePath,dist,cover,coverBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
+DC.engine={ take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,edge,edgeWhy,saveWhy,anchor,area,cellsOf,zonesAt,zoneHarm,shovePath,dist,cover,coverBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
 })();
