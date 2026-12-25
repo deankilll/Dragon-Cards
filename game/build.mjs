@@ -1,6 +1,6 @@
 // בונה קובץ אחד עצמאי: node build.mjs  ->  dragon-cards-<גרסה>.html
 import fs from 'node:fs'; import { ORDER } from './sim.mjs';
 const r=f=>fs.readFileSync(new URL('./src/'+f,import.meta.url),'utf8'), v=/version:'([^']+)'/.exec(r('registry.js'))[1];
-const js=[...ORDER,'strings.js','icons.js','figures.js','ui.js'].map(r).join('\n').replaceAll('</script','<\\/script');
+const js=[...ORDER,'strings.js','icons.js','figures.js','cues.js','fx.js','sound.js','ui.js'].map(r).join('\n').replaceAll('</script','<\\/script');
 const out=r('page.html').replaceAll('%V%',v).replace('%CSS%',()=>r('fonts.css')+r('ui.css')).replace('%JS%',()=>js);
 const name=`dragon-cards-${v}.html`; fs.writeFileSync(new URL('./'+name,import.meta.url),out); console.log(name,(out.length/1024|0)+'KB');
