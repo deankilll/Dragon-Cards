@@ -1,8 +1,8 @@
-// מחשב נגד מחשב. node sim.mjs [games=400] [samples=6] [depth=2] [reports/x.md] [path=value ...] [nocards] [idle] [fighter-wizard|rogue-fighter|rogue-wizard: הזוג, צד 0 וצד 1] [q0|q1|r0|r1: צד שמשחק כמו היריב הרגיל או אקראי. quick = שני הצדדים רגיל]
+// מחשב נגד מחשב. node sim.mjs [games=400] [samples=6] [depth=2] [reports/x.md] [path=value ...] [nocards] [idle] [fighter-wizard|rogue-fighter|cleric-rogue...: הזוג, צד 0 וצד 1] [q0|q1|r0|r1: צד שמשחק כמו היריב הרגיל או אקראי. quick = שני הצדדים רגיל]
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url'; import os from 'node:os';
 const here=path.dirname(fileURLToPath(import.meta.url)), src=path.join(here,'src');
-export const ORDER=['registry.js','data/statuses.js','data/fighter.js','data/wizard.js','data/rogue.js','engine.js','ai.js'];
+export const ORDER=['registry.js','data/statuses.js','data/fighter.js','data/wizard.js','data/rogue.js','data/cleric.js','engine.js','ai.js'];
 function load(sets){ for(const f of ORDER) vm.runInThisContext(fs.readFileSync(path.join(src,f),'utf8'),{filename:f});
   for(const s of sets){ const [p,v]=s.split('='); const k=p.split('.'); let o=globalThis.DC; for(const x of k.slice(0,-1)) o=o[x]; o[k.at(-1)]=JSON.parse(v); } return globalThis.DC; }
 // ---------- מחסה ----------
@@ -31,7 +31,7 @@ function run({from,to,samples,depth,sets,q,pair}){ const DC=load(sets), E=DC.eng
   return out; }
 if(!isMainThread){ parentPort.postMessage(run(workerData)); }
 else if(process.argv[1]===fileURLToPath(import.meta.url)){
-  const a=process.argv.slice(2), sets=a.filter(x=>x.includes('=')).map(x=>x.replace(/^--/,'')), nums=a.filter(x=>/^\d+$/.test(x)).map(Number), q=a.filter(x=>/^(quick|[qr][01])$/.test(x)), rep=a.find(x=>x.endsWith('.md')), pair=(a.find(x=>/^(fighter|wizard|rogue)-(fighter|wizard|rogue)$/.test(x))||'fighter-wizard').split('-'), NM=pair.map(c=>c[0].toUpperCase()+c.slice(1));
+  const a=process.argv.slice(2), sets=a.filter(x=>x.includes('=')).map(x=>x.replace(/^--/,'')), nums=a.filter(x=>/^\d+$/.test(x)).map(Number), q=a.filter(x=>/^(quick|[qr][01])$/.test(x)), rep=a.find(x=>x.endsWith('.md')), pair=(a.find(x=>/^(fighter|wizard|rogue|cleric)-(fighter|wizard|rogue|cleric)$/.test(x))||'fighter-wizard').split('-'), NM=pair.map(c=>c[0].toUpperCase()+c.slice(1));
   const N=nums[0]||400, samples=nums[1]||6, depth=nums[2]||2, W=os.cpus().length, t0=Date.now();
   const parts=await Promise.all([...Array(W)].map((_,i)=>new Promise((r,j)=>{ const k=new Worker(fileURLToPath(import.meta.url),{workerData:{from:Math.floor(N*i/W),to:Math.floor(N*(i+1)/W),samples,depth,sets,q,pair}}); k.on('message',r); k.on('error',j); })));
   const G=parts.flat(), DC=load(sets), pc=(x,n)=>n?(100*x/n).toFixed(1)+'%':'-', done=G.filter(g=>g.win!==null), avg=(l,f)=>l.reduce((s,x)=>s+f(x),0)/l.length;
