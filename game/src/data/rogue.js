@@ -1,7 +1,7 @@
 // sneak ב-mod = כמה קוביות d6 של Sneak Attack. הכלל עצמו במנוע (noSneak)
 DC.addClass({
   id:'rogue', name:'Rogue', main:'dex', speed:3,
-  hp:45, hpUp:8, ac:16, mods:{ str:0, dex:3, con:2, int:1, wis:1, cha:0 }, saves:['dex','int'],
+  hp:40, hpUp:8, ac:16, mods:{ str:0, dex:3, con:2, int:1, wis:1, cha:0 }, saves:['dex','int'],
   copies:{ bolt:2, uncanny:2 },
   weapon:{ name:'Shortsword', d:[1,6], plus:0, type:'piercing' },
   opp:[{ lvl:1, use:'shortsword' }],
