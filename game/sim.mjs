@@ -1,8 +1,8 @@
-// מחשב נגד מחשב. node sim.mjs [games=400] [samples=6] [depth=2] [reports/x.md] [path=value ...] [nocards] [idle] [fighter-wizard|rogue-fighter|rogue-wizard: הזוג, צד 0 וצד 1] [q0|q1|r0|r1: צד שמשחק כמו היריב הרגיל או אקראי. quick = שני הצדדים רגיל]
+// מחשב נגד מחשב. node sim.mjs [games=400] [samples=6] [depth=2] [reports/x.md] [path=value ...] [nocards] [idle] [fighter-wizard|rogue-fighter|cleric-rogue...: הזוג, צד 0 וצד 1] [q0|q1|r0|r1: צד שמשחק כמו היריב הרגיל או אקראי. quick = שני הצדדים רגיל]
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url'; import os from 'node:os';
 const here=path.dirname(fileURLToPath(import.meta.url)), src=path.join(here,'src');
-export const ORDER=['registry.js','data/statuses.js','data/fighter.js','data/wizard.js','data/rogue.js','engine.js','ai.js'];
+export const ORDER=['registry.js','data/statuses.js','data/fighter.js','data/wizard.js','data/rogue.js','data/cleric.js','engine.js','ai.js'];
 function load(sets){ for(const f of ORDER) vm.runInThisContext(fs.readFileSync(path.join(src,f),'utf8'),{filename:f});
   for(const s of sets){ const [p,v]=s.split('='); const k=p.split('.'); let o=globalThis.DC; for(const x of k.slice(0,-1)) o=o[x]; o[k.at(-1)]=JSON.parse(v); } return globalThis.DC; }
 // ---------- מחסה ----------
@@ -13,25 +13,27 @@ function canHurt(S,w,DC,L){ const E=DC.engine, f=E.foe(S,w), F=S.p[f]; return L.
 function reachHurt(S,w,DC){ const E=DC.engine, P=S.p[w], L=offence(S,w,DC), pos=P.pos; if(canHurt(S,w,DC,L)) return true; const M=E.moves(S,w), T=L.filter(d=>d.pick!=='charge'); let ok=false; for(const m of M){ P.pos=m.to; ok=canHurt(S,w,DC,T); P.pos=pos; if(ok) break; } return ok; }
 // מצב המחסה בתחילת תור: d מרחק, c מחסה, blk = יש התקפה בטווח ורק Total Cover חוסם אותה, no = אין אף התקפה גם אחרי Move, ובלי העמודים הייתה
 function coverAt(S,w,DC){ const E=DC.engine, P=S.p[w], f=E.foe(S,w), F=S.p[f], wall=S.wall, blk=offence(S,w,DC).some(d=>d.range&&!d.pick&&E.aim(S,w,d,f)==='total'); let no=!reachHurt(S,w,DC); if(no){ S.wall=0; no=reachHurt(S,w,DC); S.wall=wall; } return { d:E.dist(P.pos,F.pos), c:E.cover(S,P.pos,F.pos), blk, no }; }
+// לחש פתוח ביד שאי אפשר להטיל רק כי נגמר המשאב. left = גם נשארה לו פעולה פנויה
+function dry(S,w,DC,left){ const P=S.p[w]; return P.slots?0:P.hand.some(id=>{ const c=DC.cards[id]; return c.s&&c.level<=P.lvl&&(!left||!c.react&&[...c.cost].every(k=>P[k]>0)); })?1:0; }
 function run({from,to,samples,depth,sets,q,pair}){ const DC=load(sets), E=DC.engine, out=[];
-  let cur={}; for(let g=from;g<to;g++){ const first=g%2, st={cv:{ac:[0,0],dex:[0,0]},mv:[0,0],away:[0,0],opp:[0,0],zn:{},lead:{},sneak:[0,0,0],dist:0,early:[{},{}],played:[{},{}],drawn:[{},{}],used:[{},{}],dmg:[0,0],by:[{},{}]}; // 0, 1 = שני הצדדים של pair
-    const S=E.create({seed:g*7919+17,first,cls:pair,stat:{sneak:(w,melee)=>{ st.sneak[cur.hid?2:melee?0:1]++; },cover:(w,k)=>st.cv[k][w]++,play:(w,i)=>st.played[w][i]=(st.played[w][i]||0)+1,draw:(w,i)=>{ st.drawn[w][i]=1; if(S.p[w].lvl<=6) st.early[w][i]=1; },use:(w,i)=>st.used[w][i]=(st.used[w][i]||0)+1,move:(w,a,b,how)=>{ const f=S.p[E.foe(S,w)].pos; cur.mv=1; cur.run=(cur.run||0)+E.dist(b,f)-E.dist(a,f); if(how===undefined){ cur.walks=(cur.walks||0)+1; if(cur.walks>1&&cur.acted) cur.split=1; } },opp:w=>st.opp[w]++,zone:(w,z)=>st.zn[z]=(st.zn[z]||0)+1,dmg:(w,n,o)=>{ st.dmg[w]+=n; st.by[w][o]=(st.by[w][o]||0)+n; }}});
+  let cur={}; for(let g=from;g<to;g++){ const first=g%2, st={cv:{ac:[0,0],dex:[0,0]},mv:[0,0],away:[0,0],opp:[0,0],zn:{},lead:{},sneak:[0,0,0],dist:0,early:[{},{}],played:[{},{}],drawn:[{},{}],used:[{},{}],dmg:[0,0],heal:[0,0],by:[{},{}]}; // 0, 1 = שני הצדדים של pair
+    const S=E.create({seed:g*7919+17,first,cls:pair,stat:{sneak:(w,melee)=>{ st.sneak[cur.hid?2:melee?0:1]++; },cover:(w,k)=>st.cv[k][w]++,play:(w,i)=>st.played[w][i]=(st.played[w][i]||0)+1,draw:(w,i)=>{ st.drawn[w][i]=1; if(S.p[w].lvl<=6) st.early[w][i]=1; },use:(w,i)=>st.used[w][i]=(st.used[w][i]||0)+1,move:(w,a,b,how)=>{ const f=S.p[E.foe(S,w)].pos; cur.mv=1; cur.run=(cur.run||0)+E.dist(b,f)-E.dist(a,f); if(how===undefined){ cur.walks=(cur.walks||0)+1; if(cur.walks>1&&cur.acted) cur.split=1; } },opp:w=>st.opp[w]++,zone:(w,z)=>st.zn[z]=(st.zn[z]||0)+1,heal:(w,n)=>st.heal[w]+=n,dmg:(w,n,o)=>{ st.dmg[w]+=n; st.by[w][o]=(st.by[w][o]||0)+n; }}});
     for(const w of [0,1]) E.mulligan(S,w,DC.ai.mull(S,w)); for(const w of [0,1]) for(const c of S.p[w].hand) st.drawn[w][c]=st.early[w][c]=1;
     const turns=[]; let guard=0;
     while(S.over===null&&guard++<120){ const w=S.turn; DC.ai.drive(E.begin(S),S); if(S.over!==null) break; const P=S.p[w];
       // תור תקוע: אין ביד אף קלף פתוח שאפשר לשחק בתור הזה, גם אחרי Move
       cur={}; const cv0=coverAt(S,w,DC); const canNear=E.near(S,w)||E.moves(S,w).some(m=>E.dist(m.to,S.p[1-w].pos)===1)||E.spots(S,w,{pick:'charge'}).length>0; const can=()=>P.hand.some(id=>{ const c=DC.cards[id]; return !c.react&&!E.blocked(S,w,c); }), pos0=P.pos;
       let ok=can(); if(!ok) for(const m of E.moves(S,w)){ P.pos=m.to; if(can()) ok=true; P.pos=pos0; if(ok) break; }
-      const locked=P.hand.every(id=>DC.cards[id].level>P.lvl), re=P.hand.some(id=>DC.cards[id].react&&DC.cards[id].level<=P.lvl);
+      const dry0=dry(S,w,DC); const locked=P.hand.every(id=>DC.cards[id].level>P.lvl), re=P.hand.some(id=>DC.cards[id].react&&DC.cards[id].level<=P.lvl);
       let acts=0,cardsN=0; const could=P.hand.filter(id=>{const c=DC.cards[id];return !c.react&&!E.blocked(S,w,c)}), sl=P.slots; for(let i=0;i<12&&S.over===null;i++){ const lv=q.includes('r'+w)?'r':q.includes('q'+w)||q.includes('quick')?'q':''; const L=lv==='r'?[...E.legal(S,w),{k:'e'}]:0; const a=lv==='r'?L[Math.floor(Math.random()*L.length)]:lv==='q'?(DC.ai.normal(S,w)||{k:'e'}):DC.ai.choose(S,{samples,depth}); if(a.k==='e') break; if(a.k!=='m'){ acts++; if(cur.walks) cur.acted=1; const D=E.defOf(P,a); if(atkDef(D)||D.pick==='pillar') cur.atk=1; if(D.hide||D.shade) cur.hid=1; } if(a.k==='c') cardsN++; DC.ai.drive(E.act(S,a),S); }
-      const live=S.over===null, d1=live?E.dist(P.pos,S.p[1-w].pos):0, c1=live?E.cover(S,P.pos,S.p[1-w].pos):0; cur.away=cur.run>0; cur.closer=cur.run<0; turns.push([w,P.lvl,ok?0:locked?2:re?3:1,acts,cardsN,P.hand.length,cardsN?null:could,sl,cur.mv?1:0,cur.away?1:0,S.over===null?E.dist(S.p[0].pos,S.p[1].pos):0,cur.closer?1:0,canNear?1:0,{...cv0,c1,d1,hid:cur.hid?1:0,split:cur.split?1:0,atk:cur.atk?1:0}]); if(S.over===null) DC.ai.drive(E.finish(S),S);
+      const live=S.over===null, d1=live?E.dist(P.pos,S.p[1-w].pos):0, c1=live?E.cover(S,P.pos,S.p[1-w].pos):0; const dry1=dry(S,w,DC,1); cur.away=cur.run>0; cur.closer=cur.run<0; turns.push([w,P.lvl,ok?0:locked?2:re?3:1,acts,cardsN,P.hand.length,cardsN?null:could,sl,cur.mv?1:0,cur.away?1:0,S.over===null?E.dist(S.p[0].pos,S.p[1].pos):0,cur.closer?1:0,canNear?1:0,{...cv0,dry0,dry1,c1,d1,hid:cur.hid?1:0,split:cur.split?1:0,atk:cur.atk?1:0}]); if(S.over===null) DC.ai.drive(E.finish(S),S);
       // סוף סבב = אחרי התור של מי שמשחק שני. מי מוביל באחוז ה-HP: 1 = צד 0, 0 = תיקו, 1- = צד 1
       if(S.over===null&&w!==first) st.lead[S.round]=Math.sign(S.p[0].hp/S.p[0].max-S.p[1].hp/S.p[1].max); }
     out.push({first,wall:S.pillars.join(),win:S.over,round:S.round,n:S.n,turns,st,hp:S.over!==null?S.p[S.over].hp:0}); }
   return out; }
-if(!isMainThread){ parentPort.postMessage(run(workerData)); }
+if(!isMainThread&&!workerData.hunt){ parentPort.postMessage(run(workerData)); }
 else if(process.argv[1]===fileURLToPath(import.meta.url)){
-  const a=process.argv.slice(2), sets=a.filter(x=>x.includes('=')).map(x=>x.replace(/^--/,'')), nums=a.filter(x=>/^\d+$/.test(x)).map(Number), q=a.filter(x=>/^(quick|[qr][01])$/.test(x)), rep=a.find(x=>x.endsWith('.md')), pair=(a.find(x=>/^(fighter|wizard|rogue)-(fighter|wizard|rogue)$/.test(x))||'fighter-wizard').split('-'), NM=pair.map(c=>c[0].toUpperCase()+c.slice(1));
+  const a=process.argv.slice(2), sets=a.filter(x=>x.includes('=')).map(x=>x.replace(/^--/,'')), nums=a.filter(x=>/^\d+$/.test(x)).map(Number), q=a.filter(x=>/^(quick|[qr][01])$/.test(x)), rep=a.find(x=>x.endsWith('.md')), pair=(a.find(x=>/^(fighter|wizard|rogue|cleric)-(fighter|wizard|rogue|cleric)$/.test(x))||'fighter-wizard').split('-'), NM=pair.map(c=>c[0].toUpperCase()+c.slice(1));
   const N=nums[0]||400, samples=nums[1]||6, depth=nums[2]||2, W=os.cpus().length, t0=Date.now();
   const parts=await Promise.all([...Array(W)].map((_,i)=>new Promise((r,j)=>{ const k=new Worker(fileURLToPath(import.meta.url),{workerData:{from:Math.floor(N*i/W),to:Math.floor(N*(i+1)/W),samples,depth,sets,q,pair}}); k.on('message',r); k.on('error',j); })));
   const G=parts.flat(), DC=load(sets), pc=(x,n)=>n?(100*x/n).toFixed(1)+'%':'-', done=G.filter(g=>g.win!==null), avg=(l,f)=>l.reduce((s,x)=>s+f(x),0)/l.length;
