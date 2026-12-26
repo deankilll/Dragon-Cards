@@ -1,10 +1,10 @@
-// בדיקה בלחיצות של המסע: משחקים את שני הקרבות במסך, כמו שחקן. node journeyui.mjs phone|small|desk [תיקייה לצילומים]
+// בדיקה בלחיצות של המסע: משחקים את שני הקרבות במסך, כמו שחקן. node journeyui.mjs phone|small|desk|lap [תיקייה לצילומים]
 import { createRequire } from 'module';
 const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
 import { readFileSync } from 'fs';
-const size=process.argv[2]||'phone', dir=process.argv[3], V={ phone:[390,844], small:[360,740], desk:[1440,900] }[size];
+const size=process.argv[2]||'phone', dir=process.argv[3], V={ phone:[390,844], small:[360,740], desk:[1440,900], lap:[1280,720] }[size];
 const ver=readFileSync('src/registry.js','utf8').match(/version\s*[:=]\s*'([^']+)'/)[1], url='file://'+process.cwd()+`/dragon-cards-${ver}.html`;
-const b=await chromium.launch(), ctx=await b.newContext({ viewport:{width:V[0],height:V[1]}, isMobile:size!=='desk', hasTouch:size!=='desk', deviceScaleFactor:dir?2:1, reducedMotion:'reduce' });
+const b=await chromium.launch(), ctx=await b.newContext({ viewport:{width:V[0],height:V[1]}, isMobile:V[0]<900, hasTouch:V[0]<900, deviceScaleFactor:dir?2:1, reducedMotion:'reduce' });
 const p=await ctx.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
 let fails=0; const ok=(x,t)=>{ if(!x){ fails++; console.log('✗ '+t); } };
 const shots=new Set(), shot=async n=>{ if(dir&&!shots.has(n)){ shots.add(n); await p.screenshot({path:`${dir}/${size}-${n}.png`}); } };
