@@ -56,7 +56,7 @@ add('wizard',[
 ]);
 add('rogue',[
   { id:'help', level:1, needMate:1, range:1, name:'Help', cost:'b', icon:'voice', orig:'Bonus Action במקום Action', text:'על יריב צמוד: ההתקפה הבאה של החבר עליו ב-Advantage, עד תחילת התור הבא שלך.', ops:[{ op:'st', id:'help', who:'foe' }] },
-  { id:'oil', level:5, aid:1, range:1, name:'Oil of Sharpness', cost:'b', icon:'dagger', orig:'Bonus Action במקום דקה, ו-2 תורות', text:'עליך או על חבר צמוד: עוד ‎+3 לפגיעה ולנזק של התקפות נשק. ‏2 תורות של מי שקיבל.', ops:[{ op:'st', id:'sharp', who:'target' }] },
+  { id:'oil', level:5, aid:1, range:1, name:'Oil of Sharpness', cost:'b', icon:'dagger', orig:'Bonus Action במקום דקה, 2 תורות, וגם על נשק bludgeoning', text:'עליך או על חבר צמוד: עוד ‎+3 לפגיעה ולנזק של התקפות נשק. ‏2 תורות של מי שקיבל.', ops:[{ op:'st', id:'sharp', who:'target' }] },
 ]);
 // אותם קלפים מ-1 נגד 1, ומעכשיו גם על חבר. הטווח מה-SRD: נגיעה = 1, ‏60ft = 3
 const aid=(id,range,text,more)=>{ const c=D.cards[id]; D.cards[id]={ ...c, aid:1, range, text, ...more, ops:c.ops.map(o=>({ ...o, who:'target' })) }; }, burnt=' אחרי השימוש הקלף יוצא מהמשחק.';
