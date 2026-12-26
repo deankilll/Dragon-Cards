@@ -1,1 +1,1 @@
-classes.barbarian.hp=38;classes.barbarian.hpUp=8;classes.barbarian.ac=13;classes.barbarian.speed=3;statuses.rage.cut=3;statuses.rage.n=3;cards.cleave.ops.0.d=[2,8];cards.shrug.react.reduce={"d":[1,8]};cards.haxes.range=2;classes.barbarian.weapon.d=[1,12]
+classes.barbarian.hp=38;classes.barbarian.hpUp=8;classes.barbarian.ac=13;classes.barbarian.speed=3;statuses.rage.cut=3;statuses.rage.n=3;classes.barbarian.weapon.d=[1,12];cards.haxes.ops.0.d=[2,8]

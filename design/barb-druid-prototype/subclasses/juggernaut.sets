@@ -1,0 +1,1 @@
+classes.barbarian.features.2={"lvl":3,"id":"ramF","sub":"x","name":"Juggernaut","mod":{"ram":1,"ram2":1},"slots":1};classes.barbarian.features.9={"lvl":10,"id":"ram10","sub":"x","name":"J10","mod":{"ram2":1}};rules.ramDie=8

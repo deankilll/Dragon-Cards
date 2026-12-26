@@ -1,0 +1,1 @@
+classes.barbarian.features.2={"lvl":3,"id":"scarF","sub":"x","name":"Scar","mod":{"scar":2},"slots":1};classes.barbarian.features.9={"lvl":10,"id":"scar10","sub":"x","name":"S10","mod":{"scar2":1}};rules.scarDie=10

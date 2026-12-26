@@ -1,0 +1,106 @@
+<h2 id="bal">איזון</h2>
+{{BBAL}}
+<p class="note">אחוז ניצחונות של <bdi>Barbarian</bdi> עם <bdi>Berserker</bdi>. ירוק: 45 עד 55%. רגיל: 1,000 משחקים לתא, טעות ±3.1. קשה: ‏20 דגימות, טעות כתובה בכל תא.</p>
+<div class="lead"><p><b class="k">בממוצע זה מאוזן: 50.4% ברגיל ו-49.8% בקשה.</b> הבעיה היא הפיזור בין היריבים, לא הכוח הכללי.</p>
+<p><b class="k">למה <bdi>Rogue</bdi> גבוה בקשה.</b> כשרק ה-<bdi>Barbarian</bdi> קשה הוא מנצח 46.7%. כשרק ה-<bdi>Rogue</bdi> קשה, ‏32%. כששניהם קשים, ‏58%. כלומר ה-<bdi>Rogue</bdi> הקשה מתכנן טוב מול יריב רגיל, וטועה מול יריב קשה: הוא מניח שהצד השני ישחק כמו הרגיל, אבל ה-<bdi>Barbarian</bdi> הקשה מפעיל Reckless כמעט בכל תור צמוד. בנוסף אלה המשחקים הקצרים ביותר (‏6 סבבים), וזה טוב למי שמכה חזק מוקדם. זה עניין של היריב הקשה, ולכן לא כיוונתי מספרים נגדו.</p>
+<p><b class="k">למה <bdi>Wizard</bdi> כבר לא גבוה.</b> ה-59.5% הקודם היה עם Rage שפעל כמעט כל המשחק ו-Reckless בלי מחיר ממשי. אחרי הכללים והקלפים החדשים: ‏42.3%. לא בדקתי כמה תרם כל שינוי לבד.</p></div>
+<h3>שתי אפשרויות</h3>
+<div class="two">
+<div class="lead"><b class="k">א. להשאיר את המספרים (ההמלצה)</b><p>‏38 HP, ‏Rage מוריד 3. ברגיל רק <bdi>Cleric</bdi> קצת מעל. בקשה <bdi>Rogue</bdi> גבוה ו-<bdi>Wizard</bdi> נמוך.</p><p><b>מה זה עולה:</b> לא נוגעים בזה עד שהיריב הקשה מתוקן, ואז מודדים שוב.</p></div>
+<div class="lead"><b class="k">ב. לכוון לפי הקשה</b><p>‏41 HP, ‏Rage מוריד 2. {{OPTB}}</p><p><b>מה זה עולה:</b> <bdi>Fighter</bdi> יורד ל-39% בקשה ול-44.3% ברגיל, ו-<bdi>Cleric</bdi> ברגיל עולה ל-58.7%. ‏Rage גם מרגיש חלש יותר.</p></div>
+</div>
+<p>לא מצאתי מספרים שמכניסים את כל שמונת התאים ליעד. בדקתי שינויים ב-HP, ב-AC, בהפחתה של Rage ובנזק של קלפים. מה שמוריד את <bdi>Rogue</bdi> בקשה מוריד גם את <bdi>Fighter</bdi>.</p>
+
+<h2 id="feel">Reckless ו-Rage: האם אלה החלטות</h2>
+<h3><bdi>Reckless Attack</bdi></h3>
+<p>לפני השינוי כמעט תמיד היה כדאי: ה-AI בחר בו ב-97% מהפעמים. <b>התיקון:</b> מי שתוקף ב-Reckless מוותר גם על ה-Reaction עד התור הבא שלו. עכשיו זו בחירה בין לתקוף חזק לבין להגיב כשפוגעים בך.</p>
+{{RECK}}
+<p class="note">‏960 מצבים אמיתיים מתוך משחקים, כל אחד שוחק 60 פעם עם ו-60 בלי. המספר: בכמה נקודות אחוז Reckless משנה את הסיכוי לנצח.</p>
+{{POL}}
+<p class="note">אותם משחקים, ברגיל, ‏600 לזוג. "אף פעם" נמוך במיוחד כי גם Frenzy דורש Reckless.</p>
+<h3><bdi>Rage</bdi></h3>
+<ul>
+<li><b>מה הוא נותן:</b> <bdi dir="ltr">+2</bdi> לנזק נשק (<bdi dir="ltr">+3</bdi> מרמה 9), ‏3 פחות מכל פגיעת נשק (‏4 מרמה 9), ו-Advantage ב-STR Save. ‏3 תורות שלך.</li>
+<li><b>מתי להפעיל:</b> כשאפשר להגיע ולתקוף באותו תור. ממרחק 2 עד 3 זה שווה 2.9 נקודות אחוז, ממרחק 4 רק 0.8. מול <bdi>Fighter</bdi> שווה 2.3, מול <bdi>Wizard</bdi> כמעט כלום בתחילת המשחק. במדידה הזאת ההפרש היה לטובת הפעלה מיד ב-50% מהמצבים.</li>
+<li><b>מה קורה כשהוא נגמר, חדש:</b> ‏<bdi>Winded</bdi>. בתור הבא אי אפשר להפעיל Rage. בלי זה Rage פעל ב-88% מהתורות, אז לא היה מה להחליט. עכשיו ב-74%, ויש תור חלש שהיריב יכול לנצל.</li>
+<li><b>נגמר מוקדם:</b> תור שלם בלי לתקוף ובלי להיפגע. קורה פעם ב-6 משחקים בערך.</li>
+</ul>
+<div class="lead"><p><b class="k">מה התגלה ב-AI:</b> היריב הקשה הפעיל Rage כבר בסבב 1, לפני שיש במי לפגוע, ובזבז שימוש בכל משחק שני. באבטיפוס הוא מפעיל רק כשאפשר לתקוף באותו תור.</p></div>
+
+<h2 id="look">איך הוא נראה</h2>
+<h3>שלוש אפשרויות לדמות</h3>
+<div class="figs">{{FIGS}}</div>
+<p class="note">אותו סגנון כמו <bdi>Fighter</bdi> ו-<bdi>Rogue</bdi>: צורות שטוחות וקו שחור. ההמלצה: <b>2</b>. הצללית שלה שונה מכולם גם בגודל של משבצת בטלפון.</p>
+<h3><bdi>Rage</bdi> ו-<bdi>Reckless</bdi> על המסך</h3>
+<p>‏Rage: הדמות זוהרת בכתום והטבעת מתחתיה בוערת. כמה תורות נשארו כתוב ליד ה-AC. ‏Reckless: תג <bdi>ADV</bdi> ליד <b>שתי</b> הדמויות. ירוק = לטובתך, כתום = נגדך.</p>
+<div class="shots">
+<figure><img src="img/phone-axe-normal.webp" alt="לפני Rage" loading="lazy"><figcaption>רגיל</figcaption></figure>
+<figure><img src="img/phone-axe-rage.webp" alt="Rage פעיל" loading="lazy"><figcaption>‏Rage פעיל, עוד 2 תורות</figcaption></figure>
+<figure><img src="img/phone-axe-sheet.webp" alt="הסבר לפני Reckless" loading="lazy"><figcaption>לפני שמאשרים Reckless רואים את המחיר</figcaption></figure>
+<figure><img src="img/phone-axe-reck.webp" alt="Reckless פעיל" loading="lazy"><figcaption>‏Reckless פעיל: גם ליריב יש ADV</figcaption></figure>
+<figure><img src="img/phone-axe-foereck.webp" alt="היריב ב-Reckless" loading="lazy"><figcaption>כשהיריב הוא ה-Barbarian</figcaption></figure>
+<figure><img src="img/phone-mask-reck.webp" alt="אפשרות 2 על הלוח" loading="lazy"><figcaption>אפשרות 2 על הלוח</figcaption></figure>
+<figure><img src="img/phone-mane-reck.webp" alt="אפשרות 3 על הלוח" loading="lazy"><figcaption>אפשרות 3 על הלוח</figcaption></figure>
+</div>
+<figure class="wide"><img src="img/desk-mask-reck.webp" alt="מחשב, Reckless פעיל" loading="lazy"><figcaption>מחשב: אפשרות 2, ‏Rage ו-Reckless פעילים</figcaption></figure>
+<figure class="wide"><img src="img/desk-axe-foereck.webp" alt="מחשב, היריב Barbarian" loading="lazy"><figcaption>מחשב: מה רואים כשמשחקים נגדו</figcaption></figure>
+<p class="note">צילומים של ממשק המשחק האמיתי עם ה-<bdi>Barbarian</bdi> בתוכו. המצב על הלוח הוגדר ידנית.</p>
+<h3>אנימציה וצליל</h3>
+<div class="scroll"><table><thead><tr><th>רגע</th><th>רואים</th><th>שומעים</th></tr></thead><tbody>
+<tr><td><b><bdi>Rage</bdi></b></td><td>הדמות מתכווצת לרגע ונפתחת, וגל כתום יוצא מהרגליים. הזוהר נשאר. חצי שנייה.</td><td>נהמה נמוכה שעולה, ותוף אחד.</td></tr>
+<tr><td><b>‏<bdi>Rage</bdi> נגמר</b></td><td>הזוהר נכבה מלמעלה למטה, ואדים מהכתפיים.</td><td>נשיפה קצרה.</td></tr>
+<tr><td><b><bdi>Reckless</bdi></b></td><td>סמל מגן נסדק ליד הדמות, ומשני הצדדים קופצים תגי ADV יחד. שליש שנייה.</td><td>סדק מתכת קצר.</td></tr>
+<tr><td><b><bdi>World Breaker</bdi></b></td><td>הגרזן עולה, עצירה קצרה, מכה. סדקים זוהרים נפתחים במשבצת של היריב והלוח רועד. עד שנייה, ונגיעה מקצרת.</td><td>שקט קצר, מכה עמוקה, ואבנים נופלות.</td></tr>
+</tbody></table></div>
+<p class="note">ב-reduced motion: רק הבהוב במקום, בלי רעידה.</p>
+
+<h2 id="sub">סאבקלאס ברמה 3: אתה בוחר</h2>
+<div class="three">{{SUBS}}</div>
+<div class="lead"><p><b class="k">ההמלצה לגרסה הראשונה: <bdi>Berserker</bdi>.</b> הוא מחבר את Rage ואת Reckless ליכולת אחת, מגיע מה-SRD, והוא הקטן ביותר לבנייה. ‏<bdi>Scarborn</bdi> הכי מקורי, ומתאים להיות השני.</p>
+<p>חייבים אחד מהם בגרסה הראשונה: בלי סאבקלאס ה-<bdi>Barbarian</bdi> יורד ל-35% ברגיל.</p>
+<p><b class="k">השם <bdi>Juggernaut</bdi>:</b> למיטב זיכרוני הוא קיים כסאבקלאס רשמי מחוץ ל-SRD. לא בדקתי. אם בוחרים בו, מציע לקרוא לו <bdi>Avalanche</bdi>.</p></div>
+
+<h2 id="barb">המקצוע המלא</h2>
+<h3>נתוני פתיחה</h3>
+<p>‏38 HP, ועוד 8 בכל רמה. ‏AC 13. ‏Move 3 (‏4 מרמה 5). ‏STR 16, ‏DEX 14, ‏CON 16, ‏INT 8, ‏WIS 12, ‏CHA 10. ‏Saves: ‏STR ו-CON.</p>
+<h3>פעולות קבועות</h3>
+<ul>
+<li><b><bdi>Greataxe</bdi></b> <b class="cost act">Action</b> צמוד, ‏1d12+STR. גם ה-Opportunity Attack. <i class="t s">SRD</i></li>
+<li><b><bdi>Handaxe</bdi></b> <b class="cost act">Action</b> טווח 2, ‏1d6+STR. <i class="t a">הותאם</i></li>
+<li><b><bdi>Rage</bdi></b> <b class="cost bon">Bonus</b> עולה שימוש אחד. ‏3 תורות, ואז Winded לתור. <i class="t a">הותאם</i> (ב-SRD: חצי נזק, דקה, והבונוס רק ב-Melee)</li>
+<li><b><bdi>Reckless Attack</bdi></b> חינם, לפני ההתקפה הראשונה בתור. ‏Advantage להתקפות Melee בתור הזה. עד התור הבא: ליריב Advantage נגדך, ואין לך Reaction. <i class="t a">הותאם</i> (ה-Reaction הוא תוספת שלנו)</li>
+</ul>
+<h3>מה מקבלים בכל רמה</h3>
+{{BL}}
+<h3>חפיסה: 16 קלפים, 4 מהם פעמיים</h3>
+{{BC}}
+<h3>מה הוחלף ולמה</h3>
+{{SWAP}}
+<p class="note">"שיחקו": מתוך הפעמים שהקלף היה ביד ופתוח, ברגיל. עכשיו כל 16 הקלפים ב-{{MINPLAY}}% ומעלה ברגיל. הנמוך: <bdi>Boulder Toss</bdi>.</p>
+
+<h2 id="build">תוכנית בנייה</h2>
+<div class="lead"><p><b class="k">לפני שמתחילים:</b> היריב הקשה והמדידה שלו מתוקנים בצ'אט הנפרד. בודקים מול הגרסה שתהיה אז ב-<bdi>main</bdi>.</p></div>
+{{BUILD}}
+<p class="note">בסוף כל שלב עוצרים אם בדיקה נכשלת. לא ממזגים בלי "תמזג".</p>
+
+<h2 id="q">מה נשאר לך להחליט</h2>
+<ol>
+<li><b>סאבקלאס:</b> ‏<bdi>Berserker</bdi> (המלצה), ‏<bdi>Juggernaut</bdi> או <bdi>Scarborn</bdi>?</li>
+<li><b>דמות:</b> ‏1, ‏2 (המלצה) או 3?</li>
+<li><b>איזון:</b> אפשרות א (המלצה) או ב?</li>
+</ol>
+<h3>החלטות שקיבלתי לבד</h3>
+<ul>
+<li>‏Reckless מבטל את ה-Reaction עד התור הבא, ונותן Advantage רק ל-Melee.</li>
+<li>‏<bdi>Winded</bdi> אחרי Rage.</li>
+<li>שמונה קלפים הוחלפו או שונו, כתוב למעלה.</li>
+<li>‏AI: ‏Reckless נבחר לפי רווח מול סיכון. ‏Rage רק כשאפשר לתקוף באותו תור, בשתי הרמות.</li>
+<li>סאבקלאס שלישי: <bdi>Scarborn</bdi>. את הכוח של שלושתם כיוונתי ברגיל ל-50% בממוצע. בקשה <bdi>Scarborn</bdi> יצא מעט חזק יותר (‏54.2%).</li>
+<li>אפשרות ב לא הפכה לברירת מחדל, כי היא פוגעת ברגיל בגלל התנהגות של היריב הקשה.</li>
+</ul>
+<h3>מה תוקן מול הדף הקודם</h3>
+<ul>
+<li>‏Reckless היה כתוב כמו ב-SRD, אבל בקוד נתן Advantage גם לזריקת גרזן. תוקן בקוד.</li>
+<li>לא היה כתוב: קוביות Frenzy (‏2d6, ו-3d6 מרמה 9), ושהבונוס של Rage חל גם על זריקה.</li>
+<li>מספרי ה"קשה" היו עם 6 דגימות. כאן הכול עם 20.</li>
+</ul>

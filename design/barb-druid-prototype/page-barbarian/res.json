@@ -1,0 +1,98 @@
+{
+ "A": {
+  "normal": {
+   "fighter": 47.5,
+   "wizard": 51.2,
+   "rogue": 46.6,
+   "cleric": 56.4
+  },
+  "hard": {
+   "fighter": 45.3,
+   "wizard": 42.3,
+   "rogue": 58.0,
+   "cleric": 53.7
+  },
+  "enormal": 3.1,
+  "ehard": 5.6
+ },
+ "B": {
+  "normal": {
+   "fighter": 44.3,
+   "wizard": 53.2,
+   "rogue": 46.6,
+   "cleric": 58.7
+  },
+  "hard": {
+   "all": 46.9,
+   "fighter": 39.0,
+   "wizard": 49.5,
+   "rogue": 52.5,
+   "cleric": 46.5
+  },
+  "enormal": 3.1,
+  "ehard": 6.9
+ },
+ "optB": "בקשה <bdi>Rogue</bdi> ו-<bdi>Wizard</bdi> נכנסים ליעד (‏52.5% ו-49.5%).",
+ "subs": {
+  "berserker": {
+   "normal": {
+    "all": 50.4,
+    "fighter": 47.5,
+    "wizard": 51.2,
+    "rogue": 46.6,
+    "cleric": 56.4
+   },
+   "hard": {
+    "all": 49.8,
+    "fighter": 45.3,
+    "wizard": 42.3,
+    "rogue": 58.0,
+    "cleric": 53.7
+   },
+   "en": 3.1,
+   "eh": 5.6,
+   "enall": 1.5,
+   "ehall": 2.8
+  },
+  "juggernaut": {
+   "normal": {
+    "all": 50.0,
+    "fighter": 43.0,
+    "wizard": 51.4,
+    "rogue": 46.2,
+    "cleric": 59.6
+   },
+   "hard": {
+    "all": 50.3,
+    "fighter": 48.7,
+    "wizard": 45.3,
+    "rogue": 60.0,
+    "cleric": 47.3
+   },
+   "en": 3.1,
+   "eh": 8.0,
+   "enall": 1.5,
+   "ehall": 4.0
+  },
+  "scar": {
+   "normal": {
+    "all": 49.6,
+    "fighter": 47.1,
+    "wizard": 49.5,
+    "rogue": 44.0,
+    "cleric": 57.9
+   },
+   "hard": {
+    "all": 54.2,
+    "fighter": 50.0,
+    "wizard": 47.3,
+    "rogue": 62.7,
+    "cleric": 56.7
+   },
+   "en": 3.1,
+   "eh": 8.0,
+   "enall": 1.5,
+   "ehall": 4.0
+  }
+ }
+}

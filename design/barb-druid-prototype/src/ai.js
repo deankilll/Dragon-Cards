@@ -28,8 +28,8 @@ const concNow=(S,A,T)=>{ const c=A.conc, z=c.zone&&zones[c.id]; if(!z) return st
 function value(S,w,t,def,ops,g,to){ const A=S.p[w], T=S.p[t]; let v=def&&def.conc&&ops===def.ops?-concCost(A):0;
   for(const o0 of ops){ const op=o0.op==='strike'?E.strikeOp(A):o0;
     switch(op.op){
-      case 'atk': { const sc=E.scaled(A,def,op), melee=op.kind==='melee'; const odd=sly(A)||sly(T), adv=has(T,'foeAdv')||odd&&!op.summon&&(g.adv||has(A,'adv'))||(melee&&has(T,'meleeFoeAdv'))||(op.advMetal&&classes[T.cls].metal), dis=(!op.summon&&has(A,'dis'))||(g.opp&&has(A,'oppDis'))||odd&&has(T,'foeDis')||(op.by==='spell'&&has(T,'spellFoeDis'))||(!melee&&!op.summon&&g.d===1);
-        const p=pHit(E.atkBonus(A,op.by,op.stat)+(op.hit||0),E.AC(T)+(g.cov&&!op.summon?DC.rules.cover:0),adv&&!dis?1:dis&&!adv?-1:0), n=o0.op==='strike'?(o0.count||1):sc.count; let d=sc.d?avg(sc.d)+sc.plus:0; if(sc.d&&op.by==='weapon') for(const s of A.st){ const x=statuses[s.id].wdice; if(x) d+=avg(x); }
+      case 'atk': { const sc=E.scaled(A,def,op), melee=op.kind==='melee'; const odd=sly(A)||sly(T), adv=has(T,'foeAdv')||!odd&&!op.summon&&has(A,'seen')||odd&&!op.summon&&(g.adv||has(A,'adv'))||(melee&&(has(T,'meleeFoeAdv')||!op.summon&&has(A,'meleeAdv')))||(op.advMetal&&classes[T.cls].metal), dis=(!op.summon&&has(A,'dis'))||(g.opp&&has(A,'oppDis'))||odd&&has(T,'foeDis')||(op.by==='spell'&&has(T,'spellFoeDis'))||(!melee&&!op.summon&&g.d===1);
+        const p=pHit(E.atkBonus(A,op.by,op.stat)+(op.hit||0),E.AC(T)+(g.cov&&!op.summon?DC.rules.cover:0),adv&&!dis?1:dis&&!adv?-1:0), n=o0.op==='strike'?(o0.chain?1+p+p*p+p*p*p:o0.count||1):sc.count; let d=sc.d?avg(sc.d)+sc.plus:0; if(sc.d&&op.by==='weapon') for(const s of A.st){ const x=statuses[s.id].wdice; if(x) d+=avg(x); }
         if(odd&&op.by==='weapon'&&!op.summon&&!dis&&(adv||melee&&g.d===1)&&(g.next||S.turn===w&&!A.tused.sneak)) v+=(1-(1-p)**n)*3.5*sum(A,'sneak');
         if(op.by==='weapon'&&!op.summon&&op.type!=='none'&&sum(A,'holy')&&(g.next||S.turn===w&&!A.tused.holy)) v+=(1-(1-p)**n)*4.5*sum(A,'holy');
         v+=n*p*(d*(op.drain?1.4:1)+(op.on?value(S,w,t,def,op.on,g):0))+breakBonus(S,w,t,n,p,d); if(melee&&!op.summon&&g.d===1) for(const s of T.st){ const th=statuses[s.id].thorns; if(th) v-=n*p*avg(th.d)*.8; } break; }
@@ -69,6 +69,8 @@ function bonusLeft(S,w,t,g){ const P=S.p[w]; let b=0; P.b++; for(const id of P.h
 const concCost=A=>!A.conc?0:(A.conc.zone?zones[A.conc.id].worth*.5:statuses[A.conc.id].worth*.8);
 // ---------- Reaction ----------
 const pickBest=(S,q)=>{ const l=S.p[q.w].lvl, v=id=>{ const c=cards[id].level; return c<=l?100+c:50-c; }; return q.opts.reduce((a,b)=>v(b)>v(a)?b:a); };
+// נחיתה שפוגעת במי שצמוד (op near)
+function nearV(S,w,d,to){ const o=(d.ops||[]).find(o=>o.op==='near'), f=o?E.foe(S,w):-1; return f>=0&&dist(to,S.p[f].pos)===1?value(S,w,f,d,o.ops,{d:1,cov:0,pos:to}):0; }
 function react(S,q){ if(q.k==='pick') return pickBest(S,q); if(q.k==='step') return stepBest(S,q);
   // Opportunity Attack עולה את ה-Reaction. מוותרים רק כשהנזק הצפוי קטן ויש קלף תגובה טוב
   if(q.k==='opp'){ const o=E.oppOf(S.p[q.w]); return value(S,q.w,q.by,o.def,[o.op],{...geo(S,S.p[q.w].pos,q.by),opp:1})>=4; }
@@ -153,14 +155,24 @@ function setup(S,w,t,U,ok,need=1){ const P=S.p[w], self=d=>(d.ops||[]).filter(o=
   for(const {a,d} of D){ if(d.pick){ for(const s of E.spots(S,w,d)) if(!ok||ok.path([s.to])){ P.pos=s.to; test(d,{...a,to:s.to},inZone(S,s.to,w)+1); } continue; } if(!d.hide){ test(d,a,cards[d.id]?.level>5?3:0); continue; } if(E.hideAt(S,w,P.pos)){ test(d,a,0); continue; }
     if(!E.moveBlocked(S,w)) for(const m of E.moves(S,w).filter(m=>go(m)&&E.hideAt(S,w,m.to)).sort((x,y)=>x.n+x.cost-y.n-y.cost).slice(0,4)){ P.pos=m.to; P.mu+=m.n; test(d,{k:'m',to:m.to},m.cost); } }
   return act; }
+// Rage: רק כשתקפתי בתור הזה או שיש מאיפה לתקוף בו. אחרת הוא נגמר בסוף התור והשימוש אבד
+function rageOk(S,w,t){ const P=S.p[w], T=S.p[t].pos; if(P.tused.atk) return true; if(!P.a) return false; const see=sight(S), vis=see[0][T]|see[1][T]; let from=0; for(const a of acts(P)) if(a.basic&&a.attack&&a.lvl<=P.lvl) from|=within(E.rangeOf(P,a),T)&vis; if(from>>P.pos&1) return true; return !E.moveBlocked(S,w)&&E.moves(S,w).some(m=>from>>m.to&1); }
+// Reckless Attack: כמה נזק ה-Advantage מוסיף להתקפה הטובה ביד, מול כמה הוא מוסיף ליריב בתור הבא
+function reckGain(S,w,t,U,g){ const P=S.p[w], T=S.p[t], F=E.actions(T).filter(x=>x.basic&&!x.pick&&x.lvl<=T.lvl), th=()=>{ let m=0; for(const a of F) if(E.rangeOf(T,a)+E.baseSpeed(T)>=g.d){ const v=value(S,t,w,a,a.ops,{d:a.melee?1:2,cov:0,pos:T.pos,next:1})+(a.melee?extra(T,S,t,w,{d:1,cov:0,pos:T.pos}):0); if(v>m) m=v; } return m; }, R={id:'reckless',n:0,left:0,src:w,dc:0}, L=U.filter(u=>u.d.cost[0]==='a'&&u.d.attack&&!E.aim(S,w,u.d,t)), st=P.st;
+  const top=()=>{ let b=0,m=0; for(const {d} of L){ const v=value(S,w,t,d,d.ops,g)+extra(P,S,w,t,g); if(v>b){ b=v; m=d.melee; } } return [b,m]; };
+  if(!L.length) return -1; const a=top(), th0=th(); P.st=[...st,R]; const b=top(), th1=th(); P.st=st; if(!b[1]) return -1;
+  const s=statuses.reckless, phys=s.open&&F.some(x=>['slashing','piercing','bludgeoning'].includes((x.ops[0].op==='strike'?E.strikeOp(T):x.ops[0]).type));
+  const x={ hit:b[0]-a[0]+(sum(P,'frenzy')&&has(P,'rage')&&!P.tused.frenzy&&!DC.rules.frenzyFree?.85*3.5*(DC.rules.frenzyDice??2):0), top:b[0], risk:th1-th0, th:th1, cut:s.open&&has(P,'rage')&&phys?3.5:0, react:s.noReact&&P.r?P.hand.filter(i=>cards[i].react&&cards[i].level<=P.lvl).length?4.5+P.lvl*.6:0:0 };
+  if(DC.ai) DC.ai.reckX=x; const W=DC.rules.reckW||[1,-1,-1,-1], kill=T.hp<=x.top*1.4, low=P.hp<=x.th*2;
+  return x.hit*(kill?DC.rules.reckKill??2:1)-(x.risk+x.cut+x.react)*(DC.rules.reckFear??1)*(low&&!kill?1.3:1); }
 // ok: סינון של פעולות ומשבצות, רק ליריב הרגיל. בלי סינון = המדיניות שבתוך העתידים של היריב הקשה
 function quick(S,w,ok){ const P=S.p[w], t=E.foe(S,w); if(t<0) return null; const U=ok?usable(S,w).filter(u=>ok.use(u.d)):usable(S,w), g=geo(S,P.pos,t); let best=null, bv=1.5, root=false;
   if(sly(P)){ const a=setup(S,w,t,U,ok); if(a) return a; }
-  const rk=U.find(u=>u.a.id==='reckless'); if(rk&&g.d===1&&P.a&&!has(P,'dis')&&(P.hp>=P.max*.35||S.p[t].hp<=30)) return rk.a;
+  const rk=U.find(u=>u.a.id==='reckless'); if(rk&&g.d<=1+sum(P,'reach')&&P.a&&(DC.rules.oldReck?g.d===1&&!has(P,'dis')&&(P.hp>=P.max*.35||S.p[t].hp<=30):reckGain(S,w,t,U,g)>(DC.rules.reckMin??0))) return rk.a;
   if(P.form&&P.a&&P.b){ const un=U.find(u=>u.a.id==='unshape'); if(un){ const f=P.form; P.form=null; const human=spellBest(S,w,t,g); P.form=f; const beast=formBest(S,w,t,f.kind,g); if(human>beast+f.hp*.45+(DC.rules.unshapeMin??6)) return un.a; } }
   const consider=(a,v,r)=>{ if(v>bv){ bv=v; best=a; root=r; } };
   let bestD=null; for(const {a,d} of U){ let v, to; if(d.ops[0].op==='unshape'||d.shape) continue;
-    if(d.id==='rage'&&!(g.d<=E.left(P)+2||S.p[t].hp>0&&g.cov<2&&g.d<=3)) continue;
+    if(d.id==='rage'&&!(DC.rules.oldRage?(g.d<=E.left(P)+2||S.p[t].hp>0&&g.cov<2&&g.d<=3):rageOk(S,w,t))) continue;
     if(d.pick==='zone'){ let z=-1e9; for(const s of E.spots(S,w,d)){ if(ok&&s.cells>>P.pos&1&&!zones[d.zone].foes) continue; const x=value(S,w,t,d,d.ops,g,s.to); if(x>z){ z=x; to=s.to; } } v=z; }
     else if(d.pick==='charge'){ let z=-1e9; for(const s of E.spots(S,w,d)){ if(ok&&!ok.path(s.path)) continue; let x=value(S,w,t,d,[d.ops[1]],{d:1,cov:false,pos:P.pos})-inZone(S,s.to,w); for(const q of s.path) x-=inZone(S,q,w)*.5; if(x>z){ z=x; to=s.to; } } if(to===undefined) continue; v=z; }
     else if(d.pick==='pillar'){ v=0; for(const s of E.spots(S,w,d)){ const x=value(S,w,t,d,d.ops,g,s.to); if(x>v){ v=x; to=s.to; } } }
@@ -172,7 +184,7 @@ function quick(S,w,ok){ const P=S.p[w], t=E.foe(S,w); if(t<0) return null; const
   if(!P.form&&!DC.rules.noShape){ const sh=U.filter(u=>u.d.shape); if(sh.length){ const castFirst=best&&P.a&&bestD&&bestD.cost==='a'&&bestD.s&&!bestD.beast;
       if(!castFirst){ let su=null, sv=DC.rules.shapeMin??8; for(const u of sh){ const x=shapeGain(S,w,t,u.d.shape,g); if(x>sv){ sv=x; su=u; } } if(su&&!(best&&bestD&&bestD.cost==='b'&&bv-100>sv)) return su.a; } } }
   // תזוזה: לפני ההתקפה אם מהמשבצת החדשה יוצא יותר, או אחריה אם נשאר מסוכן
-  const hops=[]; for(const m of E.moves(S,w)) if(!ok||ok.move(m)) hops.push({a:{k:'m',to:m.to},to:m.to,c:m.cost,n:m.n}); for(const {a,d} of U) if((d.pick==='tele'||d.pick==='leap')&&!d.shade) for(const s of E.spots(S,w,d)) if(!ok||ok.path([s.to])) hops.push({a:{...a,to:s.to},to:s.to,c:inZone(S,s.to,w)+(d.s?3+slotCost(P,d):2),n:d.cost==='m'?9:0});
+  const hops=[]; for(const m of E.moves(S,w)) if(!ok||ok.move(m)) hops.push({a:{k:'m',to:m.to},to:m.to,c:m.cost,n:m.n}); for(const {a,d} of U) if((d.pick==='tele'||d.pick==='leap')&&!d.shade) for(const s of E.spots(S,w,d)) if(!ok||ok.path([s.to])) hops.push({a:{...a,to:s.to},to:s.to,c:inZone(S,s.to,w)+(d.s?3+slotCost(P,d):2)-(nearV(S,w,d,s.to)),n:d.cost==='m'?9:0});
   if(hops.length){ const sc=scout(S,w,t,U.map(u=>u.d)), here=sc.score(P.pos,0); let hb=null,hv=here+1.5; for(const h of hops){ const v=sc.score(h.to,h.n)-h.c+E.rnd(S)*.5; if(v>hv){ hv=v; hb=h; } }
     // אם יש התקפה טובה כבר עכשיו, קודם תוקפים וזזים אחר כך. לא לפני לחש שמסיים את ה-Move
     if(hb&&(!best||root||sc.pot(hb.to)>sc.pot(P.pos)+1.5)) return hb.a; }
@@ -213,7 +225,7 @@ function shortlist(S,w){ const P=S.p[w], t=E.foe(S,w), L=E.legal(S,w), out=[], b
   // גם הצעד הראשון של התוכנית להתחבא, אם הוא לא ברשימה
   if(sly(P)){ const a=setup(S,w,t,usable(S,w),null,0); if(a&&!out.some(x=>x.k===a.k&&x.id===a.id&&x.to===a.to)) out.push(a); }
   return out; }
-function choose(S,o){ const w=S.turn, P=S.p[w], L=shortlist(S,w); if(!L.length) return {k:'e'};
+function choose(S,o){ const w=S.turn, P=S.p[w], L=shortlist(S,w).filter(a=>a.id!=='rage'||rageOk(S,w,E.foe(S,w))); if(!L.length) return {k:'e'};
   // התקפה בסיסית לא עולה כלום, אז לא מסיימים תור כשהיא עוד פנויה
   if(!L.some(a=>{ const d=E.defOf(P,a); return d&&d.basic; })) L.push({k:'e'}); if(L.length===1) return L[0];
   const K=o.samples, depth=o.depth, n=L.length, tot=new Float64Array(n), t=E.foe(S,w), g=geo(S,P.pos,t); let seed=(o.seed||S.rng)^0x5bd1e995;
@@ -227,5 +239,5 @@ function choose(S,o){ const w=S.turn, P=S.p[w], L=shortlist(S,w); if(!L.length) 
 const PRIOR=.35;
 const mull=(S,w)=>S.p[w].hand.filter(id=>cards[id].level>DC.rules.aiKeep);
 DC.rules.aiKeep=2;
-DC.ai={ choose, react, mull, quick, normal, drive, value, geo, danger };
+DC.ai={ reckGain, choose, react, mull, quick, normal, drive, value, geo, danger };
 })();

@@ -1,5 +1,35 @@
 # Barbarian ו-Druid: אבטיפוס
 
+**עדכון אחרון: רק Barbarian. Druid בהמתנה** (המספרים שלו נשארו זהים, נבדק ברגיל).
+
+## Barbarian: מה חדש
+- כללים: Reckless Attack נותן Advantage רק ל-Melee ומבטל את ה-Reaction עד התור הבא. אחרי Rage באה Winded: תור אחד בלי Rage. שמונה קלפים הוחלפו או שונו.
+- `subclasses/*.sets`: ‏Juggernaut ו-Scarborn. ברירת המחדל היא Berserker.
+- `unitbarb.mjs`: בדיקת הכללים. `reckval.mjs`, `rageval.mjs`: כמה Reckless ו-Rage שווים בכל מצב.
+- `bstats.mjs`: אחוז ניצחונות עם טווח טעות, שימוש ב-Reckless וב-Rage, ואיזה קלפים משחקים.
+- `page-barbarian/`: המקור של הדף הנוכחי. `mockup/`: מזריק את המקצוע לעותק של הממשק ומצלם (נתיבים של סביבת העבודה, צריך להתאים).
+
+```
+node unitbarb.mjs
+node bstats.mjs normal 1000                                      # כ-20 שניות
+SM=20 node bstats.mjs hard 300                                   # 20 דגימות, כ-20 דקות
+node bstats.mjs normal 1000 "$(cat subclasses/scarborn.sets)"
+node bstats.mjs h0 150 "" rogue                                  # h0 = רק ה-Barbarian קשה, h1 = רק היריב
+node reckval.mjs 240 60
+```
+
+| מול | א רגיל | א קשה | ב רגיל | ב קשה | Juggernaut קשה | Scarborn קשה |
+|---|---|---|---|---|---|---|
+| Fighter | 47.5 | 45.3 | 44.3 | 39.0 | 48.7 | 50.0 |
+| Wizard | 51.2 | 42.3 | 53.2 | 49.5 | 45.3 | 47.3 |
+| Rogue | 46.6 | 58.0 | 46.6 | 52.5 | 60.0 | 62.7 |
+| Cleric | 56.4 | 53.7 | 58.7 | 46.5 | 47.3 | 56.7 |
+
+טעות: רגיל ±3.1, א קשה ±5.6, ב קשה ±6.9, סאבקלאסים בקשה ±8. א = `barbarian.sets`. ב = `statuses.rage.cut=2;classes.barbarian.hp=41`.
+
+---
+# הסבב הקודם (Druid עדכני, Barbarian לא)
+
 ניסוי בלבד, על בסיס 0.10.6. קוד המשחק ב-`game/` לא השתנה, והמקצועות עוד לא מופיעים במשחק (אין להם ממשק, אפקטים או אייקונים).
 
 ## מה יש כאן
