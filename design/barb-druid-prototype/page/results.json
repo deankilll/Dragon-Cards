@@ -1,0 +1,228 @@
+{
+ "before": {
+  "barbarian": {
+   "normal": {
+    "fighter": 49.6,
+    "wizard": 48.1,
+    "rogue": 52.6,
+    "cleric": 54.8
+   },
+   "hard": {
+    "fighter": 51.5,
+    "wizard": 53.5,
+    "rogue": 65.8,
+    "cleric": 56.2
+   }
+  },
+  "druid": {
+   "normal": {
+    "fighter": 50.8,
+    "wizard": 52.5,
+    "rogue": 46.5,
+    "cleric": 49.9
+   },
+   "hard": {
+    "fighter": 60,
+    "wizard": 58.3,
+    "rogue": 67.8,
+    "cleric": 53.5
+   }
+  },
+  "bd": {
+   "normal": 62.1,
+   "hard": 51.3
+  }
+ },
+ "after": {
+  "barbarian": {
+   "normal": {
+    "fighter": 46.6,
+    "wizard": 45.8,
+    "rogue": 51.4,
+    "cleric": 52.6
+   },
+   "hard": {
+    "fighter": 47.2,
+    "wizard": 51.5,
+    "rogue": 63.8,
+    "cleric": 55.0
+   }
+  },
+  "druid": {
+   "normal": {
+    "fighter": 46.6,
+    "wizard": 55.2,
+    "rogue": 45.1,
+    "cleric": 51.8
+   },
+   "hard": {
+    "fighter": 49.4,
+    "wizard": 55.3,
+    "rogue": 56.0,
+    "cleric": 53.3
+   }
+  },
+  "bd": {
+   "normal": 59.9,
+   "hard": 54.5
+  }
+ },
+ "out": "<li><bdi>Barbarian</bdi> מול <bdi>Rogue</bdi> בקשה: ‏63.8% (היה 65.8). ה-<bdi>Barbarian</bdi> ה\"קשה\" תוקף הרבה יותר בנועזות. כל שינוי שתיקן את זה (‏Frenzy חלש יותר, נשק קטן יותר) הפיל את הרגיל אל מתחת ל-45%.</li><li><bdi>Barbarian</bdi> מול <bdi>Druid</bdi> ברגיל: ‏59.9% ל-<bdi>Barbarian</bdi> (היה 62.1).</li><li><bdi>Druid</bdi> מול <bdi>Rogue</bdi> בקשה: ‏56% (היה 67.8).</li><li><bdi>Druid</bdi> מול <bdi>Wizard</bdi>: ‏55.2% ברגיל ו-55.3% בקשה, מעט מעל.</li><li><b>התיקון היחיד ל-<bdi>Barbarian</bdi>:</b> ‏HP 40 ל-38.</li>",
+ "s20": "<bdi>Barbarian</bdi> מול <bdi>Fighter</bdi>, ‏<bdi>Wizard</bdi>, ‏<bdi>Rogue</bdi>, ‏<bdi>Cleric</bdi>: ‏48, ‏59.5, ‏64, ‏53.5. <bdi>Druid</bdi>: ‏51, ‏63.5, ‏60.5, ‏55.8. כלומר עם יריב חזק יותר שני המקצועות עדיין חזקים מדי מול חלק מהיריבים.",
+ "ai": [
+  [
+   "<bdi>Spike Growth</bdi>: הטלות",
+   "0.70",
+   "0.65",
+   "0.61",
+   "0.59"
+  ],
+  [
+   "<bdi>Spike Growth</bdi>: נזק ליריב שהלך בו",
+   "0.9",
+   "1.0",
+   "2.6",
+   "1.9"
+  ],
+  [
+   "דחיפות ומשיכות לתוך הקוצים",
+   "0.07",
+   "0.07",
+   "0.07",
+   "0.06"
+  ],
+  [
+   "נזק ליריב מדחיפה ומשיכה לקוצים",
+   "0.5",
+   "0.4",
+   "0.5",
+   "0.3"
+  ],
+  [
+   "<bdi>Thunderwave</bdi>: הטלות",
+   "0.94",
+   "1.07",
+   "0.68",
+   "0.74"
+  ],
+  [
+   "<bdi>Thunderwave</bdi>: נזק",
+   "12.0",
+   "13.4",
+   "8.8",
+   "9.9"
+  ],
+  [
+   "<bdi>Vine Lash</bdi>: הטלות",
+   "1.55",
+   "1.58",
+   "1.48",
+   "1.51"
+  ],
+  [
+   "<bdi>Vine Lash</bdi>: נזק",
+   "10.3",
+   "10.5",
+   "9.8",
+   "10.9"
+  ],
+  [
+   "<bdi>Wolf</bdi>: שינויי צורה",
+   "0.03",
+   "0.44",
+   "1.21",
+   "1.24"
+  ],
+  [
+   "<bdi>Wolf</bdi>: נזק",
+   "0.2",
+   "4.2",
+   "3.2",
+   "4.0"
+  ],
+  [
+   "<bdi>Bear</bdi>: שינויי צורה",
+   "1.48",
+   "0.45",
+   "1.13",
+   "1.06"
+  ],
+  [
+   "<bdi>Bear</bdi>: נזק",
+   "20.5",
+   "8.1",
+   "9.9",
+   "9.4"
+  ],
+  [
+   "שינוי צורה עם 60% HP ומעלה",
+   "0.00",
+   "0.07",
+   "1.74",
+   "1.72"
+  ],
+  [
+   "<bdi>Concentration</bdi> שהיריב שבר",
+   "1.53",
+   "1.90",
+   "1.50",
+   "1.69"
+  ]
+ ],
+ "gap": [
+  [
+   "נזק בצורת חיה",
+   "5 פחות",
+   "בלי הפחתה",
+   "צעד אחד בלבד (4): <bdi>Fighter</bdi> 43"
+  ],
+  [
+   "<bdi>AC</bdi> של <bdi>Wolf</bdi>, ‏<bdi>Black Bear</bdi>, ‏<bdi>Dire Wolf</bdi>, ‏<bdi>Brown Bear</bdi>",
+   "16, 14, 17, 14",
+   "13, 11, 14, 11",
+   "<bdi>Fighter</bdi> 41, ‏<bdi>Rogue</bdi> 43"
+  ],
+  [
+   "<bdi>Moonbeam</bdi>",
+   "<bdi>4d10</bdi>",
+   "<bdi>2d10</bdi>",
+   "<bdi>Fighter</bdi> 42, ‏<bdi>Rogue</bdi> 34, ‏<bdi>Cleric</bdi> 43"
+  ],
+  [
+   "<bdi>Thunderwave</bdi>",
+   "<bdi>4d8</bdi>",
+   "<bdi>2d8</bdi>",
+   "<bdi>Fighter</bdi> 43, ‏<bdi>Rogue</bdi> 36"
+  ],
+  [
+   "<bdi>Call Lightning</bdi>",
+   "<bdi>5d10</bdi>",
+   "<bdi>3d10</bdi>",
+   "<bdi>Fighter</bdi> 41, ‏<bdi>Rogue</bdi> 40, ‏<bdi>Cleric</bdi> 43"
+  ],
+  [
+   "<bdi>Conjure Animals</bdi>",
+   "<bdi>4d10</bdi>",
+   "<bdi>3d10</bdi>",
+   "<bdi>Rogue</bdi> 42"
+  ],
+  [
+   "<bdi>Ice Storm</bdi>",
+   "<bdi>5d8+4d6</bdi>",
+   "<bdi>2d10+4d6</bdi>",
+   "<bdi>Fighter</bdi> 44, ‏<bdi>Rogue</bdi> 44"
+  ],
+  [
+   "<bdi>Produce Flame</bdi>",
+   "<bdi>1d10</bdi>",
+   "<bdi>1d8</bdi>",
+   "<bdi>Fighter</bdi> 43, ‏<bdi>Rogue</bdi> 44"
+  ],
+  [
+   "<bdi>Barkskin</bdi>",
+   "<bdi>AC 17</bdi> ועוד 3 פחות נזק פיזי",
+   "<bdi>AC 17</bdi> בלבד",
+   "<bdi>Fighter</bdi> 43, ‏<bdi>Rogue</bdi> 43"
+  ]
+ ]
+}

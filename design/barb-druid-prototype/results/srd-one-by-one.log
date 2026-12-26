@@ -1,0 +1,22 @@
+== rules.formCut=4
+ fighter 43 | wizard 54.5 | rogue 45.2 | cleric 51.7
+== classes.druid.ac=15
+ fighter 40.8 | wizard 54 | rogue 40.7 | cleric 50.9
+== forms.wolf.0.ac=13;forms.wolf.1.ac=14;forms.bear.0.ac=11;forms.bear.1.ac=11
+ fighter 41.4 | wizard 51.5 | rogue 42.9 | cleric 49
+== zones.moon.d=[2,10]
+ fighter 42 | wizard 51.8 | rogue 33.5 | cleric 43.3
+== cards.dwave.ops.0.d=[2,8]
+ fighter 43 | wizard 51.4 | rogue 36.3 | cleric 47
+== cards.calll.ops.1.d=[3,10];granted.boltd.ops.0.d=[3,10]
+ fighter 41.1 | wizard 50 | rogue 40.4 | cleric 43
+== cards.pack.ops.1.d=[3,10];granted.packd.ops.0.d=[3,10]
+ fighter 45.4 | wizard 54.1 | rogue 41.8 | cleric 48.5
+== cards.dice.ops.0.d=[2,10]
+ fighter 43.8 | wizard 51.9 | rogue 43.8 | cleric 48.1
+== classes.druid.actions.0.ops.0.d=[1,8]
+ fighter 43.2 | wizard 53.7 | rogue 43.9 | cleric 51.2
+== classes.druid.hp=36
+ fighter 38.5 | wizard 44.5 | rogue 36.4 | cleric 42.8
+== statuses.bark.resist={}
+ fighter 43.3 | wizard 54.6 | rogue 43 | cleric 51.3

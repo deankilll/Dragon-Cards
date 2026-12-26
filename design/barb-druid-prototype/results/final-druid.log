@@ -1,0 +1,24 @@
+== druid normal
+ fighter 46.6 | wizard 55.2 | rogue 45.1 | cleric 51.8
+== bd normal
+ druid 59.9
+== druid hard
+ fighter 49.4 | wizard 55.3 | rogue 56 | cleric 53.3
+== bd hard
+ druid 54.5
+== druid stats normal
+normal n/cell 1000 | per game, avg of 4 foes: win 49.67, spikeCast 0.65, spikeSteps 0.26, spikeWalk 0.95, spikeForced 0.37, spikeSelf 0.05, dwave 1.07, vine 1.58, forcedIn 0.07, wolf 0.44, bear 0.45, shapeHigh 0.07, wolfDmg 4.21, bearDmg 8.06, dwaveDmg 13.38, vineDmg 10.54, moonDmg 16.40, conc 3.44, lost 1.90
+  fighter win 46.60 spikeCast 0.92 spikeSteps 0.37 spikeWalk 1.47 spikeForced 0.38 wolf 0.49 bear 0.82 shapeHigh 0.12 conc 3.59 lost 2.32
+  wizard win 55.20 spikeCast 0.44 spikeSteps 0.15 spikeWalk 0.52 spikeForced 0.21 wolf 0.43 bear 0.52 shapeHigh 0.04 conc 3.58 lost 2.10
+  rogue win 45.10 spikeCast 0.71 spikeSteps 0.26 spikeWalk 0.79 spikeForced 0.53 wolf 0.42 bear 0.23 shapeHigh 0.08 conc 3.17 lost 1.58
+  cleric win 51.80 spikeCast 0.52 spikeSteps 0.27 spikeWalk 1.01 spikeForced 0.35 wolf 0.43 bear 0.21 shapeHigh 0.06 conc 3.43 lost 1.59
+== druid stats hard
+hard n/cell 100 | per game, avg of 4 foes: win 56.50, spikeCast 0.59, spikeSteps 0.45, spikeWalk 1.93, spikeForced 0.32, spikeSelf 0.71, dwave 0.74, vine 1.51, forcedIn 0.06, wolf 1.24, bear 1.06, shapeHigh 1.72, wolfDmg 3.97, bearDmg 9.35, dwaveDmg 9.92, vineDmg 10.94, moonDmg 23.98, conc 3.55, lost 1.69
+  fighter win 53.00 spikeCast 0.75 spikeSteps 0.76 spikeWalk 3.37 spikeForced 0.54 wolf 1.51 bear 1.10 shapeHigh 1.95 conc 3.67 lost 1.83
+  wizard win 53.00 spikeCast 0.38 spikeSteps 0.09 spikeWalk 0.51 spikeForced 0.00 wolf 1.22 bear 1.06 shapeHigh 1.78 conc 3.50 lost 1.90
+  rogue win 56.00 spikeCast 0.74 spikeSteps 0.64 spikeWalk 2.65 spikeForced 0.56 wolf 1.25 bear 0.92 shapeHigh 1.72 conc 3.47 lost 1.51
+  cleric win 64.00 spikeCast 0.51 spikeSteps 0.30 spikeWalk 1.19 spikeForced 0.17 wolf 0.99 bear 1.18 shapeHigh 1.44 conc 3.55 lost 1.51
+== s20 druid hard
+ fighter 51 | wizard 63.5 | rogue 60.5 | cleric 55.8
+== s20 barbarian hard
+ fighter 48 | wizard 59.5 | rogue 64 | cleric 53.5

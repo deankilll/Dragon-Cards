@@ -1,0 +1,50 @@
+// אבטיפוס זמני לסימולציה בלבד. sub:'berserk' = הסאבקלאס של ה-SRD, עד שנחליט
+DC.addClass({
+  id:'barbarian', name:'Barbarian', main:'str', speed:3,
+  hp:50, hpUp:10, ac:15, mods:{ str:3, dex:2, con:3, int:-1, wis:1, cha:0 }, saves:['str','con'],
+  slots:{ start:2, kind:'rage' },
+  copies:{ cleave:2, haxes:2, shove:2, shrug:2 },
+  weapon:{ name:'Greataxe', d:[1,12], plus:0, type:'slashing' },
+  opp:[{ lvl:1, use:'greataxe' }],
+  features:[
+    { lvl:1, id:'rageF', name:'Rage' },
+    { lvl:2, id:'reck', name:'Reckless Attack + Danger Sense', mod:{ dexAdv:1 } },
+    { lvl:3, id:'frenzyF', sub:'berserk', name:'Frenzy', mod:{ frenzy:1 }, slots:1 },
+    { lvl:4, id:'asi4', name:'STR 18', mod:{ str:1 } },
+    { lvl:5, id:'extra', name:'Extra Attack + Fast Movement', mod:{ extra:1, speed:1 } },
+    { lvl:6, id:'rage4', name:'Rage x4', slots:1 },
+    { lvl:7, id:'pounceF', name:'Instinctive Pounce', mod:{ pounce:1 } },
+    { lvl:8, id:'asi8', name:'STR 20', mod:{ str:1 } },
+    { lvl:9, id:'brutal', name:'Brutal Critical', mod:{ brutal:1, rageUp:1 } },
+    { lvl:10, id:'retalF', sub:'berserk', name:'Retaliation', mod:{ retal:1 } },
+  ],
+  actions:[
+    { id:'greataxe', lvl:1, basic:1, attack:1, name:'Greataxe', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] },
+    { id:'handthrow', lvl:1, basic:1, attack:1, name:'Handaxe', cost:'a', range:2, ops:[{ op:'atk', kind:'ranged', by:'weapon', d:[1,6], mod:1, type:'slashing' }] },
+    { id:'rage', lvl:1, name:'Rage', cost:'b', s:1, notSt:'rage', ops:[{ op:'st', id:'rage', who:'self' },{ op:'pounce' }] },
+    { id:'reckless', lvl:2, name:'Reckless Attack', cost:'', perTurn:1, beforeAtk:1, ops:[{ op:'st', id:'reckless', who:'self' }] },
+  ],
+});
+DC.addCards('barbarian', [
+  { id:'cleave', level:1, name:'Great Cleave', cost:'a', attack:1, melee:1, range:1, ops:[{ op:'atk', kind:'melee', by:'weapon', d:[2,12], mod:1, type:'slashing' }] },
+  { id:'haxes', level:1, name:'Twin Handaxes', cost:'a', attack:1, range:3, ops:[{ op:'atk', kind:'ranged', by:'weapon', count:2, d:[1,6], mod:1, type:'slashing' }] },
+  { id:'shove', level:2, name:'Shove', cost:'b', melee:1, range:1, ops:[{ op:'save', stat:'str', fail:[{ op:'push', n:1 },{ op:'st', id:'prone' }] }] },
+  { id:'shrug', level:2, name:'Shrug It Off', cost:'r', react:{ on:'damage', reduce:{ d:[1,12], lvl:1 } } },
+  { id:'bpotion', level:3, name:'Potion of Greater Healing', cost:'b', ops:[{ op:'heal', d:[4,4], plus:4 }] },
+  { id:'warcry', level:3, name:'War Cry', cost:'b', range:2, ops:[{ op:'save', stat:'wis', fail:[{ op:'st', id:'poisoned' }] }] },
+  { id:'sleap', level:4, name:'Savage Leap', cost:'b', pick:'leap', range:3, ops:[{ op:'st', id:'leap', who:'self' },{ op:'leap' }] },
+  { id:'bjavelin', level:5, name:'Javelin of Lightning', cost:'a', range:4, ops:[{ op:'save', stat:'dex', dc:15, d:[7,6], half:1, type:'lightning' }] },
+  { id:'bonebreak', level:6, name:'Bone Breaker', cost:'a', attack:1, melee:1, range:1, ops:[{ op:'atk', kind:'melee', by:'weapon', d:[3,8], mod:1, type:'bludgeoning', on:[{ op:'save', stat:'con', fail:[{ op:'st', id:'pinned' }] }] }] },
+  { id:'boots', level:6, name:'Boots of Speed', cost:'b', ops:[{ op:'st', id:'boots', who:'self' }] },
+  { id:'relent', level:7, name:'Relentless Rage', cost:'b', burn:1, needsSt:'rage', ops:[{ op:'st', id:'deathward', who:'self' }] },
+  { id:'blast', level:7, name:'Horn of Blasting', cost:'a', range:2, ops:[{ op:'save', stat:'con', dc:15, d:[5,6], half:1, type:'thunder', fail:[{ op:'push', n:1 }] }] },
+  { id:'quake', level:8, name:'Earthsplitter', cost:'a', range:2, ops:[{ op:'save', stat:'dex', d:[8,6], half:1, type:'bludgeoning', fail:[{ op:'st', id:'prone' }] }] },
+  { id:'belt', level:9, name:'Belt of Giant Strength', cost:'b', ops:[{ op:'st', id:'giant', who:'self' }] },
+  { id:'rampage', level:9, name:'Rampage', cost:'a', attack:1, melee:1, range:1, ops:[{ op:'strike', count:3 }] },
+  { id:'worldbreak', level:10, name:'World Breaker', cost:'a', attack:1, melee:1, range:1, ops:[{ op:'atk', kind:'melee', by:'weapon', d:[6,12], mod:1, type:'slashing' }] },
+]);
+Object.assign(DC.statuses,{
+  rage:{ name:'Rage', rage:1, resist:{ slashing:1, piercing:1, bludgeoning:1 }, strAdv:1, worth:14 },
+  reckless:{ name:'Reckless Attack', adv:1, foeAdv:1, at:'start', worth:0 },
+  boots:{ name:'Boots of Speed', speed:2, n:3, worth:5 },
+});

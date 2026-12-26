@@ -1,0 +1,24 @@
+== stats normal
+normal n/cell 1000 | per game, avg of 4 foes: win 49.93, spikeCast 0.70, spikeSteps 0.19, spikeWalk 0.90, spikeForced 0.49, spikeSelf 0.08, dwave 0.94, vine 1.55, forcedIn 0.07, wolf 0.03, bear 1.48, shapeHigh 0.00, wolfDmg 0.16, bearDmg 20.50, dwaveDmg 11.97, vineDmg 10.32, moonDmg 15.51, conc 3.07, lost 1.53
+  fighter win 50.80 spikeCast 0.89 spikeSteps 0.24 spikeWalk 1.21 spikeForced 0.58 wolf 0.02 bear 1.59 shapeHigh 0.00 conc 3.20 lost 1.77
+  wizard win 52.50 spikeCast 0.62 spikeSteps 0.12 spikeWalk 0.54 spikeForced 0.37 wolf 0.03 bear 1.79 shapeHigh 0.00 conc 3.12 lost 1.74
+  rogue win 46.50 spikeCast 0.62 spikeSteps 0.18 spikeWalk 0.88 spikeForced 0.54 wolf 0.08 bear 1.20 shapeHigh 0.00 conc 2.74 lost 1.23
+  cleric win 49.90 spikeCast 0.69 spikeSteps 0.19 spikeWalk 0.98 spikeForced 0.46 wolf 0.02 bear 1.35 shapeHigh 0.00 conc 3.21 lost 1.36
+== stats hard
+hard n/cell 100 | per game, avg of 4 foes: win 60.75, spikeCast 0.61, spikeSteps 0.42, spikeWalk 2.63, spikeForced 0.49, spikeSelf 1.06, dwave 0.68, vine 1.48, forcedIn 0.07, wolf 1.21, bear 1.13, shapeHigh 1.74, wolfDmg 3.15, bearDmg 9.93, dwaveDmg 8.84, vineDmg 9.81, moonDmg 25.71, conc 3.28, lost 1.50
+  fighter win 65.00 spikeCast 0.69 spikeSteps 0.57 spikeWalk 3.63 spikeForced 0.79 wolf 1.22 bear 1.30 shapeHigh 2.00 conc 3.28 lost 1.60
+  wizard win 52.00 spikeCast 0.53 spikeSteps 0.15 spikeWalk 1.02 spikeForced 0.06 wolf 1.27 bear 1.09 shapeHigh 1.61 conc 3.36 lost 1.82
+  rogue win 66.00 spikeCast 0.65 spikeSteps 0.57 spikeWalk 3.34 spikeForced 0.80 wolf 1.04 bear 1.02 shapeHigh 1.69 conc 3.11 lost 1.24
+  cleric win 60.00 spikeCast 0.59 spikeSteps 0.37 spikeWalk 2.51 spikeForced 0.32 wolf 1.29 bear 1.11 shapeHigh 1.64 conc 3.37 lost 1.33
+== druid normal
+ fighter 50.8 | wizard 52.5 | rogue 46.5 | cleric 49.9
+== barbarian normal
+ fighter 49.6 | wizard 48.1 | rogue 52.6 | cleric 54.8
+== barbarian-druid normal
+ druid 62.1
+== druid hard
+ fighter 60 | wizard 58.3 | rogue 67.8 | cleric 53.5
+== barbarian hard
+ fighter 51.5 | wizard 53.5 | rogue 65.8 | cleric 56.2
+== barbarian-druid hard
+ druid 51.3

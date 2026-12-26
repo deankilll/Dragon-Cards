@@ -1,0 +1,2 @@
+B="$(cat druid.sets)"
+for x in "rules.formCut=4" "classes.druid.ac=15" "forms.wolf.0.ac=13;forms.wolf.1.ac=14;forms.bear.0.ac=11;forms.bear.1.ac=11" "zones.moon.d=[2,10]" "cards.dwave.ops.0.d=[2,8]" "cards.calll.ops.1.d=[3,10];granted.boltd.ops.0.d=[3,10]" "cards.pack.ops.1.d=[3,10];granted.packd.ops.0.d=[3,10]" "cards.dice.ops.0.d=[2,10]" "classes.druid.actions.0.ops.0.d=[1,8]" "classes.druid.hp=36" "statuses.bark.resist={}"; do echo "== $x"; node ev.mjs druid 1000 normal "$x"; done
