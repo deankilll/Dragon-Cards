@@ -242,13 +242,15 @@ function shovePath(S,w,t,n,pull){ const a=S.p[w].pos, o=[]; let p=S.p[t].pos; co
 function noSneak(S,w,t,op,m){ const A=S.p[w]; if(!sum(A,'sneak')||op.by!=='weapon'||op.summon||op.type==='none'||w!==S.turn) return 'none'; if(A.tused.sneak) return 'used'; if(m<0) return 'dis'; return m>0||op.kind==='melee'&&dist(A.pos,S.p[t].pos)===1?null:'adv'; }
 // מאיפה בא מפתח אצל דמות: מצבים ויכולות. on: me = התוקף, foe = המטרה. bad = מצב רע, לטקסט
 function whence(P,k,on){ const o=[]; if(features(P.cls,P.lvl)[k]) for(const f of classes[P.cls].features) if(f.lvl<=P.lvl&&f.mod&&f.mod[k]) o.push({name:f.name,on}); for(const s of P.st){ const d=statuses[s.id]; if(d[k]) o.push({name:d.name,on,...(d.bad?{bad:1}:{})}); } return o; }
+// Prone (closeFoeAdv, farFoeDis): קובע המרחק ולא סוג ההתקפה. משהו ששלחת (summon) ומכה ב-Melee עומד ליד המטרה. גם ai.js קורא מכאן
+const closeBy=(op,d)=>op.summon?op.kind==='melee':d===1;
 // כל הסיבות ל-Advantage ול-Disadvantage של התקפה. המקום היחיד שבו הכלל כתוב: edge והתצוגה קוראים מכאן
 function edgeWhy(S,w,t,op,opp){ const A=S.p[w], T=S.p[t], melee=op.kind==='melee', adv=[], dis=[];
   if(!melee&&!op.summon&&near(S,w)) dis.push({k:'close'});
   if(!op.summon){ adv.push(...whence(A,'adv','me')); dis.push(...whence(A,'dis','me')); }
   if(opp) dis.push(...whence(A,'oppDis','me'));
   adv.push(...whence(T,'foeAdv','foe')); dis.push(...whence(T,'foeDis','foe'));
-  if(melee) adv.push(...whence(T,'meleeFoeAdv','foe')); else dis.push(...whence(T,'rangedFoeDis','foe'));
+  if(closeBy(op,dist(A.pos,T.pos))) adv.push(...whence(T,'closeFoeAdv','foe')); else dis.push(...whence(T,'farFoeDis','foe'));
   if(op.by==='spell') dis.push(...whence(T,'spellFoeDis','foe'));
   if(op.advMetal&&classes[T.cls].metal) adv.push({k:'metal'});
   return { adv, dis }; }
@@ -429,5 +431,5 @@ function clone(S){ return { ...(S.fix?{fix:S.fix.slice()}:{}), rng:S.rng,n:S.n,r
 // speed: משבצות ב-Move, למקצוע שלא קבע אחרת. root: 1 = לחש על היריב שעולה Spell Slot מסיים את ה-Move (כבוי מ-0.7.4). cover: תוספת של Half Cover ל-AC ול-DEX Save. open: לפחות minLow קלפים עד רמה low, ולכל היותר maxHigh קלפים מעל רמה high. draw/pick: שליפה בתור (pick=2: שולפים 2 ובוחרים אחד). clear: הסבב שבו העמודים והשטחים יורדים מהלוח
 // layouts: סידורי העמודים האפשריים, לפי מספר משבצת
 DC.rules={ layouts:[[5,9,10,14],[6,9,10,13],[4,6,13,15],[5,7,12,14]], speed:2, root:0, cover:2, handFirst:5, handSecond:6, secondHp:16, open:{ low:3, minLow:2, high:7, maxHigh:1 }, draw:1, pick:1, clear:16 };
-DC.engine={ spent,odds,holyDice,chance,take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
+DC.engine={ closeBy, spent,odds,holyDice,chance,take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
 })();

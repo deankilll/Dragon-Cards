@@ -3,7 +3,7 @@
 משחק קלפים לדפדפן, שחקן נגד המחשב. קצב של משחק קלפים מהיר, קרב לפי כללי 5e. ממשק RTL.
 
 ## מצב
-- גרסה 0.14, שלב 2 (אב טיפוס), לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), ומסע 1 שלם (4 קרבות). 0.14 בענף `claude/journey1-bosses` ובקישור בדיקה נפרד. הקישור הקבוע נשאר על 0.13. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
+- גרסה 0.14.1, שלב 2 (אב טיפוס), לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), ומסע 1 שלם (4 קרבות). 0.14 ו-0.14.1 בענף `claude/journey1-bosses` ובקישור בדיקה נפרד. הקישור הקבוע נשאר על 0.13. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
 - לא ממזגים ל-main בלי "תמזג" מדין.
 - עיצוב שנבחר לשלב 3: כיוון ד (מיניאטורות במבוך) עם קלפי ויטראז' של כיוון ו. מקור: `design/mockups-3d-0.2/` (`worlds.js` dungeon, `cards.js` STY.f).
 - מוקאפים ישנים: `design/mockups-0.1/`, `design/mockups-3d-0.2/`. לא קוד המשחק.
@@ -33,6 +33,7 @@
 - גרסה במקום אחד: `src/registry.js`. `node build.mjs` בונה `dragon-cards-<גרסה>.html` עצמאי.
 - בדיקות: `node test.mjs` (כללים), `node journeytest.mjs` (כללי המסע), `node journeysim.mjs [2000] [normal|novice|blind|hard] [fights=3,4] [classes.ogre.hp=200]` (אחוזי ניצחון במסע, יעדים 97%, 92-95%, 88%, 80%), `node journeyui.mjs phone|small|desk [תיקייה]` (מסע שלם בלחיצות, עם שמירה וחזרה בכל קרב), `node journeylesson.mjs phone|small|desk [תיקייה|-] [גרסה]` (השיעור בלחיצות עכבר אמיתיות. עם 0.12 הוא נכשל על Handaxe), `node guidetest.mjs phone|small|desk` (המדריך בקרב 2, ושמות ארוכים ב"נפתח לך"), `node unlocktest.mjs phone|desk` ("נפתח לך"), `node lessonsim.mjs`, `node sim.mjs 1200 20 2 reports/balance-<גרסה>.md` (איזון, כ-5 דקות. לבדיקה מהירה: `400 6 2 nocards`. עם `q0` ה-Fighter משחק כמו היריב הרגיל, `q1` ה-Wizard, `quick` שניהם, ודוח נפרד לכל אחד), `node uitest.mjs phone|desk fighter|wizard 0.05 [תיקייה]` (משחק מלא בלחיצות, `LVL=hard` ליריב הקשה), `node leveltest.mjs` (בחירת רמת היריב ושמירה), `node covertest.mjs` (מחסה ופיצול Move בלחיצות, שני הגדלים), `node copytest.mjs` (שני עותקים ביד בלחיצות), `node staminatest.mjs` (Stamina, ו-Shield שלא הוצע ביומן), `node conctest.mjs` (אזהרת ריכוז, ביטול, החלפה וסימן בלחיצות), `node movetest.mjs` (משבצות של Move ו-Charge בלחיצות), `node fxtest.mjs` (אפקט וצליל לכל סוג, עוצמות, צבעי קובייה, ריכוז, השתקה, קיצור בנגיעה, reduced motion), `node pacetest.mjs [קובץ]` (שניות לסבב בלי זמן חשיבה, כ-3 דקות), `node trace.mjs <seed> <מי מתחיל>` (משחק כתוב), `node roguetest.mjs` (כללי Rogue, ה-AI שלו, ו-Fighter נגד Wizard זהה ל-0.8), `node rogueui.mjs` (Rogue בלחיצות), `node clerictest.mjs` (כללי Cleric וה-AI שלו), `node clericui.mjs` (Cleric בלחיצות), `node levelstest.mjs` (מסך הרמות מול המנוע), `node dicetest.mjs` (אותו seed = אותו משחק, וסכום הקוביות = הנזק. שינוי מכוון בחוקים, במספרים או ביריב: `SHOW=1` מדפיס hashes חדשים), `node rollstest.mjs` (הטלות נזק על המסך), `node savetest.mjs` (סדר ההצגה של Save עם נזק), `node slots.mjs [600]` (כמה תורות נתקעים בלי Spell Slot), `node hunttest.mjs` (טקסט מול מנוע לכל קלף, מצב ומשך), `node huntgames.mjs [400] [12] [400]` (כל הזיווגים ברגיל, בקשה ובמהלכים אקראיים: קריסות ומצבים בלתי אפשריים), `node logtest.mjs` (המסך והיומן שווים למנוע), `node textui.mjs` (טקסט חתוך ב-390, 360 ו-1280), `node oddstest.mjs [10000]` (הסיכוי המוצג מול הטלות אמיתיות), `node oddsui.mjs [תיקייה]` (שורת הסיכוי, ADV, ‏Mace ודרגות הפגיעה בלחיצות, 390, 360 ו-1280). בדיקות בלחיצות לא מריצים יחד עם סימולציה, העומס מפיל אותן. ‏`sim.mjs` ו-`trace.mjs` מקבלים זוג: `rogue-fighter`, `rogue-wizard`. ‏`uitest.mjs` מקבל `FOE=`.
 - Advantage ו-Disadvantage: הכלל רק ב-`edgeWhy` ו-`saveWhy` ב-`engine.js`. `edge` והתצוגה קוראים משם, והאירועים `roll` ו-`save` נושאים `ed`. מצב חדש עם `adv`/`dis` מוסבר לבד (`whytest.mjs`, `whyui.mjs`).
+- Prone: ‏`closeFoeAdv` ו-`farFoeDis`. ‏`closeBy(op,מרחק)` ב-`engine.js` הוא המקום היחיד שמחליט מה "צמוד", וגם `ai.js` קורא אותו.
 - טקסט של מצב כתוב מצד מי שהוא עליו. כשזה היריב, `DC.str.whose` מחליף את "שלך" ו"של היריב".
 - הטלות נזק: `roll` רושם את הקוביות ל-`parts`, והאירוע `pool` יוצא מ-`hurt` לפני `cut` ו-`dmg`. נרשם רק כש-`S.ev` קיים. מקור נזק חדש חייב להעביר `parts` (נבדק ב-`dicetest.mjs`).
 - תזוזה באמצע פעולה: ה-op ‏`slip` שואל `{k:'step',opts}`, והתשובה משבצת או null (משבצת 0 היא תשובה תקינה). `shade:1` עם `pick:'tele'` = רק משבצת עם Total Cover.
@@ -184,6 +185,14 @@
 - שמירה שלא מתאימה עוברת הצדה (`<מפתח>-old-<גרסה>-<זמן>` ב-localStorage). אין מסך לשחזור.
 - אם רק הקרב שבאמצע לא מתאים, ההתקדמות נשארת והקרב מתחיל מחדש.
 - ההודעה נשארת עד "הבנתי".
+
+### החלטות של דין ל-0.14.1
+- Prone לפי המרחק: צמוד = Advantage, לא צמוד = Disadvantage, בכל סוג התקפה. Ranged עם יריב צמוד נשאר ב-Disadvantage.
+- אם האיזון זז ביותר מ-3% או יוצא מהיעד: מדווחים ולא מכוונים. (לא זז: עד 0.2%.)
+
+### החלטות שהתקבלו לבד ב-0.14.1 (דין עוד לא אישר)
+- משהו ששלחת ומכה ב-Melee (Spiritual Weapon, ‏Conjure Elemental) נחשב תמיד צמוד למטרה.
+- בטקסט של Prone נשארו, אחרי המשפט החדש, גם ה-Opportunity Attack והקימה.
 
 ### החלטות של דין ל-0.14
 - מכוונים רק את הבוסים, לא את ה-Fighter ולא קלפים. יעד לשחקן רגיל: Basilisk כ-88%, ‏Ogre כ-80%. עדיף פחות HP על קרב ארוך.

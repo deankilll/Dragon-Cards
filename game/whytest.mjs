@@ -16,7 +16,6 @@ t('כל סיבה לבד',()=>{
   for(const [id,x] of [['blinded','Blinded'],['poisoned','Poisoned'],['restrained','Restrained']]) is({me:[id]},`Disadvantage: ${x}`,-1);
   is({foe:['smoke']},'Disadvantage: Smoke',-1); is({foe:['invisible']},'Disadvantage: Greater Invisibility',-1);
   is({foe:['blinded']},'Advantage: המטרה Blinded',1); is({foe:['restrained']},'Advantage: המטרה Restrained',1);
-  is({foe:['prone']},'Advantage: המטרה Prone',1,melee); is({foe:['prone']},'Disadvantage: המטרה Prone',-1,ranged);
   is({foe:['spellguard']},'Disadvantage: Spellguard Shield',-1,{kind:'ranged',by:'spell'}); is({foe:['spellguard']},'',0,ranged);
   is({cls:['wizard','fighter']},'Advantage: שריון מתכת',1,{kind:'melee',by:'spell',advMetal:1});
 });
@@ -27,6 +26,12 @@ t('מכה של משהו ששלחת (summon): רק מצבים של המטרה',()
 t('האירוע roll נושא את אותן סיבות, ומספר הקוביות מתאים',()=>{ for(const [o,len,has] of [[{me:['hidden']},2,1],[{me:['hidden'],foe:['smoke']},1,1],[{},1,0]]){ const S=mk({...o,pos:NEAR}); DC.ai.drive(E.act(S,{k:'x',id:'shortsword'}),S); const e=S.ev.find(x=>x.t==='roll'); assert.equal(e.d.length,len); assert.equal(!!e.ed,!!has); } });
 t('Save: Restrained, Spellguard, Potion of Speed, וביטול',()=>{ const sv=(me,stat)=>S_.edgeText(E.saveWhy(mk({me}),0,stat));
   assert.equal(sv(['restrained'],'dex'),'Disadvantage: Restrained'); assert.equal(sv(['restrained'],'con'),''); assert.equal(sv(['spellguard'],'wis'),'Advantage: Spellguard Shield'); assert.equal(sv(['haste'],'dex'),'Advantage: Potion of Speed'); assert.equal(sv(['haste','restrained'],'dex'),'Advantage (Potion of Speed) ו-Disadvantage (Restrained) מבטלים זה את זה'); });
+t('Prone: קובע המרחק, לא סוג ההתקפה',()=>{ const spell={kind:'ranged',by:'spell'}, D='Disadvantage: המטרה Prone', X='Advantage (המטרה Prone) ו-Disadvantage (היריב צמוד) מבטלים זה את זה';
+  is({pos:NEAR,foe:['prone']},'Advantage: המטרה Prone',1,melee); is({foe:['prone']},D,-1,melee); is({foe:['prone']},D,-1,ranged); is({foe:['prone']},D,-1,spell); is({pos:NEAR,foe:['prone']},X,0,ranged); is({pos:NEAR,foe:['prone']},X,0,spell); is({pos:[P(1,3),P(2,2)],foe:['prone']},'Advantage: המטרה Prone',1,melee);
+  for(const pos of [NEAR,undefined]) is({pos,foe:['prone']},'Advantage: המטרה Prone',1,{...melee,summon:1}); });
+t('Prone בקלפים אמיתיים: הקובייה, הסיכוי וה-Sneak Attack לפי אותו חישוב',()=>{ const run=(cls,id,pos,m,o={})=>{ const S=mk({cls:[cls,'wizard'],pos,foe:['prone'],...o}); S.p[0].hand=[id]; const c=DC.cards[id], od=E.odds(S,0,c,{t:1}).atks[0]; assert.equal(od.m,m,id+' סיכוי'); DC.ai.drive(E.act(S,{k:'c',id}),S); const e=S.ev.find(x=>x.t==='roll'); assert.equal(e.m,m,id+' קובייה'); assert.equal(e.d.length,m?2:1); return S; };
+  run('cleric','gbolt',NEAR,0); run('cleric','gbolt',undefined,-1); run('fighter','hook',[P(1,4),P(1,2)],-1); run('fighter','hook',NEAR,1); run('fighter','handaxe',[P(1,4),P(1,2)],-1); run('fighter','heavy',[P(1,4),P(1,2)],-1,{me:['leap']});
+  const sn=(pos,op)=>{ const S=mk({pos,foe:['prone']}); return E.noSneak(S,0,1,op,E.edge(S,0,1,op)); }; assert.deepEqual([sn(NEAR,melee),sn(NEAR,ranged),sn(undefined,ranged)],[null,'adv','dis']); });
 t('Opportunity Attack ב-Prone: Disadvantage: Prone, רק ב-Opportunity Attack',()=>{ const S=mk({pos:NEAR,foe:['prone']}), op=E.oppOf(S.p[1]).op; assert.equal(S_.edgeText(E.edgeWhy(S,1,0,op,1)),'Disadvantage: Prone'); assert.equal(E.edge(S,1,0,op,1),-1); assert.equal(E.edge(S,1,0,op),0);
   for(const lvl of [1,7]){ S.p[1].lvl=lvl; assert.equal(E.edge(S,1,0,E.oppOf(S.p[1]).op,1),-1); } });
 t('Opportunity Attack ב-Prone בתוך משחק: שתי קוביות, והנמוכה נבחרת',()=>{ const S=mk({pos:NEAR,foe:['prone']}); const m=E.moves(S,0).find(m=>m.oa); DC.ai.drive(E.act(S,{k:'m',to:m.to}),S); const e=S.ev.find(x=>x.t==='roll'); assert.equal(e.d.length,2); assert.equal(e.r,Math.min(...e.d)); assert.equal(S_.edgeText(e.ed),'Disadvantage: Prone'); });

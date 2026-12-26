@@ -16,7 +16,7 @@ const aura=(S,p,w,t)=>{ let v=0; for(const s of S.p[t].st){ const k=statuses[s.i
 function value(S,w,t,def,ops,g,to){ const A=S.p[w], T=S.p[t]; let v=def&&def.conc&&ops===def.ops?-concCost(A):0;
   for(const o0 of ops){ const op=o0.op==='strike'?E.strikeOp(A):o0;
     switch(op.op){
-      case 'atk': { const sc=E.scaled(A,def,op), melee=op.kind==='melee'; const odd=sly(A)||sly(T), adv=has(T,'foeAdv')||odd&&!op.summon&&(g.adv||has(A,'adv'))||(melee&&has(T,'meleeFoeAdv'))||(op.advMetal&&classes[T.cls].metal), dis=(!op.summon&&has(A,'dis'))||(g.opp&&has(A,'oppDis'))||odd&&has(T,'foeDis')||(op.by==='spell'&&has(T,'spellFoeDis'))||(!melee&&!op.summon&&g.d===1);
+      case 'atk': { const sc=E.scaled(A,def,op), melee=op.kind==='melee'; const odd=sly(A)||sly(T), adv=has(T,'foeAdv')||odd&&!op.summon&&(g.adv||has(A,'adv'))||(E.closeBy(op,g.d)&&has(T,'closeFoeAdv'))||(op.advMetal&&classes[T.cls].metal), dis=(!op.summon&&has(A,'dis'))||(g.opp&&has(A,'oppDis'))||odd&&has(T,'foeDis')||(op.by==='spell'&&has(T,'spellFoeDis'))||(!melee&&!op.summon&&g.d===1)||(!E.closeBy(op,g.d)&&has(T,'farFoeDis'));
         const p=pHit(E.atkBonus(A,op.by,op.stat)+(op.hit||0),E.AC(T)+(g.cov&&!op.summon?DC.rules.cover:0),adv&&!dis?1:dis&&!adv?-1:0), n=o0.op==='strike'?(o0.count||1):sc.count; let d=sc.d?avg(sc.d)+sc.plus:0; if(sc.d&&op.by==='weapon') for(const s of A.st){ const x=statuses[s.id].wdice; if(x) d+=avg(x); }
         if(odd&&op.by==='weapon'&&!op.summon&&!dis&&(adv||melee&&g.d===1)&&(g.next||S.turn===w&&!A.tused.sneak)) v+=(1-(1-p)**n)*3.5*sum(A,'sneak');
         if(op.by==='weapon'&&!op.summon&&op.type!=='none'&&sum(A,'holy')&&(g.next||S.turn===w&&!A.tused.holy)) v+=(1-(1-p)**n)*4.5*sum(A,'holy');
