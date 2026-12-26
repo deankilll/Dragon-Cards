@@ -39,10 +39,10 @@ t('שטח שמונח על דמות: פוגע מיד, פעם אחת בתור, ו�
   { const S=mk({hand:['guardian'],pillars:[P(1,3)],pos:[P(1,4),P(2,2)]}); if(E.cover(S,P(1,4),P(2,2))){ go(S,{k:'c',id:'guardian',to:P(2,2)}); eq(ev(S,'save')[0].cov,2); } else throw Error('אין מחסה'); }
 });
 t('Caltrops על יריב שכבר עומד שם: בלי Save ובלי Caltrops, גם בסוף התור שלו',()=>{ const S=E.create({seed:3,first:0,cls:['rogue','fighter'],log:1,pillars:[]}); S.round=5; S.p.forEach((p,i)=>{ p.lvl=10; p.started=1; p.max=p.hp=100; p.hand=[]; p.pos=[P(1,4),P(1,2)][i]; }); S.p[0].hand=['caltropsC']; go(S,{k:'c',id:'caltropsC',to:P(1,2)}); ok(S.zones[0].cells>>P(1,2)&1); eq(ev(S,'save').length,0); fin(S); beg(S); fin(S); eq(ev(S,'save').length,0); eq(st(S,1),[]); });
-t('Insect Plague: ‏Concentration. פוגע גם במי שהטיל, נשאר אחרי 3 תורות, ונגמר כשהריכוז נשבר או בסבב 16',()=>{ const put_=(o={})=>{ const S=mk({hand:['plague','guardcard','faithcard'],pos:[P(1,4),P(1,1)],...o}); go(S,{k:'c',id:'plague',to:P(1,1)}); return S; };
+t('Insect Plague: ‏Concentration. פוגע גם במי שהטיל, נשאר אחרי 3 תורות, ונגמר רק כשהריכוז נשבר, לא בסבב 16',()=>{ const put_=(o={})=>{ const S=mk({hand:['plague','guardcard','faithcard'],pos:[P(1,4),P(1,1)],...o}); go(S,{k:'c',id:'plague',to:P(1,1)}); return S; };
   { const S=put_(); eq(S.p[0].conc.id,'locusts'); eq(ev(S,'pool')[0].parts[0].d,[4,10]); ok(E.harms(S,S.zones[0],0)); S.p[0].hp=S.p[1].hp=S.p[1].max=9999; S.p[1].pos=P(3,4); for(let i=0;i<8;i++){ S.p[0].a=S.p[1].a=0; full(S); } eq(S.zones.length,1); go(S,{k:'m',to:P(1,3)}); }
   { const S=mk({hand:['plague'],pos:[P(1,4),P(1,2)]}); go(S,{k:'c',id:'plague',to:P(1,2)}); go(S,{k:'m',to:P(1,3)}); eq(ev(S,'zone').map(e=>e.w),[0]); ok(S.p[0].hp<100); }
-  { const S=put_(); S.round=15; S.wrap=1; S.turn=0; beg(S); eq([S.zones.length,S.p[0].conc],[0,null]); }
+  { const S=put_(); S.round=15; S.wrap=1; S.turn=0; beg(S); eq([S.zones.length,S.p[0].conc.id],[1,'locusts']); }
   // נזק ל-Cleric יכול לשבור את הריכוז, והנחיל יורד באותו רגע
   many(s=>{ const S=put_({seed:s,pos:[P(1,2),P(1,1)]}); if(!ev(S,'lost').length) return 0; eq([S.zones.length,S.p[0].conc],[0,null]); return 1; }); });
 t('Insect Plague ו-Spirit Guardians: כל אחד מסיים את השני. ‏Guardian of Faith לא קשור לריכוז',()=>{ const S=mk({hand:['plague','guardcard','guardian'],pos:[P(1,4),P(1,1)]}), a=()=>{ S.p[0].a=1; S.p[0].slots=6; };

@@ -92,6 +92,9 @@ function hit(k,x,y,u,m=1,a=0){ const c=C[k]||C.force; shown[k]=(shown[k]||0)+1; 
 const shake=(v,n)=>{ if(!calm) v.board()?.animate([{translate:'0 0'},{translate:`${n}px ${-n*.6}px`},{translate:`${-n}px ${n*.5}px`},{translate:`${n*.5}px 0`},{translate:'0 0'}],{duration:260*Math.max(.1,DC.speed)}); };
 const body=(v,w,fr,o)=>{ if(!calm) v.tok(w)?.querySelector('.in').animate(fr,{duration:300*Math.max(.1,DC.speed),easing:'ease-out',...o}); };
 const ang=(A,B)=>Math.atan2(B.y-A.y,B.x-A.x);
+const zoneKind=id=>DC.zones[id].look||DC.zones[id].type||'web';
+// שטח שמתפשט למשבצת של עמוד שירד: האפקט שלו, רק על המשבצות החדשות
+const fill=(e,v,ps)=>{ for(const f of e.fill) for(const p of ps) if(f.cells>>p&1){ const B=v.at(p); hit(zoneKind(f.id),B.x,B.y,B.u,.9); } };
 // ---------- מה קורה בכל אירוע ----------
 const ON={
   // התקפה או לחש בדרך. צמוד: הסתערות קצרה. אחרת משהו עף. miss עובר ליד היריב
@@ -108,8 +111,8 @@ const ON={
     if(e.crit) ring(C.buff[1],B.x,B.y,B.u,{gr:6,w:8,life:.5}); for(let i=0;i<t.wave;i++) ring(c[i%3],B.x,B.y,B.u,{r:B.u*.3,gr:5+i*2,w:11-i*3,life:.5,at:i*.05}); if(t.shake) shake(v,t.shake*w);
     if(t.knock){ const d=B.u*t.knock*w, x=Math.cos(a)*d, y=Math.sin(a)*d; body(v,e.w,[{translate:'0 0'},{translate:`${x}px ${y}px`,offset:.22,easing:'ease-in-out'},{translate:'0 0'}],{duration:(t.wave?420:320)*Math.max(.1,DC.speed)}); } if(t.knock) chips(c,B.x,B.y,B.u,(t.wave?16:8)*w,1.2); },
   sneak(e,v){ const B=v.at(v.pos(e.on)), A=v.at(v.pos(e.w)); hit('sneak',B.x,B.y,B.u,1,ang(A,B)); },
-  topple(e,v){ const A=v.at(e.p), c=['#c3bad4','#a79dbd','#756b8c']; for(let p=0;p<DC.engine.N;p++) if(e.cells>>p&1){ const B=v.at(p); hit('bludgeoning',B.x,B.y,B.u,1.1); if(!calm) chips(c,B.x,B.y,B.u,12,1); } if(!calm) chips(c,A.x,A.y,A.u,10,1); shake(v,8); },
-  collapse(e,v){ const c=['#c3bad4','#a79dbd','#756b8c']; for(const p of e.pillars){ const A=v.at(p); hit('bludgeoning',A.x,A.y,A.u,.9); if(!calm) chips(c,A.x,A.y,A.u,10,1); } for(const m of e.zones) for(let p=0;p<DC.engine.N;p++) if(m>>p&1){ const B=v.at(p); hit('debuff',B.x,B.y,B.u); } shake(v,8); },
+  topple(e,v){ const A=v.at(e.p), c=['#c3bad4','#a79dbd','#756b8c']; for(let p=0;p<DC.engine.N;p++) if(e.cells>>p&1){ const B=v.at(p); hit('bludgeoning',B.x,B.y,B.u,1.1); if(!calm) chips(c,B.x,B.y,B.u,12,1); } if(!calm) chips(c,A.x,A.y,A.u,10,1); fill(e,v,[e.p]); shake(v,8); },
+  collapse(e,v){ const c=['#c3bad4','#a79dbd','#756b8c']; for(const p of e.pillars){ const A=v.at(p); hit('bludgeoning',A.x,A.y,A.u,.9); if(!calm) chips(c,A.x,A.y,A.u,10,1); } fill(e,v,e.pillars); shake(v,8); },
   miss(e,v){ body(v,e.w,[{translate:'0 0'},{translate:'14px 0',offset:.35},{translate:'0 0'}]); },
   image(e,v){ const B=v.at(v.pos(e.w)); hit('buff',B.x,B.y,B.u); },
   blocked(e,v){ const B=v.at(v.pos(e.w)); hit('shield',B.x,B.y,B.u,1.15); },
@@ -121,7 +124,7 @@ const ON={
   gain(e,v){ const B=v.at(v.pos(e.w)); hit('buff',B.x,B.y,B.u); },
   move(e,v){ const A=v.at(e.from), B=v.at(e.to), k={ tele:'tele', shade:'shade', slip:'dash' }[e.how]||'move'; hit(k,A.x,A.y,A.u,1,ang(A,B)); if(k==='tele'||k==='shade'||e.how==='leap') hit(k,B.x,B.y,B.u); },
   discard(e,v){ const B=v.at(v.pos(e.w)), A=v.at(v.other(e.w)); hit('steal',B.x,B.y,B.u,1,ang(A,B)); },
-  newzone(e,v){ const k=DC.zones[e.id].look||DC.zones[e.id].type||'web'; for(let p=0;p<DC.engine.N;p++) if(e.cells>>p&1){ const B=v.at(p); hit(k,B.x,B.y,B.u,.9); } },
+  newzone(e,v){ const k=zoneKind(e.id); for(let p=0;p<DC.engine.N;p++) if(e.cells>>p&1){ const B=v.at(p); hit(k,B.x,B.y,B.u,.9); } },
   // המשאב יוצא מהמקום שהתרוקן בפס ומגיע לדמות
   play(e,v){ const c=DC.cards[e.id]; if(c.s) spend(e.w,v,DC.classes[c.cls].slots.kind||'slot'); }, react(e,v){ ON.play(e,v); },
   land(e,v){ if(e.r===20||e.crit){ const b=v.dice(); if(b&&!calm){ ring(C.buff[1],b.x,b.y,b.u,{gr:7,w:7,life:.55}); many(16,()=>({ s:'star',n:8,x:b.x,y:b.y,a:R(0,TAU),v:b.u*R(2,5),r:b.u*.07,life:.6,c:any(C.buff),glow:1 })); } } },

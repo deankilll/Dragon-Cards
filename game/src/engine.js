@@ -23,7 +23,14 @@ const coverBy=(S,a,b)=>{ let m=(TOTAL[a*N+b]&S.wall)||(HALF[a*N+b]&S.wall), o=-1
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const SHAPES={ line3:{ a:p=>at(clamp(X(p),1,W-2),Y(p)), c:[[-1,0],[0,0],[1,0]] }, sq2:{ a:p=>at(clamp(X(p),0,W-2),clamp(Y(p),0,H-2)), c:[[0,0],[1,0],[0,1],[1,1]] }, sq3:{ a:p=>at(clamp(X(p),1,W-2),clamp(Y(p),1,H-2)), c:[-1,0,1].flatMap(y=>[-1,0,1].map(x=>[x,y])) } };
 const anchor=(shape,p)=>SHAPES[shape].a(p);
-const area=(S,shape,p)=>{ let m=0; for(const [x,y] of SHAPES[shape].c){ const q=at(X(p)+x,Y(p)+y); if(q>=0) m|=1<<q; } return m&~S.wall; };
+// full = הצורה המלאה, area = מה שעל הלוח עכשיו (בלי משבצות עם עמוד)
+const full=(shape,p)=>{ let m=0; for(const [x,y] of SHAPES[shape].c){ const q=at(X(p)+x,Y(p)+y); if(q>=0) m|=1<<q; } return m; };
+const area=(S,shape,p)=>full(shape,p)&~S.wall;
+// שמירה מ-0.11.1: בשטח אין full, אז מוצאים אותו לפי הצורה והמשבצות. רק כשיש תשובה אחת
+function fullOf(S,z){ const sh=zones[z.id].shape; if(z.full!==undefined||!sh) return z.full||0; const o=new Set(); for(let p=0;p<N;p++){ const m=full(sh,anchor(sh,p)); if((m&~S.wall)===z.cells) o.add(m); } return o.size===1?[...o][0]:0; }
+// עמוד p יורד מהלוח, והמשבצת שלו מצטרפת לכל שטח שהצורה המלאה שלו מכסה אותה. ההתמלאות עצמה לא פוגעת
+// מחזיר את השטחים שהתמלאו, לתצוגה
+function unwall(S,p){ const o=[]; for(const z of S.zones) if(fullOf(S,z)>>p&1&&!(z.cells>>p&1)){ z.full=fullOf(S,z); o.push(z); } S.wall&=~(1<<p); S.pillars=S.pillars.filter(q=>q!==p); for(const z of o) z.cells|=1<<p; return o.map(z=>({ id:z.id, w:z.src, cells:z.cells })); }
 const cellsOf=m=>{ const o=[]; for(let i=0;i<N;i++) if(m>>i&1) o.push(i); return o; };
 // ---------- קבועים מחושבים מראש: סכום ה-mod של כל היכולות שנפתחו ----------
 const feat={};
@@ -292,8 +299,8 @@ function* attack(S,w,t,c,op,V,sc){ const A=S.p[w], T=S.p[t], melee=op.kind==='me
   if(op.on&&T.hp>0) yield* runOps(S,w,t,c,op.on,V); if(S.over!==null) return;
   if(melee&&!op.summon&&sc.d&&dist(A.pos,T.pos)===1) for(const s of T.st.slice()){ const th=statuses[s.id].thorns; if(th){ const q=pool(S); yield* hurt(S,w,roll(S,th.d,1,q),th.type,{src:t,name:statuses[s.id].name,parts:q}); if(S.over!==null) return; } } }
 const dropTrap=(S,f,spent)=>{ for(const z of S.zones.slice()) if(z.left!==undefined&&f(z)){ S.zones=S.zones.filter(q=>q!==z); emit(S,{t:'unzone',w:z.src,id:z.id,...(spent?{spent}:{})}); S.p.forEach((P,i)=>{ for(const s of P.st.slice()) if(s.zone===z.id&&s.src===z.src) rmSt(S,i,s.id); }); } };
-// סבב DC.rules.clear: העמודים וכל השטחים יורדים מהלוח, כדי שאי אפשר יהיה לחכות מאחוריהם בלי סוף
-function clearBoard(S){ if(!S.wall&&!S.zones.length) return; emit(S,{t:'collapse',w:S.turn,pillars:S.pillars,zones:S.zones.map(z=>z.cells)}); S.wall=0; S.pillars=[]; S.p.forEach((P,i)=>{ if(P.conc&&P.conc.zone) endConc(S,i); }); dropTrap(S,()=>true); }
+// סבב DC.rules.clear: העמודים יורדים מהלוח, כדי שאי אפשר יהיה לחכות מאחוריהם בלי סוף. שטחים ולחשים נשארים
+function clearBoard(S){ if(!S.wall) return; const pillars=S.pillars, fill=new Map(); for(const p of pillars) for(const f of unwall(S,p)) fill.set(f.w+f.id,f); emit(S,{t:'collapse',w:S.turn,pillars,fill:[...fill.values()]}); }
 const fxOf=ops=>(ops||[]).filter(o=>o.op==='st'||o.op==='conc').map(o=>o.id);
 // ---------- הפעלת אפקטים. w = מי, t = על מי, V.to = המשבצת שנבחרה ----------
 function* runOps(S,w,t,c,ops,V){ const A=S.p[w], T=S.p[t];
@@ -309,14 +316,14 @@ function* runOps(S,w,t,c,ops,V){ const A=S.p[w], T=S.p[t];
       case 'st': addSt(S,who,op.id,w,op.dc); break;
       case 'conc': endConc(S,w); addSt(S,who,op.id,w); A.conc={id:op.id,on:who}; emit(S,{t:'conc',w,id:op.id}); break;
       // שטח בלי ריכוז: נשאר turns תורות, ורק אחד מכל סוג. פוגע מיד במי שעומד שם, חוץ משטח עם enter (zoneHit)
-      case 'trap': { dropTrap(S,z=>z.id===op.id&&z.src===w); const z={ id:op.id, src:w, cells:area(S,zones[op.id].shape,V.to), hit:0, left:zones[op.id].turns }; S.zones.push(z); emit(S,{t:'newzone',w,id:op.id,cells:z.cells}); for(let i=0;i<S.p.length;i++) if(z.cells>>S.p[i].pos&1) yield* zoneHit(S,i,z,{}); break; }
+      case 'trap': { dropTrap(S,z=>z.id===op.id&&z.src===w); const z={ id:op.id, src:w, cells:area(S,zones[op.id].shape,V.to), full:full(zones[op.id].shape,V.to), hit:0, left:zones[op.id].turns }; S.zones.push(z); emit(S,{t:'newzone',w,id:op.id,cells:z.cells}); for(let i=0;i<S.p.length;i++) if(z.cells>>S.p[i].pos&1) yield* zoneHit(S,i,z,{}); break; }
       // היריב זורק קלף אקראי מהיד
       case 'discard': { if(!T.hand.length) break; const i=Math.floor(rnd(S)*T.hand.length), id=T.hand.splice(i,1)[0]; T.disc.push(id); emit(S,{t:'discard',w:t,id,i}); break; }
       // תזוזה חינם של עד n משבצות, בלי Opportunity Attack. שואל לאן, וכל תשובה אחרת = נשארים. מי שלא יכול לזוז לא נשאל
       case 'slip': { const o=has(A,'noMove')?[]:roam(S,w,op.n,[]); if(!o.length) break; const to=yield { k:'step', w, t, n:op.n, opts:o }, m=o.find(m=>m.to===to); if(!m) break; A.tused.moved=1; if(S.stat&&S.stat.move) S.stat.move(w,A.pos,to,'slip'); yield* walk(S,w,pathOf(m),'slip'); break; }
       // העמוד V.to נופל על V.cells ויוצא מהלוח
-      case 'topple': { S.pillars=S.pillars.filter(p=>p!==V.to); S.wall&=~(1<<V.to); emit(S,{t:'topple',w,p:V.to,cells:V.cells}); for(const i of foesOf(S,w)) if(V.cells>>S.p[i].pos&1) yield* runOps(S,w,i,c,op.on,V); break; }
-      case 'zone': { endConc(S,w); const z={ id:op.id, src:w, cells:area(S,zones[op.id].shape,V.to), hit:0 }; S.zones.push(z); A.conc={id:op.id,zone:1,on:w}; emit(S,{t:'conc',w,id:op.id}); emit(S,{t:'newzone',w,id:op.id,cells:z.cells}); const b=evo(); for(let i=0;i<S.p.length;i++) if(S.p[i].hp>0&&z.cells>>S.p[i].pos&1) yield* zoneHit(S,i,z,{evo:b}); break; }
+      case 'topple': { const fill=unwall(S,V.to); emit(S,{t:'topple',w,p:V.to,cells:V.cells,fill}); for(const i of foesOf(S,w)) if(V.cells>>S.p[i].pos&1) yield* runOps(S,w,i,c,op.on,V); break; }
+      case 'zone': { endConc(S,w); const z={ id:op.id, src:w, cells:area(S,zones[op.id].shape,V.to), full:full(zones[op.id].shape,V.to), hit:0 }; S.zones.push(z); A.conc={id:op.id,zone:1,on:w}; emit(S,{t:'conc',w,id:op.id}); emit(S,{t:'newzone',w,id:op.id,cells:z.cells}); const b=evo(); for(let i=0;i<S.p.length;i++) if(S.p[i].hp>0&&z.cells>>S.p[i].pos&1) yield* zoneHit(S,i,z,{evo:b}); break; }
       case 'clear': for(const id of op.ids) rmSt(S,w,id); break;
       case 'push': case 'pull': yield* walk(S,t,shovePath(S,w,t,op.n,op.op==='pull'),op.op); break;
       case 'tele': case 'leap': if(c.shade) A.tused.moved=1; yield* arrive(S,w,V.to,op.how||op.op); break;

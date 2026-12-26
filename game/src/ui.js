@@ -332,9 +332,9 @@ function outcome(e){ const mine=e.w===ME, n=e.name;
 // ביומן: שתי הקוביות, איזו נבחרה ולמה
 const logWhy=e=>{ const t=T.edgeText(e.ed); return t?`<small class="wy">${e.d.length>1?T.edge.dice(e.d,e.r)+'. ':''}${t}</small>`:''; };
 const H={
-  async turn(e){ closePop(); V.turn=e.w; V.p[e.w].a=V.p[e.w].b=V.p[e.w].m=V.p[e.w].r=1; V.p[e.w].mu=0; V.p[e.w].tused={}; series=[]; if(e.round) log('h',T.round(e.round)); await toast(e.w===ME?T.yourTurn:multi()?T.unitTurn(nameOf(e.w)):T.foeTurn,e.w===ME?620:480); if(e.round===DC.rules.clear-1&&(V.wall||V.zones.length)){ log('n',T.clearSoon); await toast(`<small>${T.clearSoon}</small>`,1300); } },
+  async turn(e){ closePop(); V.turn=e.w; V.p[e.w].a=V.p[e.w].b=V.p[e.w].m=V.p[e.w].r=1; V.p[e.w].mu=0; V.p[e.w].tused={}; series=[]; if(e.round) log('h',T.round(e.round)); await toast(e.w===ME?T.yourTurn:multi()?T.unitTurn(nameOf(e.w)):T.foeTurn,e.w===ME?620:480); if(e.round===DC.rules.clear-1&&V.wall){ log('n',T.clearSoon); await toast(`<small>${T.clearSoon}</small>`,1300); } },
   // העמודים מתפוררים. השטחים יורדים באירועים conc ו-unzone שבאים מיד אחרי
-  async collapse(e){ log('n',T.cleared); e.pillars.forEach(p=>cell(p).classList.add('fallen')); await toast(`<small>${T.cleared}</small>`,1100); V.pillars=[]; V.wall=0; e.pillars.forEach(unpillar); render(); },
+  async collapse(e){ log('n',T.cleared); if(e.fill.length) log('n',T.filled); e.pillars.forEach(p=>cell(p).classList.add('fallen')); await toast(`<small>${T.cleared}</small>`,1100); V.pillars=[]; V.wall=0; e.pillars.forEach(unpillar); fill(e.fill); render(); },
   async level(e){ const P=V.p[e.w]; P.lvl=e.lvl; P.hp=e.hp; P.max=e.max; P.slots=e.slots; render(); const fs=e.f.map(id=>classes[P.cls].features.find(f=>f.id===id)), me=e.w===ME; log('n',`${nameOf(e.w)} ${T.lvl(e.lvl)}: ${fs.map(f=>f.name).join(', ')}`,e.w);
     const n=el(`<div class="lvup ${me?'':'sm'}"><div class="l">${me?T.lvl(e.lvl):classes[P.cls].name+' '+T.lvl(e.lvl)}</div>${fs.map(f=>`<div class="n">${f.name}</div>${me?`<div class="t">${num(f.text)}</div>`:''}`).join('')}${me?`<div class="t">${num('+'+e.up)} HP${e.sl?` · ${num('+'+e.sl)} ${resOf(P.cls).name}`:''}</div>`:''}</div>`,$('.arena')); await wait(me?1500:800); n.remove(); },
   async draw(e){ V.p[e.w].hand.push(e.id); if(e.w===ME){ fresh=V.p[ME].hand.length-1; render(); await wait(320); } else render(); },
@@ -349,7 +349,7 @@ const H={
   async sneak(e){ V.p[e.w].tused.sneak=1; render(); if(rolls[e.w===ME?'me':'foe']!=='off') return wait(160); float(e.on,`${T.sneak.name} +${e.n}`,'txt snk'); await wait(520); },
   // ההטלה באה אחרי שהפגיעה ודאית, ולפני שה-HP יורד. גדולה: Critical Hit, ‏Sneak Attack או 4 קוביות ומעלה
   async pool(e){ hitNow={e,cuts:[]}; const k=rolls[e.by===ME?'me':'foe']; if(k!=='off') await rollPool(e,k==='full'&&(e.crit||nDice(e)>=4||e.parts.some(p=>p.k==='sneak'))); },
-  async topple(e){ V.pillars=V.pillars.filter(p=>p!==e.p); V.wall&=~(1<<e.p); unpillar(e.p); log('n',T.fell); render(); await wait(520); },
+  async topple(e){ V.pillars=V.pillars.filter(p=>p!==e.p); V.wall&=~(1<<e.p); unpillar(e.p); fill(e.fill); log('n',T.fell); if(e.fill.length) log('n',T.filled); render(); await wait(520); },
   async miss(e){ if(e.saved) return; float(e.w,T.missed,'txt'); await wait(260); },
   // למה Shield לא הוצע. רק ביומן, ורק לצד שלי
   noreact(e){ if(e.w===ME) log('n',T.noReact(cards[e.id],e)); },
@@ -380,6 +380,8 @@ const H={
   async down(e){ V.p[e.w].hp=0; log(good(e.w!==ME),T.fell1(nameOf(e.w))); render(); await wait(420); },
   async reshuffle(){}
 };
+// שטחים שקיבלו את המשבצת של עמוד שירד
+const fill=l=>{ for(const f of l){ const z=V.zones.find(z=>z.id===f.id&&z.src===f.w); if(z) z.cells=f.cells; } };
 const unpillar=p=>{ const c=cell(p); c.classList.remove('pil','blk','hlf','fallen'); c.querySelector('.pl')?.remove(); c.setAttribute('aria-label',T.cell(vis(p)%E.W,vis(p)/E.W|0)); };
 // העמוד ספג את הפגיעה
 async function pillarHit(w,by){ tell('pillar',{w,by}); const c=cell(by); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); setTimeout(()=>c.classList.remove('bump'),700); float(w,T.savedBy,'txt sv',by); await wait(720); }
