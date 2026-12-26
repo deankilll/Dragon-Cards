@@ -5,8 +5,8 @@ import fs from 'node:fs'; import vm from 'node:vm'; import os from 'node:os'; im
 export const files=async()=>[...(await import('./sim.mjs')).ORDER,'data/monsters.js','journey.js'];
 export function load(list){ for(const f of list) vm.runInThisContext(fs.readFileSync(new URL('./src/'+f,import.meta.url),'utf8'),{filename:f}); return globalThis.DC; }
 export const TARGET=[97,[92,95]];
-// השיפור מקרב 1 נבחר באקראי לפי ה-seed, בערך שליש לכל אחד
-export const runFor=(DC,fi,seed)=>{ const J=DC.journey, run=J.newRun(); for(let f=0;f<fi;f++){ J.won(run); J.take(run,J.REWARDS[f][(Math.imul(seed,2654435761)>>>8)%3].id); } return run; };
+// מה שעובר לקרב 2. בלי בחירת שיפורים (PICK=0) יש רק עליית רמה
+export const runFor=(DC,fi,seed)=>{ const J=DC.journey, run=J.newRun(); for(let f=0;f<fi;f++){ J.won(run); if(run.pick!==null) J.take(run,J.REWARDS[f][(Math.imul(seed,2654435761)>>>8)%3].id); } return run; };
 export function fight(DC,fi,seed,who,samples=20){ const E=DC.engine, A=DC.ai, S=DC.journey.create(runFor(DC,fi,seed),fi,seed);
   if(fi===1){ E.mulligan(S,0,S.p[0].hand.slice(2).map((id,i)=>DC.cards[id].level>DC.journey.LEVELS[fi]+1?i+2:-1).filter(i=>i>=0)); }
   let turns=0, mine=0, noAtk=0;

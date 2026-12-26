@@ -89,7 +89,7 @@ async function start(cls,seed,vs){ const g=++game; step=null; J=null; DC.journey
 // עוזבים את המשחק בלי לצייר מסך: מסכי המסע מציירים בעצמם
 function leave(){ game++; step=null; J=null; sel=null; resolveTurn=null; phase='menu'; S=null; }
 // קרב של המסע: S מוכן, hooks מ-journey-ui.js. old = משחק שמור מאמצע הקרב
-async function fight(x,hooks,old){ const g=++game; step=null; J=hooks; S=x; S.ev??=[]; ME=0; FOE=1; playing='normal'; logs=old?.logs||[]; lastHit=null;
+async function fight(x,hooks,old){ const g=++game; step=null; resolveTurn=null; busy=false; J=hooks; S=x; S.ev??=[]; ME=0; FOE=1; playing='normal'; logs=old?.logs||[]; lastHit=null;
   if(!old&&hooks.keep){ await mullScreen(T.first,hooks.keep); if(g!==game) return; }
   phase='main'; V=E.clone(S); if(V.p[FOE].hp<=0) FOE=living()[0]??1; build(); loop(g,!!old); }
 function resume(x){ const g=++game; J=null; S=x.S; S.ev=[]; ME=x.ME; FOE=1-ME; side=S.p[ME].cls; rival=S.p[FOE].cls; playing=x.foe||'normal'; logs=x.logs||[]; phase='main'; V=E.clone(S); build(); loop(g,true); }
@@ -190,7 +190,7 @@ function oddsText(R,w=ME){ const O=T.odds, n=[], more=[]; let line=''; const why
   else if(R.zone){ const z=R.zone; if(z.enter) line=`${O.enter}: ${saveText(z.later)}`; else { line=`${O.now}: ${z.now?saveText(z.now):z.in?O.held:O.nobody}`; if(z.now) why(z.now); if(z.me) more.push(`${O.alsoMe}: ${saveText(z.me,0)}`); const s=z.now, q=z.later; more.push(`${O.later}: ${s&&q.need===s.need&&q.p===s.p?O.same:saveText(q,0)}`); } }
   return { big:bigOdds(R), line, more, notes:n }; }
 // השורה של מה שנבחר עכשיו, כשיש מטרה
-function selOdds(){ if(!showOdds||!sel?.def||sel.def.react||sel.def.level>V.p[ME].lvl) return null; const d=sel.def; if(sel.kind==='target'?E.aim(V,ME,d,FOE):!sel.spots.size) return null; const to=sel.to??(sel.kind==='go'?sel.spots.keys().next().value:undefined); const R=E.odds(V,ME,d,{to,t:d.pick==='charge'?chargeAt(to):FOE}); return R&&oddsText(R); }
+function selOdds(){ if(!showOdds&&!S.les||!sel?.def||sel.def.react||sel.def.level>V.p[ME].lvl) return null; const d=sel.def; if(sel.kind==='target'?E.aim(V,ME,d,FOE):!sel.spots.size) return null; const to=sel.to??(sel.kind==='go'?sel.spots.keys().next().value:undefined); const R=E.odds(V,ME,d,{to,t:d.pick==='charge'?chargeAt(to):FOE}); return R&&oddsText(R); }
 // Charge: את מי תוקפים מהמשבצת הזאת. המוקד אם הוא צמוד אליה
 const chargeAt=to=>to!==undefined&&E.dist(to,foePos())===1?FOE:sel.spots.get(to)?.t??FOE;
 // ---------- בחירה ----------
@@ -256,15 +256,15 @@ function tapCell(p){ if(ate) return; if(step){ const z=step.opts.get(p); if(!z) 
     else if(sel.kind==='zone'){ const t=sel.def.pick==='pillar'?(sel.spots.has(p)?p:[...sel.spots.values()].find(s=>s.cells>>p&1)?.to):E.anchor(zones[sel.def.zone].shape,p); if(sel.spots.has(t)){ if(sel.tap===p&&sel.to===t) return commit(); sel.to=t; sel.tap=p; paint(); return sheet(); } }
     else if(p===foePos()||sel.kind==='self') return commit(); }
   closePop(); }
-async function doAct(a){ if(!canAct()) return; closePop(); busy=true; const g=game; render(); await drive(E.act(S,a),g); if(g!==game) return; busy=false; sync(); store(snap()); if(S.over!==null&&resolveTurn){ resolveTurn(); resolveTurn=null; } }
-function endTurn(){ if(!canAct()) return; closePop(); const r=resolveTurn; resolveTurn=null; render(); r(); }
+async function doAct(a){ if(!canAct()) return; closePop(); busy=true; const g=game; render(); J?.before?.(a); await drive(E.act(S,a),g); if(g!==game) return; delete S.fix; J?.after?.(a); busy=false; sync(); store(snap()); if(S.over!==null&&resolveTurn){ resolveTurn(); resolveTurn=null; } }
+function endTurn(){ if(!canAct()) return; closePop(); J?.after?.({k:'e'}); const r=resolveTurn; resolveTurn=null; render(); r(); }
 function sync(){ V=E.clone(S); render(); }
 // ---------- לולאת המשחק ----------
 async function drive(gen,g){ let r=gen.next(); for(;;){ await play(g); if(g!==game) return; if(r.done) return; const q=r.value; r=gen.next(q.w===ME?await ask(q,g):DC.ai.react(S,q)); } }
 async function loop(g,mid){ while(S.over===null&&g===game){ const w=S.turn;
     if(!mid){ await drive(E.begin(S),g); if(g!==game) return; sync(); } mid=false; if(S.over!==null) break;
     if(w===ME){ busy=false; hurry=false; const p=new Promise(r=>resolveTurn=r); render(); store(snap()); await p; if(g!==game) return; }
-    else if(classes[S.p[w].cls].brain){ let i=0; for(const a of classes[S.p[w].cls].brain(S,E)){ await wait(i++?260:120); if(g!==game) return; await drive(E.act(S,a),g); if(g!==game) return; sync(); if(S.over!==null||S.p[w].hp<=0) break; } }
+    else if(classes[S.p[w].cls].brain){ let i=0; for(const a of (J?.brain?.(S)||classes[S.p[w].cls].brain)(S,E)){ await wait(i++?260:120); if(g!==game) return; await drive(E.act(S,a),g); if(g!==game) return; sync(); if(S.over!==null||S.p[w].hp<=0) break; } }
     else for(let i=0;i<14&&S.over===null;i++){ await wait(i?260:120); const a=playing==='hard'?DC.ai.choose(S,{samples:DC.aiSamples,depth:2,ms:DC.aiMs}):DC.ai.normal(S,w)||{k:'e'}; if(g!==game) return; if(a.k==='e') break; await drive(E.act(S,a),g); if(g!==game) return; sync(); }
     if(S.over===null){ await drive(E.finish(S),g); if(g!==game) return; sync(); } }
   if(g===game) finale(); }
@@ -390,7 +390,7 @@ async function play(g){ const list=S.ev.splice(0); for(const e of list){ if(g!==
 addEventListener('pointerdown',e=>{ ate=false; if(phase!=='main'||canAct()||!naps.size||e.target.closest('button:not(.cell),.pop,.modal,.react,.sheet')) return; ate=hurry=true; [...naps].forEach(f=>f()); },true);
 addEventListener('resize',()=>{ if(phase==='main') render(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(phase==='main') closePop(); $('.modal .bx>.btn')?.click(); } });
-DC.ui={ get S(){return S}, get V(){return V}, get foe(){return FOE}, start, menu, leave, fight, fits, modal, figure:c=>DC.figure(c), target:retarget, state:()=>({phase,me:ME,busy,turn:S&&S.turn===ME,ready:!!canAct()}) };
+DC.ui={ get S(){return S}, get V(){return V}, get foe(){return FOE}, start, menu, leave, fight, fits, modal, get picked(){ return sel&&sel.a; }, figure:c=>DC.figure(c), describe, redraw:render, keep:()=>store(snap()), target:retarget, state:()=>({phase,me:ME,busy,turn:S&&S.turn===ME,ready:!!canAct()}) };
 const hot=window.claude&&window.claude.hot; if(hot&&hot.snapshot) hot.snapshot(()=>({save:kept,journey:DC.journeyUI?.kept()}));
 const boot=d=>{ if(d&&d.save) kept=d.save; DC.journeyUI?.boot(d?.journey); shelve(); menu(); };
 if(hot&&hot.ready) hot.ready(boot); else boot(hot&&hot.data);

@@ -5,7 +5,7 @@
 //   node journey1-sim.mjs fights 600 3,4 hard   רק קרבות 3 ו-4, רק השחקן הקשה
 //   node journey1-sim.mjs journey 600           מסע שלם עם פרסים והזדמנות שנייה
 //   node journey1-sim.mjs rewards 1000 normal   כמה שווה כל שיפור לבדו
-//   pick=none / pick=sword                      בלי פרסים, או רק שיפור אחד (ברירת מחדל: אקראי)
+//   pick=random / pick=sword                    עם פרסים. ברירת מחדל מ-0.12: בלי (pick=none)
 //   ogre.hp=310 goblin.hp=10 ...                שינוי מספר לבדיקה (ראו TUNE)
 // היעדים 97, 92, 88, 80 הם ל-normal, עם הפרסים בפנים. overThird = אחוז התורות של היריב שבהם נזק לא מסומן עבר שליש מה-HP המלא, bigMax = התור הכי גדול.
 // סוגי שחקן: hard = היריב הקשה, normal = היריב הרגיל, blind = הרגיל בלי לראות סימונים, novice = blind ובכל פעולה רביעית מהלך חוקי אקראי.
@@ -19,7 +19,7 @@ export const TUNE={
   goblin:{ hp:12, d:[1,6], plus:0, ac:13, archer:1 },   // לכל אחד משלושת ה-Goblins. archer = כמה מהם עם Shortbow
   // hp = חלק מה-HP הרגיל. ac = בלי Mage Armor, שמוסיף 3 ב-Level 2, אז 11 נותן AC 14. drop = קלפים שיוצאים מהחפיסה שלו. cap = הרמה שבה הוא מפסיק לעלות
   // stay: 1 = לא מסתתר ולא בורח, 2 = גם נשאר קרוב
-  wizard:{ hp:.9, lvl:3, cap:10, stay:2, ac:11, drop:['shieldspell','mirror'] },
+  wizard:{ hp:.76, lvl:3, cap:10, stay:2, ac:11, drop:['shieldspell','mirror'] },
   // hit = תוספת ל-+5 מה-SRD. gaze = נזק המבט, חצי בהצלחה. oa = יש Opportunity Attack, חוץ מהתור שבו הוא מתכונן
   basilisk:{ hp:195, hit:7, bite:[2,6], venom:[2,6], plus:13, dc:12, range:2, speed:3, gaze:[10,6], st:'stare', oa:1 },
   // multi = כמה מכות אלה בתור. hit = תוספת ל-+6 מה-SRD. smash = המכה המסומנת. jav = Javelin, כשהאלה תקועה או כשהשחקן רחוק
@@ -50,17 +50,12 @@ const PATCH={
   // mark: מסמן משבצות לתור הבא. fall: מה שסומן קורה עכשיו, על מי שעומד שם
   ["      case 'clear': for","      case 'mark': { const m=op.cells(S,w,DC.engine)&~S.wall; S.zones=S.zones.filter(z=>!(z.id===op.id&&z.src===w)); S.zones.push({ id:op.id, src:w, cells:m, hit:0 }); emit(S,{t:'newzone',w,id:op.id,cells:m}); if(S.stat&&S.stat.mark) S.stat.mark(w,m); break; }\n      case 'fall': { const z=S.zones.find(z=>z.id===op.id&&z.src===w); if(!z) break; S.zones=S.zones.filter(q=>q!==z); emit(S,{t:'unzone',w,id:op.id}); let k=0; for(const i of foesOf(S,w)) if(z.cells>>S.p[i].pos&1){ k++; yield* runOps(S,w,i,c,op.on,{}); if(S.over!==null) return; } if(S.stat&&S.stat.fall) S.stat.fall(w,k); break; }\n      case 'clear': for"],
   // בלי עליית רמה: מפלצות, וקרב 1 (S.flat). P.cap = הרמה הגבוהה ביותר בקרב הזה
-  ["if(P.started&&P.lvl<MAXLVL){","if(P.started&&P.lvl<(P.cap||MAXLVL)&&!S.flat&&!K.brain){"],
-  ["return { rng:S.rng,","return { flat:S.flat, rng:S.rng,"], ["p:S.p.map(P=>({ cls:P.cls,","p:S.p.map(P=>({ cap:P.cap, cls:P.cls,"],
+  ["if(P.started&&P.lvl<(P.cap||MAXLVL)){","if(P.started&&P.lvl<(P.cap||MAXLVL)&&!S.flat&&!K.brain){"],
+  ["rng:S.rng,n:S.n,","flat:S.flat, rng:S.rng,n:S.n,"], ["p:S.p.map(P=>({ cap:P.cap, cls:P.cls,","p:S.p.map(P=>({ cap:P.cap, cls:P.cls,"],
   // שיפור: פעולה של פעם בקרב פעמיים, ועוד 1 לכל Save
-  ["if(def.once&&P.used[def.id]) return 'used';","if(def.once&&(P.used[def.id]||0)>sum(P,'again_'+def.id)) return 'used';"],
-  ["if(def.once) P.used[def.id]=1;","if(def.once) P.used[def.id]=(P.used[def.id]||0)+1;"],
   ["const saveBonus=(P,a)=>","const saveBonus=(P,a)=>(a==='dex'||a==='str'?0:sum(P,'saveUp'))+"],
   // שיפור של Stamina
   ["K.slots.start+features(P.cls,P.lvl).slots","K.slots.start+sum(P,'slots')"]],
- 'ai.js':[
-  // בתוך העתידים המדומים מפלצת משחקת עם brain שלה
-  ["function playTurn(S){ const w=S.turn;","function playTurn(S){ const w=S.turn, br=classes[S.p[w].cls].brain; if(br){ drive(br(S,E),S); if(S.over===null) drive(E.finish(S),S); return; }"]],
 };
 export function load(T){  for(const f of ORDER){ let s=fs.readFileSync(path.join(src,f),'utf8'); for(const [a,b] of PATCH[f]||[]){ if(s.split(a).length!==2) throw Error('PATCH לא מתאים לקוד: '+f+': '+a); s=s.replace(a,()=>b); } vm.runInThisContext(s,{filename:f}); }
   const DC=globalThis.DC; monsters(DC,T); return DC; }
@@ -162,7 +157,7 @@ async function pool(job,n,sets){ const W=Math.min(os.cpus().length,n), parts=awa
 const avg=(l,f)=>l.length?l.reduce((s,x)=>s+f(x),0)/l.length:0, pc=(a,b)=>b?+(100*a/b).toFixed(1):null;
 if(!isMainThread){ const j=workerData, T=setT(structuredClone(TUNE),j.sets), DC=load(T), out=[]; SAMPLES=j.samples; for(let g=j.from;g<j.to;g++) out.push(j.f===undefined?journey(DC,T,g+1,j.who,j.pick):fight(DC,T,j.f,g*7919+17,j.who,runFor(g+1,j.f,j.pick))); parentPort.postMessage(out); }
 else if(process.argv[1]===fileURLToPath(import.meta.url)){ const a=process.argv.slice(2), sets=a.filter(x=>/^[a-z]+\.[a-z]+=/.test(x)), n=+(a.find(x=>/^\d{2,}$/.test(x))||600), samples=+(a.find(x=>/^s\d+$/.test(x))||'s20').slice(1), who=a.filter(x=>/^(hard|normal|blind|novice)$/.test(x)), fs_=(a.find(x=>/^[1-4](,[1-4])*$/.test(x))||'1,2,3,4').split(',').map(x=>x-1);
-  const pick=(a.find(x=>x.startsWith('pick='))||'pick=random').slice(5);
+  const pick=(a.find(x=>x.startsWith('pick='))||'pick=none').slice(5);
   if(a[0]==='journey') for(const w of who.length?who:['normal','hard','blind']){ const G=await pool({ who:w, pick, samples },n,sets); console.log(JSON.stringify({ who:w, pick, n, done:pc(G.filter(g=>g.done).length,n), noLoss:pc(G.filter(g=>g.first).length,n), rounds:+avg(G.filter(g=>g.done),g=>g.rounds).toFixed(1), lost:[0,1,2,3].map(f=>pc(G.reduce((s,g)=>s+g.lost[f],0),n)), end:[0,1,2,3].map(f=>pc(G.filter(g=>g.end===f).length,n)) })); }
   // כמה שווה כל שיפור לבדו, בקרבות שאחריו
   else if(a[0]==='rewards') for(let k=0;k<3;k++) for(const q of [{id:'none'},...REWARDS[k]]) for(const w of who.length?who:['normal']){ const o=[]; for(let f=k+1;f<4;f++){ const G=await pool({ f, who:w, samples, pick:q.id },n,sets); o.push(NAME[f]+' '+pc(G.filter(g=>g.win).length,n)); } console.log(JSON.stringify({ after:NAME[k], reward:q.id, who:w, n, win:o })); }

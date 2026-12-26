@@ -22,9 +22,14 @@ const keep=await p.evaluate(()=>JSON.stringify(localStorage));
 // בגרסה החדשה הכול ממשיך
 await go(ver); ok(!await note(),'בלי הודעה כשהכול מתאים'); ok((await p.textContent('.ver')).includes(ver),'מספר הגרסה במסך');
 ok(!!await p.$('#resume, .resume')||(await p.textContent('#app')).includes('המשך משחק'),'אפשר להמשיך את ה-1 נגד 1');
-await p.click('#jr'); ok(!await note(),'בלי הודעה במסע'); ok((await p.textContent('.jhero .jlv b'))==='3'&&(await p.textContent('.jchips')).includes('Longsword'),'רמה ושיפור נשארו');
+await p.click('#jr'); ok(!await note(),'בלי הודעה במסע'); ok((await p.textContent('.jhero .jlv b'))==='3'&&!await p.$('.jchips'),'הרמה נשארה, והשיפורים לא מוצגים');
 ok((await p.textContent('.jfights .fight'))==='להמשיך','אפשר להמשיך את הקרב'); await p.click('.jfights .fight'); await ready(); ok(await units()===fight,'אותו קרב, אותו מצב');
 ok((await stored(J)).run.v===ver,'השמירה מסומנת בגרסה החדשה');
+ok(await p.evaluate(()=>DC.ui.S.p[0].st.some(x=>x.id==='rSword')),'בקרב שכבר התחיל השיפור נשאר');
+// מי שעמד במסך הבחירה עובר ישר לקרב הבא, בלי שיפור. מי שבחר ועוד לא התחיל ממשיך בלעדיו
+for(const took of [0,1]){ await go(prev); await p.evaluate(()=>localStorage.clear()); await go(prev); await p.click('#jr'); await p.click('.jfights .skip'); await p.click('#topick').catch(()=>{}); if(took){ await p.click('.rw[data-id=sword]'); await p.click('#take'); }
+  await go(ver); await p.click('#jr'); if(took) await p.click('.jfights .fight'); await p.waitForSelector('#ok'); await p.click('#ok'); await ready();
+  ok(await p.evaluate(()=>DC.journeyUI.run.next===1&&DC.journeyUI.run.pick===null&&DC.ui.S.p[0].lvl===3&&!DC.ui.S.p[0].st.length),took?'בחר שיפור: קרב 2 בלעדיו':'עמד במסך הבחירה: ישר לקרב 2'); }
 const reset=async()=>{ await go(ver); await p.evaluate(k=>{ localStorage.clear(); Object.entries(JSON.parse(k)).forEach(([a,b])=>localStorage.setItem(a,b)); },keep); };
 // קרב שמור שלא מתאים: ההתקדמות נשארת, הקרב מתחיל מחדש, ומודיעים
 await reset(); await edit(J,x=>x.run.snap.S.p[0].hand.push('nocard')); await go(ver); await p.click('#jr');

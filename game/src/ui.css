@@ -293,3 +293,30 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 @media (max-width:899px) and (max-height:700px){.tip{font-size:13px;line-height:1.2}.fc{min-height:44px;padding:3px 4px}.fc .hp{height:16px}}
 @media (max-width:374px){.fc .fn{font-size:13px}.tip{font-size:13px}.jfights li{grid-template-columns:24px 40px minmax(0,1fr) auto;gap:6px;padding:6px}.jfights .fig,.jq{width:40px;height:50px}.jfights .n{width:24px;height:24px}}
 @media (max-height:800px){.jbtn{min-height:48px;padding:2px 12px}.jbtn .fig{height:36px}.jbtn span{display:flex;gap:10px;align-items:baseline}.jbtn b{font-size:21px}}
+
+/* ---------- שיעור, ונפתח לך ---------- */
+.game.les :is(.ab,.hand .card,.endb):not(.hint){opacity:.35}
+.game.les .hand .card.hint{z-index:30!important;opacity:1}
+.game[data-h~=move] .ab[data-x=move],.game[data-h~=sword] .ab[data-x=sword],.game[data-h~=wind] .ab[data-x=wind],.game[data-h~=charge] .ab[data-x=charge],.game[data-h~=hand] .hand{visibility:hidden}
+.game.les .sheet .x{visibility:hidden}
+.game[data-eco] .pan.me .eco .chip:is([data-tip=m],[data-tip=a],[data-tip=b]){animation:lit .45s both;border-radius:10px}
+.game[data-eco] .pan.me .eco .chip[data-tip=a]{animation-delay:.5s}.game[data-eco] .pan.me .eco .chip[data-tip=b]{animation-delay:1s}
+@keyframes lit{0%{box-shadow:none;transform:none}60%{box-shadow:0 0 0 4px #ffe58a,0 0 18px 6px var(--gold);transform:scale(1.25)}100%{box-shadow:0 0 0 3px #ffe58a,0 0 12px 3px var(--gold);transform:none}}
+.cell.hint{z-index:2}
+.tip.ls button{font-size:12px;line-height:1.15}.tip.ls .sk{max-width:74px;white-space:normal}.tip .nx{background:#241804;color:#ffe3a1;text-decoration:none;padding:0 12px;font-size:14px!important}
+.fresh{filter:drop-shadow(0 0 6px #fff3c4) drop-shadow(0 0 12px #ffd766)}
+.unl{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#0b0810b3;transition:background .3s}.unl.go{background:transparent}
+.ubx{display:grid;justify-items:center;gap:8px;width:min(300px,84vw);padding:18px 16px;border-radius:22px;background:var(--panel);border:3px solid var(--gold);box-shadow:0 0 36px 10px #e2b04f99;text-align:center;animation:pop .3s}
+.ubx small{color:var(--dim);font-weight:700}.ubx h3{margin:0;font:800 30px/1.1 var(--h)}.ubx p{margin:0;font-size:18px;font-weight:700}.uic .ic{font-size:84px;color:var(--gold)}
+.jgains{list-style:none;margin:0;padding:0;width:100%;max-width:420px;display:grid;gap:6px;flex:none}
+.jgains button{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;padding:4px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--edge);font-weight:700;font-size:16.5px}
+.jgains button .ic{font-size:24px;color:var(--gold);flex:none}.jgains p{margin:2px 0 4px;padding:0 10px;font-size:14.5px;color:var(--dim);text-align:center}
+.jfights .replay{grid-column:1/-1;min-height:44px;justify-self:center}
+.rset~.sk,.chip.sk{min-height:44px}
+@media (prefers-reduced-motion:reduce){.ubx{animation:none}.game[data-eco] .pan.me .eco .chip{animation:none!important;box-shadow:0 0 0 3px #ffe58a}.unl{transition:none}}
+.sheet .tx:has(>.tip)>:not(.tip){display:none}.sheet .tx>.tip{width:100%;box-sizing:border-box;margin:4px 0;font-size:16px;min-height:56px}
+.game.les .cell:is(.go,.rng,.tgt2):not(.hint){opacity:.4}.game.les .sheet .nt{display:none}
+.cell.hint{outline:3px solid #fff3c4;outline-offset:-3px}
+.cell.hint:not(.tgt)::after{content:'▼';position:absolute;left:0;right:0;top:-6px;text-align:center;font-size:22px;line-height:1;color:#ffe58a;text-shadow:0 0 6px #000;animation:bob .5s ease-in-out infinite alternate;pointer-events:none;z-index:8}
+@keyframes bob{to{transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.cell.hint::after{animation:none}}

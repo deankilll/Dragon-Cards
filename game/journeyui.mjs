@@ -13,8 +13,9 @@ const layout=async where=>{ const r=await p.evaluate(()=>{ const bad=[...documen
   ok(r.over<=0,`${where}: גלילה לצדדים ${r.over}px`); ok(!r.bad.length,`${where}: כפתורים קטנים ${r.bad.join(' | ')}`); };
 const state=()=>p.evaluate(()=>{ const U=DC.ui, S=U.S, E=DC.engine; const scr=document.querySelector('.screen'); return { jr:DC.journeyUI.run, scr:scr?.className||'', modal:!!document.querySelector('.react,.modal'), ready:!!document.querySelector('.endb:not([disabled])')&&!!S&&S.turn===0&&S.over===null, over:S?.over??null }; });
 // תור של השחקן: היריב הרגיל בוחר פעולה, והבדיקה מבצעת אותה בלחיצות
-let multiT=0, tipSeen=new Set();
+let multiT=0, tipSeen=new Set(), news=0;
 async function step(){
+  const u=await p.$('.unl'); if(u){ await shot('new'+(++news)); await p.waitForSelector('.unl',{state:'detached'}); }
   const t=await p.$eval('.tip span',x=>x.textContent).catch(()=>null); if(t){ tipSeen.add(t); await shot('tip'+tipSeen.size); await layout('הסבר'); }
   const m=await p.evaluate(()=>{ const U=DC.ui, S=U.S, E=DC.engine, acts=E.legal(S,0).filter(a=>a.k!=='m'||DC.ai.normal); const a=DC.ai.normal(E.clone(S),0); if(!a||a.k==='e') return null; const P=S.p[0]; const def=a.k==='m'?null:E.defOf(P,a); return { a, t:a.t??E.foe(S,0), pick:def?.pick||null, range:def?.range||0, pos:S.p.map(q=>q.pos), multi:S.p.length>2, i:a.k==='c'?P.hand.indexOf(a.id):-1 }; });
   if(!m){ await p.click('.endb'); return; }
@@ -36,22 +37,20 @@ async function fight(n){ let steps=0, idle=0, shotT=0;
 await p.goto(url); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.evaluate(()=>{ DC.speed=.15; DC.rules; });
 await shot('menu'); await layout('תפריט'); ok(await p.$$eval('.side',x=>x.length)===4,'4 דמויות ב-1 נגד 1');
 await p.click('#jr'); await shot('map'); await layout('מסך מסע'); ok(await p.$$eval('.jfights li',x=>x.length)===4,'ארבעה קרבות'); ok(await p.$$eval('.jfights li.soon',x=>x.length)===2,'שניים בקרוב');
-await p.click('.jfights .fight'); await p.waitForSelector('.game');
-ok((await p.textContent('.tip span').catch(()=>''))?.includes('Move'),'ההסבר הראשון הוא Move');
+await p.click('.jfights .fight'); await p.waitForSelector('.tip .sk'); await p.click('.tip .sk'); await p.waitForSelector('.game');
+ok(!await p.$('.game.les'),'דילוג על ההדרכה');
 // סגירת הדף באמצע קרב: חוזרים לאותו מצב
 await p.waitForSelector('.endb:not([disabled])'); const before=await p.evaluate(()=>JSON.stringify(DC.ui.S.p.map(q=>[q.cls,q.pos,q.hp])));
 await p.waitForSelector('.endb:not([disabled])'); await p.reload(); await p.evaluate(()=>{ DC.speed=.15; }); await p.click('#jr'); ok((await p.textContent('.jfights .fight'))==='להמשיך','כפתור להמשיך אחרי סגירה'); await p.click('.jfights .fight'); await p.waitForSelector('.game');
 ok(await p.evaluate(()=>JSON.stringify(DC.ui.S.p.map(q=>[q.cls,q.pos,q.hp])))===before,'אותו מצב אחרי סגירה');
 let wins=0, tries=0;
-for(let n=1;n<=2;n++){ if(n>1) await p.click('.jfights .fight'); let r=await fight(n); tries++;
+for(let n=1;n<=2;n++){ let r=await fight(n); tries++;
   while(r.includes('jlose')){ await shot('lose'); await layout('הפסד'); console.log(`הפסד בקרב ${n}`); if(await p.evaluate(()=>DC.journeyUI.run.over)) break; await p.click('#retry'); r=await fight(n); tries++; }
   ok(r.includes('jwin'),`קרב ${n}: ${r}`); if(!r.includes('jwin')) break; wins++; await shot(`win${n}`); await layout('ניצחון');
-  await p.click('#topick'); await shot(`pick${n}`); await layout('פרס'); ok(await p.$$eval('.rw',x=>x.length)===3,'שלושה שיפורים');
-  // הפרס נשמר גם אם סוגרים לפני הבחירה
-  if(n===1){ await p.reload(); await p.evaluate(()=>{ DC.speed=.15; }); await p.click('#jr'); ok(!!await p.$('.jpick'),'מסך הפרס חוזר אחרי סגירה'); }
-  await p.click('.rw'); await p.click('#take'); await shot(`map${n}`); await layout('מסע אחרי פרס'); }
+  ok(await p.$$eval('.jgains li',x=>x.length)>=2,'מה נפתח'); ok(!await p.$('.rw,#topick'),'אין בחירת שיפור');
+  await p.click('#tonext'); if(n===1) await p.waitForSelector('#ok,.game'); }
 ok(wins===2,'שני ניצחונות');
-if(wins===2){ const run=await p.evaluate(()=>DC.journeyUI.run); ok(run.next===2&&run.got.length===2,'התקדמות: '+JSON.stringify(run)); ok(!await p.$('.jfights .fight'),'אין כפתור לקרב שעוד לא קיים'); }
+if(wins===2){ const run=await p.evaluate(()=>DC.journeyUI.run); ok(run.next===2&&!run.got.length,'התקדמות: '+JSON.stringify(run)); ok(!await p.$('.jfights .fight'),'אין כפתור לקרב שעוד לא קיים'); }
 ok(await p.evaluate(()=>!!localStorage.getItem('dragon-cards-before-lock')),'הסימון "שיחק לפני הנעילות"');
 console.log(`${size}: ${wins} ניצחונות ב-${tries} נסיונות, ${multiT} בחירות מטרה, הסברים: ${[...tipSeen].length}`); [...tipSeen].forEach(t=>console.log('  '+t));
 errs.forEach(e=>console.log('שגיאה: '+e)); await b.close(); console.log(fails||errs.length?`${fails} כשלים, ${errs.length} שגיאות`:'עבר'); process.exit(fails||errs.length?1:0);
