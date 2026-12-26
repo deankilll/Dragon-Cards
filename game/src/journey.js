@@ -9,7 +9,8 @@ const FIGHTS=[
     // שניים עם Scimitar בשורה השנייה, והקשת בפינה הרחוקה
     foes:(S,E,add)=>{ const open=l=>l.filter(p=>!(S.wall>>p&1)), row=E.shuffle(S,open([4,5,6,7])); for(let i=0;i<2;i++) add('goblin',row[i]??open([1,2,0,3]).find(p=>!S.p.some(q=>q.pos===p))); add('archer',S.p[0].pos%E.W>1?0:3); } },
   // keep = תמיד ביד הפתיחה. foe = דמות שלמה עם חפיסה: רמה, גבול רמה, וחלק מה-HP
-  { id:'wizard', name:'Wizard', look:'wizard', teach:'עליית רמה, Reactions ו-Advantage', keep:['brace','slam'], foe:{ cls:'jwizard', lvl:3, cap:10, hp:.76 } },
+  // askOpp: בפעם הראשונה שהיריב מתרחק ממך, השאלה על Opportunity Attack נשאלת גם בלי קלף Reaction ביד
+  { id:'wizard', name:'Wizard', look:'wizard', teach:'Opportunity Attack ו-Stamina', keep:['brace','slam'], askOpp:1, foe:{ cls:'jwizard', lvl:3, cap:10, hp:.8 } },
   { id:'basilisk', name:'Basilisk', teach:'עמודים ומחסה', look:'basilisk', foes:corner('basilisk') },
   { id:'ogre', name:'Ogre', teach:'הכול ביחד', look:'ogre', foes:corner('ogre') },
 ];
@@ -38,13 +39,15 @@ function create(run,fi,seed,o={}){ const E=DC.engine, R=DC.rules, F=FIGHTS[fi], 
   if(F.foe){ const Q=S.p[1], all=Q.deck.concat(Q.hand); do E.shuffle(S,all); while(!E.okHand(all.slice(0,R.handFirst))); Q.hand=all.slice(0,R.handFirst); Q.deck=all.slice(R.handFirst);
     lift(Q,F.foe.lvl); Q.cap=F.foe.cap; Q.max=Q.hp=Math.round(Q.max*F.foe.hp); }
   else F.foes(S,E,(cls,pos)=>{ const C=DC.classes[cls]; S.p.push({ cls, side:1, pos, sp:0, mu:0, root:0, lvl:1, hp:C.hp, max:C.hp, deck:[], hand:[], disc:[], a:1,b:1,m:1,r:1, slots:0, used:{}, tused:{}, st:[], conc:null, started:1, cap:1 }); });
+  if(F.askOpp) S.askOpp=0;
   if(o.lesson) script(S);
   return S; }
 // ---------- השיעור של קרב 1 ----------
 // תורות 1-3 קבועים: לוח, מקומות, יד, שליפות, קוביות ומהלכי ה-Goblins. ‏S.les.i = השלב, ונשמר עם הקרב. מתור 4 הכול רגיל
 // v = גרסת התסריט. שמירה באמצע שיעור עם תסריט אחר לא ממשיכה (journey-ui.js), כי השלבים והלוח לא מתאימים
-// הלוח: כל Goblin בפינה אחרת (S.p[1] ב-3, ‏S.p[2] ב-0, הקשת S.p[3] ב-16). הגיבור הולך 19 > 7 > 9 > 4
-const LESSON={ v:2, pillars:[2,5,14,17], hero:19, foes:[3,0,16], hand:['handaxe','heavy'], draws:['heavy','handaxe','heavy'],
+// הלוח: כל Goblin בפינה אחרת (S.p[1] ב-3, ‏S.p[2] ב-0, הקשת S.p[3] ב-16). הגיבור הולך 19 > 7 > 10 > 9
+// בכל תור כל Goblin שחי עושה משהו שרואים: תוקף, יורה או מתקרב (go: לאן, לפי סבב ומספר הדמות)
+const LESSON={ v:3, pillars:[2,5,14,17], hero:19, foes:[3,0,16], hand:['handaxe','heavy'], draws:['heavy','handaxe','heavy'],
   // t = הטקסט לפני הבחירה, then = אחרי שבחרו ונשאר ללחוץ על המטרה. new = מה נפתח לפני השלב (אנימציה)
   // a = הפעולה היחידה שפתוחה. any = כמה פעולות לבחירה, על אותה מטרה
   steps:[
@@ -54,10 +57,10 @@ const LESSON={ v:2, pillars:[2,5,14,17], hero:19, foes:[3,0,16], hand:['handaxe'
     { r:1, t:'end', a:{ k:'e' } },
     { r:2, t:'wind', then:'self', new:'wind', a:{ k:'x', id:'wind' } },
     { r:2, t:'heavy', then:'hit', new:'hand', a:{ k:'c', id:'heavy', t:1 } },
-    { r:2, t:'steps', then:'square', a:{ k:'m', to:9 } },
+    { r:2, t:'steps', then:'square', a:{ k:'m', to:10 } },
     { r:2, t:'end', a:{ k:'e' } },
     { r:3, t:'axe', then:'bow', new:'handaxe', a:{ k:'c', id:'handaxe', t:3 } },
-    { r:3, t:'near', then:'square', a:{ k:'m', to:4 } },
+    { r:3, t:'near', then:'square', a:{ k:'m', to:9 } },
     { r:3, t:'any', then:'hit', any:[{ k:'x', id:'sword', t:2 },{ k:'c', id:'heavy', t:2 }] },
     { r:3, t:'end', a:{ k:'e' } },
     { r:4, t:'yours', new:'charge', open:1 },
@@ -65,11 +68,13 @@ const LESSON={ v:2, pillars:[2,5,14,17], hero:19, foes:[3,0,16], hand:['handaxe'
   // הקוביות של הפעולה שלי, לפי הסבב. ‏d20 ואז הנזק. בסבב 3 אף Goblin לא נופל, כדי שיישאר קרב
   dice:{ 1:{ sword:[15,4] }, 2:{ wind:[10], heavy:[15,2,2] }, 3:{ handaxe:[15,2], sword:[15,2], heavy:[15,1,2] } },
   // סבב 1: הצמוד פוגע ב-7 והקשת ב-6, בלי Critical Hit. בשאר כולם מחטיאים
-  foe:{ 1:{ cut:[15,5], bow:[15,4] } } };
+  foe:{ 1:{ cut:[15,5], bow:[15,4] } },
+  go:{ 1:{ 2:4 }, 2:{ 2:8 } } };
 function script(S){ const P=S.p[0]; P.pos=LESSON.hero; LESSON.foes.forEach((p,i)=>S.p[i+1].pos=p); P.hand=LESSON.hand.slice(); P.deck=[...Array(12)].map((_,i)=>i%2?'heavy':'handaxe').concat(LESSON.draws.slice().reverse()); S.les={ i:0, v:LESSON.v }; }
 const scripted=S=>!!S.les&&S.round<=3;
-// תור של Goblin בשיעור. מי שלא צמוד נשאר במקום, והקשת יורה
-function* goblinScript(S,E){ const w=S.turn, t=E.foe(S,w), near=E.dist(S.p[w].pos,S.p[t].pos)===1, id=near?'cut':S.p[w].cls==='archer'?'bow':null;
+// תור של Goblin בשיעור: מתקדם לפי go, ואז מי שצמוד תוקף והקשת יורה
+function* goblinScript(S,E){ const w=S.turn, t=E.foe(S,w), to=LESSON.go[S.round]?.[w]; if(to!==undefined&&E.moves(S,w).some(m=>m.to===to)) yield { k:'m', to };
+  const near=E.dist(S.p[w].pos,S.p[t].pos)===1, id=near?'cut':S.p[w].cls==='archer'?'bow':null;
   if(!id||E.blocked(S,w,E.defOf(S.p[w],{k:'x',id}),t)) return; S.fix=(LESSON.foe[S.round]?.[id]||[2,2]).slice(); yield { k:'x', id, t }; delete S.fix; }
 // ניצחון בקרב. כשיש בחירת פרס (PICK) קודם בוחרים (pick), ורק אז עוברים לקרב הבא
 function won(run){ run.snap=null; if(DC.journey.PICK) run.pick=run.next; else run.next++; }

@@ -5,7 +5,7 @@ const KEY='dragon-cards-journey', MARK='dragon-cards-before-lock';
 // run = ההתקדמות (journey.js). tips: off = בלי הסברים, seen = כמה פעמים כל הסבר הוצג. מי שעשה את הפעולה לא רואה אותו שוב
 // note = שמירה מגרסה קודמת שלא התאימה: מה לא התאים, עד שמאשרים
 // replay = שמירה של "לשחק שוב את ההדרכה", בלי לגעת בהתקדמות. tips.glow = מה שנפתח ועוד לא השתמשו בו
-const data={ run:null, tips:{ off:0, seen:{}, glow:[] }, note:null, replay:null };
+const data={ run:null, tips:{ off:0, seen:{}, glow:[], n:0 }, note:null, replay:null };
 // v של המסע = הגרסה שכתבה אותו אחרונה. לפיה (DC.saves) יודעים אם הוא עדיין מתאים
 const save=()=>{ if(data.run) data.run.v=DC.version; try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} };
 // שמירה שלא מתאימה לא נמחקת: עותק שלה נשאר בצד
@@ -16,7 +16,7 @@ const oldLesson=s=>!!s.S?.les&&s.S.les.v!==J.LESSON.v;
 const fitsSnap=s=>{ try{ if(oldLesson(s)){ if(s.S.round<=3) return false; delete s.S.les; } const F=J.FIGHTS[s.fi]; return DC.ui.fits(s)&&!!F&&!F.soon&&s.S.p.every(P=>P.st.every(x=>DC.statuses[x.id]))&&s.S.zones.every(z=>DC.zones[z.id]); }catch(e){ return false; } };
 // מי ששיחק לפני שייכנסו נעילות לדמויות. בגרסה הבאה זה מה שמשאיר לו הכול פתוח
 const mark=()=>{ try{ if(!localStorage.getItem(MARK)) localStorage.setItem(MARK,DC.version); }catch(e){} };
-function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{}, glow:x.tips.glow||[] }; data.note=x?.note||null; data.replay=x?.replay&&fitsSnap(x.replay)?x.replay:null; const lost=!!x?.replay&&!data.replay; if(lost) shelve(x.replay.v,raw??JSON.stringify(x));
+function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{}, glow:x.tips.glow||[], n:x.tips.n||0 }; data.note=x?.note||null; data.replay=x?.replay&&fitsSnap(x.replay)?x.replay:null; const lost=!!x?.replay&&!data.replay; if(lost) shelve(x.replay.v,raw??JSON.stringify(x));
   const r=x?.run;
   if(r&&fitsRun(r)){ data.run=r; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } else if(lost){ data.note={ k:'fight' }; save(); } }
   else if(r||broken){ shelve(r?.v,raw??JSON.stringify(x)); data.note={ k:'run', v:r?.v||'' }; save(); }
@@ -28,13 +28,13 @@ const on=(q,f)=>{ const b=$(q); if(b) b.onclick=f; };
 const button=()=>{ const r=data.run, going=r&&(r.next>0||r.pick!==null||r.snap)&&!r.over; return `<button class="jbtn" id="jr">${fig('fighter')}<span><b>${L.title}</b><small>${going?r.next>=J.FIGHTS.length?L.end.done:L.cont:L.sub}</small></span></button>`; };
 const playable=i=>!!J.FIGHTS[i]&&!J.FIGHTS[i].soon;
 // שמירה ממסך בחירת השיפור של 0.11.2: ממשיכים ישר לקרב הבא
-function open(){ const run=data.run??=J.newRun(); save(); if(run.pick!==null&&!J.PICK){ run.next=run.pick+1; run.pick=null; save(); if(playable(run.next)&&!run.over) return play(run.next); } map(); }
+function open(){ const run=data.run??=J.newRun(); save(); if(run.pick!==null&&!J.PICK){ run.next=run.pick+1; run.pick=null; save(); } map(); }
 function map(){ const run=data.run, lvl=J.LEVELS[Math.min(run.next,J.LEVELS.length-1)];
   const row=(f,i)=>{ const done=i<run.next, cur=!run.over&&i===run.next&&!f.soon, going=run.snap?.fi===i;
-    return `<li class="${done?'done':cur?'cur':f.soon?'soon':'wait'}" data-f="${f.id}"><b class="n">${done?'✓':i+1}</b>${f.look?fig(f.look):'<span class="jq" aria-hidden="true">?</span>'}<div class="jt"><h3><bdi>${f.name}</bdi></h3><p>${f.teach}</p></div>${cur?`<div class="act"><button class="btn fight">${going?L.resume:L.fight}</button>${i===0&&!going?`<button class="chip skip">${L.skip}</button>`:''}</div>`:`<span class="st">${f.soon?L.soon:done?L.done:''}</span>`}${i===0&&(done||run.noLesson)?`<button class="chip replay">${L.replay}</button>`:''}</li>`; };
+    return `<li class="${done?'done':cur?'cur':f.soon?'soon':'wait'}" data-f="${f.id}"><b class="n">${done?'✓':i+1}</b>${f.look?fig(f.look):'<span class="jq" aria-hidden="true">?</span>'}<div class="jt">${cur?`<em>${L.nextFight}</em>`:''}<h3><bdi>${f.name}</bdi></h3><p>${f.teach}</p></div>${cur?`<div class="act"><button class="btn fight">${going?L.resume:L.fight}</button>${i===0&&!going?`<button class="chip skip">${L.skip}</button>`:''}</div>`:`<span class="st">${f.soon?L.soon:done?L.done:''}</span>`}${i===0&&(done||run.noLesson)?`<button class="chip replay">${L.replay}</button>`:''}</li>`; };
   const n=data.note, note=n?`<div class="jnote" role="status"><span>${n.k==='run'?L.oldRun(n.v):L.oldFight}</span><button id="jnok">${L.gotIt}</button></div>`:'';
   screen('jmap',`<h1>${L.title}</h1>${note}<section class="jbox jhero">${fig(J.HERO)}<div class="jlv"><b>${lvl}</b><small>${L.open}</small></div><div class="jgear"><div class="jsec ${run.second?'':'no'}">${icon('heal')}<span>${L.second}: ${run.second?L.has:L.used}</span></div></div></section>${run.over?`<p class="jh">${L.over}</p>`:run.next>=J.FIGHTS.length?`<p class="jh">${L.end.done}</p>`:''}<ol class="jfights">${J.FIGHTS.map(row).join('')}</ol><div class="row"><button class="btn alt" id="back">${L.back}</button><button class="chip" id="restart">${run.over||run.next>=J.FIGHTS.length?L.newRun:L.restart}</button></div>`);
-  on('.jfights .fight',()=>play(run.next)); on('.jfights .skip',()=>{ J.won(run); save(); map(); }); on('.jfights .replay',replay); on('#back',()=>DC.ui.menu()); on('#restart',restart); on('#jnok',()=>{ data.note=null; save(); $('.jnote').remove(); }); }
+  $('.jfights .cur')?.scrollIntoView({ block:'nearest' }); on('.jfights .fight',()=>play(run.next)); on('.jfights .skip',()=>{ J.won(run); save(); map(); }); on('.jfights .replay',replay); on('#back',()=>DC.ui.menu()); on('#restart',restart); on('#jnok',()=>{ data.note=null; save(); $('.jnote').remove(); }); }
 const fresh=()=>{ data.run=J.newRun(); data.tips.seen={}; data.tips.glow=[]; data.replay=null; data.note=null; save(); map(); };
 function restart(){ const r=data.run; if(r.over||(!r.next&&!r.snap&&r.pick===null)) return fresh(); const m=DC.ui.modal(L.restart,`<p>${L.sure}</p><div class="row"><button class="btn alt" id="yes">${L.yes}</button></div>`); m.querySelector('#yes').onclick=()=>{ m.remove(); fresh(); }; }
 // כל מה שעליית הרמה נותנת, מהנתונים של הדמות. כל שורה נפתחת להסבר
@@ -43,20 +43,20 @@ function gains(a,b){ const K=classes[J.HERO], F=K.features.filter(f=>f.lvl>a&&f.
   rows.push(['heal',L.moreHp(K.hpUp*(b-a)+sum('hp')),L.hpText]); if(K.slots&&sum('slots')) rows.push([K.slots.kind||'slot',L.more(sum('slots'),res.name),res.tip]);
   for(const id of [...new Set(DC.decks[J.HERO])]) if(cards[id].level>a&&cards[id].level<=b) rows.push([cards[id].icon,cards[id].name,DC.ui.describe(P,cards[id])]);
   return rows; }
-function victory(fi){ const F=J.FIGHTS[fi], a=J.LEVELS[fi], b=J.LEVELS[fi+1], more=playable(fi+1);
-  screen('jwin',`<h2>${L.won(F.win||F.name)}</h2><div class="jup"><div class="jlv big"><b>${b}</b></div></div><p class="jh">${L.up(b)}</p><ul class="jgains">${gains(a,b).map(([i,n,t])=>`<li><button aria-expanded="false">${icon(i)}<bdi>${n}</bdi></button><p hidden>${t}</p></li>`).join('')}</ul>${fi===1&&!data.tips.off?`<p class="jwarm">${L.warm}</p>`:''}<button class="btn" id="tonext">${more?L.toNext:L.toMap}</button>`);
+function victory(fi){ const F=J.FIGHTS[fi], a=J.LEVELS[fi], b=J.LEVELS[fi+1];
+  screen('jwin',`<h2>${L.won(F.win||F.name)}</h2><div class="jup"><div class="jlv big"><b>${b}</b></div></div><p class="jh">${L.up(b)}</p><ul class="jgains">${gains(a,b).map(([i,n,t])=>`<li><button aria-expanded="false">${icon(i)}<bdi>${n}</bdi></button><p hidden>${t}</p></li>`).join('')}</ul>${fi===1&&!data.tips.off?`<p class="jwarm">${L.warm}</p>`:''}<button class="btn" id="tonext">${L.toMap}</button>`);
   app.querySelectorAll('.jgains button').forEach(x=>x.onclick=()=>{ const p=x.nextElementSibling; p.hidden=!p.hidden; x.setAttribute('aria-expanded',!p.hidden); });
-  on('#tonext',()=>more?play(fi+1):map()); }
+  on('#tonext',map); }
 // אחרי הקרב האחרון. ההתקדמות נשארת, ו'מסע חדש' מוחק אותה כמו במסך המסע
 function ending(){ screen('jend',`<h2>${L.end.title}</h2>${fig(J.HERO)}<p class="jh">${L.end.text}<br>${L.end.lvl(E.MAXLVL)}</p><ul class="jfoes">${J.FIGHTS.map(f=>`<li>${fig(f.look)}<bdi>${f.name}</bdi><b>✓</b></li>`).join('')}</ul><div class="row"><button class="btn" id="tomap">${L.toMap}</button></div>`);
   on('#tomap',map); }
 function defeat(fi){ const run=data.run, F=J.FIGHTS[fi];
-  screen('jlose',`<h2>${run.over?L.over:L.lose}</h2>${fig(F.look)}<p class="jh">${run.over?L.overText:L.again}</p><div class="row"><button class="btn" id="retry">${run.over?L.newRun:L.retry}</button><button class="btn alt" id="tomap">${L.toMap}</button></div>`);
-  on('#retry',()=>run.over?fresh():play(fi)); on('#tomap',map); }
+  screen('jlose',`<h2>${run.over?L.over:L.lose}</h2>${fig(F.look)}<p class="jh">${run.over?L.overText:L.again}</p><div class="row">${run.over?`<button class="btn alt" id="retry">${L.newRun}</button>`:''}<button class="btn" id="tomap">${L.toMap}</button></div>`);
+  on('#retry',fresh); on('#tomap',map); }
 // ---------- קרב ----------
 // השיעור: רק בקרב 1, לפני שניצחו אותו, וכשההסברים דלוקים
-function play(fi){ const run=data.run, F=J.FIGHTS[fi], old=run.snap?.fi===fi?copy(run.snap):null; mark(); start(); data.note=null;
-  const S=old?old.S:J.create(run,fi,Math.random()*2**31|0,{ log:1, lesson:fi===0&&!run.next&&!run.noLesson&&!data.tips.off });
+function play(fi){ const run=data.run, F=J.FIGHTS[fi], old=run.snap?.fi===fi?copy(run.snap):null; mark(); start(); data.note=null; if(!old) data.tips.n=0;
+  const S=old?old.S:J.create(run,fi,Math.random()*2**31|0,{ log:1, lesson:fi===0&&!run.next&&!run.noLesson&&!data.tips.off }); if(F.askOpp&&S.askOpp===undefined) S.askOpp=0;
   DC.ui.fight(S,hooks(fi,F),old); }
 function replay(){ const F=J.FIGHTS[0], old=data.replay?copy(data.replay):null; if(data.tips.off){ data.tips.off=0; save(); } start();
   DC.ui.fight(old?old.S:J.create(J.newRun(),0,Math.random()*2**31|0,{ log:1, lesson:1 }),hooks(0,F,1),old); }
@@ -118,6 +118,8 @@ function lesson(c){ const S=DC.ui.S, g=$('.game'), st=step(); if(!g||!st) return
 const hint=l=>{ q('.hint').forEach(x=>l.includes(x)||x.classList.remove('hint')); l.forEach(x=>x?.classList.add('hint')); };
 // מסומן ופתוח: רק מה שלוחצים עליו עכשיו. קודם היכולת או הקלף, ואחרי שבחרו רק המטרה
 function marks(c,st){ const V=c.V, g=$('.game'), a=DC.ui.picked, opts=st.any||[st.a]; let at, open, t=st.t;
+  // בחירה שנשארה מתור היריב ולא שייכת לשלב נסגרת
+  if(a&&(st.info||!opts.some(o=>o&&o.k===a.k&&(o.k==='m'||o.id===a.id)))){ DC.ui.close(); return marks(c,st); }
   if(st.info) g.dataset.eco=1; else delete g.dataset.eco;
   if(st.info){ at=[$('.pan.me .eco')]; open=[]; }
   else if(st.a?.k==='e') at=open=[$('.endb')];
@@ -129,37 +131,52 @@ function marks(c,st){ const V=c.V, g=$('.game'), a=DC.ui.picked, opts=st.any||[s
 function skip(){ const r=fight?.replay; start(); if(r){ data.replay=null; save(); return map(); } data.run.noLesson=1; data.run.snap=null; save(); play(0); }
 document.addEventListener('click',e=>{ if(!allow||!e.isTrusted||!$('.game')||e.target.closest(ALWAYS)||allow.some(x=>x.contains(e.target))) return; e.stopImmediatePropagation(); e.preventDefault(); q('.game .hint').forEach(x=>{ x.classList.remove('hint'); void x.offsetWidth; x.classList.add('hint'); }); },true);
 // בחירה שנפתחה או נסגרה משנה את הסימון
-const again=()=>setTimeout(()=>{ if((DC.ui.S?.les||cur)&&!showing&&$('.game')) DC.ui.redraw(); },0);
+const again=()=>setTimeout(()=>{ if((DC.ui.S?.les||cur||fight&&!data.tips.seen.oaMe)&&!showing&&$('.game')) DC.ui.redraw(); },0);
 document.addEventListener('click',again); document.addEventListener('keyup',e=>e.key==='Escape'&&again());
 // ---------- הסברים ----------
-// בקרב 1 יש שיעור. בקרב 2 אותו מדריך: מתי ההסבר רלוונטי, על מה מצביעים, ומה סוגר אותו. כל אחד פעם אחת במסע
+// בקרב 1 יש שיעור. מקרב 2 אותו מדריך: מתי ההסבר רלוונטי, על מה מצביעים, ומה סוגר אותו. כל אחד פעם אחת במסע, ולכל היותר 3 חדשים בקרב
 const E=DC.engine, adj=(V,a,b)=>E.dist(V.p[a].pos,V.p[b].pos)===1;
-const TIPS={ wizard:['react','lvl','surge','adv'], basilisk:['gaze'], ogre:['smash','stuck'] };
-// עומדים בתוך סימון של בוס, ואפשר לזוז
-const inMark=(c,id)=>c.V.zones.some(z=>z.id===id&&z.cells>>c.V.p[c.ME].pos&1)&&!E.moveBlocked(c.V,c.ME);
+// לפי סדר חשיבות. CORE שומרים להם מקום בין ה-3
+const CORE={ wizard:['opp','oaMe','res'], basilisk:['gaze'], ogre:['smash','stuck'] }, MORE=['react','lvl','surge','adv'];
+const TIPS={ wizard:['oaMe','res',...MORE], basilisk:['gaze','oaMe','res',...MORE,'opp'], ogre:['smash','stuck','oaMe','res',...MORE,'opp'] };
+const room=(F,id)=>{ const core=CORE[F.id]||[], wait=core.includes(id)?0:core.filter(x=>!data.tips.seen[x]).length; return !data.tips.seen[id]&&(data.tips.n||0)+wait<3; };
+const count=id=>{ data.tips.seen[id]=1; data.tips.n=(data.tips.n||0)+1; save(); };
+// בוס סימן, ואפשר לתקוף ואז לסיים מחוץ לסימון
+const marked=(c,id)=>c.V.zones.some(z=>z.id===id&&c.V.p[c.ME].a>0&&DC.monsters.hitLeave(E.clone(c.V),E,c.ME,z.src,z.cells,E.moveBlocked(c.V,c.ME)?0:E.left(c.V.p[c.ME])).ok);
 // עוד Action עכשיו באמת ייתן התקפה: אותו מצב, עם Action
 const strike=c=>{ const S=E.clone(c.V), P=S.p[c.ME]; if(P.a||!E.legal(S,c.ME).some(a=>a.id==='surge')) return false; P.a=1; return E.legal(S,c.ME).some(a=>{ const d=a.k!=='m'&&a.k!=='e'&&E.defOf(P,a); return d&&d.cost.includes('a')&&d.range&&!d.pick; }); };
+// יש Stamina או Spell Slot, ויש עכשיו קלף ביד שעולה אותם
+const paid=c=>{ const P=c.V.p[c.ME]; return P.slots>0&&E.legal(E.clone(c.V),c.ME).some(a=>a.k==='c'&&E.defOf(P,a).s); };
+const resText=c=>{ const K=classes[c.V.p[c.ME].cls].slots; return L.tip.res[K.kind||'slot']+(K.note?' '+K.note:''); };
 const TIP={
+  opp:{ want:()=>false },
+  oaMe:{ want:()=>DC.ui.oaAt!=null, at:()=>cellAt(DC.ui.oaAt), keep:()=>q('.sheet .bt'), picked:1, done:()=>true },
+  res:{ want:paid, at:'.pan.me .slots', text:resText, done:()=>true },
   lvl:{ want:c=>c.V.p[c.ME].lvl>J.LEVELS[fight.fi], at:'.pan.me .lvb', done:()=>true },
   surge:{ want:strike, at:'.ab[data-x=surge]', done:()=>true },
-  gaze:{ want:c=>inMark(c,'gaze'), at:'.ab[data-x=move]', done:()=>true },
-  smash:{ want:c=>inMark(c,'smash'), at:'.ab[data-x=move]', done:()=>true },
+  gaze:{ want:c=>marked(c,'gaze'), at:'.ab[data-x=move]', done:()=>true },
+  smash:{ want:c=>marked(c,'smash'), at:'.ab[data-x=move]', done:()=>true },
   stuck:{ want:c=>c.V.p[c.FOE].st.some(s=>s.id==='stuck')&&c.V.p[c.ME].a>0, at:c=>unit(c.V,c.FOE), done:()=>true },
+  react:{ want:()=>false },
   adv:{ want:c=>c.V.p[c.ME].a&&c.V.p[c.FOE].st.some(s=>s.id==='prone')&&adj(c.V,c.ME,c.FOE), at:'.ab[data-x=sword]', done:(a,d)=>d&&d.cost.includes('a') },
 };
 let cur=null;
 const unhint=()=>{ DC.guide.hide(); q('.hint').forEach(x=>x.classList.remove('hint')); $('.game')?.classList.remove('tipon'); };
 const off=()=>{ data.tips.off=1; data.tips.glow=[]; cur=null; save(); unhint(); q('.fresh').forEach(x=>x.classList.remove('fresh')); showing?.remove(); showing=null; if(DC.ui.S?.les) skip(); };
 const close=()=>{ cur=null; unhint(); };
-// כשבוחרים משהו הבועה מפנה את הלוח
-function draw(c){ const w=cur&&TIP[cur].at, at=w&&(typeof w==='string'?$(w):w(c)); if(!at||DC.ui.picked) return unhint(); $('.game').classList.add('tipon'); hint([at]); DC.guide.say({ key:'tip:'+cur, text:L.tip[cur], at:[at], keep:keepOf(c.V), btn:[L.gotIt,close] }); }
+// כשבוחרים משהו הבועה מפנה את הלוח, חוץ מההסבר על הבחירה עצמה
+function draw(c){ const t=cur&&TIP[cur], at=t&&(typeof t.at==='string'?$(t.at):t.at(c)); if(!at||DC.ui.picked&&!t.picked) return unhint(); $('.game').classList.add('tipon'); hint([at]); const keep=keepOf(c.V); DC.guide.say({ key:'tip:'+cur, text:t.text?t.text(c):L.tip[cur], at:[at], keep:t.keep?()=>[...keep(),...t.keep()]:keep, btn:[L.gotIt,close] }); }
 function render(F,c){ $('.game')?.classList.add('jg'); if(DC.ui.S?.les&&!data.tips.off) return lesson(c); if($('.game.les')) clearLesson(); if(data.tips.off) return unhint(); glow(); if(c.V.turn!==c.ME){ cur=null; return unhint(); }
   if(c.ready&&(showing||levelShow(F,c))) return close();
-  if(c.ready&&!cur){ cur=(TIPS[F.id]||[]).find(id=>TIP[id]&&!data.tips.seen[id]&&TIP[id].want(c))||null; if(cur){ data.tips.seen[cur]=1; save(); } }
+  // עומדים להתרחק מיריב צמוד: זה קודם לכל הסבר אחר
+  if(cur==='oaMe'&&!TIP.oaMe.want()) cur=null;
+  if(c.ready&&TIP.oaMe.want()&&room(F,'oaMe')){ count('oaMe'); cur='oaMe'; }
+  if(c.ready&&!cur&&!DC.ui.picked){ // כשיש סימון של בוס, המשפט שלו קודם: רק ההסבר על הסימון
+    const hot=c.V.zones.some(z=>DC.zones[z.id].warn); cur=(TIPS[F.id]||[]).find(id=>(!hot||id==='gaze'||id==='smash')&&room(F,id)&&TIP[id].want(c))||null; if(cur) count(cur); }
   draw(c); }
 function acted(a,def){ if(cur&&TIP[cur].done(a,def)) close(); }
-// Brace: ההסבר בתוך חלון ה-Reaction, כי הוא מכסה את המשחק
-function ask(F,m,q){ if(data.tips.off||data.tips.seen.react||!(TIPS[F.id]||[]).includes('react')||q.on!=='damage'||!q.opts?.includes('brace')) return; data.tips.seen.react=1; save(); const n=document.createElement('div'); n.className='guide in'; n.setAttribute('role','status'); n.innerHTML=`${DC.guide.ART}<p>${L.tip.react}</p><button class="goff">${L.noTips}</button>`; n.querySelector('.goff').onclick=e=>{ e.stopPropagation(); off(); n.remove(); }; m.querySelector('h2').after(n); m.querySelector('.card[data-id=brace]')?.classList.add('hint'); }
+// Brace ו-Opportunity Attack: ההסבר בתוך חלון השאלה, כי הוא מכסה את המשחק
+function ask(F,m,q){ const id=q.k==='opp'?'opp':q.on==='damage'&&q.opts?.includes('brace')?'react':null; if(data.tips.off||!id||!(CORE[F.id]?.includes(id)||TIPS[F.id]?.includes(id))||!room(F,id)) return; count(id); const n=document.createElement('div'); n.className='guide in'; n.setAttribute('role','status'); n.innerHTML=`${DC.guide.ART}<p>${L.tip[id]}</p><button class="goff">${L.noTips}</button>`; n.querySelector('.goff').onclick=e=>{ e.stopPropagation(); off(); n.remove(); }; m.querySelector('h2').after(n); m.querySelector('.card[data-id=brace]')?.classList.add('hint'); }
 // בתפריט ☰: להדליק ולכבות. הדלקה מחזירה גם את מה שכבר הוצג
 const rows=()=>`${DC.ui.S?.les?`<button class="chip sk">${L.les.skip}</button>`:''}<div class="rset tset" role="group" aria-label="${L.tips}"><h3>${L.tips}</h3>${['on','off'].map(k=>`<button data-k="${k}" aria-pressed="${!data.tips.off===(k==='on')}">${L[k]}</button>`).join('')}</div>`;
 const bind=m=>{ const sk=m.querySelector('.sk'); if(sk) sk.onclick=()=>{ m.remove(); skip(); }; m.querySelectorAll('.tset button').forEach(b=>b.onclick=()=>{ if(b.dataset.k==='on'){ if(data.tips.off){ data.tips.off=0; data.tips.seen={}; save(); } } else off(); b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); }); };

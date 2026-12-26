@@ -1,5 +1,5 @@
 // המדריך בקרב 2 בלחיצות עכבר, ו"נפתח לך" עם שמות ארוכים: node guidetest.mjs phone|small|desk [תיקייה]
-// עליית רמה ו-Action Surge: כל הסבר פעם אחת, ברגע הנכון, הבועה לא מסתירה, ו"בלי הסברים" מכבה
+// עליית רמה ו-Action Surge: כל הסבר פעם אחת, ברגע הנכון, הבועה לא מסתירה, ו"בלי הסברים" מכבה ההסברים של 0.14.2 (Opportunity Attack, Stamina) מסומנים כאן כמי שכבר נראו, אחרת הם תופסים את 3 המקומות.
 import { createRequire } from 'module';
 const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
 import { readFileSync } from 'fs';
@@ -11,7 +11,7 @@ const press=async q=>{ const r=await (await p.$(q)).boundingBox(); await p.mouse
 const ready=async()=>{ for(let k=0;k<300;k++){ const no=await p.$('.react .no'); if(no){ await no.click().catch(()=>{}); continue; } if(await p.evaluate(()=>DC.ui.state().ready&&!document.querySelector('.unl'))){ await wait(120); if(await p.evaluate(()=>DC.ui.state().ready&&!document.querySelector('.unl'))) return; } await wait(50); } ok(false,'תקוע'); };
 const say=()=>p.$eval('.guide p',x=>x.textContent).catch(()=>'');
 const look=async n=>{ await wait(600); const bad=await p.evaluate(()=>{ const out=[], B=document.querySelector('.guide').getBoundingClientRect(), hit=r=>Math.min(r.right,B.right)-Math.max(r.left,B.left)>1&&Math.min(r.bottom,B.bottom)-Math.max(r.top,B.top)>1; if(B.left<0||B.top<0||B.right>innerWidth||B.bottom>innerHeight) out.push('מחוץ למסך'); for(const x of [...document.querySelectorAll('.hint,.tok svg')]) if(hit(x.getBoundingClientRect())) out.push('מסתירה '+(x.className.baseVal??x.className)); if(document.querySelectorAll('.hint').length!==1) out.push('סימונים: '+document.querySelectorAll('.hint').length); return out; }); bad.forEach(x=>ok(false,n+': '+x)); await shot(n); };
-const begin=async off=>{ await p.goto(url); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.evaluate(()=>{ DC.speed=.2; }); await p.click('#jr'); await p.click('.jfights .skip'); if(off) await p.evaluate(()=>{ DC.journeyUI.tips.off=1; }); await p.click('.jfights .fight'); await p.click('#ok'); await ready(); };
+const begin=async off=>{ await p.goto(url); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.evaluate(()=>{ DC.speed=.2; }); await p.click('#jr'); await p.click('.jfights .skip'); await p.evaluate(off=>{ const t=DC.journeyUI.tips; if(off) t.off=1; t.seen={ opp:1, oaMe:1, res:1 }; },!!off); await p.click('.jfights .fight'); await p.click('#ok'); await ready(); };
 // צמוד ל-Wizard, עם הרבה HP, כדי שההתקפה חוקית
 const beside=()=>p.evaluate(()=>{ const E=DC.engine; for(const S of [DC.ui.S,DC.ui.V]){ for(const P of S.p) P.hp=P.max=300; const at=[...Array(20).keys()].find(x=>E.dist(x,S.p[1].pos)===1&&!(S.wall>>x&1)); S.p[0].pos=at; S.p[0].a=1; S.p[0].st=[]; S.zones=[]; } DC.ui.redraw(); });
 const swing=async()=>{ await beside(); await wait(200); await press('.ab[data-x=sword]'); await press(`.cell[data-p="${await p.evaluate(()=>DC.ui.S.p[1].pos)}"]`); await wait(400); await ready(); };

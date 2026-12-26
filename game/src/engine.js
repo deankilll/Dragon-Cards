@@ -227,8 +227,9 @@ function* enter(S,w,p,from){ const P=S.p[w];
   for(const z of S.zones.slice()) if((z.cells>>p&1)&&!(z.cells>>from&1)) yield* zoneHit(S,w,z); }
 // Opportunity Attack: w עומד לצאת מהמשבצות שליד q
 function* provoke(S,w,q){ const Q=S.p[q]; if(!Q.r||Q.hp<=0||has(Q,'noReact')) return; const o=oppOf(Q);
-  // שואלים רק כשיש קלף Reaction שאולי עדיף לשמור
-  if(reactions(S,q).length){ const y=yield { k:'opp', w:q, on:'opp', by:w, name:o.def.name, opts:[] }; if(!y) return; }
+  // שואלים רק כשיש קלף Reaction שאולי עדיף לשמור. askOpp = מי נשאל פעם אחת גם בלעדיו (קרב 2 במסע)
+  const ask=S.askOpp===q; if(ask) S.askOpp=-1;
+  if(ask||reactions(S,q).length){ const y=yield { k:'opp', w:q, on:'opp', by:w, name:o.def.name, opts:[] }; if(!y) return; }
   Q.r=0; emit(S,{t:'opp',w:q,by:w,name:o.def.name}); if(S.stat&&S.stat.opp) S.stat.opp(q); yield* attack(S,q,w,o.def,o.op,{i:0,of:1,opp:1},scaled(Q,o.def,o.op)); }
 function* walk(S,w,path,how){ const P=S.p[w], drag=(how==='push'||how==='pull')&&has(P,'noMove'); for(const p of path){ if(S.over!==null||P.hp<=0||has(P,'noMove')&&!drag) return;
     if((how==='walk'||how==='dash')&&!has(P,'safe')) for(const q of foesOf(S,w)) if(dist(P.pos,S.p[q].pos)===1&&dist(p,S.p[q].pos)>1){ yield* provoke(S,w,q); if(S.over!==null||P.hp<=0) return; }
