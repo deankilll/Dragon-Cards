@@ -3,7 +3,7 @@
 משחק קלפים לדפדפן, שחקן נגד המחשב. קצב של משחק קלפים מהיר, קרב לפי כללי 5e. ממשק RTL.
 
 ## מצב
-- גרסה 0.10.4, שלב 2 (אב טיפוס), לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד). מחכים לדין אחרי 0.10.4. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
+- גרסה 0.10.5, שלב 2 (אב טיפוס), לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד). מחכים לדין אחרי 0.10.5. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
 - לא ממזגים ל-main בלי "תמזג" מדין.
 - עיצוב שנבחר לשלב 3: כיוון ד (מיניאטורות במבוך) עם קלפי ויטראז' של כיוון ו. מקור: `design/mockups-3d-0.2/` (`worlds.js` dungeon, `cards.js` STY.f).
 - מוקאפים ישנים: `design/mockups-0.1/`, `design/mockups-3d-0.2/`. לא קוד המשחק.
@@ -22,8 +22,10 @@
 - `src/ui.js`, `ui.css`, `strings.js`, `icons.js`, `figures.js`: ממשק.
 - `src/cues.js`: גשר בין הממשק לאפקטים ולצלילים. `ui.js` קורא ל-`tell` על כל אירוע, ו-`fx.js` (‏canvas אחד) ו-`sound.js` (‏Web Audio) נרשמים ב-`DC.cues.hear`. המנוע לא מכיר אותם. האפקט והצליל נבחרים לפי סוג הנזק או הפעולה בנתונים, אף פעם לא לפי קלף. סוג נזק חדש = שורה ב-`C` וב-`HIT` של `fx.js` ושורה ב-`KIT` של `sound.js` (נבדק ב-`fxtest.mjs`).
 - טבלת איזון של כל הזוגות: `node matrix.mjs [600] [normal|hard] [rogue-wizard | @cleric] [reports/x.md] [path=value]`. ‏`path=value` בודק מספר אחר בלי לשנות את הקוד. קורא את `src/` תוך כדי ריצה, אז להריץ ארוך מעותק של התיקייה.
+- כמה צריך להוציא: רק `E.odds(S,w,def,{to,t,ops,opp})` ב-`engine.js` מחשב (עם `hitNeed`, ‏`chance`, ‏`critOn`, ‏`hitBonus`, ‏`imgNeed`, שגם ההתקפה עצמה קוראת). `oddsText` ב-`ui.js` רק מנסח. האירועים `roll` ו-`save` נושאים `need`. סוג אפקט חדש שמגלגל = שורה ב-`odds` (נבדק ב-`oddstest.mjs` על כל פעולה חוקית במשחקים שלמים).
+- דרגות פגיעה: רק ב-`src/impact.js` (`DC.impact`). ‏`ui.js`, ‏`fx.js` ו-`sound.js` קוראים `e.tier` ו-`e.weak` מהאירוע `dmg`, וגם התלת-ממד יקרא משם.
 - גרסה במקום אחד: `src/registry.js`. `node build.mjs` בונה `dragon-cards-<גרסה>.html` עצמאי.
-- בדיקות: `node test.mjs` (כללים), `node sim.mjs 1200 20 2 reports/balance-<גרסה>.md` (איזון, כ-5 דקות. לבדיקה מהירה: `400 6 2 nocards`. עם `q0` ה-Fighter משחק כמו היריב הרגיל, `q1` ה-Wizard, `quick` שניהם, ודוח נפרד לכל אחד), `node uitest.mjs phone|desk fighter|wizard 0.05 [תיקייה]` (משחק מלא בלחיצות, `LVL=hard` ליריב הקשה), `node leveltest.mjs` (בחירת רמת היריב ושמירה), `node covertest.mjs` (מחסה ופיצול Move בלחיצות, שני הגדלים), `node copytest.mjs` (שני עותקים ביד בלחיצות), `node staminatest.mjs` (Stamina, ו-Shield שלא הוצע ביומן), `node conctest.mjs` (אזהרת ריכוז, ביטול, החלפה וסימן בלחיצות), `node movetest.mjs` (משבצות של Move ו-Charge בלחיצות), `node fxtest.mjs` (אפקט וצליל לכל סוג, עוצמות, צבעי קובייה, ריכוז, השתקה, קיצור בנגיעה, reduced motion), `node pacetest.mjs [קובץ]` (שניות לסבב בלי זמן חשיבה, כ-3 דקות), `node trace.mjs <seed> <מי מתחיל>` (משחק כתוב), `node roguetest.mjs` (כללי Rogue, ה-AI שלו, ו-Fighter נגד Wizard זהה ל-0.8), `node rogueui.mjs` (Rogue בלחיצות), `node clerictest.mjs` (כללי Cleric וה-AI שלו), `node clericui.mjs` (Cleric בלחיצות), `node levelstest.mjs` (מסך הרמות מול המנוע), `node dicetest.mjs` (אותו seed = אותו משחק, וסכום הקוביות = הנזק. שינוי מכוון בחוקים, במספרים או ביריב: `SHOW=1` מדפיס hashes חדשים), `node rollstest.mjs` (הטלות נזק על המסך), `node savetest.mjs` (סדר ההצגה של Save עם נזק), `node slots.mjs [600]` (כמה תורות נתקעים בלי Spell Slot), `node hunttest.mjs` (טקסט מול מנוע לכל קלף, מצב ומשך), `node huntgames.mjs [400] [12] [400]` (כל הזיווגים ברגיל, בקשה ובמהלכים אקראיים: קריסות ומצבים בלתי אפשריים), `node logtest.mjs` (המסך והיומן שווים למנוע), `node textui.mjs` (טקסט חתוך ב-390, 360 ו-1280). בדיקות בלחיצות לא מריצים יחד עם סימולציה, העומס מפיל אותן. ‏`sim.mjs` ו-`trace.mjs` מקבלים זוג: `rogue-fighter`, `rogue-wizard`. ‏`uitest.mjs` מקבל `FOE=`.
+- בדיקות: `node test.mjs` (כללים), `node sim.mjs 1200 20 2 reports/balance-<גרסה>.md` (איזון, כ-5 דקות. לבדיקה מהירה: `400 6 2 nocards`. עם `q0` ה-Fighter משחק כמו היריב הרגיל, `q1` ה-Wizard, `quick` שניהם, ודוח נפרד לכל אחד), `node uitest.mjs phone|desk fighter|wizard 0.05 [תיקייה]` (משחק מלא בלחיצות, `LVL=hard` ליריב הקשה), `node leveltest.mjs` (בחירת רמת היריב ושמירה), `node covertest.mjs` (מחסה ופיצול Move בלחיצות, שני הגדלים), `node copytest.mjs` (שני עותקים ביד בלחיצות), `node staminatest.mjs` (Stamina, ו-Shield שלא הוצע ביומן), `node conctest.mjs` (אזהרת ריכוז, ביטול, החלפה וסימן בלחיצות), `node movetest.mjs` (משבצות של Move ו-Charge בלחיצות), `node fxtest.mjs` (אפקט וצליל לכל סוג, עוצמות, צבעי קובייה, ריכוז, השתקה, קיצור בנגיעה, reduced motion), `node pacetest.mjs [קובץ]` (שניות לסבב בלי זמן חשיבה, כ-3 דקות), `node trace.mjs <seed> <מי מתחיל>` (משחק כתוב), `node roguetest.mjs` (כללי Rogue, ה-AI שלו, ו-Fighter נגד Wizard זהה ל-0.8), `node rogueui.mjs` (Rogue בלחיצות), `node clerictest.mjs` (כללי Cleric וה-AI שלו), `node clericui.mjs` (Cleric בלחיצות), `node levelstest.mjs` (מסך הרמות מול המנוע), `node dicetest.mjs` (אותו seed = אותו משחק, וסכום הקוביות = הנזק. שינוי מכוון בחוקים, במספרים או ביריב: `SHOW=1` מדפיס hashes חדשים), `node rollstest.mjs` (הטלות נזק על המסך), `node savetest.mjs` (סדר ההצגה של Save עם נזק), `node slots.mjs [600]` (כמה תורות נתקעים בלי Spell Slot), `node hunttest.mjs` (טקסט מול מנוע לכל קלף, מצב ומשך), `node huntgames.mjs [400] [12] [400]` (כל הזיווגים ברגיל, בקשה ובמהלכים אקראיים: קריסות ומצבים בלתי אפשריים), `node logtest.mjs` (המסך והיומן שווים למנוע), `node textui.mjs` (טקסט חתוך ב-390, 360 ו-1280), `node oddstest.mjs [10000]` (הסיכוי המוצג מול הטלות אמיתיות), `node oddsui.mjs [תיקייה]` (שורת הסיכוי, ADV, ‏Mace ודרגות הפגיעה בלחיצות, 390, 360 ו-1280). בדיקות בלחיצות לא מריצים יחד עם סימולציה, העומס מפיל אותן. ‏`sim.mjs` ו-`trace.mjs` מקבלים זוג: `rogue-fighter`, `rogue-wizard`. ‏`uitest.mjs` מקבל `FOE=`.
 - Advantage ו-Disadvantage: הכלל רק ב-`edgeWhy` ו-`saveWhy` ב-`engine.js`. `edge` והתצוגה קוראים משם, והאירועים `roll` ו-`save` נושאים `ed`. מצב חדש עם `adv`/`dis` מוסבר לבד (`whytest.mjs`, `whyui.mjs`).
 - טקסט של מצב כתוב מצד מי שהוא עליו. כשזה היריב, `DC.str.whose` מחליף את "שלך" ו"של היריב".
 - הטלות נזק: `roll` רושם את הקוביות ל-`parts`, והאירוע `pool` יוצא מ-`hurt` לפני `cut` ו-`dmg`. נרשם רק כש-`S.ev` קיים. מקור נזק חדש חייב להעביר `parts` (נבדק ב-`dicetest.mjs`).
@@ -109,6 +111,19 @@
 - ‏Guardian לא פוגע במי שהטיל, Insect Plague כן.
 - היריב הקשה לא בודק ריפוי שיותר מחציו מתבזבז. שתי הרמות מעדיפות התקפה כשהיריב כמעט נופל.
 - אייקון Spiritual Weapon הוא פטיש, כדי להבדיל מ-Mace.
+
+### החלטות של דין ל-0.10.5: תצוגה בלבד
+- לפני כל הטלה: מי מטיל, כמה צריך, ומה הסיכוי האמיתי. שורה אחת בטלפון, בלי לכסות את הלוח ובלי להקטין כפתורים. נכבה בהגדרות, דלוק כברירת מחדל.
+- דרגות: עד 8%, ‏8-20%, ‏20-35%, ומעל 35% או הורדה ל-0. ‏Critical Hit מעלה דרגה. עד 0.3 שנייה נוספת, ורק במוחצת.
+
+### החלטות שהתקבלו לבד ב-0.10.5 (דין עוד לא אישר)
+- לחש שגם הצלחה בו עושה חצי נזק: "65% לנזק מלא" ולא "שייפגע". מצב בלי נזק: "שיתפוס".
+- הסיכוי הוא לפי המצב עכשיו. לא נספר מה שיקרה באמצע: Shield, או Prone מההתקפה הראשונה.
+- הטלה שנייה (אחרי פגיעה, או בהמשך השטח) היא שורה נוספת קטנה.
+- ההגדרה מכבה גם את "צריך X" בקובייה. ‏ADV ו-‎+2d8 נשארים תמיד. ‏ADV גם על קלפים ביד.
+- מוחצת מוסיפה 0.22 שנייה. במצב רגוע אין עצירה, רעידה, הדיפה או ספירה.
+- מכה מוחצת שהיא לא Critical Hit מקבלת צליל נמוך משלה.
+- חלונית עם טקסט ארוך: בטלפון לוקחת עד 40px מהלוח, במחשב גולשת מעט למטה.
 
 ### החלטות של דין ל-0.10.4: איזון Cleric
 - Insect Plague: ‏Concentration ו-4d10. ‏Guardian of Faith: ‏2d8 ותקרה של 60 (`cap` ב-`DC.zones`, ‏`z.dealt`). ‏Spirit Guardians ‏3d8, ‏Final Dawn ‏6d8, ‏Flame Strike ‏4d6+4d6, ‏48 HP.

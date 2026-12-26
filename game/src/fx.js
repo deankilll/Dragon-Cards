@@ -8,7 +8,7 @@ const C={ fire:['#ffe08a','#ff8a2a','#d8431f'], cold:['#effcff','#8fdcff','#3a9b
   steal:['#fff3c4','#ffcf4a','#a8741e'], dash:['#ffffff','#ff8ad8','#8a2f7a'], shade:['#b9a8ff','#4a3a86','#120c22'],
   hide:['#d9c6ff','#7a63b8','#2a2140'], sneak:['#ffffff','#ff5b8a','#7a1038'],
   web:['#ffffff','#e8ecf5','#b9c2d6'], buff:['#fff3c4','#ffd267','#e2b04f'], debuff:['#d8c8f0','#9a7fc4','#5b4680'], slot:['#ead6ff','#b06bff','#7a3fd0'], stamina:['#ffd9e2','#ff7f9d','#d04a6c'] };
-let cv,g,parts=[],raf=0,last=0,slow=0,q=1,W=0,H=0;
+let cv,g,parts=[],hold=0,raf=0,last=0,slow=0,q=1,W=0,H=0;
 // ---------- מנוע חלקיקים ----------
 function wake(){ if(!cv){ cv=document.createElement('canvas'); cv.className='fx'; cv.setAttribute('aria-hidden','true'); document.body.append(cv); g=cv.getContext('2d'); }
   const d=Math.min(2,devicePixelRatio||1); if(W!==innerWidth||H!==innerHeight||cv.width!==Math.round(W*d)){ W=innerWidth; H=innerHeight; cv.width=Math.round(W*d); cv.height=Math.round(H*d); g.setTransform(d,0,0,d,0,0); }
@@ -16,7 +16,8 @@ function wake(){ if(!cv){ cv=document.createElement('canvas'); cv.className='fx'
 // s צורה, x y מקום, a זווית, v מהירות, up כוח למעלה, r גודל, gr גדילה, life שניות, at השהיה, c צבע, w עובי, glow
 function add(o){ const k=Math.max(.2,DC.speed); parts.push({ s:'dot',a:0,v:0,up:0,drag:2.5,r:4,gr:0,life:.5,at:0,c:'#fff',w:3,rot:0,vr:0,t:0,...o,life:(o.life||.5)*k,at:(o.at||0)*k,vx:Math.cos(o.a||0)*(o.v||0)/k,vy:Math.sin(o.a||0)*(o.v||0)/k }); wake(); }
 const many=(n,f)=>{ for(let i=0,m=Math.max(1,Math.round(n*q));i<m;i++) add(f(i,m)); };
-function tick(now){ const dt=Math.min(.05,(now-last)/1000); last=now; slow=dt>.026?slow+1:Math.max(0,slow-1); if(slow>14) q=.5; // מכשיר איטי: חצי מהחלקיקים
+function tick(now){ let dt=Math.min(.05,(now-last)/1000); last=now; slow=dt>.026?slow+1:Math.max(0,slow-1); if(slow>14) q=.5; // מכשיר איטי: חצי מהחלקיקים
+  if(hold>0){ hold-=dt; dt=0; } // עצירה ברגע הפגיעה: הכול מצויר ולא זז
   g.clearRect(0,0,W,H); const next=[]; for(const p of parts){ if(p.at>0){ p.at-=dt; next.push(p); continue; } p.t+=dt; if(p.t>=p.life) continue; next.push(p); const f=Math.exp(-p.drag*dt); p.vx*=f; p.vy=p.vy*f-p.up*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=p.vr*dt; draw(p,p.t/p.life); }
   parts=next; raf=parts.length?requestAnimationFrame(tick):0; if(!raf) g.clearRect(0,0,W,H); }
 const poly=(n,r,k=1,a0=0)=>{ g.beginPath(); for(let i=0;i<n;i++){ const a=a0+i/n*TAU, z=i%2?r*k:r; g.lineTo(Math.cos(a)*z,Math.sin(a)*z); } g.closePath(); };
@@ -101,7 +102,11 @@ const ON={
     else if(e.kind==='thunder') many(3,i=>({ s:'ring',x:A.x,y:A.y,r:u*.2,gr:6,life:.42,at:i*.06,c:c[i],w:7 }));
     else for(let i=0;i<n;i++) add({ s:'fly',kind:e.kind,u:n>1?u*.75:u,x:A.x,y:A.y,x0:A.x,y0:A.y,x1,y1,arc:n>1?(i-(n-1)/2)*u*.9:0,at:i*.07,life:ms/1000,drag:0,fade:9 });
     if(!e.miss) await v.wait(ms+(n-1)*70); },
-  dmg(e,v){ const B=v.at(v.pos(e.w)), A=v.at(v.pos(1-e.w)), m=e.crit?1.6:e.n>=20?1.3:1; hit(e.type,B.x,B.y,B.u,m,ang(A,B)); if(e.crit){ ring(C.buff[1],B.x,B.y,B.u,{gr:6,w:8,life:.5}); } if(e.crit||e.n>=20) shake(v,e.crit?9:5); },
+  // לפי הדרגה (DC.impact). מוחצת: האפקט קופא לרגע, ואז גל הדף, הדיפה ורעידה
+  async dmg(e,v){ const B=v.at(v.pos(e.w)), A=v.at(v.pos(1-e.w)), t=e.tier||DC.impact.tiers[1], w=e.weak?DC.impact.weak.k:1, a=ang(A,B), c=C[e.type]||C.force; hit(e.type,B.x,B.y,B.u,t.k*w,a); shown['tier-'+t.id]=1; if(calm) return;
+    if(t.stop){ hold=t.stop/1000*DC.speed; await v.wait(t.stop); hold=0; }
+    if(e.crit) ring(C.buff[1],B.x,B.y,B.u,{gr:6,w:8,life:.5}); for(let i=0;i<t.wave;i++) ring(c[i%3],B.x,B.y,B.u,{r:B.u*.3,gr:5+i*2,w:11-i*3,life:.5,at:i*.05}); if(t.shake) shake(v,t.shake*w);
+    if(t.knock){ const d=B.u*t.knock*w, x=Math.cos(a)*d, y=Math.sin(a)*d; body(v,e.w,[{translate:'0 0'},{translate:`${x}px ${y}px`,offset:.22,easing:'ease-in-out'},{translate:'0 0'}],{duration:(t.wave?420:320)*Math.max(.1,DC.speed)}); } if(t.knock) chips(c,B.x,B.y,B.u,(t.wave?16:8)*w,1.2); },
   sneak(e,v){ const B=v.at(v.pos(e.on)), A=v.at(v.pos(e.w)); hit('sneak',B.x,B.y,B.u,1,ang(A,B)); },
   topple(e,v){ const A=v.at(e.p), c=['#c3bad4','#a79dbd','#756b8c']; for(let p=0;p<DC.engine.N;p++) if(e.cells>>p&1){ const B=v.at(p); hit('bludgeoning',B.x,B.y,B.u,1.1); if(!calm) chips(c,B.x,B.y,B.u,12,1); } if(!calm) chips(c,A.x,A.y,A.u,10,1); shake(v,8); },
   collapse(e,v){ const c=['#c3bad4','#a79dbd','#756b8c']; for(const p of e.pillars){ const A=v.at(p); hit('bludgeoning',A.x,A.y,A.u,.9); if(!calm) chips(c,A.x,A.y,A.u,10,1); } for(const m of e.zones) for(let p=0;p<DC.engine.N;p++) if(m>>p&1){ const B=v.at(p); hit('debuff',B.x,B.y,B.u); } shake(v,8); },

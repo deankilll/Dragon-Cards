@@ -162,8 +162,8 @@ function d20(S,adv,dis){ const a=die(S,20); if(!!adv===!!dis) return { r:a, d:[a
 // why.cov = תוספת של מחסה. saved = בלי המחסה זה היה נכשל
 function save(S,w,stat,dc,quiet,check,why){ const P=S.p[w], cov=why&&why.cov||0, b=(check?mod(P,stat)+(stat==='str'?sum(P,'strSave'):0):saveBonus(P,stat))+cov;
   const y=saveWhy(S,w,stat); let x=d20(S,y.adv.length,y.dis.length), ok=x.r+b>=dc;
-  let e=emit(S,{t:'save',w,stat,...x,b,dc,ok,quiet,check,...why,...told(y)});
-  if(!ok&&!quiet&&!check&&has(P,'reroll')&&!P.used.reroll){ P.used.reroll=1; e.re=1; x=d20(S,y.adv.length,y.dis.length); ok=x.r+b>=dc; e=emit(S,{t:'save',w,stat,...x,b,dc,ok,again:1,...why,...told(y)}); }
+  let e=emit(S,{t:'save',w,stat,...x,b,dc,need:dc-b,ok,quiet,check,...why,...told(y)});
+  if(!ok&&!quiet&&!check&&has(P,'reroll')&&!P.used.reroll){ P.used.reroll=1; e.re=1; x=d20(S,y.adv.length,y.dis.length); ok=x.r+b>=dc; e=emit(S,{t:'save',w,stat,...x,b,dc,need:dc-b,ok,again:1,...why,...told(y)}); }
   if(cov&&ok&&x.r+b-cov<dc){ e.saved=1; if(S.stat&&S.stat.cover) S.stat.cover(w,'dex'); }
   return e; }
 // הנזק אחרי Save. half = הצלחה נותנת חצי. עם Evasion על DEX Save כזה: הצלחה 0, כישלון חצי
@@ -253,15 +253,27 @@ function oaCost(S,i,w){ const F=S.p[i], P=S.p[w], c=7+P.lvl; if(!has(F,'oppDis')
 const told=y=>y.adv.length||y.dis.length?{ed:y}:{};
 // מצב שמחזיק רק להתקפה הבאה
 const spend=(S,w)=>{ for(const s of S.p[w].st.slice()) if(statuses[s.id].nextAtk) rmSt(S,w,s.id); };
+// ---------- מספרים של גלגול. המקום היחיד: גם ההתקפה, גם odds וגם התצוגה קוראים מכאן ----------
+const hitBonus=(A,op)=>atkBonus(A,op.by,op.stat)+(op.hit||0);
+// מאיזה מספר בקובייה זה Critical Hit
+const critOn=(A,op)=>20-(op.by==='spell'?0:sum(A,'crit'));
+// כמה צריך בקובייה כדי לפגוע. 1 תמיד מחטיא, Critical Hit תמיד פוגע. ב-Save אין כלל כזה, שם זה dc-b
+const hitNeed=(b,ac,cr)=>Math.min(cr,Math.max(2,ac-b));
+// Mirror Image: מאיזה מספר ההתקפה הולכת להעתק
+const imgNeed=left=>left>=3?6:left===2?8:11;
+// כמה קוביות d8 פגיעת הנשק הזאת מוסיפה עכשיו (Blessed Strikes), פעם בתור שלי
+const holyDice=(S,w,op)=>op.by==='weapon'&&!op.summon&&op.type!=='none'&&w===S.turn&&!S.p[w].tused.holy?sum(S.p[w],'holy'):0;
+// הסיכוי שהקובייה תראה need ומעלה. m = 1 Advantage, 1- Disadvantage: שתי קוביות
+const chance=(need,m)=>{ const p=Math.max(0,Math.min(1,(21-need)/20)); return m>0?1-(1-p)**2:m<0?p*p:p; };
 // ---------- התקפה אחת ----------
 function* attack(S,w,t,c,op,V,sc){ const A=S.p[w], T=S.p[t], melee=op.kind==='melee', spell=op.by==='spell'; V.i=(V.i||0)+1;
   const im=T.st.find(s=>statuses[s.id].images);
-  if(im&&!op.summon){ const need=im.left>=3?6:im.left===2?8:11, r=die(S,20); if(r>=need){ const x=d20(S,0,0), hit=x.r+atkBonus(A,op.by,op.stat)+(op.hit||0)>=10+mod(T,'dex'); emit(S,{t:'image',w:t,hit,left:im.left-(hit?1:0),i:V.i,of:V.of}); if(hit&&--im.left<=0) rmSt(S,t,im.id); spend(S,w); return; } }
+  if(im&&!op.summon){ const r=die(S,20); if(r>=imgNeed(im.left)){ const x=d20(S,0,0), hit=x.r+hitBonus(A,op)>=10+mod(T,'dex'); emit(S,{t:'image',w:t,hit,left:im.left-(hit?1:0),i:V.i,of:V.of}); if(hit&&--im.left<=0) rmSt(S,t,im.id); spend(S,w); return; } }
   const cov=!op.summon&&cover(S,A.pos,T.pos)?DC.rules.cover:0;
-  const y=edgeWhy(S,w,t,op,V.opp), eg=net(y), x=d20(S,eg>0,eg<0), sneak=!noSneak(S,w,t,op,x.m); if(!op.summon) spend(S,w); const b=atkBonus(A,op.by,op.stat)+(op.hit||0), crit=x.r>=20-(spell?0:sum(A,'crit')), fumble=x.r===1; let ac=AC(T)+cov, hit=!fumble&&(crit||x.r+b>=ac);
+  const y=edgeWhy(S,w,t,op,V.opp), eg=net(y), x=d20(S,eg>0,eg<0), sneak=!noSneak(S,w,t,op,x.m); if(!op.summon) spend(S,w); const b=hitBonus(A,op), cr=critOn(A,op), crit=x.r>=cr, fumble=x.r===1; let ac=AC(T)+cov, hit=!fumble&&(crit||x.r+b>=ac);
   // saved: בלי המחסה זו הייתה פגיעה
   const saved=!hit&&!fumble&&cov>0&&x.r+b>=ac-cov, by=cov?coverBy(S,A.pos,T.pos):-1; if(saved&&S.stat&&S.stat.cover) S.stat.cover(t,'ac');
-  emit(S,{t:'roll',w,on:t,...x,b,ac,hit,crit:crit&&hit,fumble,name:c&&c.name,big:!(c&&c.basic),i:V.i,of:V.of,cov,by,saved,...told(y)});
+  emit(S,{t:'roll',w,on:t,...x,b,ac,need:hitNeed(b,ac,cr),hit,crit:crit&&hit,fumble,name:c&&c.name,big:!(c&&c.basic),i:V.i,of:V.of,cov,by,saved,...told(y)});
   if(hit&&S.ev&&(w===S.turn||V.opp)) noReact(S,t,crit,x.r+b,ac);
   if(hit&&!crit&&(w===S.turn||V.opp)){ const opts=reactions(S,t,'hit',w).filter(id=>x.r+b<ac+(statuses[cards[id].react.st].ac||0));
     if(opts.length){ const id=yield { k:'react', w:t, on:'hit', total:x.r+b, ac, opts, est:avg(sc.d||[0,0])+sc.plus };
@@ -270,7 +282,7 @@ function* attack(S,w,t,c,op,V,sc){ const A=S.p[w], T=S.p[t], melee=op.kind==='me
   if(sc.d){ const q=pool(S); let n=roll(S,sc.d,crit?2:1,q)+sc.plus; bonus(q,A,op,sc.plus); if(crit&&op.critDice) n+=roll(S,op.critDice,1,q,'crit'); if(n<1){ if(q) q.push({k:'min',n:1-n}); n=1; }
     if(!spell&&op.type!=='none') for(const s of A.st){ const wd=statuses[s.id].wdice; if(wd) n+=roll(S,wd,crit?2:1,q,'st',s.id); }
     // holy = כמה קוביות d8 נוספות בפגיעת נשק, פעם בתור שלי
-    if(!spell&&!op.summon&&op.type!=='none'&&w===S.turn&&!A.tused.holy&&sum(A,'holy')){ A.tused.holy=1; n+=roll(S,[sum(A,'holy'),8],crit?2:1,q,'holy'); }
+    const hd=holyDice(S,w,op); if(hd){ A.tused.holy=1; n+=roll(S,[hd,8],crit?2:1,q,'holy'); }
     if(sneak){ const v=roll(S,[sum(A,'sneak'),6],crit?2:1,q,'sneak'); A.tused.sneak=1; n+=v; if(S.stat&&S.stat.sneak) S.stat.sneak(w,melee,v); emit(S,{t:'sneak',w,on:t,n:v,d:sum(A,'sneak')}); }
     if(!V.evo&&c&&c.school==='evo'&&has(A,'evo')){ V.evo=1; n+=mod(A,'int'); if(q) q.push({k:'stat',stat:'int',n:mod(A,'int')}); }
     const got=yield* hurt(S,t,n,op.type,{src:w,name:c&&c.name,opp:V.opp,atk:1,parts:q,crit}); if(S.over!==null) return;
@@ -327,6 +339,31 @@ function* act(S,ac){ const w=S.turn, P=S.p[w];
   yield* runOps(S,w,t,def,def.ops,V); if(S.over!==null) return;
   const n=extraN(S,w,t,def); if(!main) V.of=n;
   for(let i=0;i<n&&S.over===null;i++) yield* runOps(S,w,t,null,[{op:'strike'}],V); }
+// ---------- סיכויים, לתצוגה בלבד ----------
+// מה יקרה אם w ישתמש עכשיו ב-def, לפי המצב ברגע הזה. לא מגלגל ולא משנה את S.
+// o: to = משבצת שנבחרה, t = על מי, ops = אפקטים אחרים (Reaction), opp = Opportunity Attack.
+// מחזיר { atks, save, auto, on, zone }, ורק מה שקיים:
+//   atks = לכל התקפה {need, p, m, b, ac, cov, ed, img}. p = הסיכוי לפגוע במטרה עצמה
+//   save, on (Save אחרי פגיעה) = {w, stat, need, p, m, b, dc, cov, ed, again, half, ev, dmg}. p = הסיכוי להיכשל
+//   zone = {in, now, later, enter, me}. now ו-later הם Save, {sure:1} נזק בלי Save, או null
+function odds(S0,w,def,o={}){ const S=clone(S0), A=S.p[w], t=o.t??foe(S,w); if(t<0) return null; const T=S.p[t], R={ w, t };
+  // ההטלה עצמה מסיימת את הריכוז הקודם, ותזוזה או עמוד שנפל משנים את הקו
+  if(def.conc) endConc(S,w); if(o.to!==undefined){ if(def.pick==='pillar') S.wall&=~(1<<o.to); else if(def.pick!=='zone') A.pos=o.to; }
+  const sv=(i,stat,dc,cov,x)=>{ const P=S.p[i], ed=saveWhy(S,i,stat), m=net(ed), b=saveBonus(P,stat)+cov, need=dc-b, f=1-chance(need,m), again=has(P,'reroll')&&!P.used.reroll; return { w:i, stat, need, p:again?f*f:f, m, b, dc, cov, ed, again, half:!!x.half, dmg:!!x.dmg, ev:!!x.half&&stat==='dex'&&has(P,'evasion') }; };
+  const opSave=op=>sv(t,op.stat,op.dc||DCof(A),op.summon?0:dexCover(S,A.pos,t,op.stat),{ half:op.half, dmg:op.d });
+  // Mirror Image: כמה העתקים נשארו, ובאיזה סיכוי
+  const im=T.st.find(s=>statuses[s.id].images); let left=im?{[im.left]:1}:null;
+  const hit=op=>{ const cov=!op.summon&&cover(S,A.pos,T.pos)?DC.rules.cover:0, ed=edgeWhy(S,w,t,op,o.opp), m=net(ed), b=hitBonus(A,op), ac=AC(T)+cov, need=hitNeed(b,ac,critOn(A,op)); let p=chance(need,m); const img=!!left&&!op.summon;
+    if(img){ const h=chance(10+mod(T,'dex')-b,0), nx={}; let thru=0; for(const k in left){ const q=left[k], a=+k>0?chance(imgNeed(+k),0):0; thru+=q*(1-a); nx[k]=(nx[k]||0)+q*(1-a*h); if(a) nx[k-1]=(nx[k-1]||0)+q*a*h; } p*=thru; left=nx; }
+    (R.atks??=[]).push({ need, p, m, b, ac, cov, ed, img }); if(!op.summon) spend(S,w); };
+  const one=has(A,'oneAttack');
+  const run=ops=>{ for(const op of ops){ if(op.op==='strike'||op.op==='atk'){ const x=op.op==='strike'?strikeOp(A):op, n=op.op==='strike'?op.count||1:scaled(A,def,op).count; for(let i=0;i<(one&&!op.summon?1:n);i++) hit(x); const s=(op.on||[]).find(q=>q.op==='save'); if(s) R.on=opSave(s); }
+    else if(op.op==='save') R.save??=opSave(op); else if(op.op==='auto') R.auto=1;
+    else if(op.op==='topple'){ const s=op.on.find(q=>q.op==='save'), c=spots(S0,w,def).find(q=>q.to===o.to); if(s&&c&&c.cells>>T.pos&1) R.save=opSave(s); }
+    else if((op.op==='zone'||op.op==='trap')&&o.to!==undefined){ const d=zones[op.id], c=area(S,d.shape,o.to), dc=DCof(A), at=(i,cast)=>{ if(d.foes&&S.p[i].side===A.side) return null; if(cast&&(d.enter||!(c>>S.p[i].pos&1)||d.st&&S.p[i].st.some(s=>s.id===d.st))) return null; const k=cast&&d.castSave||d.save; return k?sv(i,k,dc,cast?dexCover(S,A.pos,i,k):0,{ half:d.d, dmg:d.d }):{ sure:1, w:i }; };
+      R.zone={ in:!!(c>>T.pos&1), now:at(t,1), later:at(t), enter:!!d.enter, me:c>>A.pos&1?at(w,1):null }; } } };
+  run(o.ops||def.ops||[]); if(!o.ops&&R.atks) for(let i=extraN(S,w,t,def);i>0;i--) hit(strikeOp(A));
+  return R.atks||R.save||R.auto||R.zone?R:null; }
 const countAtk=(P,def)=>{ let n=0; for(const o of def.ops) if(o.op==='strike') n+=o.count||1; else if(o.op==='atk') n+=scaled(P,def,o).count; return n&&has(P,'oneAttack')&&!def.ops.some(o=>o.summon)?1:n; };
 // Extra Attack: כמה מכות Longsword נוספות מגיעות אחרי התקפה ב-Action
 function extraN(S,w,t,def,sure){ const P=S.p[w]; if(!def.attack||!def.cost.includes('a')||has(P,'oneAttack')||(def.pick==='charge'&&!has(P,'chargeExtra'))||S.p[t].hp<=0) return 0;
@@ -379,5 +416,5 @@ function clone(S){ return { rng:S.rng,n:S.n,round:S.round,wrap:S.wrap,turn:S.tur
 // speed: משבצות ב-Move, למקצוע שלא קבע אחרת. root: 1 = לחש על היריב שעולה Spell Slot מסיים את ה-Move (כבוי מ-0.7.4). cover: תוספת של Half Cover ל-AC ול-DEX Save. open: לפחות minLow קלפים עד רמה low, ולכל היותר maxHigh קלפים מעל רמה high. draw/pick: שליפה בתור (pick=2: שולפים 2 ובוחרים אחד). clear: הסבב שבו העמודים והשטחים יורדים מהלוח
 // layouts: סידורי העמודים האפשריים, לפי מספר משבצת
 DC.rules={ layouts:[[5,9,10,14],[6,9,10,13],[4,6,13,15],[5,7,12,14]], speed:2, root:0, cover:2, handFirst:5, handSecond:6, secondHp:16, open:{ low:3, minLow:2, high:7, maxHigh:1 }, draw:1, pick:1, clear:16 };
-DC.engine={ take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
+DC.engine={ odds,holyDice,chance,take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
 })();
