@@ -1,7 +1,7 @@
 // המפלצות של המסע, והמצבים של השיפורים. monster:1 = לא מופיע ב-1 נגד 1. לא ב-ORDER: ‏build.mjs ובדיקות המסע טוענים בנפרד.
 // brain = התור של מפלצת: generator של פעולות ({k:'m'|'c'|'x',...}). כל פעולה מתבצעת לפני שהבאה נבחרת, אז היא רואה את המצב החדש.
-// מהלך מסומן (Ogre, ‏Basilisk) ייכתב כאן: ‏op ‏mark מסמן משבצות, ו-fall מפעיל אותן בתור הבא. שטח עם warn:1 הוא סימון בלבד.
-// המספרים: journey1-sim.mjs
+// מהלך מסומן (Ogre, ‏Basilisk): ‏op ‏mark מסמן משבצות, ו-fall מפעיל אותן בתור הבא. שטח עם warn:1 הוא סימון בלבד. ‏harm = כמה שחקן מחשב נזהר לעמוד שם (journeysim.mjs).
+// boss:1 = דמות גדולה על הלוח. pose = תנוחה לפי מצב. ‏look של שטח = האפקט של הסימון, fall = האפקט של המכה. המספרים של הבוסים כוונו ב-journeysim.mjs (reports/journey-0.14.md)
 (function(){
 const { classes, decks }=DC;
 // כמה צעדים ממשבצת a עד שצמודים ל-b, מסביב לעמודים ולדמויות
@@ -28,6 +28,40 @@ const goblin=(id,bow)=>DC.addClass({ ...base, id, name:'Goblin', main:'dex', spe
     { id:'nimble', lvl:1, name:'Nimble Escape', cost:'b', ops:[{ op:'st', id:'disengage', who:'self' }] } ],
   brain:bow?bowBrain:cutBrain, ...(bow?{ bow:1 }:{}), look:bow?'archer':'goblin' });
 goblin('goblin',0); goblin('archer',1);
+// ---------- בוסים ----------
+const X=p=>p%4, Y=p=>p>>2, at=(x,y)=>x>=0&&x<4&&y>=0&&y<5?y*4+x:-1, mine=(S,w,id)=>S.zones.find(z=>z.src===w&&z.id===id);
+// אפשר לצאת מהסימון m ב-Move אחד? מהלך שאין איך להתחמק ממנו לא מסומן
+function exit(S,E,t,m){ let occ=S.wall; for(const Q of S.p) if(Q.hp>0) occ|=1<<Q.pos; let cur=[S.p[t].pos]; const seen=new Set(cur), n=E.baseSpeed(S.p[t]); if(!(m>>cur[0]&1)) return true; for(let k=0;k<n;k++){ const nx=[]; for(const p of cur) for(const q of E.STEP[p]) if(!seen.has(q)&&!(occ>>q&1)){ seen.add(q); if(!(m>>q&1)) return true; nx.push(q); } cur=nx; } return false; }
+// המבט: כל משבצת עד 2 שאין לפניה עמוד. אם אי אפשר לברוח מזה, רק עד 1
+function gazeCells(S,w,E){ const a=S.p[w].pos, t=E.foe(S,w), of=r=>{ let m=0; for(let p=0;p<E.N;p++) if(p!==a&&!(S.wall>>p&1)&&E.dist(a,p)<=r&&E.cover(S,a,p)<2) m|=1<<p; return m; }, m=of(2), n=of(1); return exit(S,E,t,m)?m:exit(S,E,t,n)?n:0; }
+// המכה: מלבן של 3 על 2 לפני ה-Ogre, בכיוון שמכסה את השחקן ואת הכי הרבה משבצות
+function smashCells(S,w,E){ const a=S.p[w].pos, t=S.p[E.foe(S,w)].pos; let best=0,bv=-1; for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){ let m=0,n=0; for(let k=1;k<=2;k++) for(let j=-1;j<=1;j++){ const q=at(X(a)+dx*k+dy*j,Y(a)+dy*k+dx*j); if(q>=0&&!(S.wall>>q&1)){ m|=1<<q; n++; } } const v=n+(m>>t&1?10:0); if(v>bv){ bv=v; best=m; } } return exit(S,E,E.foe(S,w),best)?best:0; }
+Object.assign(DC.statuses,{
+  ready:{ name:'מתכונן', icon:'up', noReact:1, pose:'up', n:999, worth:0, text:'בלי Reaction עד המכה הגדולה.' },
+  stuck:{ name:'Stuck', icon:'hammer', bad:1, foeAdv:1, pose:'down', at:'start', worth:0, text:'הנשק תקוע ברצפה. התקפות נגדך ב-Advantage עד תחילת התור הבא שלך.' },
+  stone:{ name:'Petrifying Gaze', icon:'eye', bad:1, noMove:1, look:'psychic', pose:'stone', n:1, worth:6, text:'הרגליים קפואות כמו אבן. אין Move בתור הבא שלך.' } });
+Object.assign(DC.zones,{
+  smash:{ name:'Smash', icon:'hammer', warn:1, look:'mark', fall:'quake', harm:40, worth:0, text:'כאן תרד המכה אחרי התור שלך.' },
+  gaze:{ name:'Petrifying Gaze', icon:'eye', warn:1, look:'mark', fall:'psychic', harm:32, worth:0, text:'כאן יגיע המבט אחרי התור שלך. עמוד חוסם אותו.' } });
+// Basilisk: נושך בכל תור, ומביט כל תור שני. המבט מסומן תור מראש ועמוד חוסם אותו
+function* gazeBrain(S,E){ const w=S.turn, t=E.foe(S,w), z=mine(S,w,'gaze'); if(z) yield { k:'x', id:'gaze' }; if(S.over!==null) return;
+  const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; if(can(S,E,w,'bite',t)) yield { k:'x', id:'bite', t }; if(S.over===null&&S.p[w].hp>0&&!z&&gazeCells(S,w,E)) yield { k:'x', id:'eyes' }; }
+DC.addClass({ ...base, id:'basilisk', name:'Basilisk', boss:1, look:'basilisk', main:'str', speed:3, hp:130, ac:15, mods:{ str:3, dex:-1, con:2, int:-4, wis:-1, cha:-2 }, weapon:{ name:'Bite', d:[4,6], plus:18, type:'piercing' }, opp:[{ lvl:1, use:'bite' }],
+  actions:[ { id:'bite', lvl:1, basic:1, attack:1, name:'Bite', icon:'bite', cost:'a', melee:1, range:1, ops:[{ op:'atk', kind:'melee', by:'weapon', hit:7, d:[4,6], mod:1, plus:18, type:'piercing' }] },
+    { id:'eyes', lvl:1, name:'מתכונן להביט', icon:'eye', cost:'', ops:[{ op:'mark', id:'gaze', cells:gazeCells },{ op:'st', id:'ready', who:'self' }] },
+    { id:'gaze', lvl:1, name:'Petrifying Gaze', icon:'eye', cost:'b', ops:[{ op:'clear', ids:['ready'] },{ op:'fall', id:'gaze', on:[{ op:'save', stat:'con', dc:12, d:[6,8], half:1, type:'psychic', fail:[{ op:'st', id:'stone' }] }] }] } ],
+  brain:gazeBrain });
+// Ogre: תור אחד מכה פעמיים (או זורק Javelin) ומרים את הנשק, ובתור הבא מכה על המשבצות שסומנו ונתקע
+function* smashBrain(S,E){ const w=S.turn, t=E.foe(S,w), z=mine(S,w,'smash');
+  if(z){ const on=z.cells>>S.p[t].pos&1; yield { k:'x', id:'smash' }; if(!on&&can(S,E,w,'jav',t)) yield { k:'x', id:'jav', t }; return; }
+  const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; if(can(S,E,w,'club',t)) yield { k:'x', id:'club', t }; else if(can(S,E,w,'jav',t)) yield { k:'x', id:'jav', t };
+  if(S.over===null&&S.p[w].hp>0&&E.dist(S.p[w].pos,S.p[t].pos)<=2&&smashCells(S,w,E)) yield { k:'x', id:'raise' }; }
+DC.addClass({ ...base, id:'ogre', name:'Ogre', boss:1, look:'ogre', main:'str', speed:3, hp:190, ac:11, mods:{ str:4, dex:-1, con:3, int:-3, wis:-2, cha:-2 }, weapon:{ name:'Greatclub', d:[2,8], plus:9, type:'bludgeoning' }, opp:[{ lvl:1, use:'club' }],
+  actions:[ { id:'club', lvl:1, basic:1, attack:1, name:'Greatclub', icon:'hammer', cost:'a', melee:1, range:1, ops:[{ op:'atk', kind:'melee', by:'weapon', hit:6, count:2, d:[2,8], mod:1, plus:9, type:'bludgeoning' }] },
+    { id:'jav', lvl:1, attack:1, name:'Javelin', icon:'spear', cost:'b', range:4, ops:[{ op:'atk', kind:'ranged', by:'weapon', hit:6, d:[7,6], mod:1, plus:0, type:'piercing' }] },
+    { id:'raise', lvl:1, name:'מרים את הנשק', icon:'hammer', cost:'', ops:[{ op:'mark', id:'smash', cells:smashCells },{ op:'st', id:'ready', who:'self' }] },
+    { id:'smash', lvl:1, name:'Smash', icon:'hammer', cost:'a', ops:[{ op:'clear', ids:['ready'] },{ op:'fall', id:'smash', on:[{ op:'save', stat:'dex', dc:14, d:[7,8], plus:10, half:1, type:'bludgeoning', fail:[{ op:'st', id:'prone' }] }] },{ op:'st', id:'stuck', who:'self' }] } ],
+  brain:smashBrain });
 // Wizard של קרב 2: בלי Shield ו-Mirror Image, ו-AC בסיס 11 (‏14 עם Mage Armor)
 DC.addClass({ ...classes.wizard, id:'jwizard', monster:1, look:'wizard', ac:11, brain:wizBrain });
 decks.jwizard=decks.wizard.filter(id=>id!=='shieldspell'&&id!=='mirror');

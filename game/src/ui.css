@@ -96,6 +96,16 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .tok .cn{position:absolute;bottom:calc(1cqh + min(24px,9cqh) + 7px);left:calc(min(6.5cqw,8cqh) - 7px);width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:18px;z-index:3;pointer-events:auto;color:#f0dcff}.tok .cn[hidden]{display:none}.tok .cn .ic{position:relative}.tok .cn::before{content:'';position:absolute;inset:7px;border-radius:50%;background:#2c1746;box-shadow:0 0 0 2px #0b0a12,0 0 0 4px #d08bff,0 0 10px 4px #d08bff80}.tok.edge .cn{left:auto;right:calc(min(6.5cqw,8cqh) - 7px)}.pickd .tok .cn{pointer-events:none}
 .tok[data-w=me]{--ring:var(--good)}.tok[data-w=foe]{--ring:var(--bad)}
 .tok.held .in::after{content:'';position:absolute;inset:35% -6% -4%;border-radius:12px;background:repeating-linear-gradient(45deg,#f2f4fa 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,#f2f4fa 0 2px,transparent 2px 9px);opacity:.6}
+.tok.boss .fig{height:min(28cqh,48cqw)}.tok.boss .in{height:min(28cqh,48cqw)}.tok.boss.edge .fig{translate:-9% 0}.tok.boss.edgel .fig{translate:9% 0}.tok.boss .in::before{width:min(22cqh,27cqw);height:5.4cqh}.tok .wp{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}.tok .fig{overflow:visible}
+.tok[data-pose=up] .wp{transform:rotate(-38deg) translateY(-16px)}.tok[data-pose=down] .wp{transform:rotate(128deg)}.tok[data-pose=up] .eyes{animation:eyes .7s ease-in-out infinite alternate}@keyframes eyes{from{filter:none}to{filter:brightness(1.5) drop-shadow(0 0 12px #c8ff4a)}}
+.tok[data-pose=stone] .fig{filter:grayscale(1) brightness(.8) contrast(1.1)}.tok[data-pose=stone].held .in::after{display:none}
+/* מהלך מסומן: פסים אדומים, אייקון בכל משבצת, ומתי */
+.cell.z-smash::before,.cell.z-gaze::before{background:repeating-linear-gradient(45deg,#ff4a30 0 10px,#7a160e 10px 20px);opacity:.62;animation:warn .7s ease-in-out infinite alternate}.cell.z-gaze::before{background:repeating-linear-gradient(45deg,#a4d62e 0 10px,#33500c 10px 20px)}@keyframes warn{to{opacity:.9}}
+.cell.z-smash{box-shadow:inset 0 0 0 3px #ff7a5c}.cell.z-gaze{box-shadow:inset 0 0 0 3px #d2ff66}
+.wi{position:absolute;inset:0;display:grid;place-items:center;font-size:min(34px,12cqh);color:#fff;filter:drop-shadow(0 2px 2px #000);pointer-events:none;z-index:1}
+.pickd .cell.go .wi{align-items:start;padding-top:4px;font-size:min(26px,9cqh)}.pickd .cell.go .wl{display:none}
+.wl{position:absolute;inset:auto 2px 3px;padding:2px 1px;border-radius:7px;background:#120509f0;color:#fff;font:800 13px/1.1 var(--f);text-align:center;pointer-events:none;z-index:8}.cell:has(.wl) .wi{align-items:start;padding-top:4px;font-size:min(26px,9cqh)}
+@media (prefers-reduced-motion:reduce){.cell.z-smash::before,.cell.z-gaze::before,.tok[data-pose=up] .eyes{animation:none;opacity:.8}.tok[data-pose=up] .eyes{opacity:1}.tok .wp{transition:none}}
 .tok.prone .fig{transform:rotate(-70deg) translateX(-20%)}
 .tok.hurt .fig{animation:hurt .4s}
 @keyframes hurt{0%,100%{transform:none}20%{transform:translateX(-7px);filter:brightness(2.2) saturate(.3)}60%{transform:translateX(6px)}}
@@ -159,7 +169,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .pd.s4{clip-path:polygon(50% 0,100% 92%,0 92%);border-radius:0}.pd.s4 b{padding-top:30%;font-size:calc(var(--ps)*.42)}.pd.s8{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border-radius:0}.pd.s8 b{font-size:calc(var(--ps)*.44)}.pd.s10{clip-path:polygon(50% 0,100% 58%,50% 100%,0 58%);border-radius:0}.pd.s10 b{font-size:calc(var(--ps)*.42);padding-top:8%}.pd.s12{clip-path:polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%);border-radius:0}
 .pool.spin .pd{animation:pdroll .3s linear infinite}.pool.spin b,.pool.spin .eq,.pool.spin .to,.pool.spin .ad{visibility:hidden}@keyframes pdroll{to{transform:rotate(360deg)}}
 .pool em,.fm em{font-style:normal;color:#ff9dc4}
-.ln .fm{display:block;font-weight:600;font-size:.92em;color:#cfc4dc;direction:ltr;text-align:right;overflow-wrap:anywhere}
+.ln .fm{display:block;font-weight:600;font-size:.92em;color:#cfc4dc;direction:ltr;text-align:right;overflow-wrap:anywhere;white-space:normal}
 .rset{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:320px}.rset h3{grid-column:1/-1;font-size:18px}.rset button{min-height:46px;border-radius:12px;background:var(--panel);border:2px solid var(--edge);font-weight:700;font-size:17px}.rset button[aria-pressed=true]{border-color:var(--gold);background:#3a2f18;color:#ffe3a1}
 /* מסך רמות */
 .modal.lvm .bx{max-height:calc(100dvh - 32px);grid-template-rows:auto minmax(0,1fr) auto;padding:16px 12px}.lvs{list-style:none;margin:0;padding:3px;width:100%;overflow:auto;display:grid;gap:6px;text-align:start}
@@ -322,3 +332,11 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.ubx{animation:none}.unl{transition:none}}
 .game.les .cell:is(.go,.rng,.tgt2):not(.hint){opacity:.4}
 
+
+.wl.up{inset:3px 2px auto}.cell:has(.wl.up) .wi{align-items:center;padding-top:14px}
+/* ---- סוף המסע ---- */
+.jend h2{color:var(--gold);font-size:34px}.jend>.fig{height:24dvh;width:auto;filter:drop-shadow(0 0 22px #ffcf5a88)}
+.jfoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0;padding:0;list-style:none}.jfoes li{display:grid;justify-items:center;gap:4px;width:78px;font-weight:700;font-size:14.5px}.jfoes .fig{height:64px;width:72px;filter:grayscale(.75) brightness(.8)}.jfoes b{color:#7ff0d0}
+/* הראש של הבוס לא נחתך בשורה העליונה */
+.arena:has(.tok.boss) .board{inset:max(34px,9.5cqh) 3px 3px}@media (min-width:900px){.arena:has(.tok.boss) .board{inset:max(34px,9.5cqh) 0 4px;height:calc(100% - max(34px,9.5cqh) - 4px)}}
+.tok.boss .fig.hint{outline:none!important;filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 10px var(--gold))}

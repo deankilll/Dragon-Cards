@@ -7,6 +7,7 @@ const C={ fire:['#ffe08a','#ff8a2a','#d8431f'], cold:['#effcff','#8fdcff','#3a9b
   slashing:['#ffffff','#dfe9ff','#ff5b5b'], piercing:['#ffffff','#ffd9a0','#ff5b5b'], bludgeoning:['#fff0cf','#e0b277','#8a5a2a'], heal:['#e0fff0','#74efc9','#3ecfae'], shield:['#e6f5ff','#8cc8ff','#3f7fd0'], tele:['#eaffff','#8ef0e0','#4aa8a0'], move:['#a99dbd','#8d829f','#5c5470'],
   steal:['#fff3c4','#ffcf4a','#a8741e'], dash:['#ffffff','#ff8ad8','#8a2f7a'], shade:['#b9a8ff','#4a3a86','#120c22'],
   hide:['#d9c6ff','#7a63b8','#2a2140'], sneak:['#ffffff','#ff5b8a','#7a1038'],
+  psychic:['#f6ffd0','#b8f03c','#4e7a1e'], quake:['#fff0cf','#c9a06a','#6b4a2a'], mark:['#ffd7c2','#ff5a3c','#8a1f14'],
   web:['#ffffff','#e8ecf5','#b9c2d6'], buff:['#fff3c4','#ffd267','#e2b04f'], debuff:['#d8c8f0','#9a7fc4','#5b4680'], slot:['#ead6ff','#b06bff','#7a3fd0'], stamina:['#ffd9e2','#ff7f9d','#d04a6c'] };
 let cv,g,parts=[],hold=0,raf=0,last=0,slow=0,q=1,W=0,H=0;
 // ---------- מנוע חלקיקים ----------
@@ -84,6 +85,11 @@ const HIT={
   hide(c,x,y,u){ many(18,(i,n)=>{ const a=i/n*TAU; return { s:'puff',x:x+Math.cos(a)*u*.62,y:y+Math.sin(a)*u*.5,a:a+2.4,v:u*1.5,drag:1.2,r:u*R(.12,.22),gr:.3,life:R(.5,.85),at:i*.012,c:any([c[1],c[2],c[2]]) }; }); add({ s:'ring',x,y,r:u*.65,gr:-.75,life:.5,c:c[0],w:3 }); },
   // שני חתכים מצטלבים ונקודה אחת מדויקת
   sneak(c,x,y,u,m,a){ add({ s:'slash',x,y,r:u*.62,rot:a+.75,life:.3,c:c[0],glow:1 }); add({ s:'slash',x,y,r:u*.62,rot:a-.75,life:.3,at:.07,c:c[1],glow:1 }); add({ s:'star',x,y,r:u*.34,gr:.7,life:.32,at:.1,c:c[1],rot:a }); chips([c[1],c[2],c[0]],x,y,u,12,1); },
+  // מבט: טבעות שמתכווצות לעין, ושברי אבן
+  psychic(c,x,y,u,m){ add({ s:'glow',x,y,r:u*.6*m,life:.4,c:c[1] }); many(3,i=>({ s:'ring',x,y,r:u*(.75-i*.16)*m,gr:-.6,life:.5,at:i*.06,c:c[i],w:5 })); chips(['#c9ccd3','#8c8a99',c[1]],x,y,u,10*m,.8); },
+  // הרצפה נשברת
+  quake(c,x,y,u,m){ add({ s:'star',x,y:y+u*.25,r:u*.4*m,gr:.4,life:.24,c:c[0],rot:R(0,1),fade:3 }); chips([c[1],c[2],'#a79dbd'],x,y+u*.25,u,12*m,1.1); many(7,()=>({ s:'puff',x:x+R(-.3,.3)*u,y:y+u*.35,a:R(-3.14,0),v:u*1.8,r:u*.13,gr:1,life:.5,c:c[1] })); },
+  mark(c,x,y,u){ add({ s:'ring',x,y,r:u*.62,gr:-.7,life:.5,c:c[1],w:5 }); add({ s:'glow',x,y,r:u*.5,life:.4,c:c[2] }); },
   web(c,x,y,u,m){ add({ s:'net',x,y,r:u*.55*m,life:.55,c:c[0],w:2,rot:R(0,1) }); },
   buff(c,x,y,u){ many(14,i=>({ s:'star',n:8,x:x+R(-.42,.42)*u,y:y+R(-.1,.5)*u,a:-Math.PI/2,v:u*R(.5,1.3),drag:.8,r:u*R(.07,.13),life:.6,at:i*.012,c:any(c),glow:1 })); },
   debuff(c,x,y,u){ many(9,i=>({ s:'puff',x:x+R(-.35,.35)*u,y:y-u*.4,a:Math.PI/2,v:u*R(.5,1.1),drag:.7,r:u*R(.05,.1),life:.55,at:i*.025,c:any(c) })); add({ s:'ring',x,y,r:u*.6,gr:-.6,life:.4,c:c[1],w:4 }); } };
@@ -125,6 +131,11 @@ const ON={
   move(e,v){ const A=v.at(e.from), B=v.at(e.to), k={ tele:'tele', shade:'shade', slip:'dash' }[e.how]||'move'; hit(k,A.x,A.y,A.u,1,ang(A,B)); if(k==='tele'||k==='shade'||e.how==='leap') hit(k,B.x,B.y,B.u); },
   discard(e,v){ const B=v.at(v.pos(e.w)), A=v.at(v.other(e.w)); hit('steal',B.x,B.y,B.u,1,ang(A,B)); },
   newzone(e,v){ const k=zoneKind(e.id); for(let p=0;p<DC.engine.N;p++) if(e.cells>>p&1){ const B=v.at(p); hit(k,B.x,B.y,B.u,.9); } },
+  // מהלך מסומן שיורד: הבוס מתרומם ומכה, הגל יוצא ממנו משבצת אחרי משבצת, והלוח רועד
+  async fall(e,v){ const z=DC.zones[e.id], k=z.fall||zoneKind(e.id), A=v.at(v.pos(e.w)), slam=k==='quake', l=DC.engine.cellsOf(e.cells);
+    if(!calm){ body(v,e.w,slam?[{translate:'0 0',scale:'1'},{translate:'0 -26%',scale:'1.12',offset:.55,easing:'ease-in'},{translate:'0 4%',scale:'1.1 .92',offset:.75},{translate:'0 0',scale:'1'}]:[{scale:'1'},{scale:'1.16',offset:.5},{scale:'1'}],{duration:560*Math.max(.1,DC.speed)}); await v.wait(slam?380:260); }
+    for(const p of l){ const B=v.at(p), d=Math.hypot(B.x-A.x,B.y-A.y); if(!slam&&!calm) add({ s:'streak',x:(A.x+B.x)/2,y:(A.y+B.y)/2,rot:ang(A,B),r:d/2,life:.4,c:C[k][1],w:12,glow:1 }); hit(k,B.x,B.y,B.u,slam?1.2:.9); } if(calm) return;
+    if(slam){ shake(v,14); for(let i=0;i<3;i++) ring(C.quake[i%2],A.x,A.y+A.u*.3,A.u,{r:A.u*.3,gr:6+i*2,w:12-i*3,life:.6,at:i*.07}); } else ring(C[k][1],A.x,A.y,A.u,{gr:7,w:8,life:.6}); },
   // המשאב יוצא מהמקום שהתרוקן בפס ומגיע לדמות
   play(e,v){ const c=DC.cards[e.id]; if(c.s) spend(e.w,v,DC.classes[c.cls].slots.kind||'slot'); }, react(e,v){ ON.play(e,v); },
   land(e,v){ if(e.r===20||e.crit){ const b=v.dice(); if(b&&!calm){ ring(C.buff[1],b.x,b.y,b.u,{gr:7,w:7,life:.55}); many(16,()=>({ s:'star',n:8,x:b.x,y:b.y,a:R(0,TAU),v:b.u*R(2,5),r:b.u*.07,life:.6,c:any(C.buff),glow:1 })); } } },

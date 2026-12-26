@@ -1,6 +1,8 @@
 // מסע 1: קרבות, פרסים, הכנת קרב ומצב ההתקדמות. בלי DOM, אז גם הבדיקות משתמשות בו כמו המשחק.
 // קרב חדש = שורה ב-FIGHTS (foes: איזה מפלצות ואיפה). soon:1 = מופיע במסך ועוד לא משוחק.
 (function(){
+// בוס: בפינה שמול השחקן
+const corner=cls=>(S,E,add)=>add(cls,E.W-1-S.p[0].pos%E.W);
 const FIGHTS=[
   // deck = כל החפיסה. cap = הרמה לא עולה מעליה בקרב הזה
   { id:'goblins', name:'3 Goblins', look:'goblin', teach:'תזוזה, התקפה ו-Bonus Action', cap:1, deck:['heavy','handaxe'],
@@ -8,8 +10,8 @@ const FIGHTS=[
     foes:(S,E,add)=>{ const open=l=>l.filter(p=>!(S.wall>>p&1)), row=E.shuffle(S,open([4,5,6,7])); for(let i=0;i<2;i++) add('goblin',row[i]??open([1,2,0,3]).find(p=>!S.p.some(q=>q.pos===p))); add('archer',S.p[0].pos%E.W>1?0:3); } },
   // keep = תמיד ביד הפתיחה. foe = דמות שלמה עם חפיסה: רמה, גבול רמה, וחלק מה-HP
   { id:'wizard', name:'Wizard', look:'wizard', teach:'עליית רמה, Reactions ו-Advantage', keep:['brace','slam'], foe:{ cls:'jwizard', lvl:3, cap:10, hp:.76 } },
-  { id:'basilisk', name:'Basilisk', teach:'עמודים ומחסה', soon:1 },
-  { id:'ogre', name:'Ogre', teach:'הכול ביחד', soon:1 },
+  { id:'basilisk', name:'Basilisk', teach:'עמודים ומחסה', look:'basilisk', foes:corner('basilisk') },
+  { id:'ogre', name:'Ogre', teach:'הכול ביחד', look:'ogre', foes:corner('ogre') },
 ];
 // רמת הפתיחה לפני כל קרב
 const LEVELS=[1,3,5,7];
