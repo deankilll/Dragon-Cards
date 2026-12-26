@@ -16,7 +16,7 @@ const aura=(S,p,w,t)=>{ let v=0; for(const s of S.p[t].st){ const k=statuses[s.i
 function value(S,w,t,def,ops,g,to){ const A=S.p[w], T=S.p[t]; let v=def&&def.conc&&ops===def.ops?-concCost(A):0;
   for(const o0 of ops){ const op=o0.op==='strike'?E.strikeOp(A):o0;
     switch(op.op){
-      case 'atk': { const sc=E.scaled(A,def,op), melee=op.kind==='melee'; const odd=sly(A)||sly(T), adv=has(T,'foeAdv')||odd&&!op.summon&&(g.adv||has(A,'adv'))||(melee&&has(T,'meleeFoeAdv'))||(op.advMetal&&classes[T.cls].metal), dis=(!op.summon&&has(A,'dis'))||(g.opp&&has(A,'oppDis'))||odd&&has(T,'foeDis')||(op.by==='spell'&&has(T,'spellFoeDis'))||(!melee&&!op.summon&&g.d===1);
+      case 'atk': { const sc=E.scaled(A,def,op), melee=op.kind==='melee'; const odd=sly(A)||sly(T), adv=has(T,'foeAdv')||odd&&!op.summon&&(g.adv||has(A,'adv'))||(E.closeBy(op,g.d)&&has(T,'closeFoeAdv'))||(op.advMetal&&classes[T.cls].metal), dis=(!op.summon&&has(A,'dis'))||(g.opp&&has(A,'oppDis'))||odd&&has(T,'foeDis')||(op.by==='spell'&&has(T,'spellFoeDis'))||(!melee&&!op.summon&&g.d===1)||(!E.closeBy(op,g.d)&&has(T,'farFoeDis'));
         const p=pHit(E.atkBonus(A,op.by,op.stat)+(op.hit||0),E.AC(T)+(g.cov&&!op.summon?DC.rules.cover:0),adv&&!dis?1:dis&&!adv?-1:0), n=o0.op==='strike'?(o0.count||1):sc.count; let d=sc.d?avg(sc.d)+sc.plus:0; if(sc.d&&op.by==='weapon') for(const s of A.st){ const x=statuses[s.id].wdice; if(x) d+=avg(x); }
         if(odd&&op.by==='weapon'&&!op.summon&&!dis&&(adv||melee&&g.d===1)&&(g.next||S.turn===w&&!A.tused.sneak)) v+=(1-(1-p)**n)*3.5*sum(A,'sneak');
         if(op.by==='weapon'&&!op.summon&&op.type!=='none'&&sum(A,'holy')&&(g.next||S.turn===w&&!A.tused.holy)) v+=(1-(1-p)**n)*4.5*sum(A,'holy');
@@ -151,9 +151,9 @@ function normal(S,w){ const P=S.p[w], t=E.foe(S,w); if(t<0) return null; const h
 // קלף שיוצא מהמשחק אחרי השימוש שווה שמירה עד שהוא עושה את כל שלו
 const BURN=.1;
 function evalS(S,w){ const me=S.p[w].side; if(S.over!==null) return S.over===me?3-S.n*.01:-3+S.n*.01;
-  let v=0; for(const P of S.p){ if(P.hp<=0) continue; let x=P.hp/70+P.hand.length*.003+P.slots*.004-short(P,P.slots)*KEEP/70-(S.zones.length?inZone(S,P.pos,S.p.indexOf(P))/140:0); for(const id of P.hand) if(cards[id].burn) x+=BURN; for(const s of P.st) if(statuses[s.id].deathWard) x+=.2; for(const a of classes[P.cls].actions) if(a.once&&!P.used[a.id]) x+=.06; v+=P.side===me?x:-x; } return v; }
+  let v=0; for(const P of S.p){ if(P.hp<=0) continue; let x=P.hp/70+P.hand.length*.003+P.slots*.004-short(P,P.slots)*KEEP/70-(S.zones.length?inZone(S,P.pos,S.p.indexOf(P))/140:0); for(const id of P.hand) if(cards[id].burn) x+=BURN; for(const s of P.st) if(statuses[s.id].deathWard) x+=.2; for(const a of classes[P.cls].actions) if(a.once&&!E.spent(P,a)) x+=.06; v+=P.side===me?x:-x; } return v; }
 function hide(S,w){ S.p.forEach((F,i)=>{ if(i===w||F.side===S.p[w].side) return; const n=F.hand.length, all=E.shuffle(S,F.deck.concat(F.hand)); F.hand=all.slice(0,n); F.deck=all.slice(n); }); E.shuffle(S,S.p[w].deck); }
-function playTurn(S){ const w=S.turn; for(let i=0;i<9&&S.over===null&&S.p[w].hp>0;i++){ const a=quick(S,w); if(!a) break; drive(E.act(S,a),S); } if(S.over===null) drive(E.finish(S),S); }
+function playTurn(S){ const w=S.turn, br=DC.classes[S.p[w].cls].brain; if(br){ for(const a of br(S,E)) drive(E.act(S,a),S); } else for(let i=0;i<9&&S.over===null&&S.p[w].hp>0;i++){ const a=quick(S,w); if(!a) break; drive(E.act(S,a),S); } if(S.over===null) drive(E.finish(S),S); }
 // הבחירות ששווה לבדוק לעומק: כל הקלפים, ומכל בחירת משבצת רק כמה טובות
 function shortlist(S,w){ const P=S.p[w], t=E.foe(S,w), L=E.legal(S,w), out=[], by={}; if(t<0) return L; const U=usable(S,w).map(u=>u.d), mv=E.moves(S,w), g0=geo(S,P.pos,t), sc=scout(S,w,t,U);
   // ריפוי שרובו מתבזבז לא נבדק בכלל

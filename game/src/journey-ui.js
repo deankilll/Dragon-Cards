@@ -1,0 +1,184 @@
+// מסכי המסע, שמירת ההתקדמות וההסברים. הקרב עצמו רץ ב-ui.js (DC.ui.fight), והכללים ב-journey.js.
+(function(){
+const J=DC.journey, T=DC.str, L=T.j, { classes, cards, icon }=DC, $=s=>document.querySelector(s), app=$('#app');
+const KEY='dragon-cards-journey', MARK='dragon-cards-before-lock';
+// run = ההתקדמות (journey.js). tips: off = בלי הסברים, seen = כמה פעמים כל הסבר הוצג. מי שעשה את הפעולה לא רואה אותו שוב
+// note = שמירה מגרסה קודמת שלא התאימה: מה לא התאים, עד שמאשרים
+// replay = שמירה של "לשחק שוב את ההדרכה", בלי לגעת בהתקדמות. tips.glow = מה שנפתח ועוד לא השתמשו בו
+const data={ run:null, tips:{ off:0, seen:{}, glow:[], n:0 }, note:null, replay:null };
+// v של המסע = הגרסה שכתבה אותו אחרונה. לפיה (DC.saves) יודעים אם הוא עדיין מתאים
+const save=()=>{ if(data.run) data.run.v=DC.version; try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} };
+// שמירה שלא מתאימה לא נמחקת: עותק שלה נשאר בצד
+const shelve=(v,raw)=>{ try{ localStorage.setItem(`${KEY}-old-${v||'x'}-${Date.now()}`,raw); }catch(e){} };
+const fitsRun=r=>r.id==='j1'&&DC.saves.includes(r.v)&&Array.isArray(r.got)&&r.got.every(J.reward)&&r.next>=0&&r.next<=J.FIGHTS.length&&(r.pick===null||!!J.REWARDS[r.pick]);
+// שיעור מתסריט ישן (0.12): מתור 4 הוא כבר קרב רגיל וממשיך, ולפני זה הלוח והשלבים לא מתאימים
+const oldLesson=s=>!!s.S?.les&&s.S.les.v!==J.LESSON.v;
+const fitsSnap=s=>{ try{ if(oldLesson(s)){ if(s.S.round<=3) return false; delete s.S.les; } const F=J.FIGHTS[s.fi]; return DC.ui.fits(s)&&!!F&&!F.soon&&s.S.p.every(P=>P.st.every(x=>DC.statuses[x.id]))&&s.S.zones.every(z=>DC.zones[z.id]); }catch(e){ return false; } };
+// מי ששיחק לפני שייכנסו נעילות לדמויות. בגרסה הבאה זה מה שמשאיר לו הכול פתוח
+const mark=()=>{ try{ if(!localStorage.getItem(MARK)) localStorage.setItem(MARK,DC.version); }catch(e){} };
+function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{}, glow:x.tips.glow||[], n:x.tips.n||0 }; data.note=x?.note||null; data.replay=x?.replay&&fitsSnap(x.replay)?x.replay:null; const lost=!!x?.replay&&!data.replay; if(lost) shelve(x.replay.v,raw??JSON.stringify(x));
+  const r=x?.run;
+  if(r&&fitsRun(r)){ data.run=r; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } else if(lost){ data.note={ k:'fight' }; save(); } }
+  else if(r||broken){ shelve(r?.v,raw??JSON.stringify(x)); data.note={ k:'run', v:r?.v||'' }; save(); }
+  try{ if(Object.keys(localStorage).some(k=>k.startsWith('dragon-cards'))) mark(); }catch(e){} }
+const copy=x=>JSON.parse(JSON.stringify(x)), fig=f=>DC.ui.figure(f);
+// ---------- מסכים ----------
+const screen=(cls,html)=>{ DC.ui.leave(); app.innerHTML=`<div class="screen jr ${cls}">${html}</div>`; };
+const on=(q,f)=>{ const b=$(q); if(b) b.onclick=f; };
+const button=()=>{ const r=data.run, going=r&&(r.next>0||r.pick!==null||r.snap)&&!r.over; return `<button class="jbtn" id="jr">${fig('fighter')}<span><b>${L.title}</b><small>${going?r.next>=J.FIGHTS.length?L.end.done:L.cont:L.sub}</small></span></button>`; };
+const playable=i=>!!J.FIGHTS[i]&&!J.FIGHTS[i].soon;
+// שמירה ממסך בחירת השיפור של 0.11.2: ממשיכים ישר לקרב הבא
+function open(){ const run=data.run??=J.newRun(); save(); if(run.pick!==null&&!J.PICK){ run.next=run.pick+1; run.pick=null; save(); } map(); }
+function map(){ const run=data.run, lvl=J.LEVELS[Math.min(run.next,J.LEVELS.length-1)];
+  const row=(f,i)=>{ const done=i<run.next, cur=!run.over&&i===run.next&&!f.soon, going=run.snap?.fi===i;
+    return `<li class="${done?'done':cur?'cur':f.soon?'soon':'wait'}" data-f="${f.id}"><b class="n">${done?'✓':i+1}</b>${f.look?fig(f.look):'<span class="jq" aria-hidden="true">?</span>'}<div class="jt">${cur?`<em>${L.nextFight}</em>`:''}<h3><bdi>${f.name}</bdi></h3><p>${f.teach}</p></div>${cur?`<div class="act"><button class="btn fight">${going?L.resume:L.fight}</button>${i===0&&!going?`<button class="chip skip">${L.skip}</button>`:''}</div>`:`<span class="st">${f.soon?L.soon:done?L.done:''}</span>`}${i===0&&(done||run.noLesson)?`<button class="chip replay">${L.replay}</button>`:''}</li>`; };
+  const n=data.note, note=n?`<div class="jnote" role="status"><span>${n.k==='run'?L.oldRun(n.v):L.oldFight}</span><button id="jnok">${L.gotIt}</button></div>`:'';
+  screen('jmap',`<h1>${L.title}</h1>${note}<section class="jbox jhero">${fig(J.HERO)}<div class="jlv"><b>${lvl}</b><small>${L.open}</small></div><div class="jgear"><div class="jsec ${run.second?'':'no'}">${icon('heal')}<span>${L.second}: ${run.second?L.has:L.used}</span></div></div></section>${run.over?`<p class="jh">${L.over}</p>`:run.next>=J.FIGHTS.length?`<p class="jh">${L.end.done}</p>`:''}<ol class="jfights">${J.FIGHTS.map(row).join('')}</ol><div class="row"><button class="btn alt" id="back">${L.back}</button><button class="chip" id="restart">${run.over||run.next>=J.FIGHTS.length?L.newRun:L.restart}</button></div>`);
+  $('.jfights .cur')?.scrollIntoView({ block:'nearest' }); on('.jfights .fight',()=>play(run.next)); on('.jfights .skip',()=>{ J.won(run); save(); map(); }); on('.jfights .replay',replay); on('#back',()=>DC.ui.menu()); on('#restart',restart); on('#jnok',()=>{ data.note=null; save(); $('.jnote').remove(); }); }
+const fresh=()=>{ data.run=J.newRun(); data.tips.seen={}; data.tips.glow=[]; data.replay=null; data.note=null; save(); map(); };
+function restart(){ const r=data.run; if(r.over||(!r.next&&!r.snap&&r.pick===null)) return fresh(); const m=DC.ui.modal(L.restart,`<p>${L.sure}</p><div class="row"><button class="btn alt" id="yes">${L.yes}</button></div>`); m.querySelector('#yes').onclick=()=>{ m.remove(); fresh(); }; }
+// כל מה שעליית הרמה נותנת, מהנתונים של הדמות. כל שורה נפתחת להסבר
+function gains(a,b){ const K=classes[J.HERO], F=K.features.filter(f=>f.lvl>a&&f.lvl<=b), sum=k=>F.reduce((n,f)=>n+(f[k]||0),0), res=T.res[K.slots?.kind||'slot'], P={ cls:J.HERO, lvl:b, st:[] };
+  const rows=F.filter(f=>f.name&&!f.mod?.hidden).map(f=>[f.icon,f.name,f.text]);
+  rows.push(['heal',L.moreHp(K.hpUp*(b-a)+sum('hp')),L.hpText]); if(K.slots&&sum('slots')) rows.push([K.slots.kind||'slot',L.more(sum('slots'),res.name),res.tip]);
+  for(const id of [...new Set(DC.decks[J.HERO])]) if(cards[id].level>a&&cards[id].level<=b) rows.push([cards[id].icon,cards[id].name,DC.ui.describe(P,cards[id])]);
+  return rows; }
+function victory(fi){ const F=J.FIGHTS[fi], a=J.LEVELS[fi], b=J.LEVELS[fi+1];
+  screen('jwin',`<h2>${L.won(F.win||F.name)}</h2><div class="jup"><div class="jlv big"><b>${b}</b></div></div><p class="jh">${L.up(b)}</p><ul class="jgains">${gains(a,b).map(([i,n,t])=>`<li><button aria-expanded="false">${icon(i)}<bdi>${n}</bdi></button><p hidden>${t}</p></li>`).join('')}</ul>${fi===1&&!data.tips.off?`<p class="jwarm">${L.warm}</p>`:''}<button class="btn" id="tonext">${L.toMap}</button>`);
+  app.querySelectorAll('.jgains button').forEach(x=>x.onclick=()=>{ const p=x.nextElementSibling; p.hidden=!p.hidden; x.setAttribute('aria-expanded',!p.hidden); });
+  on('#tonext',map); }
+// אחרי הקרב האחרון. ההתקדמות נשארת, ו'מסע חדש' מוחק אותה כמו במסך המסע
+function ending(){ screen('jend',`<h2>${L.end.title}</h2>${fig(J.HERO)}<p class="jh">${L.end.text}<br>${L.end.lvl(E.MAXLVL)}</p><ul class="jfoes">${J.FIGHTS.map(f=>`<li>${fig(f.look)}<bdi>${f.name}</bdi><b>✓</b></li>`).join('')}</ul><div class="row"><button class="btn" id="tomap">${L.toMap}</button></div>`);
+  on('#tomap',map); }
+function defeat(fi){ const run=data.run, F=J.FIGHTS[fi];
+  screen('jlose',`<h2>${run.over?L.over:L.lose}</h2>${fig(F.look)}<p class="jh">${run.over?L.overText:L.again}</p><div class="row">${run.over?`<button class="btn alt" id="retry">${L.newRun}</button>`:''}<button class="btn" id="tomap">${L.toMap}</button></div>`);
+  on('#retry',fresh); on('#tomap',map); }
+// ---------- קרב ----------
+// השיעור: רק בקרב 1, לפני שניצחו אותו, וכשההסברים דלוקים
+function play(fi){ const run=data.run, F=J.FIGHTS[fi], old=run.snap?.fi===fi?copy(run.snap):null; mark(); start(); data.note=null; if(!old) data.tips.n=0;
+  const S=old?old.S:J.create(run,fi,Math.random()*2**31|0,{ log:1, lesson:fi===0&&!run.next&&!run.noLesson&&!data.tips.off }); if(F.askOpp&&S.askOpp===undefined) S.askOpp=0;
+  DC.ui.fight(S,hooks(fi,F),old); }
+function replay(){ const F=J.FIGHTS[0], old=data.replay?copy(data.replay):null; if(data.tips.off){ data.tips.off=0; save(); } start();
+  DC.ui.fight(old?old.S:J.create(J.newRun(),0,Math.random()*2**31|0,{ log:1, lesson:1 }),hooks(0,F,1),old); }
+const start=()=>{ cur=null; allow=null; fight=null; DC.guide.hide(); };
+// replay = ההדרכה שוב: נשמרת בצד, ולא משנה את ההתקדמות
+function hooks(fi,F,replay){ fight={ fi, F, replay }; return { open:J.LEVELS[fi], keep:F.keep?.length||0, mull:!F.deck,
+  save:x=>{ const y=x?{ ...copy(x), fi }:null; if(replay) data.replay=y; else data.run.snap=y; save(); },
+  // התוצאה נשמרת מיד, והמסך מתחלף אחרי רגע כדי שרואים את הסוף
+  end:win=>{ const run=data.run; start(); if(replay) data.replay=null; else if(win) J.won(run); else { J.lost(run); if(!fi) run.noLesson=1; } save(); const at=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===at) replay?map():!win?defeat(fi):J.FIGHTS[fi+1]?victory(fi):ending(); },1100*DC.speed); },
+  quit:()=>{ start(); map(); }, rows, bind, render:c=>render(F,c), ask:(m,q)=>ask(F,m,q), acted, before, after,
+  brain:S=>J.scripted(S)?J.goblinScript:null }; }
+// ---------- נפתח לך ----------
+// אנימציה אחת לדבר חדש: גדול באמצע, ואז עף למקום הקבוע שלו ונשאר זוהר עד השימוש הראשון. אף פעם לא שתיים יחד
+let showing=null;
+const seenNew=k=>!!data.tips.seen['new:'+k];
+function unlock(x){ if(showing) return; const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, n=document.createElement('div'); n.className='unl'; n.setAttribute('role','status');
+  n.innerHTML=`<div class="ubx"><small>${L.new.title}</small><span class="uic">${icon(x.icon)}</span><h3><bdi>${x.name}</bdi></h3><p>${x.text}</p></div>`; app.append(n); showing=n; DC.sound.play('unlock');
+  const h=n.querySelector('h3'); for(let f=29;f>14&&h.scrollWidth>h.clientWidth;f--) h.style.fontSize=f+'px';
+  let timer=0; const done=()=>{ if(showing!==n) return; showing=null; clearTimeout(timer); const live=n.isConnected; n.remove(); if(!live) return; data.tips.seen['new:'+x.key]=1; if(x.glow) data.tips.glow.push({ q:x.at, ids:x.glow }); save(); DC.ui.redraw(); };
+  const fly=()=>{ const to=document.querySelector(x.at)?.getBoundingClientRect(), box=n.querySelector('.ubx'), from=box.getBoundingClientRect(); if(calm||!to||!box.animate) return done();
+    n.classList.add('go'); box.animate([{ transform:'none', opacity:1 },{ transform:`translate(${to.left+to.width/2-from.left-from.width/2}px,${to.top+to.height/2-from.top-from.height/2}px) scale(.15)`, opacity:.4 }],{ duration:400*DC.speed, easing:'ease-in', fill:'forwards' }); timer=setTimeout(done,400*DC.speed); };
+  n.onclick=done; timer=setTimeout(fly,(calm?1500:1100)*DC.speed); }
+// עליית רמה באמצע קרב: כל יכולת חדשה לחוד, ואז כל הקלפים החדשים יחד
+function levelNew(F,c){ const P=c.V.p[c.ME], from=J.LEVELS[fight.fi];
+  for(const f of classes[J.HERO].features) if(f.lvl>from&&f.lvl<=P.lvl&&!seenNew(f.id)) return { key:f.id, icon:f.icon, name:f.name, text:f.text, at:f.use?`.ab[data-x=${f.use}]`:'.pan.me .lvb', glow:[f.use||'e'] };
+  const ids=[...new Set(DC.decks[J.HERO])].filter(id=>cards[id].level>from&&cards[id].level<=P.lvl), key='cards:'+P.lvl, got=ids.filter(id=>!seenNew('card:'+id));
+  if(!got.length) return null; for(const id of got) data.tips.seen['new:card:'+id]=0;
+  return { key, ids:got, icon:'cards', name:L.new.cards, text:`<bdi>${got.map(id=>cards[id].name).join(', ')}</bdi>`, at:'.hand', glow:null }; }
+function levelShow(F,c){ const x=levelNew(F,c); if(!x) return false; if(x.ids){ for(const id of x.ids) data.tips.seen['new:card:'+id]=1; data.tips.glow.push(...x.ids.map(id=>({ q:`.hand .card[data-id=${id}]`, ids:[id] }))); } unlock(x); return true; }
+const glow=()=>{ document.querySelectorAll('.fresh').forEach(x=>x.classList.remove('fresh')); for(const g of data.tips.glow) document.querySelectorAll(g.q).forEach(x=>x.classList.add('fresh')); };
+const used=a=>{ const id=a.k==='e'?'e':a.k==='m'?'move':a.id, n=data.tips.glow.length; data.tips.glow=data.tips.glow.filter(g=>!g.ids.includes(id)); if(n!==data.tips.glow.length) save(); };
+// ---------- השיעור ----------
+// בכל שלב רק מה שמסומן פתוח (allow). התפריט, "לדלג על ההדרכה" והאנימציה תמיד פתוחים. נגיעה אחרת מבליטה שוב את הסימון
+let allow=null, fight=null;
+const ALWAYS='.mn,.snd,.lg,.modal,.guide,.gside,.unl';
+// מה מוסתר לפני שלומדים אותו: מופיע בשלב שפותח אותו (new)
+const HIDE=['move','sword','wind','hand','charge'].map(k=>[k,J.LESSON.steps.findIndex(x=>x.new===k)]);
+const step=()=>J.LESSON.steps[DC.ui.S?.les?.i];
+const same=(o,a)=>o.k===a.k&&o.id===a.id;
+function before(a){ const S=DC.ui.S; if(!S.les||!J.scripted(S)) return; const d=J.LESSON.dice[S.round]?.[a.id]; if(d) S.fix=d.slice(); }
+function after(a){ used(a); const S=DC.ui.S, st=S.les&&step(); if(!st) return; if(st.open) return finish(); if((st.any||[st.a]).some(o=>o&&same(o,a))) S.les.i++; }
+function finish(){ delete DC.ui.S.les; clearLesson(); }
+function clearLesson(){ allow=null; const g=$('.game'); if(g){ g.classList.remove('les'); delete g.dataset.h; delete g.dataset.eco; } unhint(); }
+function advance(){ const S=DC.ui.S; S.les.i++; DC.ui.keep(); DC.ui.redraw(); }
+const q=s=>[...document.querySelectorAll(s)], cellAt=p=>$(`.cell[data-p="${p}"]`);
+// מה שהבועה לא מסתירה: הדמויות שעל הלוח ואחוז הפגיעה
+const unit=(V,w)=>$(`.tok.boss[data-u="${w}"] .fig`)||cellAt(V.p[w].pos);
+const keepOf=V=>()=>[...V.p.flatMap((P,w)=>P.hp>0?[unit(V,w)]:[]),...q('.sheet .od')];
+function lesson(c){ const S=DC.ui.S, g=$('.game'), st=step(); if(!g||!st) return;
+  const i=S.les.i; g.dataset.h=HIDE.filter(([,at])=>i<at||i===at&&st.new&&!seenNew(st.new)).map(x=>x[0]).join(' ');
+  if(c.V.turn!==c.ME||!c.ready){ unhint(); delete g.dataset.eco; allow=c.V.turn===c.ME?allow:null; return; }
+  g.classList.toggle('les',!st.open); glow();
+  if(st.new&&!seenNew(st.new)){ unhint(); allow=[]; const [name,text]=st.new==='move'?L.new.move(E.speed(c.V.p[c.ME])):L.new[st.new], ic={ move:'m', sword:'sword', wind:'heal', hand:'sword', handaxe:'axe', charge:'leap' }[st.new], at=st.new==='hand'?'.hand .card[data-id=heavy]':st.new==='handaxe'?'.hand .card[data-id=handaxe]':`.ab[data-x=${st.new}]`;
+    return unlock({ key:st.new, icon:ic, name, text, at, glow:[st.new==='hand'?'heavy':st.new] }); }
+  // המטרה עוברת ל-Goblin של השלב לפני שבוחרים. ‏target מצייר מחדש, והציור הזה הוא שמסמן. אם כבר יש בחירה היא נבנית מחדש אחרי הציור, אז מסמנים שוב
+  const t=(st.any?.[0]||st.a)?.t; if(t!==undefined&&c.FOE!==t){ DC.ui.target(t); if(DC.ui.picked) setTimeout(()=>DC.ui.redraw(),0); return; }
+  if(st.open){ if(DC.ui.picked) return finish(); allow=null; hint([]); return DC.guide.say({ key:'yours', text:L.les.yours, at:[cellAt(c.V.p[c.ME].pos)], quiet:1, keep:keepOf(c.V), btn:[L.gotIt,()=>{ finish(); DC.ui.keep(); }] }); }
+  marks(c,st); }
+const hint=l=>{ q('.hint').forEach(x=>l.includes(x)||x.classList.remove('hint')); l.forEach(x=>x?.classList.add('hint')); };
+// מסומן ופתוח: רק מה שלוחצים עליו עכשיו. קודם היכולת או הקלף, ואחרי שבחרו רק המטרה
+function marks(c,st){ const V=c.V, g=$('.game'), a=DC.ui.picked, opts=st.any||[st.a]; let at, open, t=st.t;
+  // בחירה שנשארה מתור היריב ולא שייכת לשלב נסגרת
+  if(a&&(st.info||!opts.some(o=>o&&o.k===a.k&&(o.k==='m'||o.id===a.id)))){ DC.ui.close(); return marks(c,st); }
+  if(st.info) g.dataset.eco=1; else delete g.dataset.eco;
+  if(st.info){ at=[$('.pan.me .eco')]; open=[]; }
+  else if(st.a?.k==='e') at=open=[$('.endb')];
+  else { const o=a&&opts.find(o=>o.k===a.k&&(o.k==='m'||o.id===a.id)); if(o){ t=st.then; at=open=[cellAt(o.k==='m'?o.to:o.t===undefined?V.p[c.ME].pos:V.p[o.t].pos)]; }
+    else { const node=o=>q(o.k==='c'?`.hand .card[data-id=${o.id}]`:`.ab[data-x="${o.k==='m'?'move':o.id}"]`); open=opts.flatMap(node); at=opts.map(o=>node(o)[0]); } }
+  allow=open.filter(Boolean); const x=L.les[t], text=t==='go'?x(E.speed(V.p[c.ME])):t==='odds'?x($('.sheet .ov .pc')?.textContent):x;
+  DC.guide.say({ key:DC.ui.S.les.i+':'+text, text, at, keep:keepOf(V), side:[L.les.skip,skip], btn:st.info?[L.les.next,advance]:null }); hint(st.info?[$('.guide .nx')]:at); }
+// דילוג: הקרב הרגיל מההתחלה. ב"שוב" פשוט חוזרים למסך המסע
+function skip(){ const r=fight?.replay; start(); if(r){ data.replay=null; save(); return map(); } data.run.noLesson=1; data.run.snap=null; save(); play(0); }
+document.addEventListener('click',e=>{ if(!allow||!e.isTrusted||!$('.game')||e.target.closest(ALWAYS)||allow.some(x=>x.contains(e.target))) return; e.stopImmediatePropagation(); e.preventDefault(); q('.game .hint').forEach(x=>{ x.classList.remove('hint'); void x.offsetWidth; x.classList.add('hint'); }); },true);
+// בחירה שנפתחה או נסגרה משנה את הסימון
+const again=()=>setTimeout(()=>{ if((DC.ui.S?.les||cur||fight&&!data.tips.seen.oaMe)&&!showing&&$('.game')) DC.ui.redraw(); },0);
+document.addEventListener('click',again); document.addEventListener('keyup',e=>e.key==='Escape'&&again());
+// ---------- הסברים ----------
+// בקרב 1 יש שיעור. מקרב 2 אותו מדריך: מתי ההסבר רלוונטי, על מה מצביעים, ומה סוגר אותו. כל אחד פעם אחת במסע, ולכל היותר 3 חדשים בקרב
+const E=DC.engine, adj=(V,a,b)=>E.dist(V.p[a].pos,V.p[b].pos)===1;
+// לפי סדר חשיבות. CORE שומרים להם מקום בין ה-3
+const CORE={ wizard:['opp','oaMe','res'], basilisk:['gaze'], ogre:['smash','stuck'] }, MORE=['react','lvl','surge','adv'];
+const TIPS={ wizard:['oaMe','res',...MORE], basilisk:['gaze','oaMe','res',...MORE,'opp'], ogre:['smash','stuck','oaMe','res',...MORE,'opp'] };
+const room=(F,id)=>{ const core=CORE[F.id]||[], wait=core.includes(id)?0:core.filter(x=>!data.tips.seen[x]).length; return !data.tips.seen[id]&&(data.tips.n||0)+wait<3; };
+const count=id=>{ data.tips.seen[id]=1; data.tips.n=(data.tips.n||0)+1; save(); };
+// בוס סימן, ואפשר לתקוף ואז לסיים מחוץ לסימון
+const marked=(c,id)=>c.V.zones.some(z=>z.id===id&&c.V.p[c.ME].a>0&&DC.monsters.hitLeave(E.clone(c.V),E,c.ME,z.src,z.cells,E.moveBlocked(c.V,c.ME)?0:E.left(c.V.p[c.ME])).ok);
+// עוד Action עכשיו באמת ייתן התקפה: אותו מצב, עם Action
+const strike=c=>{ const S=E.clone(c.V), P=S.p[c.ME]; if(P.a||!E.legal(S,c.ME).some(a=>a.id==='surge')) return false; P.a=1; return E.legal(S,c.ME).some(a=>{ const d=a.k!=='m'&&a.k!=='e'&&E.defOf(P,a); return d&&d.cost.includes('a')&&d.range&&!d.pick; }); };
+// יש Stamina או Spell Slot, ויש עכשיו קלף ביד שעולה אותם
+const paid=c=>{ const P=c.V.p[c.ME]; return P.slots>0&&E.legal(E.clone(c.V),c.ME).some(a=>a.k==='c'&&E.defOf(P,a).s); };
+const resText=c=>{ const K=classes[c.V.p[c.ME].cls].slots; return L.tip.res[K.kind||'slot']+(K.note?' '+K.note:''); };
+const TIP={
+  opp:{ want:()=>false },
+  oaMe:{ want:()=>DC.ui.oaAt!=null, at:()=>cellAt(DC.ui.oaAt), keep:()=>q('.sheet .bt'), picked:1, done:()=>true },
+  res:{ want:paid, at:'.pan.me .slots', text:resText, done:()=>true },
+  lvl:{ want:c=>c.V.p[c.ME].lvl>J.LEVELS[fight.fi], at:'.pan.me .lvb', done:()=>true },
+  surge:{ want:strike, at:'.ab[data-x=surge]', done:()=>true },
+  gaze:{ want:c=>marked(c,'gaze'), at:'.ab[data-x=move]', done:()=>true },
+  smash:{ want:c=>marked(c,'smash'), at:'.ab[data-x=move]', done:()=>true },
+  stuck:{ want:c=>c.V.p[c.FOE].st.some(s=>s.id==='stuck')&&c.V.p[c.ME].a>0, at:c=>unit(c.V,c.FOE), done:()=>true },
+  react:{ want:()=>false },
+  adv:{ want:c=>c.V.p[c.ME].a&&c.V.p[c.FOE].st.some(s=>s.id==='prone')&&adj(c.V,c.ME,c.FOE), at:'.ab[data-x=sword]', done:(a,d)=>d&&d.cost.includes('a') },
+};
+let cur=null;
+const unhint=()=>{ DC.guide.hide(); q('.hint').forEach(x=>x.classList.remove('hint')); $('.game')?.classList.remove('tipon'); };
+const off=()=>{ data.tips.off=1; data.tips.glow=[]; cur=null; save(); unhint(); q('.fresh').forEach(x=>x.classList.remove('fresh')); showing?.remove(); showing=null; if(DC.ui.S?.les) skip(); };
+const close=()=>{ cur=null; unhint(); };
+// כשבוחרים משהו הבועה מפנה את הלוח, חוץ מההסבר על הבחירה עצמה
+function draw(c){ const t=cur&&TIP[cur], at=t&&(typeof t.at==='string'?$(t.at):t.at(c)); if(!at||DC.ui.picked&&!t.picked) return unhint(); $('.game').classList.add('tipon'); hint([at]); const keep=keepOf(c.V); DC.guide.say({ key:'tip:'+cur, text:t.text?t.text(c):L.tip[cur], at:[at], keep:t.keep?()=>[...keep(),...t.keep()]:keep, btn:[L.gotIt,close] }); }
+function render(F,c){ $('.game')?.classList.add('jg'); if(DC.ui.S?.les&&!data.tips.off) return lesson(c); if($('.game.les')) clearLesson(); if(data.tips.off) return unhint(); glow(); if(c.V.turn!==c.ME){ cur=null; return unhint(); }
+  if(c.ready&&(showing||levelShow(F,c))) return close();
+  // עומדים להתרחק מיריב צמוד: זה קודם לכל הסבר אחר
+  if(cur==='oaMe'&&!TIP.oaMe.want()) cur=null;
+  if(c.ready&&TIP.oaMe.want()&&room(F,'oaMe')){ count('oaMe'); cur='oaMe'; }
+  if(c.ready&&!cur&&!DC.ui.picked){ // כשיש סימון של בוס, המשפט שלו קודם: רק ההסבר על הסימון
+    const hot=c.V.zones.some(z=>DC.zones[z.id].warn); cur=(TIPS[F.id]||[]).find(id=>(!hot||id==='gaze'||id==='smash')&&room(F,id)&&TIP[id].want(c))||null; if(cur) count(cur); }
+  draw(c); }
+function acted(a,def){ if(cur&&TIP[cur].done(a,def)) close(); }
+// Brace ו-Opportunity Attack: ההסבר בתוך חלון השאלה, כי הוא מכסה את המשחק
+function ask(F,m,q){ const id=q.k==='opp'?'opp':q.on==='damage'&&q.opts?.includes('brace')?'react':null; if(data.tips.off||!id||!(CORE[F.id]?.includes(id)||TIPS[F.id]?.includes(id))||!room(F,id)) return; count(id); const n=document.createElement('div'); n.className='guide in'; n.setAttribute('role','status'); n.innerHTML=`${DC.guide.ART}<p>${L.tip[id]}</p><button class="goff">${L.noTips}</button>`; n.querySelector('.goff').onclick=e=>{ e.stopPropagation(); off(); n.remove(); }; m.querySelector('h2').after(n); m.querySelector('.card[data-id=brace]')?.classList.add('hint'); }
+// בתפריט ☰: להדליק ולכבות. הדלקה מחזירה גם את מה שכבר הוצג
+const rows=()=>`${DC.ui.S?.les?`<button class="chip sk">${L.les.skip}</button>`:''}<div class="rset tset" role="group" aria-label="${L.tips}"><h3>${L.tips}</h3>${['on','off'].map(k=>`<button data-k="${k}" aria-pressed="${!data.tips.off===(k==='on')}">${L[k]}</button>`).join('')}</div>`;
+const bind=m=>{ const sk=m.querySelector('.sk'); if(sk) sk.onclick=()=>{ m.remove(); skip(); }; m.querySelectorAll('.tset button').forEach(b=>b.onclick=()=>{ if(b.dataset.k==='on'){ if(data.tips.off){ data.tips.off=0; data.tips.seen={}; save(); } } else off(); b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); }); };
+DC.journeyUI={ unlock, button, open, boot, mark, kept:()=>data, get run(){ return data.run; }, get tips(){ return data.tips; } };
+})();

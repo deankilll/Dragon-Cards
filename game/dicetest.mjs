@@ -5,15 +5,15 @@ const g=globalThis; g.window??=g; for(const f of ORDER) vm.runInThisContext(fs.r
 const plain=ev=>JSON.stringify(ev.filter(e=>e.t!=='pool'),(k,v)=>k==='parts'||k==='ed'||k==='need'?undefined:v), POOL=[];
 const game=(h,cls,seed,mode)=>{ const S=E.create({seed:seed*7919+17,first:seed%2,cls,log:1}); for(const i of [0,1]) E.mulligan(S,i,DC.ai.mull(S,i)); let k=0; const flush=()=>{ h.update(plain(S.ev)); POOL.push(S.ev.splice(0)); };
   while(S.over===null&&k++<120){ const w=S.turn; DC.ai.drive(E.begin(S),S); for(let i=0;i<14&&S.over===null;i++){ const a=mode==='normal'?DC.ai.normal(S,w):DC.ai.choose(S,{samples:4,depth:1,seed:seed*31+k*7+i}); if(!a||a.k==='e') break; h.update(JSON.stringify(a)); DC.ai.drive(E.act(S,a),S); } if(S.over===null) DC.ai.drive(E.finish(S),S); flush(); } h.update(JSON.stringify([S.over,S.round,S.rng,S.p.map(p=>[p.hp,p.pos,p.hand])])); };
-// נרשם מהקוד שלפני הטלות הנזק. הזוגות של Rogue עודכנו ב-0.9.2 (40 HP). עודכנו גם ב-0.9.3 (Prone). ‏Fighter מול Wizard עודכן ב-0.9.4 (סבב 16). שינוי בחוקים, במספרים או ביריב משנה אותם בכוונה: SHOW=1 מדפיס את החדשים
+// נרשם מהקוד שלפני הטלות הנזק. הזוגות של Rogue עודכנו ב-0.9.2 (40 HP). עודכנו גם ב-0.9.3 (Prone). ‏Fighter מול Wizard עודכן ב-0.9.4 (סבב 16). כולם עודכנו ב-0.11.2 (בסבב 16 נופלים רק העמודים), וב-0.14.1 (Prone לפי מרחק). שינוי בחוקים, במספרים או ביריב משנה אותם בכוונה: SHOW=1 מדפיס את החדשים
 const WANT={
-  'fighter-wizard normal':'2f0bfb7faccd2c62417f5977', 'fighter-wizard hard':'63a3f90905f80910431c0687',
-  'rogue-fighter normal':'2705bbfe9fe79c2c81205970', 'rogue-fighter hard':'31c7f1da3dbdb05b08d19937',
-  'rogue-wizard normal':'127bd444aa94d8d396fbdbb2', 'rogue-wizard hard':'ff120416fe2609862f5fef3f',
+  'fighter-wizard normal':'2f0bfb7faccd2c62417f5977', 'fighter-wizard hard':'79924c68d096eaf5754269d7',
+  'rogue-fighter normal':'710958c9169a6257877f673c', 'rogue-fighter hard':'ed46692d47c3ff78fc93987a',
+  'rogue-wizard normal':'3c1379578033a3f8c3a86e42', 'rogue-wizard hard':'f8afa4ba3b2afa311672c33b',
   // Cleric עודכן ב-0.10.1 (8 HP לרמה) וב-0.10.2 (שטח פוגע ברגע ההנחה). כל הזוגות עודכנו ב-0.10.3 (Arcane Hand, ‏Slow, ‏Reaction, והיריב הרגיל)
-  'cleric-fighter normal':'6905be8249408181c605dd94', 'cleric-fighter hard':'4da8f76512305f60eeef9d93',
-  'cleric-wizard normal':'ef3ac48433f8e6d2fc4c7ec5', 'cleric-wizard hard':'19f60b9b5ea5097786b772bb',
-  'cleric-rogue normal':'e76e18f67190b8f90eb372a8', 'cleric-rogue hard':'96f37ce117b4ee4fc7eb96a7' };
+  'cleric-fighter normal':'e1bb09ced840177af4a2c472', 'cleric-fighter hard':'21bdf4718e655415941b9de0',
+  'cleric-wizard normal':'fc8d6435a8ae718af3179da3', 'cleric-wizard hard':'ea9b3bad73b19c799a110f3a',
+  'cleric-rogue normal':'9468948825718822e1ef1dc4', 'cleric-rogue hard':'37e66f2da71cab8a303a412f' };
 for(const cls of [['fighter','wizard'],['rogue','fighter'],['rogue','wizard'],['cleric','fighter'],['cleric','wizard'],['cleric','rogue']]) for(const [mode,N] of [['normal',80],['hard',8]]) t(`${cls.join('-')} ${mode}: אותו משחק`,()=>{ const h=crypto.createHash('sha256'); for(let s=0;s<N;s++) game(h,cls,s,mode); const x=h.digest('hex').slice(0,24), k=cls.join('-')+' '+mode; if(process.env.SHOW) console.log(`  '${k}':'${x}',`); assert.equal(x,WANT[k],k); });
 // סכום החלקים = הנזק. half ו-evasion מחליפים את הסכום
 const total=ps=>ps.reduce((a,p)=>p.k==='half'||p.k==='evasion'||p.k==='cap'?p.n:a+(p.r?p.r.reduce((x,y)=>x+y,0):p.n),0);
