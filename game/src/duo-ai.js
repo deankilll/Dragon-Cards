@@ -3,10 +3,11 @@
 // לא רואה את היד של היריבים, ואין בו קוד לקלף, למצב או למקצוע מסוים: הכול לפי מה שכתוב בנתונים
 (function(){
 const D=DC.duo, E=D.engine, B=D.ai, K=B.kit, { cards, classes, statuses, zones }=D, { dist, avg, has, sum, N }=E, value=B.value;
-const low=m=>31-Math.clz32(m&-m), frailty=P=>(E.AC(P)-10)*4+P.max;
+const low=m=>31-Math.clz32(m&-m), lasts=P=>(P.hp+P.tmp)*(1+(E.AC(P)-14)*.06);
+// lasts = כמה דמות מחזיקה עוד: ה-HP שלה עכשיו, לפי ה-AC. חבר שמחזיק פחות ממני בבירור הוא "החלש", ושומרים עליו
 // כמה שווה להוציא v על יריב t: לא יותר ממה שנשאר לו, יותר על מי שפצוע ועל מי שמסוכן, ותוספת כשיש סיכוי להפיל
 const FALL=12;
-function targets(S,w){ const M=E.matesOf(S,w), weak=M.find(i=>frailty(S.p[i])<frailty(S.p[w])), F=E.foesOf(S,w), hurt=F.map(t=>best1(S,t,w)), top=Math.max(1,...hurt), W=[];
+function targets(S,w){ const M=E.matesOf(S,w), weak=M.find(i=>lasts(S.p[i])<lasts(S.p[w])*.85), F=E.foesOf(S,w), hurt=F.map(t=>best1(S,t,w)), top=Math.max(1,...hurt), W=[];
   F.forEach((t,k)=>{ const T=S.p[t], hp=T.hp+T.tmp, close=weak!==undefined&&dist(T.pos,S.p[weak].pos)<=E.speed(T)+1; W[t]={ hp, w:.85+.35*(1-T.hp/T.max)+.3*hurt[k]/top+(close?.12:0), kill:FALL+2*T.lvl }; }); return { F, W, M, weak }; }
 const gainOn=(q,v)=>v<=0?v:Math.min(v,q.hp)*q.w+q.kill*Math.max(0,Math.min(.85,v/q.hp*.8-.25));
 // ההתקפה הבסיסית הטובה של i על t, כשהוא במקום שנוח לו
@@ -26,7 +27,7 @@ function plan(S,w){ const P=S.p[w], Q=targets(S,w), { F, W, M, weak }=Q; if(!F.l
   const U=K.usable(S,w).map(({a,d})=>({ a, d, price:(d.s?K.slotCost(P,d):0)+(d.conc&&P.conc?Math.max(...F.map(t=>K.concNow(S,P,S.p[t])))+3:0) }));
   const down=mates.find(i=>S.p[i].hp<=0&&!S.p[i].raised), left=E.moveBlocked(S,w)?0:E.left(P), alone=!M.length;
   // ---------- סכנה ----------
-  const TH=F.map(t=>K.threats(S,w,t)), frail=weak===undefined&&M.length>0, fear=(alone?.75:frail?.8:.5)*(P.hp<P.max*.35?1.25:1), ward=P.hand.some(id=>cards[id].react&&cards[id].react.on==='guard'&&cards[id].level<=P.lvl), rm={};
+  const TH=F.map(t=>K.threats(S,w,t)), frail=M.length>0&&lasts(P)<lasts(S.p[M[0]])*.85, fear=(alone?.75:frail?.8:.5)*(P.hp<P.max*.35?1.25:1), ward=P.hand.some(id=>cards[id].react&&cards[id].react.on==='guard'&&cards[id].level<=P.lvl), rm={};
   const risk=p=>{ if(rm[p]!==undefined) return rm[p]; let r=0; for(const th of TH) r+=th(p); if(S.zones.length) r+=K.inZone(S,p,w); for(const t of F) r+=K.aura(S,p,w,t); let v=r*fear+(r>=P.hp+P.tmp?FALL*.8:0);
     // לשמור על החלש: לעמוד ליד מי שיכול להגיע אליו, או צמוד אליו עם קלף ששומר עליו
     if(weak!==undefined){ const m=S.p[weak].pos; for(const t of F){ const T=S.p[t]; if(dist(T.pos,m)<=E.speed(T)+1&&dist(p,T.pos)===1) v-=1.5; } if(ward&&dist(p,m)===1) v-=2.5; }
