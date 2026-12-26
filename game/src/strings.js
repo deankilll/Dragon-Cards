@@ -27,7 +27,7 @@ DC.str = {
   noReact:(c,e)=>e.why==='ac'?`${c.name} לא היה עוצר: ${e.total} מול AC ${e.ac}`:`${c.name} לא הוצע: ${e.why==='crit'?'Critical Hit':e.why==='slot'?DC.str.res[DC.classes[c.cls].slots.kind||'slot'].short:'אין Reaction'}`,
   // כמה צריך להוציא. המספרים מגיעים מ-odds שבמנוע
   odds:{ title:'כמה צריך להוציא', on:'דלוק', off:'כבוי', roll:me=>me?'אתה מטיל':'היריב מטיל', need:n=>n<=1?'תמיד מצליח':n>20?'תמיד נכשל':`צריך ${n} ומעלה`, dieNeed:n=>n<=1?'כל תוצאה מצליחה':n>20?'שום תוצאה לא מספיקה':`צריך ${n} ומעלה`, over:n=>`${n} ומעלה`, each:n=>`לכל אחת מ-${n}`, then:'ואז', full:'לנזק מלא', hurt:me=>me?'שתיפגע':'שייפגע', grab:'שיתפוס', auto:'פוגע תמיד',
-    now:'עכשיו', nobody:'לא פוגע באף אחד', held:'כבר לכוד', later:'בכניסה או בסוף תור', enter:'בכניסה', alsoMe:'גם אתה', onHit:'בפגיעה', same:'אותו Save', sure:'נזק מלא, בלי Save', again:'הסיכוי כולל Save חוזר', img:n=>`הסיכוי כולל ${n}`, adv:'Advantage' },
+    now:'עכשיו', nobody:'לא פוגע באף אחד', held:'כבר לכוד', later:'בכניסה או בסוף תור', enter:'בכניסה', alsoMe:'גם אתה', onHit:'בפגיעה', same:'אותו Save', sure:'נזק מלא, בלי Save', again:'הסיכוי כולל Save חוזר', img:n=>`הסיכוי כולל ${n}`, adv:'Advantage', vs:'מול', info:'הסבר הסיכוי', fullDmg:'נזק מלא', halfDmg:'חצי נזק', grabs:'יתפוס', notNow:'לא פוגע עכשיו' },
   // למה יש Advantage או Disadvantage
   edge:{ close:'היריב צמוד', metal:'שריון מתכת', target:n=>`המטרה ${n}`, cancel:'מבטלים זה את זה', dice:(d,r)=>`קוביות ${d[0]} ו-${d[1]}, נבחרה ${r}` },
   // ed = {adv,dis} מהמנוע. הטקסט, או '' כשאין סיבה
