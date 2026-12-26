@@ -54,11 +54,12 @@
 - שטח מיידי: `pick:'blast'` ו-`shape` (`sq2`, `sq3`, `cone2`, `cone3`, `front`, `line`, `ring`). ‏`spots` מחזיר `{to,cells,hit}`. ב-1 נגד 1 אין `blast`.
 - מפתחות של מצבים רק לצוות: `tmp`, `bless`, `sharp`, `strAdv`, `palAdv`, `srcStart`. אירועים חדשים: `init`, `alone`, `raise`, `blast`, `absorb`, ותזוזה `how:'back'`. שאלת Reaction חדשה: `on:'guard'` עם `by` ו-`t`. סיבות חדשות: `target`, `nomate`.
 - בדיקות: `node duotest.mjs` (כללים ויריב), `node duohunt.mjs [400] [seed] [random|ai]` (מצבים בלתי אפשריים, כל פעולה חוקית מתבצעת), `node duosim.mjs [300] [reports/x.md] [path=value]` (כל הצוותים, 1,000 לזוג בדקה), `node duosim.mjs trace <seed> fighter-wizard rogue-cleric` (משחק כתוב).
-- תוצאות (1,000 לזוג, `reports/duo-0.14.1.md`): Wizard + Cleric ‏62%, Rogue + Cleric ‏39%, השאר 41-57%. ‏10 סבבים. לא שונו מספרים.
+- תוצאות (1,000 לזוג, `reports/duo-0.14.2.md`): ממוצע לצוות 44-56% (Fighter + Rogue ‏55.8%, Fighter + Cleric ‏43.8%), זוג בודד 36-64%, מי שפותח 57.8%, ‏10 סבבים. לפני תיקון ה-HP: ‏39-62% (`reports/duo-0.14.1.md`).
 
 - `unlocktest.mjs desk` נתקע לפעמים גם ב-0.14.1 המקורי: כשההסבר על עליית רמה פתוח, הבדיקה לא סוגרת אותו. המשחק תקין.
 
 ### החלטות של דין ל-2 נגד 2
+- איזון, רק ב-2 נגד 2: Wizard ‏8 HP לרמה, Rogue ‏9 (`data/duo.js`). ‏1 נגד 1 והמסע לא משתנים.
 - 5×6, 4 קלפים בהתחלה ועד 7, Initiative ‏d20 + DEX, אותו צד לא פותח פעמיים ברצף. הרמה ב-Action עם 40%, פעם לכל דמות. שטח פוגע גם בחבר. בלי שינוי HP או נזק: מדווחים ומציעים.
 
 ### החלטות שהתקבלו לבד ב-2 נגד 2 (דין עוד לא אישר)
