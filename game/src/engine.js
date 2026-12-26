@@ -53,8 +53,10 @@ function build(cls){ const F=feat[cls]=[]; for(let l=0;l<=MAXLVL;l++){ const o={
 function rnd(S){ let t=S.rng=(S.rng+0x6D2B79F5)|0; t=Math.imul(t^t>>>15,1|t); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }
 // S.fix = קוביות שנקבעו מראש (שיעור במסע). כשאין, או כשנגמרו: אקראי
 const die=(S,n)=>S.fix&&S.fix.length?S.fix.shift():1+Math.floor(rnd(S)*n);
-// into = רשימה שאליה נרשמות הקוביות שיצאו, לתצוגה בלבד. k = מאיפה הן: dice, crit, st, sneak
+// into = רשימה שאליה נרשמות הקוביות שיצאו, לתצוגה בלבד. k = מאיפה הן: dice, crit, st, sneak, holy
 const roll=(S,d,times=1,into,k='dice',id)=>{ let s=0; const r=into?[]:null; for(let i=0;i<d[0]*times;i++){ const v=die(S,d[1]); s+=v; if(r) r.push(v); } if(r&&r.length) into.push(id?{k,id,d:[r.length,d[1]],r}:{k,d:[r.length,d[1]],r}); return s; };
+// Critical Hit: מטילים את הקוביות פעם אחת, ולפניהן מתווסף המקסימום שלהן (חלק נפרד, k:'max', ‏of = של איזו הטלה)
+const critRoll=(S,d,crit,into,k='dice',id)=>{ const m=crit?d[0]*d[1]:0; if(m&&into) into.push({ k:'max', of:k, d:[d[0],d[1]], n:m, ...(id?{id}:{}) }); return m+roll(S,d,1,into,k,id); };
 // איזו יכולת מתווספת לנזק. ב-Save ‏op.stat הוא של המטרה, אז מוסיפים את היכולת הראשית של מי שהטיל
 const dmgStat=(P,op)=>op.op!=='save'&&op.stat||classes[P.cls].main;
 // הרכב הנזק: רק כשיש מי שמציג. כל חלק מוסיף n או את סכום r. half ו-evasion הם הסכום אחרי ה-Save
@@ -345,11 +347,11 @@ function* attack(S,w,t,c,op,V,sc){ const A=S.p[w], T=S.p[t], melee=op.kind==='me
     if(opts.length){ const id=yield { k:'react', w:t, on:'hit', total:x.r+b, ac, opts, est:avg(sc.d||[0,0])+sc.plus };
       if(id){ payCard(S,t,id); T.r=0; emit(S,{t:'react',w:t,id}); addSt(S,t,cards[id].react.st,t); ac=AC(T)+cov; hit=x.r+b>=ac; if(!hit) emit(S,{t:'blocked',w:t}); } } }
   if(!hit){ emit(S,{t:'miss',w:t,fumble,saved}); return; }
-  if(sc.d){ const q=pool(S); let n=roll(S,sc.d,crit?2:1,q)+sc.plus; bonus(q,A,op,sc.plus); if(crit&&op.critDice) n+=roll(S,op.critDice,1,q,'crit'); if(n<1){ if(q) q.push({k:'min',n:1-n}); n=1; }
-    if(!spell&&op.type!=='none') for(const s of A.st){ const wd=statuses[s.id].wdice; if(wd) n+=roll(S,wd,crit?2:1,q,'st',s.id); }
+  if(sc.d){ const q=pool(S); let n=critRoll(S,sc.d,crit,q)+sc.plus; bonus(q,A,op,sc.plus); if(crit&&op.critDice) n+=roll(S,op.critDice,1,q,'crit'); if(n<1){ if(q) q.push({k:'min',n:1-n}); n=1; }
+    if(!spell&&op.type!=='none') for(const s of A.st){ const wd=statuses[s.id].wdice; if(wd) n+=critRoll(S,wd,crit,q,'st',s.id); }
     // holy = כמה קוביות d8 נוספות בפגיעת נשק, פעם בתור שלי
-    const hd=holyDice(S,w,op); if(hd){ A.tused.holy=1; n+=roll(S,[hd,8],crit?2:1,q,'holy'); }
-    if(sneak){ const v=roll(S,[sum(A,'sneak'),6],crit?2:1,q,'sneak'); A.tused.sneak=1; n+=v; if(S.stat&&S.stat.sneak) S.stat.sneak(w,melee,v); emit(S,{t:'sneak',w,on:t,n:v,d:sum(A,'sneak')}); }
+    const hd=holyDice(S,w,op); if(hd){ A.tused.holy=1; n+=critRoll(S,[hd,8],crit,q,'holy'); }
+    if(sneak){ const v=critRoll(S,[sum(A,'sneak'),6],crit,q,'sneak'); A.tused.sneak=1; n+=v; if(S.stat&&S.stat.sneak) S.stat.sneak(w,melee,v); emit(S,{t:'sneak',w,on:t,n:v,d:sum(A,'sneak')}); }
     if(!V.evo&&c&&c.school==='evo'&&has(A,'evo')){ V.evo=1; n+=mod(A,'int'); if(q) q.push({k:'stat',stat:'int',n:mod(A,'int')}); }
     const got=yield* hurt(S,t,n,op.type,{src:w,name:c&&c.name,opp:V.opp,atk:1,parts:q,crit}); if(S.over!==null) return;
     if(op.drain&&got) heal(S,w,got>>1); }

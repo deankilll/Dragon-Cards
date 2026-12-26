@@ -324,14 +324,16 @@ async function dice(e,big,eq,res,ok,head=''){ const why=T.edgeText(e.ed); if(why
 // ---------- הטלות נזק ----------
 // הכול מהאירוע pool של המנוע. formula = הפירוט המלא, גם ליומן. cuts = מה שהוריד Reaction
 let hitNow=null, reacted=''; const minus=n=>n<0?' − ':' + ';
-const partName=p=>p.k==='sneak'?T.sneak.name+' ':p.k==='holy'?T.holy+' ':p.k==='st'?statuses[p.id].name+' ':p.k==='crit'?T.crit+' ':'';
+const partName=(p,k=p.k)=>k==='sneak'?T.sneak.name+' ':k==='holy'?T.holy+' ':k==='st'?statuses[p.id].name+' ':k==='crit'?T.crit+' ':'';
+// Critical Hit: המקסימום של הקוביות, לפני ההטלה שלהן. השם נכתב פעם אחת, על המקסימום
+const isMax=p=>p.k==='max', maxOf=e=>e.parts.reduce((s,p)=>s+(isMax(p)?p.n:0),0);
 // חלקים שמחליפים את הסכום: חצי נזק, Evasion, ותקרה של שטח
 const isCut=p=>p.k==='half'||p.k==='evasion'||p.k==='cap';
-function formula(e,cuts=[]){ let x='', all=0; for(const p of e.parts){ if(isCut(p)){ x+=` = ${all} → ${p.k==='half'?'½':p.k==='cap'?T.capCut:T.evasion}`; all=p.n; continue; } const v=p.r?p.r.reduce((a,b)=>a+b,0):p.n; all+=v; x+=(x?minus(p.r?1:v):v<0?'− ':'')+(p.r?`${p.k==='sneak'?'<em>':''}${partName(p)}${p.d[0]}d${p.d[1]} (${p.r.join(', ')})${p.k==='sneak'?'</em>':''}`:`${p.stat?p.stat.toUpperCase()+' ':p.k==='min'?'min ':''}${Math.abs(v)}`); } x+=` = ${all}`;
+function formula(e,cuts=[]){ let x='', all=0; for(const [i,p] of e.parts.entries()){ if(isMax(p)){ all+=p.n; x+=(x?' + ':'')+`${p.of==='sneak'?'<em>':''}${partName(p,p.of)}<b class="mx">max ${p.d[0]}d${p.d[1]} (${p.n})</b>${p.of==='sneak'?'</em>':''}`; continue; } if(isCut(p)){ x+=` = ${all} → ${p.k==='half'?'½':p.k==='cap'?T.capCut:T.evasion}`; all=p.n; continue; } const v=p.r?p.r.reduce((a,b)=>a+b,0):p.n; all+=v; x+=(x?minus(p.r?1:v):v<0?'− ':'')+(p.r?`${p.k==='sneak'?'<em>':''}${i&&isMax(e.parts[i-1])?'':partName(p)}${p.d[0]}d${p.d[1]} (${p.r.join(', ')})${p.k==='sneak'?'</em>':''}`:`${p.stat?p.stat.toUpperCase()+' ':p.k==='min'?'min ':''}${Math.abs(v)}`); } x+=` = ${all}`;
   for(const c of cuts){ all-=c.n; x+=` → ${c.name} ${sign(-c.n)} = ${all}`; } return x; }
 const nDice=e=>e.parts.reduce((n,p)=>n+(p.r?p.r.length:0),0);
-async function rollPool(e,big){ const mine=e.by===ME, n=nDice(e), last=e.parts.at(-1), cut=isCut(last), add=e.parts.reduce((s,p)=>s+(p.r||isCut(p)?0:p.n),0), full=e.parts.reduce((s,p)=>s+(p.r?p.r.reduce((a,b)=>a+b,0):0),add);
-  const m=el(`<div class="pool ${big?'big':'sm'} ${mine?'':'foe'} ${n>8?'many':''} ${calm?'':'spin'}"><div class="ds">${e.parts.flatMap(p=>(p.r||[]).map(v=>`<i class="pd s${p.d[1]} p-${p.k}"><b>${v}</b></i>`)).join('')}${add?`<span class="ad">${sign(add)}</span>`:''}</div>${big?`<div class="eq">${formula(e)}</div>`:''}<div class="to">${cut?`<s>${full}</s> `:''}${e.n}</div></div>`,big?$('.arena'):floats());
+async function rollPool(e,big){ const mine=e.by===ME, n=nDice(e), last=e.parts.at(-1), cut=isCut(last), mx=maxOf(e), add=e.parts.reduce((s,p)=>s+(p.r||isCut(p)||isMax(p)?0:p.n),0), full=e.parts.reduce((s,p)=>s+(p.r?p.r.reduce((a,b)=>a+b,0):0),add+mx);
+  const m=el(`<div class="pool ${big?'big':'sm'} ${mine?'':'foe'} ${n>8?'many':''} ${calm?'':'spin'}"><div class="ds">${mx?`<span class="mxc"><small>${T.critMax}</small><b>${mx}</b></span><span class="ad pl">+</span>`:''}${e.parts.flatMap(p=>(p.r||[]).map(v=>`<i class="pd s${p.d[1]} p-${p.k}"><b>${v}</b></i>`)).join('')}${add?`<span class="ad">${sign(add)}</span>`:''}</div>${big?`<div class="eq">${formula(e)}</div>`:''}<div class="to">${cut?`<s>${full}</s> `:''}${e.n}</div></div>`,big?$('.arena'):floats());
   if(!big){ const p=V.p[e.w].pos; m.style.cssText=`left:clamp(22%,${cx(p)}%,78%);top:max(3%,${cy(p)}% - 30cqh)`; }
   tell('rattle',{big}); await wait(calm?0:big?300:120); if(!hurry){ m.classList.remove('spin'); if(!calm) tell('thud',{big}); await wait(big?620:330); } m.remove(); }
 let crit=false, series=[];
