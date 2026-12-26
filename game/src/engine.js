@@ -30,6 +30,15 @@ const anchor=(shape,p)=>SHAPES[shape].a(p);
 // full = הצורה המלאה, area = מה שעל הלוח עכשיו (בלי משבצות עם עמוד)
 const full=(shape,p)=>{ let m=0; for(const [x,y] of SHAPES[shape].c){ const q=at(X(p)+x,Y(p)+y); if(q>=0) m|=1<<q; } return m; };
 const area=(S,shape,p)=>full(shape,p)&~S.wall;
+// ---------- צורות של לחש שטח מיידי (pick:'blast'), רק בצוות ----------
+// from = מאיפה הלחש יוצא. to = המשבצת שנבחרה: מרכז הפיצוץ, או המשבצת הצמודה שמראה את הכיוון (8 כיוונים). u = קדימה, v = הצידה
+// cone1/2/3: רוחב החרוט גדל עם המרחק. front: 3 המשבצות הצמודות באותו כיוון. line: קו ישר עד סוף הלוח. ring: כל הצמודות
+const CONE={ straight:[[1,0],[2,-1],[2,0],[2,1],[3,-1],[3,0],[3,1]], slant:[[1,1],[2,1],[1,2],[2,2],[3,2],[2,3],[3,3]] };
+const RAYS={ cone2:(dx,dy,s)=>CONE[s].filter(([u,v])=>Math.max(u,v)<=2), cone3:(dx,dy,s)=>CONE[s], front:(dx,dy,s)=>s==='slant'?[[1,1],[1,0],[0,1]]:[[1,-1],[1,0],[1,1]], line:(dx,dy,s)=>[...Array(Math.max(W,H))].map((_,k)=>[k+1,s==='slant'?k+1:0]) };
+function burst(S,from,def,to){ const sh=def.shape; if(SHAPES[sh]) return area(S,sh,to); let m=0; if(sh==='ring'){ for(const q of NB[from]) m|=1<<q; return m&~S.wall; }
+  const dx=X(to)-X(from), dy=Y(to)-Y(from), s=dx&&dy?'slant':'straight'; for(const [u,v] of RAYS[sh](dx,dy,s)){ const q=s==='slant'?at(X(from)+dx*u,Y(from)+dy*v):at(X(from)+dx*u+dy*v,Y(from)+dy*u+dx*v); if(q>=0&&q!==from&&cover(S,from,q)<2) m|=1<<q; } return m&~S.wall; }
+// מי בתוך השטח: קודם יריבים, אחר כך חבר, ובסוף מי שהטיל. מי ששוכב לא נפגע
+const inside=(S,w,m)=>{ const s=S.p[w].side, k=i=>i===w?2:S.p[i].side===s?1:0; return S.p.map((_,i)=>i).filter(i=>S.p[i].hp>0&&m>>S.p[i].pos&1).sort((a,b)=>k(a)-k(b)||a-b); };
 // שמירה מ-0.11.1: בשטח אין full, אז מוצאים אותו לפי הצורה והמשבצות. רק כשיש תשובה אחת
 function fullOf(S,z){ const sh=zones[z.id].shape; if(z.full!==undefined||!sh) return z.full||0; const o=new Set(); for(let p=0;p<N;p++){ const m=full(sh,anchor(sh,p)); if((m&~S.wall)===z.cells) o.add(m); } return o.size===1?[...o][0]:0; }
 // עמוד p יורד מהלוח, והמשבצת שלו מצטרפת לכל שטח שהצורה המלאה שלו מכסה אותה. ההתמלאות עצמה לא פוגעת
@@ -125,7 +134,7 @@ const hideAt=(S,w,p)=>{ const need=has(S.p[w],'sneakHalf')?1:2, F=foesOf(S,w); r
 // null אם אפשר, אחרת סיבה. t = על מי
 function blocked(S,w,def,t){ const r=unpaid(S,w,def); if(r) return r; const P=S.p[w];
   if(def.hide&&!hideAt(S,w,P.pos)) return 'nocover';
-  if(def.pick) return spots(S,w,def).length?null:def.pick==='pillar'?'pillar':def.pick==='charge'?(near(S,w)?'near':'line'):def.shade?'shade':'spot';
+  if(def.pick) return spots(S,w,def).length?null:def.pick==='pillar'?'pillar':def.pick==='blast'?'far':def.pick==='charge'?(near(S,w)?'near':'line'):def.shade?'shade':'spot';
   if(def.aid||def.lift){ const L=targetsOf(S,w,def); if(t!==undefined) return L.includes(t)?aim(S,w,def,t):'target'; return !L.length?'target':L.some(i=>!aim(S,w,def,i))?null:'far'; }
   if(def.range){ if(t===undefined) t=foe(S,w); return t<0?'far':aim(S,w,def,t); }
   return null; }
@@ -133,6 +142,9 @@ const moveBlocked=(S,w)=>{ const P=S.p[w]; return !P.m?'m':P.root?'root':has(P,'
 // משבצות שאפשר לבחור לפעולה. zone: שטח, tele/leap: לאן עוברים, charge: איפה עוצרים
 function spots(S,w,def){ const P=S.p[w], o=[];
   if(def.pick==='zone'){ const sh=zones[def.zone].shape, seen={}; for(let p=0;p<N;p++){ const a=anchor(sh,p); if(seen[a]) continue; seen[a]=1; const m=area(S,sh,a); if(cellsOf(m).some(c=>dist(P.pos,c)<=def.range)) o.push({ to:a, cells:m }); } }
+  // לחש שטח מיידי: רק מקום שיש בו לפחות יריב אחד. hit = כל מי שייפגע, גם חבר וגם מי שמטיל
+  else if(def.pick==='blast'){ const add=to=>{ const m=burst(S,P.pos,def,to), hit=inside(S,w,m); if(hit.length&&S.p[hit[0]].side!==P.side) o.push({ to, cells:m, hit }); };
+    if(def.shape==='ring') add(P.pos); else if(SHAPES[def.shape]){ const seen={}; for(let p=0;p<N;p++){ const a=anchor(def.shape,p); if(seen[a]) continue; seen[a]=1; if(cellsOf(area(S,def.shape,a)).some(c=>dist(P.pos,c)<=def.range)) add(a); } } else for(const q of NB[P.pos]) add(q); }
   else if(def.pick==='pillar') return fallSpots(S,P.pos,def.fall);
   else if(def.pick==='charge'){ if(near(S,w)) return o; const n=speed(P)+1, F=foesOf(S,w); for(const [dx,dy] of STEPS){ const path=[]; for(let k=1;k<=n;k++){ const q=at(X(P.pos)+dx*k,Y(P.pos)+dy*k);
       // בצוות רצים דרך חבר, ואם שני יריבים צמודים לנקודת העצירה בוחרים את מי תוקפים (ts)
@@ -197,7 +209,7 @@ const dexCover=(S,a,w,stat)=>stat==='dex'&&cover(S,a,S.p[w].pos)?DC.rules.cover:
 // from = מי פגע. קלף Reaction עם range עובד רק עליו, ורק בטווח
 // atk = הנזק הגיע מהתקפה. קלף עם react.atk עובד רק אז
 function reactions(S,w,on,from,atk){ const P=S.p[w]; if(!P.r||has(P,'noReact')) return []; const o=[];
-  for(const id of P.hand){ const c=cards[id]; if(c.react&&(!on||c.react.on===on)&&c.level<=P.lvl&&(!c.s||P.slots>0)&&!o.includes(id)&&!(c.react.atk&&on&&!atk)&&!(c.range&&on&&(from===undefined||aim(S,w,c,from)))) o.push(id); } return o; }
+  for(const id of P.hand){ const c=cards[id]; if(c.react&&(!on||c.react.on===on)&&c.level<=P.lvl&&(!c.s||P.slots>0)&&!o.includes(id)&&!(c.react.atk&&on&&!atk)&&!(c.range&&on&&(from===undefined||TEAM&&S.p[from].side===P.side||aim(S,w,c,from)))) o.push(id); } return o; }
 // פגעו ב-w, ויש לו ביד קלף תגובה לפגיעה (Shield) שלא יוצע. רק לדיווח: למה
 const has1=(P,id)=>P.st.some(s=>s.id===id);
 function noReact(S,w,crit,total,ac){ const P=S.p[w], id=P.hand.find(id=>{ const c=cards[id]; return c.react&&c.react.on==='hit'&&c.level<=P.lvl; }); if(!id) return; const c=cards[id], up=ac+(has1(P,c.react.st)?0:statuses[c.react.st].ac||0);
@@ -331,7 +343,7 @@ function* runOps(S,w,t,c,ops,V){ const A=S.p[w], T=S.p[t];
       case 'strike': { const o=strikeOp(A), sc=scaled(A,null,o); if(!V.of) V.of=has(A,'oneAttack')?1:op.count||1; for(let i=0;i<(op.count||1)&&T.hp>0&&S.over===null&&(i<1||!has(A,'oneAttack'));i++){ if(!canHit(S,w,t)) break; yield* attack(S,w,t,c&&c.basic?c:{name:classes[A.cls].weapon.name,basic:1},o,V,sc); } break; }
       case 'atk': { const sc=scaled(A,c,op); if(!V.of) V.of=has(A,'oneAttack')&&!op.summon?1:sc.count; for(let i=0;i<sc.count&&S.over===null&&T.hp>0&&(i<1||op.summon||!has(A,'oneAttack'));i++) yield* attack(S,w,t,c,op,V,sc); break; }
       case 'auto': { const sc=scaled(A,c,op); const q=pool(S); let n=roll(S,sc.d,sc.count,q)+sc.plus*sc.count; bonus(q,A,op,sc.plus,sc.count); n+=evo(q); emit(S,{t:'auto',w,on:t,count:sc.count,name:c.name}); yield* hurt(S,t,n,op.type,{src:w,name:c.name,parts:q}); break; }
-      case 'save': { const cv=op.summon?0:dexCover(S,A.pos,t,op.stat), e=save(S,t,op.stat,op.dc||DCof(A),0,0,{name:c&&c.name,cov:cv,by:cv?coverBy(S,A.pos,T.pos):-1}), ok=e.ok; e.fx=fxOf(op.fail); if(op.d){ const sc=scaled(A,c,op), q=pool(S); let n=roll(S,sc.d,1,q)+(op.d2?roll(S,op.d2,1,q):0)+sc.plus; bonus(q,A,op,sc.plus); n+=evo(q); const all=n;
+      case 'save': { const cv=op.summon?0:dexCover(S,A.pos,t,op.stat), e=save(S,t,op.stat,op.dc||DCof(A),0,0,{name:c&&c.name,cov:cv,by:cv?coverBy(S,A.pos,T.pos):-1}), ok=e.ok; e.fx=fxOf(op.fail); if(op.d){ const sc=scaled(A,c,op), had=V.once&&V.once.get(op), q=had?had.q&&had.q.slice():pool(S); let n=had?had.n:roll(S,sc.d,1,q)+(op.d2?roll(S,op.d2,1,q):0)+sc.plus; if(!had){ bonus(q,A,op,sc.plus); n+=evo(q); if(V.once) V.once.set(op,{ n, q:q&&q.slice() }); } const all=n;
           n=halved(T,e,n,op.half); e.dmg=n; cutTo(q,all,n,e.ev); if(n) yield* hurt(S,t,n,op.type,{src:w,name:c.name,parts:q}); }
         if(!ok&&op.fail&&S.over===null&&T.hp>0) yield* runOps(S,w,t,c,op.fail,V); break; }
       case 'st': addSt(S,who,op.id,w,op.dc); break;
@@ -343,7 +355,7 @@ function* runOps(S,w,t,c,ops,V){ const A=S.p[w], T=S.p[t];
       // תזוזה חינם של עד n משבצות, בלי Opportunity Attack. שואל לאן, וכל תשובה אחרת = נשארים. מי שלא יכול לזוז לא נשאל
       case 'slip': { const o=has(A,'noMove')?[]:roam(S,w,op.n,[]); if(!o.length) break; const to=yield { k:'step', w, t, n:op.n, opts:o }, m=o.find(m=>m.to===to); if(!m) break; A.tused.moved=1; if(S.stat&&S.stat.move) S.stat.move(w,A.pos,to,'slip'); yield* walk(S,w,pathOf(m),'slip'); break; }
       // העמוד V.to נופל על V.cells ויוצא מהלוח
-      case 'topple': { const fill=unwall(S,V.to); emit(S,{t:'topple',w,p:V.to,cells:V.cells,fill}); for(const i of foesOf(S,w)) if(V.cells>>S.p[i].pos&1) yield* runOps(S,w,i,c,op.on,V); break; }
+      case 'topple': { const fill=unwall(S,V.to); emit(S,{t:'topple',w,p:V.to,cells:V.cells,fill}); for(const i of TEAM?inside(S,w,V.cells):foesOf(S,w)) if(V.cells>>S.p[i].pos&1) yield* runOps(S,w,i,c,op.on,V); break; }
       case 'zone': { endConc(S,w); const z={ id:op.id, src:w, cells:area(S,zones[op.id].shape,V.to), full:full(zones[op.id].shape,V.to), hit:0 }; S.zones.push(z); A.conc={id:op.id,zone:1,on:w}; emit(S,{t:'conc',w,id:op.id}); emit(S,{t:'newzone',w,id:op.id,cells:z.cells}); const b=evo(); for(let i=0;i<S.p.length;i++) if(S.p[i].hp>0&&z.cells>>S.p[i].pos&1) yield* zoneHit(S,i,z,{evo:b}); break; }
       case 'clear': for(const id of op.ids) rmSt(S,w,id); break;
       case 'push': case 'pull': yield* walk(S,t,shovePath(S,w,t,op.n,op.op==='pull'),op.op); break;
@@ -362,7 +374,7 @@ function* act(S,ac){ const w=S.turn, P=S.p[w];
   if(ac.k==='m'){ const m=moves(S,w).find(m=>m.to===ac.to); if(!m) throw Error('move '+ac.to); if(S.stat&&S.stat.move) S.stat.move(w,P.pos,m.to); yield* walk(S,w,pathOf(m),'walk'); return; }
   const def=defOf(P,ac), V={ i:0, of:0 }; let t=ac.t===undefined?foe(S,w):ac.t;
   if(TEAM&&def.range&&!def.pick){ const L=targetsOf(S,w,def).filter(i=>!aim(S,w,def,i)); if(ac.t===undefined&&!L.includes(t)) t=L.includes(w)?w:L[0]; if(!L.includes(t)) throw Error('target '+ac.id+' '+ac.t); }
-  if(def.pick){ const s=spots(S,w,def).find(s=>s.to===ac.to); if(!s) throw Error('spot '+ac.id+' '+ac.to); V.to=s.to; V.path=s.path; V.cells=s.cells; if(s.t!==undefined&&ac.t===undefined) t=s.t; if(def.pick!=='zone'&&def.pick!=='pillar'&&S.stat&&S.stat.move) S.stat.move(w,P.pos,s.to,def.pick); }
+  if(def.pick){ const s=spots(S,w,def).find(s=>s.to===ac.to); if(!s) throw Error('spot '+ac.id+' '+ac.to); V.to=s.to; V.path=s.path; V.cells=s.cells; if(s.t!==undefined&&ac.t===undefined) t=s.t; if(def.pick!=='zone'&&def.pick!=='pillar'&&def.pick!=='blast'&&S.stat&&S.stat.move) S.stat.move(w,P.pos,s.to,def.pick); }
   // didA, didB: כבר נוצל בתור הזה, גם אם קיבלו עוד אחד (Action Surge). בשביל aOrB
   for(const c of def.cost){ P[c]--; if(c==='a') P.tused.didA=1; if(c==='b') P.tused.didB=1; }
   if(def.once) P.used[def.id]=(P.used[def.id]||0)+1; if(def.perTurn) P.tused[def.id]=1;
@@ -370,6 +382,8 @@ function* act(S,ac){ const w=S.turn, P=S.p[w];
   if(ac.k==='c'){ payCard(S,w,ac.id,ac.i); emit(S,{t:'play',w,id:ac.id,i:ac.i}); } else { if(S.stat) S.stat.use(w,ac.id); emit(S,{t:'use',w,id:ac.id}); }
   // הטלה של לחש ריכוז מסיימת את הקודם מיד, גם אם ה-Save הצליח
   if(def.conc) endConc(S,w);
+  // שטח מיידי: אותה הטלת נזק לכולם (V.once), ו-Save לכל אחד בנפרד
+  if(def.pick==='blast'){ const hit=inside(S,w,V.cells); emit(S,{t:'blast',w,id:ac.id,to:V.to,cells:V.cells,hit}); V.once=new Map(); for(const i of hit) if(S.p[i].hp>0){ yield* runOps(S,w,i,def,def.ops,V); if(S.over!==null) return; } return; }
   // V.i, V.of: התקפה i מתוך of, כולל Extra Attack
   const main=countAtk(P,def); if(main) V.of=main+extraN(S,w,t,def,def.pick==='charge');
   yield* runOps(S,w,t,def,def.ops,V); if(S.over!==null) return;
@@ -384,7 +398,7 @@ function* act(S,ac){ const w=S.turn, P=S.p[w];
 //   zone = {in, now, later, enter, me}. now ו-later הם Save, {sure:1} נזק בלי Save, או null
 function odds(S0,w,def,o={}){ const S=clone(S0), A=S.p[w], t=o.t??foe(S,w); if(t<0) return null; const T=S.p[t], R={ w, t };
   // ההטלה עצמה מסיימת את הריכוז הקודם, ותזוזה או עמוד שנפל משנים את הקו
-  if(def.conc) endConc(S,w); if(o.to!==undefined){ if(def.pick==='pillar') S.wall&=~(1<<o.to); else if(def.pick!=='zone') A.pos=o.to; }
+  if(def.conc) endConc(S,w); if(o.to!==undefined){ if(def.pick==='pillar') S.wall&=~(1<<o.to); else if(def.pick!=='zone'&&def.pick!=='blast') A.pos=o.to; }
   const sv=(i,stat,dc,cov,x)=>{ const P=S.p[i], ed=saveWhy(S,i,stat), m=net(ed), b=saveBonus(P,stat)+cov, need=dc-b, f=1-chance(need,m), again=has(P,'reroll')&&!P.used.reroll; return { w:i, stat, need, p:again?f*f:f, m, b, dc, cov, ed, again, half:!!x.half, dmg:!!x.dmg, ev:!!x.half&&stat==='dex'&&has(P,'evasion') }; };
   const opSave=op=>sv(t,op.stat,op.dc||DCof(A),op.summon?0:dexCover(S,A.pos,t,op.stat),{ half:op.half, dmg:op.d });
   // Mirror Image: כמה העתקים נשארו, ובאיזה סיכוי
@@ -398,6 +412,8 @@ function odds(S0,w,def,o={}){ const S=clone(S0), A=S.p[w], t=o.t??foe(S,w); if(t
     else if(op.op==='topple'){ const s=op.on.find(q=>q.op==='save'), c=spots(S0,w,def).find(q=>q.to===o.to); if(s&&c&&c.cells>>T.pos&1) R.save=opSave(s); }
     else if((op.op==='zone'||op.op==='trap')&&o.to!==undefined){ const d=zones[op.id], c=area(S,d.shape,o.to), dc=DCof(A), at=(i,cast)=>{ if(d.foes&&S.p[i].side===A.side) return null; if(cast&&(d.enter||!(c>>S.p[i].pos&1)||d.st&&S.p[i].st.some(s=>s.id===d.st))) return null; const k=cast&&d.castSave||d.save; return k?sv(i,k,dc,cast?dexCover(S,A.pos,i,k):0,{ half:d.d, dmg:d.d }):{ sure:1, w:i }; };
       R.zone={ in:!!(c>>T.pos&1), now:at(t,1), later:at(t), enter:!!d.enter, me:c>>A.pos&1?at(w,1):null }; } } };
+  // שטח מיידי: Save לכל מי שבפנים, גם חבר
+  if(def.pick==='blast'&&o.to!==undefined){ const op=def.ops.find(q=>q.op==='save'); R.hits=inside(S,w,burst(S,A.pos,def,o.to)).map(i=>sv(i,op.stat,op.dc||DCof(A),op.summon?0:dexCover(S,A.pos,i,op.stat),{ half:op.half, dmg:op.d })); }
   run(o.ops||def.ops||[]); if(!o.ops&&R.atks) for(let i=extraN(S,w,t,def);i>0;i--) hit(strikeOp(A));
   return R.atks||R.save||R.auto||R.zone?R:null; }
 const countAtk=(P,def)=>{ let n=0; for(const o of def.ops) if(o.op==='strike') n+=o.count||1; else if(o.op==='atk') n+=scaled(P,def,o).count; return n&&has(P,'oneAttack')&&!def.ops.some(o=>o.summon)?1:n; };
@@ -469,7 +485,7 @@ function mulligan(S,w,picks){ const P=S.p[w], ix=new Set(); if(!picks.length) re
   // הקלפים שהוחזרו לא נשלפים שוב, אלא אם בלעדיהם אין יד חוקית
   if(deal(S,P,ids.length)) P.deck.push(...ids); else { P.deck.push(...ids); deal(S,P,ids.length); } shuffle(S,P.deck); }
 function clone(S){ return { ...(TEAM?{board:S.board}:{}),...(S.fix?{fix:S.fix.slice()}:{}), rng:S.rng,n:S.n,round:S.round,wrap:S.wrap,turn:S.turn,first:S.first,over:S.over,dec:S.dec.slice(),ev:null,stat:null,wall:S.wall,pillars:S.pillars,zones:S.zones.map(z=>({...z})),p:S.p.map(P=>({ ...(TEAM?{init:P.init,tmp:P.tmp,raised:P.raised}:{}), cap:P.cap, cls:P.cls,side:P.side,pos:P.pos,sp:P.sp,mu:P.mu,root:P.root,lvl:P.lvl,hp:P.hp,max:P.max,deck:P.deck.slice(),hand:P.hand.slice(),disc:P.disc.slice(),a:P.a,b:P.b,m:P.m,r:P.r,slots:P.slots,used:{...P.used},tused:{...P.tused},st:P.st.map(s=>({...s})),conc:P.conc?{...P.conc}:null,started:P.started })) }; }
-return { matesOf, targetsOf, pal, closeBy, spent,odds,holyDice,chance,take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
+return { matesOf, targetsOf, burst, inside, pal, closeBy, spent,odds,holyDice,chance,take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
 }
 // speed: משבצות ב-Move, למקצוע שלא קבע אחרת. root: 1 = לחש על היריב שעולה Spell Slot מסיים את ה-Move (כבוי מ-0.7.4). cover: תוספת של Half Cover ל-AC ול-DEX Save. open: לפחות minLow קלפים עד רמה low, ולכל היותר maxHigh קלפים מעל רמה high. draw/pick: שליפה בתור (pick=2: שולפים 2 ובוחרים אחד). clear: הסבב שבו העמודים והשטחים יורדים מהלוח
 // layouts: סידורי העמודים האפשריים, לפי מספר משבצת
