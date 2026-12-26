@@ -286,8 +286,8 @@ function* runOps(S,w,t,c,ops,V){ const A=S.p[w], T=S.p[t];
         if(!ok&&op.fail&&S.over===null&&T.hp>0) yield* runOps(S,w,t,c,op.fail,V); break; }
       case 'st': addSt(S,who,op.id,w,op.dc); break;
       case 'conc': endConc(S,w); addSt(S,who,op.id,w); A.conc={id:op.id,on:who}; emit(S,{t:'conc',w,id:op.id}); break;
-      // שטח בלי ריכוז: נשאר turns תורות, ורק אחד מכל סוג
-      case 'trap': { dropTrap(S,z=>z.id===op.id&&z.src===w); const z={ id:op.id, src:w, cells:area(S,zones[op.id].shape,V.to), hit:0, left:zones[op.id].turns }; S.zones.push(z); emit(S,{t:'newzone',w,id:op.id,cells:z.cells}); break; }
+      // שטח בלי ריכוז: נשאר turns תורות, ורק אחד מכל סוג. פוגע מיד במי שעומד שם, חוץ משטח עם enter (zoneHit)
+      case 'trap': { dropTrap(S,z=>z.id===op.id&&z.src===w); const z={ id:op.id, src:w, cells:area(S,zones[op.id].shape,V.to), hit:0, left:zones[op.id].turns }; S.zones.push(z); emit(S,{t:'newzone',w,id:op.id,cells:z.cells}); for(let i=0;i<S.p.length;i++) if(z.cells>>S.p[i].pos&1) yield* zoneHit(S,i,z,{}); break; }
       // היריב זורק קלף אקראי מהיד
       case 'discard': { if(!T.hand.length) break; const i=Math.floor(rnd(S)*T.hand.length), id=T.hand.splice(i,1)[0]; T.disc.push(id); emit(S,{t:'discard',w:t,id,i}); break; }
       // תזוזה חינם של עד n משבצות, בלי Opportunity Attack. שואל לאן, וכל תשובה אחרת = נשארים. מי שלא יכול לזוז לא נשאל

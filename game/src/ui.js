@@ -159,7 +159,7 @@ function edgeNote({def,kind}){ const P=V.p[ME], o=def&&(def.ops||[]).find(x=>x.o
 // הסיבה ל-Advantage או Disadvantage של Opportunity Attack של w על t
 const oppWhy=(G,w,t)=>T.edgeText(E.edgeWhy(G,w,t,E.oppOf(G.p[w]).op,1));
 const oaText=(G,w,t)=>{ const x=oppWhy(G,w,t); return T.oaWarn(nameOf(w))+(x?` (${x})`:''); };
-function notes(){ const o=[], P=V.p[ME], s=sel.spots.get(sel.to); if(sel.kind==='zone'&&sel.ok&&(sel.def.pick==='zone'||sel.spots.size>1)) o.push(['',sel.def.pick==='zone'?T.pickZone:T.pickPillar]); if(sel.kind==='go'){ const all=s?[s]:[...sel.spots.values()]; if(s){ if(s.oa) o.push(['opp',oaText(V,FOE,ME)]); if(s.z.length) { const z=zones[s.z[0]]; o.push(['hot',(z.enter?T.trapWarn:T.zoneWarn)(z.name)]); } } else { if(all.some(x=>x.oa)) o.push(['opp',icon('swords')+T.oa]); const z=all.find(x=>x.z.length); if(z) o.push(['hot',icon(zones[z.z[0]].icon)+zones[z.z[0]].name]); }
+function notes(){ const o=[], P=V.p[ME], s=sel.spots.get(sel.to); if(sel.kind==='zone'&&sel.ok&&(sel.def.pick==='zone'||sel.spots.size>1)) o.push(['',sel.def.pick==='zone'?T.pickZone:T.pickPillar]); if(sel.kind==='zone'&&zones[sel.def.zone]?.enter&&s&&s.cells>>foePos()&1) o.push(['safe',T.trapOn]); if(sel.kind==='go'){ const all=s?[s]:[...sel.spots.values()]; if(s){ if(s.oa) o.push(['opp',oaText(V,FOE,ME)]); if(s.z.length) { const z=zones[s.z[0]]; o.push(['hot',(z.enter?T.trapWarn:T.zoneWarn)(z.name)]); } } else { if(all.some(x=>x.oa)) o.push(['opp',icon('swords')+T.oa]); const z=all.find(x=>x.z.length); if(z) o.push(['hot',icon(zones[z.z[0]].icon)+zones[z.z[0]].name]); }
     for(const c of [2,1]) if(all.some(x=>E.cover(V,x.to,foePos())===c)) o.push(['c'+c,cvIc(c)+(c===2?T.total:T.half)]); }
   if((sel.a.k==='m'||sel.def?.hide)&&document.querySelector('.cell.hid')) o.push(['hdn',icon('hide')+T.hideHere(E.has(V.p[ME],'sneakHalf'))]); if(sel.kind==='target'){ const q=sneakNote(sel.def); if(q) o.push(q); }
   const L=aimLine(); if(L&&L.st==='no') o.push(['c2',cvIc(2)+T.total]); if(L&&L.st==='half'){ const c=coverNow(); o.push(['c'+c,cvIc(c)+`<bdi>${c===2?T.total:T.half}: ${L.t}</bdi>`]); } const y=edgeNote(sel); if(y) o.push(y); const h=sel.ok&&(sel.def?.ops||[]).find(x=>x.op==='heal'&&x.cap); if(h) o.push(['',icon('heal')+T.healRoom(E.healRoom(P,h))]); return o; }
@@ -233,11 +233,11 @@ let crit=false, series=[];
 // כותרת לכמה התקפות באותה פעולה: מה יצא מהקודמות, ואיזו עכשיו
 const seriesHead=e=>{ if(!(e.of>1)) return ''; if(e.i===1) series=[]; return `<span>${T.atkOf(e.i,e.of)}</span><span class="sr">${[...Array(e.of)].map((_,i)=>{ const s=series[i]; return `<i class="${s?s.k:i===e.i-1?'now':''}">${s?s.t:i+1}</i>`; }).join('')}</span>`; };
 const mark=(e,ok,t)=>{ if(e.of>1) series[e.i-1]={k:good(ok),t}; };
-// Save: מה יצא מזה למי שתקף, ואם זה טוב לשחקן
+// Save: מה התוצאה, ואם היא טובה לשחקן. כשיש נזק המספר לא כתוב כאן: הוא מגיע אחרי הקוביות, באירוע dmg
 function outcome(e){ const mine=e.w===ME, n=e.name;
   if(e.re) return [T.save.again,mine];
   if(e.free) return [e.ok?T.save.free(n):T.save.stay(n),mine===e.ok];
-  if(e.dmg!==undefined) return [(e.dmg?(e.ok||e.ev?T.save.half:T.save.full)(`<bdi>${e.dmg}</bdi>`):T.save.none)+(e.ev?` <small class="ev">${T.evasion}</small>`:''),mine===!e.dmg];
+  if(e.dmg!==undefined) return [(!e.dmg?T.save.none:e.ok?T.save.half:e.ev?T.save.failHalf:T.save.fail)+(e.ev?` <small class="ev">${T.evasion}</small>`:''),mine===!e.dmg];
   return [e.ok?T.save.resist:(e.fx||[]).map(i=>statuses[i].name).join(', ')||T.hit,mine===e.ok]; }
 // ביומן: שתי הקוביות, איזו נבחרה ולמה
 const logWhy=e=>{ const t=T.edgeText(e.ed); return t?`<small class="wy">${e.d.length>1?T.edge.dice(e.d,e.r)+'. ':''}${t}</small>`:''; };

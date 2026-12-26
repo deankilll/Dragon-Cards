@@ -58,8 +58,8 @@ rec.forEach((r,i)=>{ if(r.k!=='dice') return; let j=i+1; const seg=[]; while(j<r
   if(/ AC /.test(r.eq)){ const miss=/החטאה/.test(r.res), lost=seg.filter(x=>x.k==='hp'&&x.w===other); if(r.g!==((roller==='me')!==miss)) bad('color',i);
     if(miss){ sem.miss++; if(!/0 נזק/.test(r.res)) bad('miss text',i); if(lost.length) bad('damage after miss',i); } else { sem.hit++; if(!lost.length&&!seg.some(x=>x.k==='fl')&&!(next&&next.k==='shown')) bad('hit without damage',i); }
     if(r.head){ sem.series++; const [a,n]=r.head.match(/\d+/g).map(Number); if(a<1||a>n) bad('series',i); if(a>1){ const q=rec.slice(0,i).filter(x=>x.k==='dice'&&x.head&&x.foe===r.foe).at(-1); const im=rec.slice(0,i).some(x=>x.k==='fl'&&x.t.startsWith((a-1)+'/'+n)); if(!im&&(!q||!q.head||+q.head.match(/\d+/)[0]!==a-1)) bad('series order',i); } } }
-  const m=/^(חצי נזק|נזק מלא): (\d+)/.exec(r.res); if(m){ sem[m[1]==='חצי נזק'?'half':'full']++; if(r.g!==(roller==='foe')) bad('save color',i); const l=rec.slice(i+1).find(x=>x.k==='hp'||x.k==='dice'); if(!cut&&!(next&&next.k==='shown')&&(!l||l.k!=='hp'||l.w!==roller||(l.n!==+m[2]&&l.left>0))) bad('save damage',i); }
-  if(/^נחסם/.test(r.res)){ sem.none++; if(r.g!==(roller==='me')) bad('block color',i); if(seg.some(x=>x.k==='hp'&&x.w===roller)) bad('damage after block',i); }
-  if(/הצליח|נכשל/.test(r.res)) bad('old wording',i); });
+  const m=/^(נכשל|הצליח: חצי נזק)/.exec(r.res); if(m){ sem[/חצי/.test(r.res)?'half':'full']++; if(r.g!==(roller==='foe')) bad('save color',i); const l=rec.slice(i+1).find(x=>x.k==='hp'||x.k==='dice'); if(!cut&&!(next&&next.k==='shown')&&(!l||l.k!=='hp'||l.w!==roller)) bad('save damage',i); }
+  if(/^(נחסם|הצליח: בלי נזק)/.test(r.res)){ sem.none++; if(r.g!==(roller==='me')) bad('block color',i); if(seg.some(x=>x.k==='hp'&&x.w===roller)) bad('damage after block',i); }
+  if(/ Save /.test(r.eq)&&/\d/.test(r.res)) bad('number before dice',i); });
 const cov=await p.evaluate(()=>COV), svd=rec.filter(r=>r.k==='fl'&&/המחסה הציל/.test(r.t)).length;
 console.log(JSON.stringify({dev,cls,foe:await p.evaluate(()=>DC.ui.S.p[1].cls),cov,splits,blk,svd,sem,acts,moves,danger,picks,opps:rec.filter(r=>r.k==='toast'&&/Opportunity/.test(r.t)).length,re,turns,ms:Date.now()-t0,fin,errs,issues:[...issues]})); await b.close();

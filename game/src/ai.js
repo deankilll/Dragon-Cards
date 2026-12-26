@@ -27,8 +27,8 @@ function value(S,w,t,def,ops,g,to){ const A=S.p[w], T=S.p[t]; let v=def&&def.con
       case 'zone': { const z=zones[op.id], m=E.area(S,z.shape,to), hit=m>>T.pos&1, me=m>>g.pos&1; v+=(hit?(z.d?avg(z.d)*.75:0)+z.worth:z.worth*.35)-(me?E.zoneHarm(op):0); break; }
       // שטח שעוצר תזוזה: שווה כשהוא בדרך של היריב, או כשאפשר לדחוף אותו לשם
       case 'trap': { const z=zones[op.id], m=E.area(S,z.shape,to); let k=0; for(const q of E.STEP[T.pos]) if(m>>q&1) k++; if(S.zones.some(z=>z.id===op.id&&z.src===w)) break;
-        // שטח שפוגע גם בסיום תור: היריב שבתוכו חייב לצאת או להיפגע
-        v+=z.enter?z.worth*k/2:z.worth*k/4+(m>>T.pos&1?z.worth/2+avg(z.d)*.3:0)-(!z.foes&&m>>g.pos&1?E.zoneHarm(op):0); break; }
+        // שטח שפוגע גם בסיום תור: היריב שבתוכו נפגע מיד, ואחר כך חייב לצאת או להיפגע שוב
+        v+=z.enter?z.worth*k/2:z.worth*k/4+(m>>T.pos&1?value(S,w,t,def,[{op:'save',stat:z.save,d:z.d,half:1}],g)+z.worth/2+avg(z.d)*.3:0)-(!z.foes&&m>>g.pos&1?E.zoneHarm(op):0); break; }
       case 'topple': { const s=E.fallSpots(S,g.pos,def.fall).find(s=>(to===undefined||s.to===to)&&s.cells>>T.pos&1); if(s) v+=value(S,w,t,def,op.on,g); break; }
       case 'discard': if(T.hand.length) v+=3.5; break;
       case 'slip': v+=slipGain(S,w,t,op.n,g); break;

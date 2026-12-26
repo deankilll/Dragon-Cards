@@ -40,6 +40,7 @@ DC.statuses = {
   spiked:     { name:'Caltrops', icon:'caltrops', bad:1, noMove:1, n:1, worth:4, text:'בלי Move עד סוף התור שלך. ‏Teleport או דחיפה מהשטח משחררים.' },
 };
 // שטחים על הלוח. shape: צורה מתוך המנוע. נפגעים כשנכנסים וכשמסיימים שם תור, לכל היותר פעם אחת בכל תור.
+// שטח שמונח על דמות פוגע בה מיד, וזה נחשב הפעם של אותו תור. עם enter רק כניסה פוגעת.
 // castSave: Save רק ברגע הטלת הלחש. save: Save בכל פעם. d: נזק, חצי בהצלחה. st: מצב במקום נזק
 DC.zones = {
   wall:  { name:'Wall of Fire', icon:'fire', shape:'line3', castSave:'dex', d:[6,8], type:'fire', worth:9, text:'מי שנכנס או מסיים כאן תור סופג 6d8 נזק fire.' },

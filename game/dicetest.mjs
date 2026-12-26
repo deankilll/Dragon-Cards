@@ -10,10 +10,10 @@ const WANT={
   'fighter-wizard normal':'4082ac6c2a52c7a5fbb937f8', 'fighter-wizard hard':'0b4c3359834c5e14b023b7f0',
   'rogue-fighter normal':'916de84c3c240c4bd2eae22c', 'rogue-fighter hard':'803dd89535d3a939977c7399',
   'rogue-wizard normal':'36491073f2f386cfaf015519', 'rogue-wizard hard':'7493dbdaadebd460b0a37b19',
-  // Cleric עודכן ב-0.10.1 (8 HP לרמה)
-  'cleric-fighter normal':'982b00e10fd58c9e1382bba8', 'cleric-fighter hard':'33ce28225ffa3885a4d4c75a',
-  'cleric-wizard normal':'20ec2f8656fb5ac4afb3e801', 'cleric-wizard hard':'d766aad81eb3369454e81a0f',
-  'cleric-rogue normal':'335a16412680fccc5707311c', 'cleric-rogue hard':'e618b3edfd2b6a6346ea9543' };
+  // Cleric עודכן ב-0.10.1 (8 HP לרמה) וב-0.10.2 (שטח פוגע ברגע ההנחה)
+  'cleric-fighter normal':'cb43e80ddf36deed35a98bca', 'cleric-fighter hard':'c5a247c0545da38942516e36',
+  'cleric-wizard normal':'ebe1e1c259a8838b13bf4f87', 'cleric-wizard hard':'ce068b450c1d7196a83fc92d',
+  'cleric-rogue normal':'6727c68f772dfda9d6a27d05', 'cleric-rogue hard':'76eb1749348cecd5376e2555' };
 for(const cls of [['fighter','wizard'],['rogue','fighter'],['rogue','wizard'],['cleric','fighter'],['cleric','wizard'],['cleric','rogue']]) for(const [mode,N] of [['normal',80],['hard',8]]) t(`${cls.join('-')} ${mode}: אותו משחק`,()=>{ const h=crypto.createHash('sha256'); for(let s=0;s<N;s++) game(h,cls,s,mode); const x=h.digest('hex').slice(0,24), k=cls.join('-')+' '+mode; if(process.env.SHOW) console.log(`  '${k}':'${x}',`); assert.equal(x,WANT[k],k); });
 // סכום החלקים = הנזק. half ו-evasion מחליפים את הסכום
 const total=ps=>ps.reduce((a,p)=>p.k==='half'||p.k==='evasion'?p.n:a+(p.r?p.r.reduce((x,y)=>x+y,0):p.n),0);
