@@ -12,9 +12,9 @@ t('קרב 1: רמה 1, ‏48 HP, רק Heavy Strike ו-Handaxe, ‏3 Goblins', ()
   assert.equal(P.lvl,1); assert.equal(P.cap,1); assert.equal(P.hp,48); assert.equal(S.turn,0); assert.deepEqual(S.p.map(q=>q.cls),['fighter','goblin','goblin','archer']);
   assert.ok(P.hand.concat(P.deck).every(c=>c==='heavy'||c==='handaxe')); assert.equal(P.hand.length+P.deck.length,20);
   assert.equal(new Set(S.p.map(q=>q.pos)).size,4); assert.ok(S.p.every(q=>!(S.wall>>q.pos&1)),'על עמוד, seed '+s); } });
-t('קרב 2: רמה 3, ‏Brace ו-Shield Slam ביד, ה-Wizard ברמה 3 עם 76% HP, עד רמה 10', ()=>{ for(let s=1;s<200;s++){ const S=J.create(run(),1,s), [P,Q]=S.p;
+t('קרב 2: רמה 3, ‏Brace ו-Shield Slam ביד, ה-Wizard ברמה 3 עם 80% HP, עד רמה 10', ()=>{ for(let s=1;s<200;s++){ const S=J.create(run(),1,s), [P,Q]=S.p;
   assert.equal(P.lvl,3); assert.ok(P.hand.includes('brace')&&P.hand.includes('slam')); assert.equal(P.hand.length,DC.rules.handFirst);
-  assert.equal(Q.lvl,3); assert.equal(Q.cap,10); const C=DC.classes.jwizard; assert.equal(Q.max,Math.round((C.hp+2*C.hpUp)*.76)); assert.ok(!Q.hand.concat(Q.deck).some(c=>c==='shieldspell'||c==='mirror')); } });
+  assert.equal(Q.lvl,3); assert.equal(Q.cap,10); const C=DC.classes.jwizard; assert.equal(Q.max,Math.round((C.hp+2*C.hpUp)*.8)); assert.ok(!Q.hand.concat(Q.deck).some(c=>c==='shieldspell'||c==='mirror')); } });
 t('מסע 1 בלי בחירת שיפורים: ניצחון מקדם, ושיפור שנבחר בעבר לא נחשב', ()=>{ assert.equal(J.PICK,0); const r=J.newRun(); J.won(r); assert.equal(r.pick,null); assert.equal(r.next,1);
   const a=J.create(run(),1,7).p[0], b=J.create(run(['hp','shield','boots']),1,7).p[0]; assert.deepEqual(b,a); });
 const withPick=f=>()=>{ J.PICK=1; try{ f(); }finally{ J.PICK=0; } };

@@ -1,4 +1,5 @@
-// 1 נגד 1 ומסע 1 לא משתנים: אותם seeds נותנים בדיוק אותם משחקים. נרשם מ-0.14.1, לפני שהתחיל 2 נגד 2. node sametest.mjs
+// 1 נגד 1 ומסע 1 לא משתנים: אותם seeds נותנים בדיוק אותם משחקים. node sametest.mjs
+// 1 נגד 1 נרשם מ-0.14.1, לפני שהתחיל 2 נגד 2. המסע נרשם מ-0.14.2 (זהה ל-0.14.2 לבדה), ששינתה את המפלצות
 // נכנסים לחתימה: כל אירוע על כל השדות, כל הפעולות החוקיות, הסיכויים שמוצגים, והמצב המלא בסוף כל תור.
 // שינוי מכוון בחוקים, במספרים או במסע: SHOW=1 מדפיס חתימות חדשות. ‏ONLY=journey או ONLY=duel מריץ רק חלק
 import fs from 'node:fs'; import vm from 'node:vm'; import crypto from 'node:crypto'; import { ORDER } from './sim.mjs';
@@ -24,19 +25,19 @@ const WANT={
   'duel cleric-rogue random':'3877728fed57173fd0fc19a2',
   'duel cleric-rogue hard':'d1dba730f9fa7171141dc449',
   'duel four random':'6aabb1391e2fb505154a73a9',
-  'journey 1 normal':'bb1a160e40af0f133c032d23',
-  'journey 1 random':'bb69292a742f17495387644d',
+  'journey 1 normal':'2a0111fa6a0a60975bd2e5a4',
+  'journey 1 random':'1da2e8b312fac6ae24fca612',
   'journey 1 hard':'22c5cabbeed185d0a8139e5b',
-  'journey 2 normal':'505b94125a3c575d937673b9',
-  'journey 2 random':'3e8041bf8fe41ebc6edca92d',
-  'journey 2 hard':'7960efc0e55a978a181c6d99',
-  'journey 3 normal':'5f23a749087f4f2b2c3c8554',
-  'journey 3 random':'ec5248a7846705fcc1e8b478',
-  'journey 3 hard':'dbdd7cc93c8027b400e781ef',
-  'journey 4 normal':'989d82e480b00a3a8bc71315',
-  'journey 4 random':'d778109b63831f0207a621aa',
-  'journey 4 hard':'9591a6194126f646df35013a',
-  'journey lesson':'c4272dd5a5bf5a3126eb23cd',
+  'journey 2 normal':'047d9de9711e33339694444a',
+  'journey 2 random':'8ce431f1fb1a523764b9bf46',
+  'journey 2 hard':'ea7d25be3dd8244ebe78f363',
+  'journey 3 normal':'216d1afe71e74379586eeec2',
+  'journey 3 random':'16fbdb10de5abec66604ea21',
+  'journey 3 hard':'1336a6579aa5e169eaa8247b',
+  'journey 4 normal':'d4baf1c937c6d1e5e4e511ed',
+  'journey 4 random':'2d07aa677a63a18f0573e587',
+  'journey 4 hard':'f24b87e0c8766897a8ba3fa4',
+  'journey lesson':'baa22beff411c37a108e4bb5',
 };
 const state=S=>JSON.stringify([S.rng,S.n,S.round,S.turn,S.over,S.wall,S.zones,S.p.map(P=>[P.cls,P.side,P.pos,P.lvl,P.hp,P.max,P.a,P.b,P.m,P.r,P.mu,P.sp,P.slots,P.hand,P.deck,P.disc,P.st,P.conc,P.used,P.tused])]);
 function play(h,S,mode,seed,brains){ let rs=seed*7+1, k=0; const rnd=()=>{ rs=Math.imul(rs^rs>>>15,2246822519)+0x9E3779B9|0; return (rs>>>0)/4294967296; };

@@ -3,7 +3,7 @@
 משחק קלפים לדפדפן, שחקן נגד המחשב. קצב של משחק קלפים מהיר, קרב לפי כללי 5e. ממשק RTL.
 
 ## מצב
-- גרסה 0.14.1, שלב 2 (אב טיפוס), לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), ומסע 1 שלם (4 קרבות). 0.14 ו-0.14.1 בענף `claude/journey1-bosses` ובקישור בדיקה נפרד. הקישור הקבוע נשאר על 0.13. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
+- גרסה 0.14.2, שלב 2 (אב טיפוס), לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), ומסע 1 שלם (4 קרבות). 0.14.2 בענף `claude/modest-cray-wsaj3p` (מעל `claude/journey1-bosses`) ובקישור הבדיקה https://claude.ai/artifact/XteWuhuo3UBH58zs2ut69h. הקישור הקבוע נשאר על 0.13. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
 - לא ממזגים ל-main בלי "תמזג" מדין.
 - עיצוב שנבחר לשלב 3: כיוון ד (מיניאטורות במבוך) עם קלפי ויטראז' של כיוון ו. מקור: `design/mockups-3d-0.2/` (`worlds.js` dungeon, `cards.js` STY.f).
 - מוקאפים ישנים: `design/mockups-0.1/`, `design/mockups-3d-0.2/`. לא קוד המשחק.
@@ -29,9 +29,14 @@
 - בוסים (`boss:1` ב-`monsters.js`): `brain` מסמן (`mark` ומצב `ready`) ובתור הבא מפעיל (`fall`). ‏`pose` על מצב = התנוחה (`.tok[data-pose]`, ‏`.wp` ו-`.eyes` ב-`figures.js`). על שטח: `look:'mark'` = אפקט הסימון, `fall` = סוג האפקט והצליל של המכה (האירוע `fall`). התצוגה של הסימון: `warns` ב-`ui.js`. ה-AI של 1 נגד 1 לא רואה סימון (`harms`), אז הסימולציה נותנת לשחקן עותק שרואה (`see` ב-`journeysim.mjs`).
 - שיעור קרב 1: `LESSON` ב-`journey.js` (לוח, יד, שליפות, קוביות, שלבים: `t` לפני הבחירה, `then` אחריה, `any` = לבחירה). שינוי בלוח או בשלבים: להעלות `v`, כי שמירה עם `v` אחר מתחילה מחדש. ‏`S.fix` = קוביות קבועות (`die` ב-`engine.js`). הסימון, הנעילה ו"נפתח לך" ב-`journey-ui.js` (`lesson`, `marks`, `unlock`). שינוי במנוע או ב-HP: להריץ `journeylesson.mjs`, `unlocktest.mjs`, `lessonsim.mjs` (מתור 4, מתחיל, 95% לפחות).
 - המדריך: `src/guide.js` (`DC.guide.say({key,text,at,keep,btn,side})`) מצייר ומוצא מקום שלא מסתיר את המטרה (`at`) ואת `keep`. הסבר חדש בקרב = שורה ב-`TIP` וב-`TIPS` של `journey-ui.js` וטקסט ב-`j.tip`. סימון (`hint`, ‏`fresh`) הוא outline פנימי, כדי שלא ייחתך ביד ובפאנל.
+- הסברים במסע (מקרב 2): `TIP`, ‏`TIPS` ו-`CORE` ב-`journey-ui.js`. לכל היותר 3 חדשים בקרב (`tips.n`), ו-`CORE` שומר להם מקום. כשיש סימון על הלוח מוצג רק ההסבר עליו. ‏`opp` ו-`react` בתוך חלון השאלה (`ask`).
+- סימון של בוס: `fair` ב-`monsters.js` מסמן רק מה שאפשר לתקוף ולצאת ממנו (`DC.monsters.hitLeave`). המשפט מעל הלוח: `markNote` ב-`ui.js`.
+- `askOpp` על קרב ב-`FIGHTS`: בפעם הראשונה שהיריב מתרחק, השאלה מופיעה גם בלי קלף Reaction (`S.askOpp`). לא קיים ב-1 נגד 1.
+- היכולות והקלפים ביד נשארים אותו אלמנט בין ציורים (`keyed` ב-`ui.js`), ובחירה שנפתחה כשלא יכולתי לשחק נבנית מחדש (`revive`).
+- אחרי כל קרב חוזרים למפה. קרב מתחיל רק בלחיצה.
 - פרסים במסע: `J.PICK=0`. התשתית (`REWARDS`, `take`) נשארת, אולי למסע 2.
 - גרסה במקום אחד: `src/registry.js`. `node build.mjs` בונה `dragon-cards-<גרסה>.html` עצמאי.
-- בדיקות: `node test.mjs` (כללים), `node journeytest.mjs` (כללי המסע), `node journeysim.mjs [2000] [normal|novice|blind|hard] [fights=3,4] [classes.ogre.hp=200]` (אחוזי ניצחון במסע, יעדים 97%, 92-95%, 88%, 80%), `node journeyui.mjs phone|small|desk [תיקייה]` (מסע שלם בלחיצות, עם שמירה וחזרה בכל קרב), `node journeylesson.mjs phone|small|desk [תיקייה|-] [גרסה]` (השיעור בלחיצות עכבר אמיתיות. עם 0.12 הוא נכשל על Handaxe), `node guidetest.mjs phone|small|desk` (המדריך בקרב 2, ושמות ארוכים ב"נפתח לך"), `node unlocktest.mjs phone|desk` ("נפתח לך"), `node lessonsim.mjs`, `node sim.mjs 1200 20 2 reports/balance-<גרסה>.md` (איזון, כ-5 דקות. לבדיקה מהירה: `400 6 2 nocards`. עם `q0` ה-Fighter משחק כמו היריב הרגיל, `q1` ה-Wizard, `quick` שניהם, ודוח נפרד לכל אחד), `node uitest.mjs phone|desk fighter|wizard 0.05 [תיקייה]` (משחק מלא בלחיצות, `LVL=hard` ליריב הקשה), `node leveltest.mjs` (בחירת רמת היריב ושמירה), `node covertest.mjs` (מחסה ופיצול Move בלחיצות, שני הגדלים), `node copytest.mjs` (שני עותקים ביד בלחיצות), `node staminatest.mjs` (Stamina, ו-Shield שלא הוצע ביומן), `node conctest.mjs` (אזהרת ריכוז, ביטול, החלפה וסימן בלחיצות), `node movetest.mjs` (משבצות של Move ו-Charge בלחיצות), `node fxtest.mjs` (אפקט וצליל לכל סוג, עוצמות, צבעי קובייה, ריכוז, השתקה, קיצור בנגיעה, reduced motion), `node pacetest.mjs [קובץ]` (שניות לסבב בלי זמן חשיבה, כ-3 דקות), `node trace.mjs <seed> <מי מתחיל>` (משחק כתוב), `node roguetest.mjs` (כללי Rogue, ה-AI שלו, ו-Fighter נגד Wizard זהה ל-0.8), `node rogueui.mjs` (Rogue בלחיצות), `node clerictest.mjs` (כללי Cleric וה-AI שלו), `node clericui.mjs` (Cleric בלחיצות), `node levelstest.mjs` (מסך הרמות מול המנוע), `node dicetest.mjs` (אותו seed = אותו משחק, וסכום הקוביות = הנזק. שינוי מכוון בחוקים, במספרים או ביריב: `SHOW=1` מדפיס hashes חדשים), `node rollstest.mjs` (הטלות נזק על המסך), `node savetest.mjs` (סדר ההצגה של Save עם נזק), `node slots.mjs [600]` (כמה תורות נתקעים בלי Spell Slot), `node hunttest.mjs` (טקסט מול מנוע לכל קלף, מצב ומשך), `node huntgames.mjs [400] [12] [400]` (כל הזיווגים ברגיל, בקשה ובמהלכים אקראיים: קריסות ומצבים בלתי אפשריים), `node logtest.mjs` (המסך והיומן שווים למנוע), `node textui.mjs` (טקסט חתוך ב-390, 360 ו-1280), `node oddstest.mjs [10000]` (הסיכוי המוצג מול הטלות אמיתיות), `node oddsui.mjs [תיקייה]` (שורת הסיכוי, ADV, ‏Mace ודרגות הפגיעה בלחיצות, 390, 360 ו-1280). בדיקות בלחיצות לא מריצים יחד עם סימולציה, העומס מפיל אותן. ‏`sim.mjs` ו-`trace.mjs` מקבלים זוג: `rogue-fighter`, `rogue-wizard`. ‏`uitest.mjs` מקבל `FOE=`.
+- בדיקות: `node test.mjs` (כללים), `node journeytest.mjs` (כללי המסע), `node journeysim.mjs [2000] [normal|novice|blind|hard] [fights=3,4] [classes.ogre.hp=200]` (אחוזי ניצחון במסע, יעדים 97%, 92-95%, 88%, 80%), `node journeyui.mjs phone|small|desk [תיקייה]` (מסע שלם בלחיצות, עם שמירה וחזרה בכל קרב), `node journeylesson.mjs phone|small|desk [תיקייה|-] [גרסה]` (השיעור בלחיצות עכבר אמיתיות. עם 0.12 הוא נכשל על Handaxe), `node journey142test.mjs` (Goblins, ‏Wizard, ‏Opportunity Attack, סימון), `node tipstest.mjs phone|small|desk` (ההסברים של 0.14.2 והמשפט על הסימון), `node picktest.mjs phone|desk` (בחירה בתור היריב), `node guidetest.mjs phone|small|desk` (המדריך בקרב 2, ושמות ארוכים ב"נפתח לך"), `node unlocktest.mjs phone|desk` ("נפתח לך"), `node lessonsim.mjs`, `node sim.mjs 1200 20 2 reports/balance-<גרסה>.md` (איזון, כ-5 דקות. לבדיקה מהירה: `400 6 2 nocards`. עם `q0` ה-Fighter משחק כמו היריב הרגיל, `q1` ה-Wizard, `quick` שניהם, ודוח נפרד לכל אחד), `node uitest.mjs phone|desk fighter|wizard 0.05 [תיקייה]` (משחק מלא בלחיצות, `LVL=hard` ליריב הקשה), `node leveltest.mjs` (בחירת רמת היריב ושמירה), `node covertest.mjs` (מחסה ופיצול Move בלחיצות, שני הגדלים), `node copytest.mjs` (שני עותקים ביד בלחיצות), `node staminatest.mjs` (Stamina, ו-Shield שלא הוצע ביומן), `node conctest.mjs` (אזהרת ריכוז, ביטול, החלפה וסימן בלחיצות), `node movetest.mjs` (משבצות של Move ו-Charge בלחיצות), `node fxtest.mjs` (אפקט וצליל לכל סוג, עוצמות, צבעי קובייה, ריכוז, השתקה, קיצור בנגיעה, reduced motion), `node pacetest.mjs [קובץ]` (שניות לסבב בלי זמן חשיבה, כ-3 דקות), `node trace.mjs <seed> <מי מתחיל>` (משחק כתוב), `node roguetest.mjs` (כללי Rogue, ה-AI שלו, ו-Fighter נגד Wizard זהה ל-0.8), `node rogueui.mjs` (Rogue בלחיצות), `node clerictest.mjs` (כללי Cleric וה-AI שלו), `node clericui.mjs` (Cleric בלחיצות), `node levelstest.mjs` (מסך הרמות מול המנוע), `node dicetest.mjs` (אותו seed = אותו משחק, וסכום הקוביות = הנזק. שינוי מכוון בחוקים, במספרים או ביריב: `SHOW=1` מדפיס hashes חדשים), `node rollstest.mjs` (הטלות נזק על המסך), `node savetest.mjs` (סדר ההצגה של Save עם נזק), `node slots.mjs [600]` (כמה תורות נתקעים בלי Spell Slot), `node hunttest.mjs` (טקסט מול מנוע לכל קלף, מצב ומשך), `node huntgames.mjs [400] [12] [400]` (כל הזיווגים ברגיל, בקשה ובמהלכים אקראיים: קריסות ומצבים בלתי אפשריים), `node logtest.mjs` (המסך והיומן שווים למנוע), `node textui.mjs` (טקסט חתוך ב-390, 360 ו-1280), `node oddstest.mjs [10000]` (הסיכוי המוצג מול הטלות אמיתיות), `node oddsui.mjs [תיקייה]` (שורת הסיכוי, ADV, ‏Mace ודרגות הפגיעה בלחיצות, 390, 360 ו-1280). בדיקות בלחיצות לא מריצים יחד עם סימולציה, העומס מפיל אותן. ‏`sim.mjs` ו-`trace.mjs` מקבלים זוג: `rogue-fighter`, `rogue-wizard`. ‏`uitest.mjs` מקבל `FOE=`.
 - Advantage ו-Disadvantage: הכלל רק ב-`edgeWhy` ו-`saveWhy` ב-`engine.js`. `edge` והתצוגה קוראים משם, והאירועים `roll` ו-`save` נושאים `ed`. מצב חדש עם `adv`/`dis` מוסבר לבד (`whytest.mjs`, `whyui.mjs`).
 - Prone: ‏`closeFoeAdv` ו-`farFoeDis`. ‏`closeBy(op,מרחק)` ב-`engine.js` הוא המקום היחיד שמחליט מה "צמוד", וגם `ai.js` קורא אותו.
 - טקסט של מצב כתוב מצד מי שהוא עליו. כשזה היריב, `DC.str.whose` מחליף את "שלך" ו"של היריב".
@@ -41,8 +46,8 @@
 - כל שינוי מספרים בקלף: להריץ שוב את `sim.mjs` ולעדכן את הדוח.
 
 ## 2 נגד 2 (חלק 1: מנוע, יריב רגיל וסימולציה. בלי מסך)
-- ענף `claude/duo-engine`, מתוך 0.14.1. לא ב-`build.mjs` ולא במשחק שנשלח.
-- **1 נגד 1 והמסע לא משתנים**: `node sametest.mjs` משווה 1,252 משחקים ל-0.14.1 (`SHOW=1` מדפיס hashes חדשים, `ONLY=duel|journey`). אחרי מיזוג עם 0.14.2 ה-hashes של המסע ישתנו אם הנתונים שלו השתנו, אלה של `duel` לא.
+- ענף `claude/duo-engine`, מתוך 0.14.1, עם 0.14.2 בפנים. לא ב-`build.mjs` ולא במשחק שנשלח.
+- **1 נגד 1 והמסע לא משתנים**: `node sametest.mjs` משווה 1,252 משחקים (1 נגד 1 ל-0.14.1, המסע ל-0.14.2) (`SHOW=1` מדפיס hashes חדשים, `ONLY=duel|journey`).
 - מנוע: `DC.makeEngine(D,W,H)` ו-`DC.makeAI(D)`. בפנים `DC` = סט הנתונים שהתקבל. `DC.engine` = 4×5. ‏`DC.duo` = סט נפרד (`cards`, `classes`, `statuses`, `decks`, `rules`, `engine`, `ai`) על 5×6. כל כלל של צוות מאחורי `TEAM` (‏`rules.team`).
 - `src/data/duo.js`: חוקים, סידורי עמודים, צורות של שטחים, קלפי חיזוק, חפיסות. נטען אחרי `ai.js`. ‏`orig` על קלף = מה שונה מה-SRD. ‏`src/duo-ai.js`: היריב הרגיל כצוות (`plan` נותן ציון לכל משבצת, `buff` מחשב כמה חיזוק שווה). אין יריב קשה לצוות.
 - `E.create({seed,teams:[[a,b],[c,d]]})`: ‏`S.p` בסדר ה-Initiative ונשאר כך. מי שנפל נשאר ב-`S.p` ועל הלוח. כיוון על חבר: `aid:1` (אני או חבר), `lift:1` (חבר שנפל), והפעולה נשלחת עם `t`.
@@ -210,6 +215,20 @@
 - שמירה שלא מתאימה עוברת הצדה (`<מפתח>-old-<גרסה>-<זמן>` ב-localStorage). אין מסך לשחזור.
 - אם רק הקרב שבאמצע לא מתאים, ההתקדמות נשארת והקרב מתחיל מחדש.
 - ההודעה נשארת עד "הבנתי".
+
+### החלטות של דין ל-0.14.2
+- כל Goblin עושה משהו שרואים בכל תור.
+- ה-Wizard נסוג עד 2 משבצות כשצמודים אליו, בלי להסתתר ובלי לברוח. קרב 2 נשאר ביעד: רגיל 92-95%, מתחיל 80% לפחות.
+- לכל היותר הסבר אחד על המסך, ו-3 חדשים בקרב.
+- אחרי כל קרב, ניצחון או הפסד, חוזרים למפה.
+- בוסים: Basilisk רגיל 90-93%, ‏Ogre רגיל 85-88%, מתחיל 65% לפחות בשניהם. מי שנשאר בסימון נפגע חזק. דמות שנייה שמורה למסע 2.
+
+### החלטות שהתקבלו לבד ב-0.14.2 (דין עוד לא אישר)
+- ה-Wizard נסוג לכל היותר בתור אחד מתוך שניים, אחרת קרב 2 יוצא מהיעד. מ-Level 7 הוא מקדים Shocking Grasp (לא בפעם הראשונה). ‏HP ‏80% במקום 76%.
+- בערך 9% מהקרבות בלי שאלת Opportunity Attack: הוא דחוק, תפוס או שלא היו צמודים.
+- בוסים: בונוס ההתקפה ירד מ-‎+12 ל-‎+8 והנזק עלה, ‏AC של Basilisk ‏12, ‏HP של Ogre ‏182 (`reports/journey-0.14.2.md`).
+- בגלל התקרה של 3, ההסברים על Level, ‏Action Surge, ‏Brace ו-Prone עברו לקרבות 3 ו-4, ויכול להיות שחלקם לא יופיעו.
+- כשאי אפשר לתקוף ולצאת, המשפט מעל הלוח אומר מה כן אפשר.
 
 ### החלטות של דין ל-0.14.1
 - Prone לפי המרחק: צמוד = Advantage, לא צמוד = Disadvantage, בכל סוג התקפה. Ranged עם יריב צמוד נשאר ב-Disadvantage.

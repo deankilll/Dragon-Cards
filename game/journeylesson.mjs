@@ -74,8 +74,8 @@ for(let k=0;k<80;k++){ await unl(); s=await settle(); if(s.scr) break;
   await wait(250); }
 await wait(600); s=await info(); ok(s.scr.includes('jwin'),'ניצחון: '+s.scr); await shot('win');
 ok(await p.$$eval('.jgains li',x=>x.length)>=5,'שורות במסך הניצחון'); await p.click('.jgains button'); ok(await p.$eval('.jgains p',x=>!x.hidden),'הסבר בנגיעה'); await shot('win-open');
-ok((await p.textContent('#tonext'))==='לקרב הבא','כפתור לקרב הבא');
-await p.click('#tonext'); await p.waitForSelector('#ok,.game'); if(await p.$('#ok')){ await shot('fight2-mull'); await p.click('#ok'); }
+ok((await p.textContent('#tonext'))==='למסך המסע','כפתור למפה');
+await p.click('#tonext'); await p.waitForSelector('.jfights'); ok(!await p.$('.game, #ok'),'קרב 2 לא מתחיל לבד'); await p.click('.jfights .fight'); await p.waitForSelector('#ok,.game'); if(await p.$('#ok')){ await shot('fight2-mull'); await p.click('#ok'); }
 await settle(); await shot('fight2');
 await p.click('.mn'); await p.click('.modal .btn:has-text("המסע"), .modal #quit, .modal .q').catch(()=>{});
 // שוב את ההדרכה, ודילוג מכל שלב

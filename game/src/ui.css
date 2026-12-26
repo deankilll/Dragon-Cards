@@ -340,3 +340,10 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* הראש של הבוס לא נחתך בשורה העליונה */
 .arena:has(.tok.boss) .board{inset:max(34px,9.5cqh) 3px 3px}@media (min-width:900px){.arena:has(.tok.boss) .board{inset:max(34px,9.5cqh) 0 4px;height:calc(100% - max(34px,9.5cqh) - 4px)}}
 .tok.boss .fig.hint{outline:none!important;filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 10px var(--gold))}
+
+/* משפט על סימון של בוס, בפס הריק שמעל הלוח. נעלם כשהמדריך אומר הסבר */
+.mnote{position:absolute;top:3px;left:50%;translate:-50% 0;z-index:9;display:flex;gap:6px;align-items:center;white-space:nowrap;padding:3px 12px;border-radius:999px;background:#0f2a22f0;border:1.5px solid #3ec28f;color:#fff;font:800 13px/1.25 var(--f);pointer-events:none}.mnote.in{background:#2a0a10f0;border-color:#ff6b6b}.mnote svg{width:15px;height:15px;flex:none}.game.tipon .mnote{visibility:hidden}
+/* מפת המסע: הקרב הבא בולט */
+.jfights li.cur{box-shadow:0 0 0 3px #f5c24f55,0 0 18px #f5c24f66;animation:jnext 1.8s ease-in-out infinite}.jfights em{display:inline-block;font-style:normal;font-weight:800;font-size:12.5px;color:#241804;background:var(--gold);border-radius:999px;padding:1px 9px;margin-bottom:2px}@keyframes jnext{50%{box-shadow:0 0 0 5px #f5c24f22,0 0 26px #f5c24f99}}@media (prefers-reduced-motion:reduce){.jfights li.cur{animation:none}}
+/* הנגיעה תמיד על הכפתור עצמו, גם אם התוכן שלו מתעדכן באמצע */
+.acts .ab>*,.hand .card>*{pointer-events:none}

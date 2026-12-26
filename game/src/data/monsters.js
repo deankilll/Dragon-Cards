@@ -10,15 +10,21 @@ function steps(S,E,w,a,b){ let occ=S.wall; S.p.forEach((Q,i)=>{ if(i!==w&&Q.hp>0
 function approach(S,E,w,t){ const P=S.p[w], T=S.p[t]; if(E.dist(P.pos,T.pos)===1) return null; let b=null, bv=steps(S,E,w,P.pos,T.pos); for(const m of E.moves(S,w)){ const v=steps(S,E,w,m.to,T.pos)+m.n*.01; if(v<bv){ bv=v; b=m.to; } } return b; }
 const can=(S,E,w,id,t)=>S.over===null&&S.p[w].hp>0&&!E.blocked(S,w,E.defOf(S.p[w],{k:'x',id}),t);
 function* cutBrain(S,E){ const w=S.turn, t=E.foe(S,w), m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; if(can(S,E,w,'cut',t)) yield { k:'x', id:'cut', t }; }
-// הקשת: צמוד = Nimble Escape והתרחקות. אחר כך יורה ממקום שרואה את השחקן, הכי רחוק שאפשר
+// הקשת: צמוד = Nimble Escape והתרחקות. אחר כך יורה ממקום שרואה את השחקן, הכי רחוק שאפשר. כשאין מאיפה לירות, מתקרב: אף תור לא ריק
 function* bowBrain(S,E){ const w=S.turn, t=E.foe(S,w), P=S.p[w], T=S.p[t].pos, near=E.dist(P.pos,T)===1; if(near&&can(S,E,w,'nimble')) yield { k:'x', id:'nimble' };
-  const val=p=>(E.cover(S,p,T)<2?10:0)+(E.dist(p,T)>1?5:0)+E.dist(p,T); let b=null, bv=val(P.pos)+(near?0:4); for(const m of E.moves(S,w)){ const v=val(m.to); if(v>bv){ bv=v; b=m.to; } } if(b!==null) yield { k:'m', to:b };
+  const val=p=>(E.cover(S,p,T)<2?10:0)+(E.dist(p,T)>1?5:0)+E.dist(p,T); let b=null, bv=val(P.pos)+(near?0:4); for(const m of E.moves(S,w)){ const v=val(m.to); if(v>bv){ bv=v; b=m.to; } }
+  if(b===null&&!near&&E.cover(S,P.pos,T)===2) b=approach(S,E,w,t)??E.moves(S,w)[0]?.to??null; if(b!==null) yield { k:'m', to:b };
   if(S.over!==null||P.hp<=0) return; if(E.dist(P.pos,T)===1){ if(can(S,E,w,'cut',t)) yield { k:'x', id:'cut', t }; } else if(can(S,E,w,'bow',t)) yield { k:'x', id:'bow', t }; }
-// ה-Wizard של המסע: היריב הרגיל, אבל בלי להסתתר מאחורי עמוד ובלי לברוח (נשאר עד 2 משבצות)
-function* wizBrain(S,E){ const w=S.turn, P=S.p[w];
-  for(let i=0;i<12&&S.over===null;i++){ const me=S.p[E.foe(S,w)].pos; let act=null;
+// לאן ה-Wizard מתרחק כשצמודים אליו: ב-Move, עד 2 משבצות מהשחקן, לא מאחורי Total Cover ולא דרך שטח מסוכן. עדיף עם Half Cover ובדרך קצרה
+function retreat(S,E,w,t){ const P=S.p[w], T=S.p[t].pos; if(E.dist(P.pos,T)!==1) return null;
+  const L=E.moves(S,w).filter(m=>E.dist(m.to,T)===2&&E.cover(S,m.to,T)<2&&!E.moveZones(S,w,m).length).sort((a,b)=>E.cover(S,b.to,T)-E.cover(S,a.to,T)||a.n-b.n); return L.length?L[0].to:null; }
+// ה-Wizard של המסע: היריב הרגיל, אבל בלי להסתתר מאחורי עמוד ובלי לברוח (נשאר עד 2 משבצות). צמוד (ולא יותר מתור אחד מתוך שניים): Shocking Grasp אם יש, מתרחק בהליכה, ולא חוזר באותו תור. בפעם הראשונה בלי Shocking Grasp, כדי שתופיע השאלה על Opportunity Attack
+function* wizBrain(S,E){ const w=S.turn, P=S.p[w]; let fled=0; const to=(P.fledR===undefined||S.round-P.fledR>1)?retreat(S,E,w,E.foe(S,w)):null, T=E.foe(S,w); if(to!==null) P.fledR=S.round;
+  if(to!==null&&S.askOpp!==0&&E.legal(S,w).some(a=>a.id==='shock')) yield { k:'x', id:'shock', t:T };
+  if(to!==null&&S.over===null&&P.hp>0){ fled=1; yield { k:'m', to }; }
+  for(let i=0;i<12&&S.over===null&&P.hp>0;i++){ const me=S.p[E.foe(S,w)].pos; let act=null;
     for(let k=0;k<2;k++){ const a=DC.ai.normal(S,w); if(!a||a.k==='e') break; const moved=a.k==='m'||a.to!==undefined&&E.defOf(P,a).pick!=='zone';
-      if(moved&&(E.cover(S,a.to,me)===2||E.dist(a.to,me)>Math.max(1,Math.min(2,E.dist(P.pos,me))))){ if(a.k!=='m') break; P.m=0; P.root=1; continue; } act=a; break; }
+      if(moved&&(E.cover(S,a.to,me)===2||E.dist(a.to,me)>Math.max(1,Math.min(2,E.dist(P.pos,me)))||fled&&E.dist(a.to,me)===1)){ if(a.k!=='m') break; P.m=0; P.root=1; continue; } act=a; break; }
     if(!act) return; yield act; } }
 
 const base={ monster:1, hpUp:0, features:[], saves:[] };
@@ -32,10 +38,22 @@ goblin('goblin',0); goblin('archer',1);
 const X=p=>p%4, Y=p=>p>>2, at=(x,y)=>x>=0&&x<4&&y>=0&&y<5?y*4+x:-1, mine=(S,w,id)=>S.zones.find(z=>z.src===w&&z.id===id);
 // אפשר לצאת מהסימון m ב-Move אחד? מהלך שאין איך להתחמק ממנו לא מסומן
 function exit(S,E,t,m){ let occ=S.wall; for(const Q of S.p) if(Q.hp>0) occ|=1<<Q.pos; let cur=[S.p[t].pos]; const seen=new Set(cur), n=E.baseSpeed(S.p[t]); if(!(m>>cur[0]&1)) return true; for(let k=0;k<n;k++){ const nx=[]; for(const p of cur) for(const q of E.STEP[p]) if(!seen.has(q)&&!(occ>>q&1)){ seen.add(q); if(!(m>>q&1)) return true; nx.push(q); } cur=nx; } return false; }
-// המבט: כל משבצת עד 2 שאין לפניה עמוד. אם אי אפשר לברוח מזה, רק עד 1
-function gazeCells(S,w,E){ const a=S.p[w].pos, t=E.foe(S,w), of=r=>{ let m=0; for(let p=0;p<E.N;p++) if(p!==a&&!(S.wall>>p&1)&&E.dist(a,p)<=r&&E.cover(S,a,p)<2) m|=1<<p; return m; }, m=of(2), n=of(1); return exit(S,E,t,m)?m:exit(S,E,t,n)?n:0; }
-// המכה: מלבן של 3 על 2 לפני ה-Ogre, בכיוון שמכסה את השחקן ואת הכי הרבה משבצות
-function smashCells(S,w,E){ const a=S.p[w].pos, t=S.p[E.foe(S,w)].pos; let best=0,bv=-1; for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){ let m=0,n=0; for(let k=1;k<=2;k++) for(let j=-1;j<=1;j++){ const q=at(X(a)+dx*k+dy*j,Y(a)+dy*k+dx*j); if(q>=0&&!(S.wall>>q&1)){ m|=1<<q; n++; } } const v=n+(m>>t&1?10:0); if(v>bv){ bv=v; best=m; } } return exit(S,E,E.foe(S,w),best)?best:0; }
+// לאן t מגיע מ-from בעד n משבצות, כשהדמויות האחרות והעמודים חוסמים. משבצת -> כמה צעדים
+function walk(S,E,t,from,n){ let occ=S.wall; S.p.forEach((Q,i)=>{ if(i!==t&&Q.hp>0) occ|=1<<Q.pos; }); const d=new Map([[from,0]]); let cur=[from]; for(let k=1;k<=n;k++){ const nx=[]; for(const p of cur) for(const q of E.STEP[p]) if(!d.has(q)&&!(occ>>q&1)){ d.set(q,k); nx.push(q); } cur=nx; } return d; }
+// אפשר להגיע לדמות b, לתקוף אותה מקרוב, ולגמור מחוץ לסימון m? עם n משבצות. near = האם בכלל אפשר להגיע אליה
+function hitLeave(S,E,t,b,m,n){ const reach=1+E.sum(S.p[t],'reach'); let near=0; for(const [q,d] of walk(S,E,t,S.p[t].pos,n)) if(E.dist(q,S.p[b].pos)<=reach){ near=1; for(const r of walk(S,E,t,q,n-d).keys()) if(!(m>>r&1)) return { near, ok:1 }; } return { near, ok:0 }; }
+// כמה משבצות יהיו לשחקן בתור הבא שלו (קימה מ-Prone עולה)
+const nextMove=(E,P)=>Math.max(0,E.baseSpeed(P)-E.sum(P,'stand'));
+// סימון הוגן: אפשר לצאת ממנו, ומי שיכול להגיע לבוס יכול גם לתקוף ואז לצאת. אין לבוס Opportunity Attack כשהוא מתכונן (noReact)
+function fair(S,E,w,m){ const t=E.foe(S,w); if(!m||!exit(S,E,t,m)) return false; const x=hitLeave(S,E,t,w,m,nextMove(E,S.p[t])); return x.ok||!x.near; }
+// המבט: כל משבצת עד 2 שאין לפניה עמוד. כשזה לא הוגן: רק עד 1, ועוד המשבצת של השחקן אם הוא בטווח
+function gazeCells(S,w,E){ const a=S.p[w].pos, of=r=>{ let m=0; for(let p=0;p<E.N;p++) if(p!==a&&!(S.wall>>p&1)&&E.dist(a,p)<=r&&E.cover(S,a,p)<2) m|=1<<p; return m; }, m=of(2), n=of(1), me=m&1<<S.p[E.foe(S,w)].pos; return [m,n|me,n].find(x=>fair(S,E,w,x))||0; }
+// המכה: מלבן של 3 על 2 לפני ה-Ogre. רק סימון הוגן, ומהם: מה שמכסה את השחקן, ואז הכי הרבה משבצות. כשאין, גם שורה אחת צמודה
+function smashCells(S,w,E){ const a=S.p[w].pos, t=S.p[E.foe(S,w)].pos; let best=0,bv=-1; const add=(m,v)=>{ if(v>bv&&fair(S,E,w,m)){ bv=v; best=m; } };
+  for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){ let m=0,n=0, row=0; for(let k=1;k<=2;k++) for(let j=-1;j<=1;j++){ const q=at(X(a)+dx*k+dy*j,Y(a)+dy*k+dx*j); if(q>=0&&!(S.wall>>q&1)){ m|=1<<q; n++; if(k===1) row|=1<<q; } } const has=m>>t&1;
+    // המלבן כולו, ואם הוא לא הוגן: השורה הצמודה, עם המשבצת של השחקן כשהמלבן מגיע אליו
+    add(m,n+(has?20:0)); add(row|(has?1<<t:0),(has?19:-.5)+n/10); } return best; }
+DC.monsters={ hitLeave };
 Object.assign(DC.statuses,{
   ready:{ name:'מתכונן', icon:'up', noReact:1, pose:'up', n:999, worth:0, text:'בלי Reaction עד המכה הגדולה.' },
   stuck:{ name:'Stuck', icon:'hammer', bad:1, foeAdv:1, pose:'down', at:'start', worth:0, text:'הנשק תקוע ברצפה. התקפות נגדך ב-Advantage עד תחילת התור הבא שלך.' },
@@ -46,8 +64,8 @@ Object.assign(DC.zones,{
 // Basilisk: נושך בכל תור, ומביט כל תור שני. המבט מסומן תור מראש ועמוד חוסם אותו
 function* gazeBrain(S,E){ const w=S.turn, t=E.foe(S,w), z=mine(S,w,'gaze'); if(z) yield { k:'x', id:'gaze' }; if(S.over!==null) return;
   const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; if(can(S,E,w,'bite',t)) yield { k:'x', id:'bite', t }; if(S.over===null&&S.p[w].hp>0&&!z&&gazeCells(S,w,E)) yield { k:'x', id:'eyes' }; }
-DC.addClass({ ...base, id:'basilisk', name:'Basilisk', boss:1, look:'basilisk', main:'str', speed:3, hp:130, ac:15, mods:{ str:3, dex:-1, con:2, int:-4, wis:-1, cha:-2 }, weapon:{ name:'Bite', d:[4,6], plus:18, type:'piercing' }, opp:[{ lvl:1, use:'bite' }],
-  actions:[ { id:'bite', lvl:1, basic:1, attack:1, name:'Bite', icon:'bite', cost:'a', melee:1, range:1, ops:[{ op:'atk', kind:'melee', by:'weapon', hit:7, d:[4,6], mod:1, plus:18, type:'piercing' }] },
+DC.addClass({ ...base, id:'basilisk', name:'Basilisk', boss:1, look:'basilisk', main:'str', speed:3, hp:130, ac:12, mods:{ str:3, dex:-1, con:2, int:-4, wis:-1, cha:-2 }, weapon:{ name:'Bite', d:[4,6], plus:23, type:'piercing' }, opp:[{ lvl:1, use:'bite' }],
+  actions:[ { id:'bite', lvl:1, basic:1, attack:1, name:'Bite', icon:'bite', cost:'a', melee:1, range:1, ops:[{ op:'atk', kind:'melee', by:'weapon', hit:3, d:[4,6], mod:1, plus:23, type:'piercing' }] },
     { id:'eyes', lvl:1, name:'מתכונן להביט', icon:'eye', cost:'', ops:[{ op:'mark', id:'gaze', cells:gazeCells },{ op:'st', id:'ready', who:'self' }] },
     { id:'gaze', lvl:1, name:'Petrifying Gaze', icon:'eye', cost:'b', ops:[{ op:'clear', ids:['ready'] },{ op:'fall', id:'gaze', on:[{ op:'save', stat:'con', dc:12, d:[6,8], half:1, type:'psychic', fail:[{ op:'st', id:'stone' }] }] }] } ],
   brain:gazeBrain });
@@ -56,8 +74,8 @@ function* smashBrain(S,E){ const w=S.turn, t=E.foe(S,w), z=mine(S,w,'smash');
   if(z){ const on=z.cells>>S.p[t].pos&1; yield { k:'x', id:'smash' }; if(!on&&can(S,E,w,'jav',t)) yield { k:'x', id:'jav', t }; return; }
   const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; if(can(S,E,w,'club',t)) yield { k:'x', id:'club', t }; else if(can(S,E,w,'jav',t)) yield { k:'x', id:'jav', t };
   if(S.over===null&&S.p[w].hp>0&&E.dist(S.p[w].pos,S.p[t].pos)<=2&&smashCells(S,w,E)) yield { k:'x', id:'raise' }; }
-DC.addClass({ ...base, id:'ogre', name:'Ogre', boss:1, look:'ogre', main:'str', speed:3, hp:190, ac:11, mods:{ str:4, dex:-1, con:3, int:-3, wis:-2, cha:-2 }, weapon:{ name:'Greatclub', d:[2,8], plus:9, type:'bludgeoning' }, opp:[{ lvl:1, use:'club' }],
-  actions:[ { id:'club', lvl:1, basic:1, attack:1, name:'Greatclub', icon:'hammer', cost:'a', melee:1, range:1, ops:[{ op:'atk', kind:'melee', by:'weapon', hit:6, count:2, d:[2,8], mod:1, plus:9, type:'bludgeoning' }] },
+DC.addClass({ ...base, id:'ogre', name:'Ogre', boss:1, look:'ogre', main:'str', speed:3, hp:182, ac:11, mods:{ str:4, dex:-1, con:3, int:-3, wis:-2, cha:-2 }, weapon:{ name:'Greatclub', d:[2,8], plus:13, type:'bludgeoning' }, opp:[{ lvl:1, use:'club' }],
+  actions:[ { id:'club', lvl:1, basic:1, attack:1, name:'Greatclub', icon:'hammer', cost:'a', melee:1, range:1, ops:[{ op:'atk', kind:'melee', by:'weapon', hit:2, count:2, d:[2,8], mod:1, plus:13, type:'bludgeoning' }] },
     { id:'jav', lvl:1, attack:1, name:'Javelin', icon:'spear', cost:'b', range:4, ops:[{ op:'atk', kind:'ranged', by:'weapon', hit:6, d:[7,6], mod:1, plus:0, type:'piercing' }] },
     { id:'raise', lvl:1, name:'מרים את הנשק', icon:'hammer', cost:'', ops:[{ op:'mark', id:'smash', cells:smashCells },{ op:'st', id:'ready', who:'self' }] },
     { id:'smash', lvl:1, name:'Smash', icon:'hammer', cost:'a', ops:[{ op:'clear', ids:['ready'] },{ op:'fall', id:'smash', on:[{ op:'save', stat:'dex', dc:14, d:[7,8], plus:10, half:1, type:'bludgeoning', fail:[{ op:'st', id:'prone' }] }] },{ op:'st', id:'stuck', who:'self' }] } ],
