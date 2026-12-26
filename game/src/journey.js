@@ -40,30 +40,35 @@ function create(run,fi,seed,o={}){ const E=DC.engine, R=DC.rules, F=FIGHTS[fi], 
   return S; }
 // ---------- השיעור של קרב 1 ----------
 // תורות 1-3 קבועים: לוח, מקומות, יד, שליפות, קוביות ומהלכי ה-Goblins. ‏S.les.i = השלב, ונשמר עם הקרב. מתור 4 הכול רגיל
-// הלוח: עמודים ב-5, 7, 12, 14. השחקן ב-17, ‏Goblin ב-10 וב-2, הקשת (S.p[3]) ב-3
-const LESSON={ pillars:[5,7,12,14], hero:17, foes:[10,2,3], hand:['handaxe','heavy'], draws:['heavy','handaxe','heavy'],
-  // new = מה נפתח לפני השלב (אנימציה). a = הפעולה היחידה שפתוחה. free = בוחרים לבד איך להשתמש ב-Action
+// v = גרסת התסריט. שמירה באמצע שיעור עם תסריט אחר לא ממשיכה (journey-ui.js), כי השלבים והלוח לא מתאימים
+// הלוח: כל Goblin בפינה אחרת (S.p[1] ב-3, ‏S.p[2] ב-0, הקשת S.p[3] ב-16). הגיבור הולך 19 > 7 > 9 > 4
+const LESSON={ v:2, pillars:[2,5,14,17], hero:19, foes:[3,0,16], hand:['handaxe','heavy'], draws:['heavy','handaxe','heavy'],
+  // t = הטקסט לפני הבחירה, then = אחרי שבחרו ונשאר ללחוץ על המטרה. new = מה נפתח לפני השלב (אנימציה)
+  // a = הפעולה היחידה שפתוחה. any = כמה פעולות לבחירה, על אותה מטרה
   steps:[
     { r:1, t:'eco', info:1 },
-    { r:1, t:'go', new:'move', a:{ k:'m', to:9 } },
-    { r:1, t:'sword', sel:'odds', new:'sword', a:{ k:'x', id:'sword', t:1 } },
+    { r:1, t:'go', then:'square', new:'move', a:{ k:'m', to:7 } },
+    { r:1, t:'sword', then:'odds', new:'sword', a:{ k:'x', id:'sword', t:1 } },
     { r:1, t:'end', a:{ k:'e' } },
-    { r:2, t:'wind', new:'wind', a:{ k:'x', id:'wind' } },
-    { r:2, t:'hand', new:'hand', info:1 },
-    { r:2, t:'heavy', a:{ k:'c', id:'heavy', t:1 } },
+    { r:2, t:'wind', then:'self', new:'wind', a:{ k:'x', id:'wind' } },
+    { r:2, t:'heavy', then:'hit', new:'hand', a:{ k:'c', id:'heavy', t:1 } },
+    { r:2, t:'steps', then:'square', a:{ k:'m', to:9 } },
     { r:2, t:'end', a:{ k:'e' } },
-    { r:3, t:'axe', new:'handaxe', a:{ k:'c', id:'handaxe', t:3 } },
-    { r:3, t:'free', free:1 },
+    { r:3, t:'axe', then:'bow', new:'handaxe', a:{ k:'c', id:'handaxe', t:3 } },
+    { r:3, t:'near', then:'square', a:{ k:'m', to:4 } },
+    { r:3, t:'any', then:'hit', any:[{ k:'x', id:'sword', t:2 },{ k:'c', id:'heavy', t:2 }] },
     { r:3, t:'end', a:{ k:'e' } },
     { r:4, t:'yours', new:'charge', open:1 },
   ],
   // הקוביות של הפעולה שלי, לפי הסבב. ‏d20 ואז הנזק. בסבב 3 אף Goblin לא נופל, כדי שיישאר קרב
-  dice:{ 1:{ sword:[15,4] }, 2:{ wind:[10], heavy:[15,2,2] }, 3:{ handaxe:[15,2], sword:[15,2], heavy:[15,1,2] } } };
-function script(S){ const P=S.p[0]; P.pos=LESSON.hero; LESSON.foes.forEach((p,i)=>S.p[i+1].pos=p); P.hand=LESSON.hand.slice(); P.deck=[...Array(12)].map((_,i)=>i%2?'heavy':'handaxe').concat(LESSON.draws.slice().reverse()); S.les={ i:0 }; }
+  dice:{ 1:{ sword:[15,4] }, 2:{ wind:[10], heavy:[15,2,2] }, 3:{ handaxe:[15,2], sword:[15,2], heavy:[15,1,2] } },
+  // סבב 1: הצמוד פוגע ב-7 והקשת ב-6, בלי Critical Hit. בשאר כולם מחטיאים
+  foe:{ 1:{ cut:[15,5], bow:[15,4] } } };
+function script(S){ const P=S.p[0]; P.pos=LESSON.hero; LESSON.foes.forEach((p,i)=>S.p[i+1].pos=p); P.hand=LESSON.hand.slice(); P.deck=[...Array(12)].map((_,i)=>i%2?'heavy':'handaxe').concat(LESSON.draws.slice().reverse()); S.les={ i:0, v:LESSON.v }; }
 const scripted=S=>!!S.les&&S.round<=3;
-// תור של Goblin בשיעור. בסבב 1 הפצוע פוגע (Critical Hit), וכל השאר מחטיאים. מי שלא צמוד נשאר במקום, והקשת יורה
+// תור של Goblin בשיעור. מי שלא צמוד נשאר במקום, והקשת יורה
 function* goblinScript(S,E){ const w=S.turn, t=E.foe(S,w), near=E.dist(S.p[w].pos,S.p[t].pos)===1, id=near?'cut':S.p[w].cls==='archer'?'bow':null;
-  if(!id||E.blocked(S,w,E.defOf(S.p[w],{k:'x',id}),t)) return; S.fix=S.round===1&&w===1?[20,6,6]:[2,2]; yield { k:'x', id, t }; delete S.fix; }
+  if(!id||E.blocked(S,w,E.defOf(S.p[w],{k:'x',id}),t)) return; S.fix=(LESSON.foe[S.round]?.[id]||[2,2]).slice(); yield { k:'x', id, t }; delete S.fix; }
 // ניצחון בקרב. כשיש בחירת פרס (PICK) קודם בוחרים (pick), ורק אז עוברים לקרב הבא
 function won(run){ run.snap=null; if(DC.journey.PICK) run.pick=run.next; else run.next++; }
 function take(run,id){ if(run.pick===null||!REWARDS[run.pick].some(r=>r.id===id)) return false; run.got.push(id); run.next=run.pick+1; run.pick=null; return true; }

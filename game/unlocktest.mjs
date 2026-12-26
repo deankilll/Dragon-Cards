@@ -12,7 +12,7 @@ const open=async()=>{ await p.click('#jr'); await p.click('.jfights .fight'); aw
 const start=async off=>{ await p.goto(url); await p.evaluate(()=>localStorage.clear()); await p.reload(); await speed(); await p.click('#jr'); await p.click('.jfights .skip'); if(off) await p.evaluate(()=>{ DC.journeyUI.tips.off=1; }); await p.click('.jfights .fight'); await p.waitForSelector('#ok'); await p.click('#ok'); };
 const seen=[]; let shots=0, reloaded=0;
 // משחקים תורות (HP מלא לשני הצדדים, כדי שהקרב יימשך) עד רמה 7
-const run=async()=>{ for(let k=0;k<900;k++){ const s=await p.evaluate(()=>({ n:document.querySelectorAll('.unl').length, name:document.querySelector('.unl h3')?.textContent, text:document.querySelector('.unl p')?.textContent, end:!!document.querySelector('.endb:not([disabled])'), react:!!document.querySelector('.react'), lvl:DC.ui.S.p[0].lvl, over:DC.ui.S.over, tip:!!document.querySelector('.tip') }));
+const run=async()=>{ for(let k=0;k<900;k++){ const s=await p.evaluate(()=>({ n:document.querySelectorAll('.unl').length, name:document.querySelector('.unl h3')?.textContent, text:document.querySelector('.unl p')?.textContent, end:!!document.querySelector('.endb:not([disabled])'), react:!!document.querySelector('.react'), lvl:DC.ui.S.p[0].lvl, over:DC.ui.S.over, tip:!!document.querySelector('.guide') }));
   if(s.over!==null||s.lvl>=7&&!s.n&&s.end) return s.lvl;
   if(s.react){ await p.click('.react .no'); continue; }
   if(s.n){ ok(s.n===1,'שתי אנימציות יחד'); ok(!s.tip,'הסבר בזמן אנימציה');

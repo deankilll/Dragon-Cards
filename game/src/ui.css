@@ -255,13 +255,8 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .tok{transition:left .24s ease-out,top .24s ease-out,opacity .5s .35s}.tok.down{opacity:0;visibility:hidden;transition:opacity .5s .35s,visibility 0s .9s}
 .cell.tgt2{box-shadow:inset 0 0 0 3px #e2b04f99;background:#4f4320}
 /* ---- הסברים ---- */
-.tip{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--gold);color:#241804;border-radius:12px;padding:3px 4px 3px 10px;font-weight:700;font-size:14.5px;line-height:1.25;animation:pop .25s;min-width:0}
-.tip span{flex:1;min-width:0;text-align:center}.tip button{flex:none;min-height:44px;padding:0 8px;border-radius:10px;font-weight:700;font-size:12.5px;text-decoration:underline;color:#3d2a06}
-.pan.me>.tip{grid-row:1}.pan.me:has(>.tip)>.endb{grid-row:2/4}
-.pan.foe>.tip{position:absolute;left:4px;right:4px;bottom:4px;z-index:6;min-height:52px}
-.react .tip{max-width:460px;width:100%;padding:8px 6px 8px 12px;font-size:16px}
-.hint{animation:hint 1s ease-in-out infinite alternate!important}@keyframes hint{from{box-shadow:0 0 0 2px var(--gold),0 0 4px var(--gold)}to{box-shadow:0 0 0 4px #ffe58a,0 0 16px 4px var(--gold)}}
-@media (prefers-reduced-motion:reduce){.hint{animation:none!important;box-shadow:0 0 0 4px #ffe58a!important}}
+.hint{outline:4px solid var(--gold)!important;outline-offset:-4px!important;animation:hint .8s ease-in-out infinite alternate!important}@keyframes hint{from{outline-color:var(--gold);filter:none}to{outline-color:#fff6d0;filter:brightness(1.22)}}
+@media (prefers-reduced-motion:reduce){.hint{animation:none!important;outline-color:#ffe58a!important}}
 .mull .card.kept{outline:3px solid var(--gold);outline-offset:2px;cursor:default}.card .keep{position:absolute;left:50%;bottom:38%;transform:translateX(-50%);z-index:3;padding:1px 10px;border-radius:99px;background:var(--gold);color:#241804;font-size:13px;white-space:nowrap}
 /* ---- מסע ---- */
 .jnote{display:flex;gap:8px;align-items:center;width:100%;max-width:560px;flex:none;background:#2b3c4a;color:#dff6ee;border-radius:12px;padding:4px 4px 4px 4px;font-weight:700;font-size:14.5px;line-height:1.3;text-align:center}.jnote span{flex:1;padding:4px 8px}.jnote button{flex:none;min-height:44px;min-width:64px;border-radius:10px;background:#0d0a16;font-weight:700}
@@ -289,34 +284,41 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .rw>.ic{font-size:40px;color:var(--gold)}.rw span{display:grid;gap:2px;text-align:center}.rw b{font:800 21px var(--h)}.rw small{font-size:14.5px;color:var(--dim)}.rw[aria-pressed=true]{border-color:var(--gold);background:#3a2f1a;box-shadow:0 0 18px #e2b04f66}
 .screen.jlose>.fig{height:24dvh;width:auto}
 .lvs li.warm .n{background:none;border:2px solid var(--gold);color:var(--gold)}.lvs li.warm{box-shadow:inset 0 0 0 1px var(--gold)}
-@media (min-width:900px){.pan.foe.many .foes{grid-template-columns:1fr}.fc{min-height:54px}.pan.me>.tip{flex-direction:column;padding:8px 6px 0}.pan.me:has(>.tip)>.endb{grid-row:auto}}
-@media (max-width:899px) and (max-height:700px){.tip{font-size:13px;line-height:1.2}.fc{min-height:44px;padding:3px 4px}.fc .hp{height:16px}}
-@media (max-width:374px){.fc .fn{font-size:13px}.tip{font-size:13px}.jfights li{grid-template-columns:24px 40px minmax(0,1fr) auto;gap:6px;padding:6px}.jfights .fig,.jq{width:40px;height:50px}.jfights .n{width:24px;height:24px}}
+@media (min-width:900px){.pan.foe.many .foes{grid-template-columns:1fr}.fc{min-height:54px}}
+@media (max-width:899px) and (max-height:700px){.fc{min-height:44px;padding:3px 4px}.fc .hp{height:16px}}
+@media (max-width:374px){.fc .fn{font-size:13px}.jfights li{grid-template-columns:24px 40px minmax(0,1fr) auto;gap:6px;padding:6px}.jfights .fig,.jq{width:40px;height:50px}.jfights .n{width:24px;height:24px}}
 @media (max-height:800px){.jbtn{min-height:48px;padding:2px 12px}.jbtn .fig{height:36px}.jbtn span{display:flex;gap:10px;align-items:baseline}.jbtn b{font-size:21px}}
 
 /* ---------- שיעור, ונפתח לך ---------- */
 .game.les :is(.ab,.hand .card,.endb):not(.hint){opacity:.35}
 .game.les .hand .card.hint{z-index:30!important;opacity:1}
 .game[data-h~=move] .ab[data-x=move],.game[data-h~=sword] .ab[data-x=sword],.game[data-h~=wind] .ab[data-x=wind],.game[data-h~=charge] .ab[data-x=charge],.game[data-h~=hand] .hand{visibility:hidden}
-.game.les .sheet .x{visibility:hidden}
-.game[data-eco] .pan.me .eco .chip:is([data-tip=m],[data-tip=a],[data-tip=b]){animation:lit .45s both;border-radius:10px}
-.game[data-eco] .pan.me .eco .chip[data-tip=a]{animation-delay:.5s}.game[data-eco] .pan.me .eco .chip[data-tip=b]{animation-delay:1s}
-@keyframes lit{0%{box-shadow:none;transform:none}60%{box-shadow:0 0 0 4px #ffe58a,0 0 18px 6px var(--gold);transform:scale(1.25)}100%{box-shadow:0 0 0 3px #ffe58a,0 0 12px 3px var(--gold);transform:none}}
+.game.les .sheet :is(.x,.go,.oi){visibility:hidden}.game.les .sheet .nt{display:none}
+/* בכל רגע מודגש דבר אחד: מה שלוחצים עליו עכשיו */
+.game.les :is(.ab,.hand .card).sel{outline:none}.game.les :is(.fresh,.card.ok,.endb.done):not(.hint),.game.tipon .fresh:not(.hint){box-shadow:none;outline:none;animation:none}
+.game[data-eco] .pan.me .eco .chip:is([data-tip=m],[data-tip=a],[data-tip=b]){animation:lit .7s both;border-radius:10px;outline:3px solid transparent;outline-offset:-3px}
+.game[data-eco] .pan.me .eco .chip[data-tip=a]{animation-delay:.7s}.game[data-eco] .pan.me .eco .chip[data-tip=b]{animation-delay:1.4s}
+@keyframes lit{0%,100%{outline-color:transparent;background-color:transparent}35%,70%{outline-color:#ffe58a;background-color:#e2b04f66}}
 .cell.hint{z-index:2}
-.tip.ls button{font-size:12px;line-height:1.15}.tip.ls .sk{max-width:74px;white-space:normal}.tip .nx{background:#241804;color:#ffe3a1;text-decoration:none;padding:0 12px;font-size:14px!important}
-.fresh{filter:drop-shadow(0 0 6px #fff3c4) drop-shadow(0 0 12px #ffd766)}
+/* הזוהר בתוך הקלף והכפתור, כדי שהקצה של היד לא יחתוך אותו */
+.fresh{outline:3px solid #ffd766;outline-offset:-3px}.game.jg .hand .card.ok{box-shadow:0 0 0 2px var(--gold)}.game.les .hand .card.ok:not(.hint){box-shadow:none}
+/* ---- המדריך ---- */
+.guide{position:fixed;z-index:40;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:center;width:max-content;max-width:min(330px,76vw);padding:8px 14px 8px 8px;border-radius:18px;background:#fff8e6;color:#241804;border:3px solid #7a4a12;box-shadow:0 6px 20px #000c;animation:pop .25s}
+.guide.next{animation:none}.guide .gf{width:56px;height:56px;grid-row:1/3}.guide p{margin:0;font-weight:700;font-size:18px;line-height:1.3;text-align:center;text-wrap:balance;grid-column:2;grid-row:1/3}.guide:has(button) p{grid-row:1}
+.guide button{grid-column:2;grid-row:2;justify-self:center;min-height:44px;min-width:96px;padding:0 16px;border-radius:12px;background:#7a4a12;color:#fff8e6;font-weight:800;font-size:17px}
+.garr{position:fixed;inset:0;width:100%;height:100%;z-index:41;pointer-events:none}.garr path{fill:#fff8e6;stroke:#7a4a12;stroke-width:3;stroke-linejoin:round;paint-order:stroke}
+.gside{min-height:44px;max-width:74px;padding:0 4px;font-size:12px;line-height:1.15;font-weight:600;color:var(--dim);text-decoration:underline;background:none}
+.guide.in{position:static;max-width:min(460px,100%);animation:none;box-shadow:none}.guide.in .goff{background:none;color:#6b4a1c;font-weight:600;font-size:13px;text-decoration:underline}
+@media (max-width:899px){.guide{padding:5px 10px 5px 5px;gap:1px 6px;border-radius:15px}.guide .gf{width:44px;height:44px}.guide p{font-size:16px;line-height:1.22;max-width:196px}}
+.ubx p bdi{white-space:normal}.lvb.hint{outline-width:2px!important;outline-offset:2px!important;border-radius:4px}
 .unl{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#0b0810b3;transition:background .3s}.unl.go{background:transparent}
-.ubx{display:grid;justify-items:center;gap:8px;width:min(300px,84vw);padding:18px 16px;border-radius:22px;background:var(--panel);border:3px solid var(--gold);box-shadow:0 0 36px 10px #e2b04f99;text-align:center;animation:pop .3s}
-.ubx small{color:var(--dim);font-weight:700}.ubx h3{margin:0;font:800 30px/1.1 var(--h)}.ubx p{margin:0;font-size:18px;font-weight:700}.uic .ic{font-size:84px;color:var(--gold)}
+.ubx{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;width:min(320px,82vw);max-height:calc(100dvh - 24px);overflow:hidden;padding:18px 16px;border-radius:22px;background:var(--panel);border:3px solid var(--gold);box-shadow:0 0 22px 6px #e2b04f99;text-align:center;animation:pop .3s}
+.ubx small{color:var(--dim);font-weight:700}.ubx h3{margin:0;width:100%;white-space:nowrap;font:800 30px/1.1 var(--h)}.ubx p{margin:0;max-width:100%;overflow-wrap:anywhere;font-size:18px;font-weight:700}.uic .ic{font-size:84px;color:var(--gold)}
 .jgains{list-style:none;margin:0;padding:0;width:100%;max-width:420px;display:grid;gap:6px;flex:none}
 .jgains button{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;padding:4px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--edge);font-weight:700;font-size:16.5px}
 .jgains button .ic{font-size:24px;color:var(--gold);flex:none}.jgains p{margin:2px 0 4px;padding:0 10px;font-size:14.5px;color:var(--dim);text-align:center}
 .jfights .replay{grid-column:1/-1;min-height:44px;justify-self:center}
 .rset~.sk,.chip.sk{min-height:44px}
-@media (prefers-reduced-motion:reduce){.ubx{animation:none}.game[data-eco] .pan.me .eco .chip{animation:none!important;box-shadow:0 0 0 3px #ffe58a}.unl{transition:none}}
-.sheet .tx:has(>.tip)>:not(.tip){display:none}.sheet .tx>.tip{width:100%;box-sizing:border-box;margin:4px 0;font-size:16px;min-height:56px}
-.game.les .cell:is(.go,.rng,.tgt2):not(.hint){opacity:.4}.game.les .sheet .nt{display:none}
-.cell.hint{outline:3px solid #fff3c4;outline-offset:-3px}
-.cell.hint:not(.tgt)::after{content:'▼';position:absolute;left:0;right:0;top:-6px;text-align:center;font-size:22px;line-height:1;color:#ffe58a;text-shadow:0 0 6px #000;animation:bob .5s ease-in-out infinite alternate;pointer-events:none;z-index:8}
-@keyframes bob{to{transform:translateY(8px)}}
-@media (prefers-reduced-motion:reduce){.cell.hint::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.ubx{animation:none}.unl{transition:none}}
+.game.les .cell:is(.go,.rng,.tgt2):not(.hint){opacity:.4}
+

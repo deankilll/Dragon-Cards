@@ -16,7 +16,7 @@ const state=()=>p.evaluate(()=>{ const U=DC.ui, S=U.S, E=DC.engine; const scr=do
 let multiT=0, tipSeen=new Set(), news=0;
 async function step(){
   const u=await p.$('.unl'); if(u){ await shot('new'+(++news)); await p.waitForSelector('.unl',{state:'detached'}); }
-  const t=await p.$eval('.tip span',x=>x.textContent).catch(()=>null); if(t){ tipSeen.add(t); await shot('tip'+tipSeen.size); await layout('הסבר'); }
+  const t=await p.$eval('.guide p',x=>x.textContent).catch(()=>null); if(t){ tipSeen.add(t); await shot('tip'+tipSeen.size); await layout('הסבר'); }
   const m=await p.evaluate(()=>{ const U=DC.ui, S=U.S, E=DC.engine, acts=E.legal(S,0).filter(a=>a.k!=='m'||DC.ai.normal); const a=DC.ai.normal(E.clone(S),0); if(!a||a.k==='e') return null; const P=S.p[0]; const def=a.k==='m'?null:E.defOf(P,a); return { a, t:a.t??E.foe(S,0), pick:def?.pick||null, range:def?.range||0, pos:S.p.map(q=>q.pos), multi:S.p.length>2, i:a.k==='c'?P.hand.indexOf(a.id):-1 }; });
   if(!m){ await p.click('.endb'); return; }
   const { a }=m, q=a.k==='c'?`.hand .card[data-i="${m.i}"]`:`.ab[data-x="${a.k==='m'?'move':a.id}"]`;
@@ -30,14 +30,14 @@ async function step(){
 async function fight(n){ let steps=0, idle=0, shotT=0;
   await p.waitForSelector('.game, #ok'); if(await p.$('#ok')){ await shot(`mull${n}`); await layout('יד פתיחה'); ok(await p.$$eval('.mull .kept',x=>x.length)===2,'שני קלפים נשארים ביד הפתיחה'); await p.click('#ok'); }
   for(;;){ const s=await state(); if(s.scr.includes('jwin')||s.scr.includes('jlose')) return s.scr;
-    const react=await p.$('.react'); if(react){ await shot(`react${n}`); const t=await p.$eval('.react .tip span',x=>x.textContent).catch(()=>null); if(t){ tipSeen.add(t); await shot('react-tip'); await layout('Reaction'); }
+    const react=await p.$('.react'); if(react){ await shot(`react${n}`); const t=await p.$eval('.react .guide p',x=>x.textContent).catch(()=>null); if(t){ tipSeen.add(t); await shot('react-tip'); await layout('Reaction'); }
       const c=await p.$('.react .card'); c?await c.click():await p.click('.react .no'); continue; }
     if(s.ready){ idle=0; if(shotT++===0){ await shot(`fight${n}`); await layout(`קרב ${n}`); } if(steps++>600) return 'stuck'; await step(); await p.waitForTimeout(60); }
     else { if(idle++>600) return 'stuck'; await p.waitForTimeout(100); } } }
 await p.goto(url); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.evaluate(()=>{ DC.speed=.15; DC.rules; });
 await shot('menu'); await layout('תפריט'); ok(await p.$$eval('.side',x=>x.length)===4,'4 דמויות ב-1 נגד 1');
 await p.click('#jr'); await shot('map'); await layout('מסך מסע'); ok(await p.$$eval('.jfights li',x=>x.length)===4,'ארבעה קרבות'); ok(await p.$$eval('.jfights li.soon',x=>x.length)===2,'שניים בקרוב');
-await p.click('.jfights .fight'); await p.waitForSelector('.tip .sk'); await p.click('.tip .sk'); await p.waitForSelector('.game');
+await p.click('.jfights .fight'); await p.waitForSelector('.gside'); await p.click('.gside'); await p.waitForSelector('.game');
 ok(!await p.$('.game.les'),'דילוג על ההדרכה');
 // סגירת הדף באמצע קרב: חוזרים לאותו מצב
 await p.waitForSelector('.endb:not([disabled])'); const before=await p.evaluate(()=>JSON.stringify(DC.ui.S.p.map(q=>[q.cls,q.pos,q.hp])));

@@ -8,7 +8,7 @@ for(let g=0;g<N;g++){ const S=J.create(J.newRun(),0,g*7919+17,{ lesson:1 }), P=S
   let k=0; while(S.over===null&&k++<240){ const w=S.turn; A.drive(E.begin(S),S); if(S.over!==null) break;
     if(w!==0) goblins(S);
     else if(S.round<=3){ const s=J.LESSON.steps.filter(x=>x.r===S.round&&!x.info);
-      for(const st of s){ if(st.free){ const to=E.moves(S,0).find(m=>[2,3].filter(c=>E.dist(m.to,c)===1).length===2).to; act(S,{k:'m',to}); const t=g&1?2:3; act(S,g&2?{k:'x',id:'sword',t}:{k:'c',id:'heavy',t}); } else if(st.a.k!=='e') act(S,st.a); } }
+      for(const st of s){ const a=st.any?st.any[g&1]:st.a; if(a.k!=='e') act(S,a); } }
     else { if(S.round===4) starts.add(JSON.stringify([S.p.map(q=>q.hp)])), alive.add(S.p.slice(1).filter(q=>q.hp>0).length);
       for(let i=0;i<12&&S.over===null;i++){ let a=null; if(E.rnd(S)<.25){ const L=E.legal(S,0); if(L.length) a=L[Math.floor(E.rnd(S)*L.length)]; } a??=A.normal(S,0); if(!a||a.k==='e') break; act(S,a); } }
     if(S.over===null) A.drive(E.finish(S),S); }

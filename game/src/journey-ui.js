@@ -11,12 +11,14 @@ const save=()=>{ if(data.run) data.run.v=DC.version; try{ localStorage.setItem(K
 // שמירה שלא מתאימה לא נמחקת: עותק שלה נשאר בצד
 const shelve=(v,raw)=>{ try{ localStorage.setItem(`${KEY}-old-${v||'x'}-${Date.now()}`,raw); }catch(e){} };
 const fitsRun=r=>r.id==='j1'&&DC.saves.includes(r.v)&&Array.isArray(r.got)&&r.got.every(J.reward)&&r.next>=0&&r.next<=J.FIGHTS.length&&(r.pick===null||!!J.REWARDS[r.pick]);
-const fitsSnap=s=>{ try{ const F=J.FIGHTS[s.fi]; return DC.ui.fits(s)&&!!F&&!F.soon&&s.S.p.every(P=>P.st.every(x=>DC.statuses[x.id]))&&s.S.zones.every(z=>DC.zones[z.id]); }catch(e){ return false; } };
+// שיעור מתסריט ישן (0.12): מתור 4 הוא כבר קרב רגיל וממשיך, ולפני זה הלוח והשלבים לא מתאימים
+const oldLesson=s=>!!s.S?.les&&s.S.les.v!==J.LESSON.v;
+const fitsSnap=s=>{ try{ if(oldLesson(s)){ if(s.S.round<=3) return false; delete s.S.les; } const F=J.FIGHTS[s.fi]; return DC.ui.fits(s)&&!!F&&!F.soon&&s.S.p.every(P=>P.st.every(x=>DC.statuses[x.id]))&&s.S.zones.every(z=>DC.zones[z.id]); }catch(e){ return false; } };
 // מי ששיחק לפני שייכנסו נעילות לדמויות. בגרסה הבאה זה מה שמשאיר לו הכול פתוח
 const mark=()=>{ try{ if(!localStorage.getItem(MARK)) localStorage.setItem(MARK,DC.version); }catch(e){} };
-function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{}, glow:x.tips.glow||[] }; data.note=x?.note||null; data.replay=x?.replay&&fitsSnap(x.replay)?x.replay:null;
+function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{}, glow:x.tips.glow||[] }; data.note=x?.note||null; data.replay=x?.replay&&fitsSnap(x.replay)?x.replay:null; const lost=!!x?.replay&&!data.replay; if(lost) shelve(x.replay.v,raw??JSON.stringify(x));
   const r=x?.run;
-  if(r&&fitsRun(r)){ data.run=r; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } }
+  if(r&&fitsRun(r)){ data.run=r; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } else if(lost){ data.note={ k:'fight' }; save(); } }
   else if(r||broken){ shelve(r?.v,raw??JSON.stringify(x)); data.note={ k:'run', v:r?.v||'' }; save(); }
   try{ if(Object.keys(localStorage).some(k=>k.startsWith('dragon-cards'))) mark(); }catch(e){} }
 const copy=x=>JSON.parse(JSON.stringify(x)), fig=f=>DC.ui.figure(f);
@@ -55,7 +57,7 @@ function play(fi){ const run=data.run, F=J.FIGHTS[fi], old=run.snap?.fi===fi?cop
   DC.ui.fight(S,hooks(fi,F),old); }
 function replay(){ const F=J.FIGHTS[0], old=data.replay?copy(data.replay):null; if(data.tips.off){ data.tips.off=0; save(); } start();
   DC.ui.fight(old?old.S:J.create(J.newRun(),0,Math.random()*2**31|0,{ log:1, lesson:1 }),hooks(0,F,1),old); }
-const start=()=>{ cur=null; shownAt=''; allow=null; fight=null; };
+const start=()=>{ cur=null; allow=null; fight=null; DC.guide.hide(); };
 // replay = ההדרכה שוב: נשמרת בצד, ולא משנה את ההתקדמות
 function hooks(fi,F,replay){ fight={ fi, F, replay }; return { open:J.LEVELS[fi], keep:F.keep?.length||0,
   save:x=>{ const y=x?{ ...copy(x), fi }:null; if(replay) data.replay=y; else data.run.snap=y; save(); },
@@ -69,6 +71,7 @@ let showing=null;
 const seenNew=k=>!!data.tips.seen['new:'+k];
 function unlock(x){ if(showing) return; const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, n=document.createElement('div'); n.className='unl'; n.setAttribute('role','status');
   n.innerHTML=`<div class="ubx"><small>${L.new.title}</small><span class="uic">${icon(x.icon)}</span><h3><bdi>${x.name}</bdi></h3><p>${x.text}</p></div>`; app.append(n); showing=n; DC.sound.play('unlock');
+  const h=n.querySelector('h3'); for(let f=29;f>14&&h.scrollWidth>h.clientWidth;f--) h.style.fontSize=f+'px';
   let timer=0; const done=()=>{ if(showing!==n) return; showing=null; clearTimeout(timer); const live=n.isConnected; n.remove(); if(!live) return; data.tips.seen['new:'+x.key]=1; if(x.glow) data.tips.glow.push({ q:x.at, ids:x.glow }); save(); DC.ui.redraw(); };
   const fly=()=>{ const to=document.querySelector(x.at)?.getBoundingClientRect(), box=n.querySelector('.ubx'), from=box.getBoundingClientRect(); if(calm||!to||!box.animate) return done();
     n.classList.add('go'); box.animate([{ transform:'none', opacity:1 },{ transform:`translate(${to.left+to.width/2-from.left-from.width/2}px,${to.top+to.height/2-from.top-from.height/2}px) scale(.15)`, opacity:.4 }],{ duration:400*DC.speed, easing:'ease-in', fill:'forwards' }); timer=setTimeout(done,400*DC.speed); };
@@ -85,82 +88,71 @@ const used=a=>{ const id=a.k==='e'?'e':a.k==='m'?'move':a.id, n=data.tips.glow.l
 // ---------- השיעור ----------
 // בכל שלב רק מה שמסומן פתוח (allow). התפריט, "לדלג על ההדרכה" והאנימציה תמיד פתוחים. נגיעה אחרת מבליטה שוב את הסימון
 let allow=null, fight=null;
-const ALWAYS='.mn,.snd,.lg,.modal,.tip,.unl';
-// מה מוסתר לפני שלומדים אותו: [מה, מאיזה שלב הוא מופיע]
-const HIDE=[['move',1],['sword',2],['wind',4],['hand',5],['charge',11]];
+const ALWAYS='.mn,.snd,.lg,.modal,.guide,.gside,.unl';
+// מה מוסתר לפני שלומדים אותו: מופיע בשלב שפותח אותו (new)
+const HIDE=['move','sword','wind','hand','charge'].map(k=>[k,J.LESSON.steps.findIndex(x=>x.new===k)]);
 const step=()=>J.LESSON.steps[DC.ui.S?.les?.i];
+const same=(o,a)=>o.k===a.k&&o.id===a.id;
 function before(a){ const S=DC.ui.S; if(!S.les||!J.scripted(S)) return; const d=J.LESSON.dice[S.round]?.[a.id]; if(d) S.fix=d.slice(); }
-function after(a){ used(a); const S=DC.ui.S, st=S.les&&step(); if(!st) return; if(st.open){ delete S.les; return clearLesson(); }
-  if(st.free?!S.p[0].a||a.k==='e':st.a&&st.a.k===a.k&&st.a.id===a.id) S.les.i++; }
-function clearLesson(){ allow=null; const g=$('.game'); if(g){ g.classList.remove('les'); delete g.dataset.h; delete g.dataset.eco; } unhint(); document.querySelectorAll('.tip').forEach(x=>x.remove()); }
+function after(a){ used(a); const S=DC.ui.S, st=S.les&&step(); if(!st) return; if(st.open) return finish(); if((st.any||[st.a]).some(o=>o&&same(o,a))) S.les.i++; }
+function finish(){ delete DC.ui.S.les; clearLesson(); }
+function clearLesson(){ allow=null; const g=$('.game'); if(g){ g.classList.remove('les'); delete g.dataset.h; delete g.dataset.eco; } unhint(); }
 function advance(){ const S=DC.ui.S; S.les.i++; DC.ui.keep(); DC.ui.redraw(); }
-const q=s=>[...document.querySelectorAll(s)];
+const q=s=>[...document.querySelectorAll(s)], cellAt=p=>$(`.cell[data-p="${p}"]`);
+// מה שהבועה לא מסתירה: הדמויות שעל הלוח ואחוז הפגיעה
+const keepOf=V=>()=>[...V.p.filter(P=>P.hp>0).map(P=>cellAt(P.pos)),...q('.sheet .od')];
 function lesson(c){ const S=DC.ui.S, g=$('.game'), st=step(); if(!g||!st) return;
   const i=S.les.i; g.dataset.h=HIDE.filter(([,at])=>i<at||i===at&&st.new&&!seenNew(st.new)).map(x=>x[0]).join(' ');
-  unhint(); if(c.V.turn!==c.ME||!c.ready){ q('.tip').forEach(x=>x.remove()); allow=c.V.turn===c.ME?allow:null; return; }
+  if(c.V.turn!==c.ME||!c.ready){ unhint(); delete g.dataset.eco; allow=c.V.turn===c.ME?allow:null; return; }
   g.classList.toggle('les',!st.open); glow();
-  if(st.new&&!seenNew(st.new)){ q('.tip').forEach(x=>x.remove()); allow=[]; const [name,text]=st.new==='move'?L.new.move(E.speed(c.V.p[c.ME])):L.new[st.new], ic={ move:'m', sword:'sword', wind:'heal', hand:'sword', handaxe:'axe', charge:'leap' }[st.new], at=st.new==='hand'?'.hand .card[data-id=heavy]':st.new==='handaxe'?'.hand .card[data-id=handaxe]':`.ab[data-x=${st.new}]`;
+  if(st.new&&!seenNew(st.new)){ unhint(); allow=[]; const [name,text]=st.new==='move'?L.new.move(E.speed(c.V.p[c.ME])):L.new[st.new], ic={ move:'m', sword:'sword', wind:'heal', hand:'sword', handaxe:'axe', charge:'leap' }[st.new], at=st.new==='hand'?'.hand .card[data-id=heavy]':st.new==='handaxe'?'.hand .card[data-id=handaxe]':`.ab[data-x=${st.new}]`;
     return unlock({ key:st.new, icon:ic, name, text, at, glow:[st.new==='hand'?'heavy':st.new] }); }
-  if(st.open) allow=null; else marks(c,st);
-  lessonTip(st,c); }
-// מה מסומן ופתוח בשלב הזה
-function marks(c,st){ const V=c.V, hint=[], open=[], node=s=>document.querySelector(s), cellOf=w=>node(`.cell[data-p="${V.p[w].pos}"]`);
-  // הבחירה מהממשק, לא מהמסך: render בונה את הכפתורים מחדש
-  const a=DC.ui.picked, sel=a?node(a.k==='c'?`.hand .card[data-i="${a.i}"]`:`.ab[data-x="${a.k==='m'?'move':a.id}"]`):null; sel?.classList.add('sel');
-  if(st.info){ if(st.t==='eco') $('.game').dataset.eco=1; }
-  else if(st.free){ delete $('.game').dataset.eco; const foes=V.p.map((P,w)=>w).filter(w=>w!==c.ME&&V.p[w].hp>0), adj=E.moves(V,c.ME).filter(m=>foes.some(w=>E.dist(m.to,V.p[w].pos)===1)).map(m=>node(`.cell[data-p="${m.to}"]`));
-    const moving=a?.k==='m', mv=adj.length?node('.ab[data-x=move]'):null, hit=[node('.ab[data-x=sword]'),node('.hand .card[data-id=heavy]')];
-    // מסמנים רק מה שאפשר לבצע מהמקום הזה. כשאין יריב צמוד: קודם Move
-    const can=foes.some(w=>E.dist(V.p[c.ME].pos,V.p[w].pos)===1), goal=q('.cell.tgt,.cell.tgt2');
-    open.push(...(can?hit:[]),mv,...q('.sheet .go'),...q('.sheet .x'),...q('.fc'),...(moving?adj:foes.map(cellOf)));
-    if(moving) hint.push(...adj); else if(sel&&goal.length) hint.push(...goal,...q('.sheet .go')); else hint.push(...(can?[...hit,mv]:[mv])); }
-  else if(st.a.k==='e'){ const b=node('.endb'); hint.push(b); open.push(b); }
-  else if(st.a.k==='m'){ const to=node(`.cell[data-p="${st.a.to}"]`), b=node('.ab[data-x=move]'); if(!sel) return b.click(); hint.push(to); open.push(to); }
-  else { const card=st.a.k==='c', b=node(card?`.hand .card[data-id=${st.a.id}]`:`.ab[data-x=${st.a.id}]`), on=sel&&(card?sel.dataset.id===st.a.id:sel.dataset.x===st.a.id); if(!b) return;
-    if(on&&st.a.t!==undefined&&c.FOE!==st.a.t) return DC.ui.target(st.a.t);
-    open.push(b); if(!on) hint.push(b); else if(st.a.t!==undefined){ const at=cellOf(st.a.t); hint.push(at,node('.sheet .ov')); open.push(at); } else { hint.push(node('.sheet .go')); open.push(node('.sheet .go')); } }
-  for(const x of hint) x?.classList.add('hint'); allow=open.filter(Boolean); }
-// ההסבר של השלב, במקום של ההסברים
-function lessonTip(st,c){ const stuck=st.free&&!c.V.p.some((P,w)=>w!==c.ME&&P.hp>0&&DC.engine.dist(P.pos,c.V.p[c.ME].pos)===1), t=st.sel&&DC.ui.picked?st.sel:stuck?'freeMove':st.t, key=DC.ui.S.les.i+':'+t;
-  // כשחלונית פתוחה היא מכסה את הפאנל, אז ההסבר עובר לתוכה במקום הטקסט של הקלף
-  const inSheet=document.querySelector('.sheet:not(.stepbar) .tx'), pan=inSheet||$(low.matches?'.pan.foe':'.pan.me'); let n=pan.querySelector('.tip');
-  if(!n||n.dataset.id!==key){ q('.tip').forEach(x=>x.remove()); n=document.createElement('div'); n.className='tip ls'; n.dataset.id=key; n.setAttribute('role','status');
-    n.innerHTML=`<span>${L.les[t]}</span>${st.info?`<button class="nx">${L.les.next}</button>`:''}${st.open?'':`<button class="sk">${L.les.skip}</button>`}`;
-    n.onclick=e=>e.stopPropagation(); const nx=n.querySelector('.nx'), sk=n.querySelector('.sk'); if(nx) nx.onclick=e=>{ e.stopPropagation(); advance(); }; if(sk) sk.onclick=e=>{ e.stopPropagation(); skip(); }; !inSheet&&low.matches?pan.append(n):pan.prepend(n); }
-  if(st.info) n.querySelector('.nx').classList.add('hint'); }
+  // המטרה עוברת ל-Goblin של השלב לפני שבוחרים. ‏target מצייר מחדש, והציור הזה הוא שמסמן. אם כבר יש בחירה היא נבנית מחדש אחרי הציור, אז מסמנים שוב
+  const t=(st.any?.[0]||st.a)?.t; if(t!==undefined&&c.FOE!==t){ DC.ui.target(t); if(DC.ui.picked) setTimeout(()=>DC.ui.redraw(),0); return; }
+  if(st.open){ if(DC.ui.picked) return finish(); allow=null; hint([]); return DC.guide.say({ key:'yours', text:L.les.yours, at:[cellAt(c.V.p[c.ME].pos)], quiet:1, keep:keepOf(c.V), btn:[L.gotIt,()=>{ finish(); DC.ui.keep(); }] }); }
+  marks(c,st); }
+const hint=l=>{ q('.hint').forEach(x=>l.includes(x)||x.classList.remove('hint')); l.forEach(x=>x?.classList.add('hint')); };
+// מסומן ופתוח: רק מה שלוחצים עליו עכשיו. קודם היכולת או הקלף, ואחרי שבחרו רק המטרה
+function marks(c,st){ const V=c.V, g=$('.game'), a=DC.ui.picked, opts=st.any||[st.a]; let at, open, t=st.t;
+  if(st.info) g.dataset.eco=1; else delete g.dataset.eco;
+  if(st.info){ at=[$('.pan.me .eco')]; open=[]; }
+  else if(st.a?.k==='e') at=open=[$('.endb')];
+  else { const o=a&&opts.find(o=>o.k===a.k&&(o.k==='m'||o.id===a.id)); if(o){ t=st.then; at=open=[cellAt(o.k==='m'?o.to:o.t===undefined?V.p[c.ME].pos:V.p[o.t].pos)]; }
+    else { const node=o=>q(o.k==='c'?`.hand .card[data-id=${o.id}]`:`.ab[data-x="${o.k==='m'?'move':o.id}"]`); open=opts.flatMap(node); at=opts.map(o=>node(o)[0]); } }
+  allow=open.filter(Boolean); const x=L.les[t], text=t==='go'?x(E.speed(V.p[c.ME])):t==='odds'?x($('.sheet .ov .pc')?.textContent):x;
+  DC.guide.say({ key:DC.ui.S.les.i+':'+text, text, at, keep:keepOf(V), side:[L.les.skip,skip], btn:st.info?[L.les.next,advance]:null }); hint(st.info?[$('.guide .nx')]:at); }
 // דילוג: הקרב הרגיל מההתחלה. ב"שוב" פשוט חוזרים למסך המסע
 function skip(){ const r=fight?.replay; start(); if(r){ data.replay=null; save(); return map(); } data.run.noLesson=1; data.run.snap=null; save(); play(0); }
 document.addEventListener('click',e=>{ if(!allow||!e.isTrusted||!$('.game')||e.target.closest(ALWAYS)||allow.some(x=>x.contains(e.target))) return; e.stopImmediatePropagation(); e.preventDefault(); q('.game .hint').forEach(x=>{ x.classList.remove('hint'); void x.offsetWidth; x.classList.add('hint'); }); },true);
 // בחירה שנפתחה או נסגרה משנה את הסימון
-document.addEventListener('click',()=>setTimeout(()=>{ if(DC.ui.S?.les&&!showing&&$('.game')) DC.ui.redraw(); },0));
+const again=()=>setTimeout(()=>{ if((DC.ui.S?.les||cur)&&!showing&&$('.game')) DC.ui.redraw(); },0);
+document.addEventListener('click',again); document.addEventListener('keyup',e=>e.key==='Escape'&&again());
 // ---------- הסברים ----------
-// בקרב 1 במקום ההסברים יש שיעור. כל אחד: מתי הוא רלוונטי, מה לסמן, ומה סוגר אותו. מי שהתעלם רואה אותו עוד פעם אחת, בתור אחר
+// בקרב 1 יש שיעור. בקרב 2 אותו מדריך: מתי ההסבר רלוונטי, על מה מצביעים, ומה סוגר אותו. כל אחד פעם אחת במסע
 const E=DC.engine, adj=(V,a,b)=>E.dist(V.p[a].pos,V.p[b].pos)===1;
-const TIPS={
-  wizard:['react','adv'] };
+const TIPS={ wizard:['react','lvl','surge','adv'] };
+// עוד Action עכשיו באמת ייתן התקפה: אותו מצב, עם Action
+const strike=c=>{ const S=E.clone(c.V), P=S.p[c.ME]; if(P.a||!E.legal(S,c.ME).some(a=>a.id==='surge')) return false; P.a=1; return E.legal(S,c.ME).some(a=>{ const d=a.k!=='m'&&a.k!=='e'&&E.defOf(P,a); return d&&d.cost.includes('a')&&d.range&&!d.pick; }); };
 const TIP={
-  adv:{ want:c=>c.V.p[c.ME].a&&c.V.p[c.FOE].st.some(s=>s.id==='prone')&&adj(c.V,c.ME,c.FOE), at:['.ab[data-x=sword]'], done:(a,d)=>d&&d.cost.includes('a') },
+  lvl:{ want:c=>c.V.p[c.ME].lvl>J.LEVELS[fight.fi], at:'.pan.me .lvb', done:()=>true },
+  surge:{ want:strike, at:'.ab[data-x=surge]', done:()=>true },
+  adv:{ want:c=>c.V.p[c.ME].a&&c.V.p[c.FOE].st.some(s=>s.id==='prone')&&adj(c.V,c.ME,c.FOE), at:'.ab[data-x=sword]', done:(a,d)=>d&&d.cost.includes('a') },
 };
-let cur=null, text='';
-const SHOWS=2, DONE=9;
-let shownAt='';
-const unhint=()=>{ document.querySelectorAll('.pan>.tip').forEach(x=>x.remove()); document.querySelectorAll('.hint').forEach(x=>x.classList.remove('hint')); };
-const off=()=>{ data.tips.off=1; data.tips.glow=[]; cur=null; save(); unhint(); document.querySelectorAll('.tip,.fresh').forEach(x=>x.matches('.tip')?x.remove():x.classList.remove('fresh')); showing?.remove(); showing=null; if(DC.ui.S?.les) skip(); };
-const tipBox=t=>{ const n=document.createElement('div'); n.className='tip'; n.setAttribute('role','status'); n.innerHTML=`<span>${t}</span><button>${L.noTips}</button>`; n.querySelector('button').onclick=e=>{ e.stopPropagation(); off(); }; return n; };
-// ההסבר מעל היד. במסך נמוך אין שם מקום בלי לכווץ את המשבצות, אז הוא מכסה לרגע את השורה התחתונה של היריבים
-const low=matchMedia('(max-width:899px) and (max-height:800px)');
-function draw(){ const pan=$(low.matches?'.pan.foe':'.pan.me'), old=pan?.querySelector('.tip'); if(!cur||!pan){ unhint(); return; }
-  if(!old||old.dataset.id!==cur){ old?.remove(); const n=tipBox(text); n.dataset.id=cur; low.matches?pan.append(n):pan.prepend(n); }
-  document.querySelectorAll('.hint').forEach(x=>x.classList.remove('hint')); for(const q of TIP[cur].at) document.querySelectorAll(q).forEach(x=>x.classList.add('hint')); }
-function render(F,c){ if(DC.ui.S?.les&&!data.tips.off) return lesson(c); if($('.game.les')) clearLesson(); if(data.tips.off) return unhint(); glow(); if(c.V.turn!==c.ME){ cur=null; return unhint(); }
-  if(c.ready&&(showing||levelShow(F,c))){ cur=null; q('.tip').forEach(x=>x.remove()); return unhint(); }
-  if(c.ready&&!cur){ const id=(TIPS[F.id]||[]).find(id=>TIP[id]&&(data.tips.seen[id]||0)<SHOWS&&TIP[id].want(c)); if(id){ cur=id; text=TIP[id].text?.(c)??L.tip[id]; if(shownAt!==id+':'+c.V.round){ shownAt=id+':'+c.V.round; data.tips.seen[id]=(data.tips.seen[id]||0)+1; save(); } } }
-  draw(); }
-function acted(a,def){ if(cur&&TIP[cur].done(a,def)){ data.tips.seen[cur]=DONE; save(); cur=null; unhint(); } }
+let cur=null;
+const unhint=()=>{ DC.guide.hide(); q('.hint').forEach(x=>x.classList.remove('hint')); $('.game')?.classList.remove('tipon'); };
+const off=()=>{ data.tips.off=1; data.tips.glow=[]; cur=null; save(); unhint(); q('.fresh').forEach(x=>x.classList.remove('fresh')); showing?.remove(); showing=null; if(DC.ui.S?.les) skip(); };
+const close=()=>{ cur=null; unhint(); };
+// כשבוחרים משהו הבועה מפנה את הלוח
+function draw(c){ const at=cur&&$(TIP[cur].at); if(!at||DC.ui.picked) return unhint(); $('.game').classList.add('tipon'); hint([at]); DC.guide.say({ key:'tip:'+cur, text:L.tip[cur], at:[at], keep:keepOf(c.V), btn:[L.gotIt,close] }); }
+function render(F,c){ $('.game')?.classList.add('jg'); if(DC.ui.S?.les&&!data.tips.off) return lesson(c); if($('.game.les')) clearLesson(); if(data.tips.off) return unhint(); glow(); if(c.V.turn!==c.ME){ cur=null; return unhint(); }
+  if(c.ready&&(showing||levelShow(F,c))) return close();
+  if(c.ready&&!cur){ cur=(TIPS[F.id]||[]).find(id=>TIP[id]&&!data.tips.seen[id]&&TIP[id].want(c))||null; if(cur){ data.tips.seen[cur]=1; save(); } }
+  draw(c); }
+function acted(a,def){ if(cur&&TIP[cur].done(a,def)) close(); }
 // Brace: ההסבר בתוך חלון ה-Reaction, כי הוא מכסה את המשחק
-function ask(F,m,q){ if(data.tips.off||data.tips.seen.react||!(TIPS[F.id]||[]).includes('react')||q.on!=='damage'||!q.opts?.includes('brace')) return; data.tips.seen.react=1; save(); m.querySelector('h2').after(tipBox(L.tip.react)); m.querySelector('.card[data-id=brace]')?.classList.add('hint'); }
+function ask(F,m,q){ if(data.tips.off||data.tips.seen.react||!(TIPS[F.id]||[]).includes('react')||q.on!=='damage'||!q.opts?.includes('brace')) return; data.tips.seen.react=1; save(); const n=document.createElement('div'); n.className='guide in'; n.setAttribute('role','status'); n.innerHTML=`${DC.guide.ART}<p>${L.tip.react}</p><button class="goff">${L.noTips}</button>`; n.querySelector('.goff').onclick=e=>{ e.stopPropagation(); off(); n.remove(); }; m.querySelector('h2').after(n); m.querySelector('.card[data-id=brace]')?.classList.add('hint'); }
 // בתפריט ☰: להדליק ולכבות. הדלקה מחזירה גם את מה שכבר הוצג
 const rows=()=>`${DC.ui.S?.les?`<button class="chip sk">${L.les.skip}</button>`:''}<div class="rset tset" role="group" aria-label="${L.tips}"><h3>${L.tips}</h3>${['on','off'].map(k=>`<button data-k="${k}" aria-pressed="${!data.tips.off===(k==='on')}">${L[k]}</button>`).join('')}</div>`;
 const bind=m=>{ const sk=m.querySelector('.sk'); if(sk) sk.onclick=()=>{ m.remove(); skip(); }; m.querySelectorAll('.tset button').forEach(b=>b.onclick=()=>{ if(b.dataset.k==='on'){ if(data.tips.off){ data.tips.off=0; data.tips.seen={}; save(); } } else off(); b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); }); };
-DC.journeyUI={ button, open, boot, mark, kept:()=>data, get run(){ return data.run; }, get tips(){ return data.tips; } };
+DC.journeyUI={ unlock, button, open, boot, mark, kept:()=>data, get run(){ return data.run; }, get tips(){ return data.tips; } };
 })();
