@@ -1,4 +1,4 @@
-// אבטיפוס זמני לסימולציה בלבד. sub:'berserk' = הסאבקלאס של ה-SRD, עד שנחליט
+// אבטיפוס זמני לסימולציה בלבד. sub:'berserk' = Berserker, ראו README
 DC.addClass({
   id:'barbarian', name:'Barbarian', main:'str', speed:3,
   hp:50, hpUp:10, ac:15, mods:{ str:3, dex:2, con:3, int:-1, wis:1, cha:0 }, saves:['str','con'],
@@ -9,6 +9,7 @@ DC.addClass({
   features:[
     { lvl:1, id:'rageF', name:'Rage' },
     { lvl:2, id:'reck', name:'Reckless Attack + Danger Sense', mod:{ dexAdv:1 } },
+    // sub:'berserk' = היכולות של Berserker. בגרסה הראשונה הן חלק מה-Barbarian: בלי בחירה ובלי השם בטקסטים. slots של רמה 3 שייך למקצוע
     { lvl:3, id:'frenzyF', sub:'berserk', name:'Frenzy', mod:{ frenzy:1 }, slots:1 },
     { lvl:4, id:'asi4', name:'STR 18', mod:{ str:1 } },
     { lvl:5, id:'extra', name:'Extra Attack + Fast Movement', mod:{ extra:1, speed:1 } },

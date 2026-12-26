@@ -2,8 +2,8 @@ import {createRequire} from 'node:module'; const {chromium}=createRequire('/')('
 const b=await chromium.launch(); const only=process.argv[2];
 const scenes={
  normal:{st:[],foe:[],pos:[14,10]}, sheet:{st:[['rage',2]],foe:[],pos:[14,10],tap:1}, rage:{st:[['rage',2]],foe:[],pos:[14,10]}, reck:{st:[['rage',2],['reckless']],foe:[],pos:[14,10]}, foereck:{side:'fighter',st:[],foe:[['rage',3],['reckless']],pos:[14,10]} };
-for(const [dv,vp] of [['phone',{width:390,height:844}],['desk',{width:1280,height:800}]]) for(const bk of ['axe','mask','mane']) for(const [k,s] of Object.entries(scenes)){
- if(bk!=='axe'&&k!=='reck') continue; const n=`${dv}-${bk}-${k}`; if(only&&!n.includes(only)) continue;
+for(const [dv,vp] of [['phone',{width:390,height:844}],['desk',{width:1280,height:800}]]) for(const bk of ['mask']) for(const [k,s] of Object.entries(scenes)){
+ const n=`${dv}-${bk}-${k}`; if(only&&!n.includes(only)) continue;
  const p=await b.newPage({viewport:vp,deviceScaleFactor:2,isMobile:dv==='phone',hasTouch:dv==='phone'}); const er=[]; p.on('pageerror',e=>er.push(e.message));
  await p.goto('file://'+process.cwd()+'/ui/dragon-cards-0.10.6.html'); await p.evaluate(()=>document.fonts.ready);
  const r=await p.evaluate(async([s,bk])=>{ globalThis.BK=bk; const E=DC.engine; const me=s.side||'barbarian', foe=me==='barbarian'?'fighter':'barbarian'; let seed=4;

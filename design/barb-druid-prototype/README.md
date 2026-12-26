@@ -2,6 +2,14 @@
 
 **עדכון אחרון: רק Barbarian. Druid בהמתנה** (המספרים שלו נשארו זהים, נבדק ברגיל).
 
+## החלטות דין (Barbarian)
+1. דמות 2, מסכת הגולגולת (`mask` ב-`page-barbarian/figs.js`).
+2. אין סאבקלאסים בגרסה הראשונה: Frenzy ו-Retaliation הם חלק מה-Barbarian, מסומנים `sub:'berserk'`. בלי מסך בחירה, ובלי "Berserker" או "סאבקלאס" בטקסטים. Scarborn ו-Juggernaut לעתיד בלבד.
+3. איזון: אפשרות א, המספרים נשארים (`barbarian.sets`).
+4. תג ADV על הלוח רק כשליריב יש Advantage נגדך. ה-Advantage שלך מופיע על הפעולות והקלפים.
+
+**לא בונים עכשיו.** קודם 2 נגד 2 מתחבר ל-`main`, ואז בודקים את האבטיפוס מול הגרסה החדשה.
+
 ## Barbarian: מה חדש
 - כללים: Reckless Attack נותן Advantage רק ל-Melee ומבטל את ה-Reaction עד התור הבא. אחרי Rage באה Winded: תור אחד בלי Rage. שמונה קלפים הוחלפו או שונו.
 - `subclasses/*.sets`: ‏Juggernaut ו-Scarborn. ברירת המחדל היא Berserker.
