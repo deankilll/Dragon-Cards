@@ -151,9 +151,9 @@ function normal(S,w){ const P=S.p[w], t=E.foe(S,w); if(t<0) return null; const h
 // קלף שיוצא מהמשחק אחרי השימוש שווה שמירה עד שהוא עושה את כל שלו
 const BURN=.1;
 function evalS(S,w){ const me=S.p[w].side; if(S.over!==null) return S.over===me?3-S.n*.01:-3+S.n*.01;
-  let v=0; for(const P of S.p){ if(P.hp<=0) continue; let x=P.hp/70+P.hand.length*.003+P.slots*.004-short(P,P.slots)*KEEP/70-(S.zones.length?inZone(S,P.pos,S.p.indexOf(P))/140:0); for(const id of P.hand) if(cards[id].burn) x+=BURN; for(const s of P.st) if(statuses[s.id].deathWard) x+=.2; for(const a of classes[P.cls].actions) if(a.once&&!P.used[a.id]) x+=.06; v+=P.side===me?x:-x; } return v; }
+  let v=0; for(const P of S.p){ if(P.hp<=0) continue; let x=P.hp/70+P.hand.length*.003+P.slots*.004-short(P,P.slots)*KEEP/70-(S.zones.length?inZone(S,P.pos,S.p.indexOf(P))/140:0); for(const id of P.hand) if(cards[id].burn) x+=BURN; for(const s of P.st) if(statuses[s.id].deathWard) x+=.2; for(const a of classes[P.cls].actions) if(a.once&&!E.spent(P,a)) x+=.06; v+=P.side===me?x:-x; } return v; }
 function hide(S,w){ S.p.forEach((F,i)=>{ if(i===w||F.side===S.p[w].side) return; const n=F.hand.length, all=E.shuffle(S,F.deck.concat(F.hand)); F.hand=all.slice(0,n); F.deck=all.slice(n); }); E.shuffle(S,S.p[w].deck); }
-function playTurn(S){ const w=S.turn; for(let i=0;i<9&&S.over===null&&S.p[w].hp>0;i++){ const a=quick(S,w); if(!a) break; drive(E.act(S,a),S); } if(S.over===null) drive(E.finish(S),S); }
+function playTurn(S){ const w=S.turn, br=DC.classes[S.p[w].cls].brain; if(br){ for(const a of br(S,E)) drive(E.act(S,a),S); } else for(let i=0;i<9&&S.over===null&&S.p[w].hp>0;i++){ const a=quick(S,w); if(!a) break; drive(E.act(S,a),S); } if(S.over===null) drive(E.finish(S),S); }
 // הבחירות ששווה לבדוק לעומק: כל הקלפים, ומכל בחירת משבצת רק כמה טובות
 function shortlist(S,w){ const P=S.p[w], t=E.foe(S,w), L=E.legal(S,w), out=[], by={}; if(t<0) return L; const U=usable(S,w).map(u=>u.d), mv=E.moves(S,w), g0=geo(S,P.pos,t), sc=scout(S,w,t,U);
   // ריפוי שרובו מתבזבז לא נבדק בכלל

@@ -9,13 +9,25 @@ const el=(h,p)=>{ const t=document.createElement('template'); t.innerHTML=h.trim
 let S=null,V=null,ME=0,FOE=1,game=0,sel=null,resolveTurn=null,logs=[],phase='menu',side='fighter',busy=false,fresh=null,rival=null;
 // step = בחירת משבצת באמצע פעולה (תזוזה חינם): opts משבצת -> שטחים שפוגעים בדרך, at מחכה לאישור, end עונה למנוע
 let step=null;
+// J = קרב של המסע (journey-ui.js), או null ב-1 נגד 1. lastHit = מי מהאויבים נפגע אחרון
+let J=null,lastHit=null;
+// ---------- כמה אויבים ----------
+// FOE = המטרה שבמוקד. ב-1 נגד 1 זה תמיד היריב היחיד
+const isFoe=w=>V.p[w].side!==V.p[ME].side, enemies=()=>[...V.p.keys()].filter(isFoe), multi=()=>enemies().length>1, living=()=>enemies().filter(i=>V.p[i].hp>0);
+const foeAt=p=>living().find(i=>V.p[i].pos===p)??-1;
+// המטרות שאפשר להפעיל עליהן את הפעולה, והחלשה מביניהן
+const targets=def=>living().filter(t=>!E.blocked(V,ME,def,t)), weakest=l=>l.slice().sort((a,b)=>V.p[a].hp-V.p[b].hp||E.dist(V.p[ME].pos,V.p[a].pos)-E.dist(V.p[ME].pos,V.p[b].pos))[0];
+const aimed=def=>multi()&&def.range&&!def.pick;
+const blockedMe=def=>aimed(def)&&targets(def).length?null:multi()&&def.range&&!def.pick?E.blocked(V,ME,def,FOE):E.blocked(V,ME,def);
+// מי נמצא מול w: בשביל אפקטים והתקפות בדרך
+const foeOf=w=>isFoe(w)?ME:isFoe(V.turn)?V.turn:FOE;
 // ---------- שמירה ----------
 const KEY='dragon-cards-save';
 // רמת היריב: normal או hard. נשמרת בין משחקים, ומשחק שממשיכים שומר על הרמה שבה התחיל
 let level='normal'; const LKEY=KEY+'-level'; try{ if(localStorage.getItem(LKEY)==='hard') level='hard'; }catch(e){}
 const setLevel=l=>{ level=l==='hard'?'hard':'normal'; try{ localStorage.setItem(LKEY,level); }catch(e){} };
 const snap=()=>S&&phase==='main'&&S.over===null&&!busy&&S.turn===ME?{ v:DC.version, S:{...S,ev:[],stat:null}, ME, foe:playing, logs:logs.slice(-60) }:null;
-let kept=null; function store(x){ kept=x; try{ x?localStorage.setItem(KEY,JSON.stringify(x)):localStorage.removeItem(KEY); }catch(e){} }
+let kept=null; function store(x){ if(J) return J.save(x); kept=x; try{ x?localStorage.setItem(KEY,JSON.stringify(x)):localStorage.removeItem(KEY); }catch(e){} }
 function saved(){ try{ const x=JSON.parse(localStorage.getItem(KEY)); if(fits(x)) return x; }catch(e){} return fits(kept)?kept:null; }
 // משחק מגרסה שעדיין מתאימה, וכל הקלפים והמקצועות שבו מוכרים
 function fits(x){ try{ return !!x&&DC.saves.includes(x.v)&&x.S.p.every(P=>classes[P.cls]&&[...P.hand,...P.deck,...P.disc].every(id=>cards[id])); }catch(e){ return false; } }
@@ -45,56 +57,78 @@ const bindRolls=m=>{ bindOdds(m); m.querySelectorAll('.rset:not(.oset) button').
 const sndIn=()=>icon(DC.sound.muted?'mute':'sound'), sndBtn=()=>`<button class="snd" aria-label="${T.sound}" aria-pressed="${!DC.sound.muted}">${sndIn()}</button>`;
 function bindSnd(){ const b=$('.snd'); b.onclick=()=>{ DC.sound.toggle(); b.innerHTML=sndIn(); b.setAttribute('aria-pressed',!DC.sound.muted); }; }
 // ---------- מסכים ----------
-function menu(){ game++; step=null; phase='menu'; S=null; const sv=saved();
-  app.innerHTML=`<div class="screen"><h1>${T.title}</h1><h2>${T.choose}</h2><div class="sides">${Object.keys(classes).map(c=>{ const K=classes[c]; return `<div class="sd"><button class="side" data-c="${c}" aria-pressed="${c===side}">${DC.figure(c)}<b>${K.name}</b><span class="row"><span class="stat">${icon('heal')}${K.hp}</span><span class="stat">${icon('shield')}${K.ac}</span></span></button><button class="lvo" data-c="${c}" aria-label="${T.lvls} ${K.name}">${T.lvls}</button></div>`; }).join('')}</div><h2>${T.chooseFoe}</h2><div class="vss"></div><div class="lvls" role="group" aria-label="${T.foeLevel}"><h3>${T.foeLevel}</h3>${Object.keys(T.levels).map(l=>`<button data-l="${l}" aria-pressed="${l===level}">${T.levels[l]}</button>`).join('')}</div><div class="row"><button class="btn" id="go">${T.start}</button>${sv?`<button class="btn alt" id="res">${T.resume}</button>`:''}</div><div class="row"><button class="chip" id="set" style="min-height:44px">${T.settings}</button><button class="chip" id="about" style="min-height:44px">${T.about}</button></div><span class="ver">v${DC.version}</span>${sndBtn()}</div>`; bindSnd();
+const heroes=()=>Object.keys(classes).filter(c=>!classes[c].monster);
+function menu(){ game++; step=null; J=null; phase='menu'; S=null; const sv=saved();
+  app.innerHTML=`<div class="screen"><h1>${T.title}</h1>${DC.journeyUI?.button()||''}<h2>${T.choose}</h2><div class="sides">${heroes().map(c=>{ const K=classes[c]; return `<div class="sd"><button class="side" data-c="${c}" aria-pressed="${c===side}">${DC.figure(c)}<b>${K.name}</b><span class="row"><span class="stat">${icon('heal')}${K.hp}</span><span class="stat">${icon('shield')}${K.ac}</span></span></button><button class="lvo" data-c="${c}" aria-label="${T.lvls} ${K.name}">${T.lvls}</button></div>`; }).join('')}</div><h2>${T.chooseFoe}</h2><div class="vss"></div><div class="lvls" role="group" aria-label="${T.foeLevel}"><h3>${T.foeLevel}</h3>${Object.keys(T.levels).map(l=>`<button data-l="${l}" aria-pressed="${l===level}">${T.levels[l]}</button>`).join('')}</div><div class="row"><button class="btn" id="go">${T.start}</button>${sv?`<button class="btn alt" id="res">${T.resume}</button>`:''}</div><div class="row"><button class="chip" id="set" style="min-height:44px">${T.settings}</button><button class="chip" id="about" style="min-height:44px">${T.about}</button></div><span class="ver">v${DC.version}</span>${sndBtn()}</div>`; bindSnd();
   app.querySelectorAll('.side').forEach(b=>b.onclick=()=>{ side=b.dataset.c; app.querySelectorAll('.side').forEach(x=>x.setAttribute('aria-pressed',x===b)); foes(); }); foes();
+  if($('#jr')) $('#jr').onclick=()=>DC.journeyUI.open();
   app.querySelectorAll('.lvo').forEach(b=>b.onclick=()=>levels(b.dataset.c));
   app.querySelectorAll('.lvls button').forEach(b=>b.onclick=()=>{ setLevel(b.dataset.l); app.querySelectorAll('.lvls button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
   $('#go').onclick=()=>start(side,undefined,rival); $('#about').onclick=about; $('#set').onclick=()=>bindRolls(modal(T.settings,rollRows())); if(sv) $('#res').onclick=()=>resume(sv); }
 // היריב: כל מקצוע חוץ משלי
 const foeFor=c=>c==='fighter'?'wizard':'fighter';
-function foes(){ if(!rival||rival===side) rival=foeFor(side); const box=$('.vss'); box.innerHTML=Object.keys(classes).filter(c=>c!==side).map(c=>`<button class="vs" data-c="${c}" aria-pressed="${c===rival}">${DC.figure(c)}<b>${classes[c].name}</b></button>`).join('');
+function foes(){ if(!rival||rival===side) rival=foeFor(side); const box=$('.vss'); box.innerHTML=heroes().filter(c=>c!==side).map(c=>`<button class="vs" data-c="${c}" aria-pressed="${c===rival}">${DC.figure(c)}<b>${classes[c].name}</b></button>`).join('');
   box.querySelectorAll('.vs').forEach(b=>b.onclick=()=>{ rival=b.dataset.c; box.querySelectorAll('.vs').forEach(x=>x.setAttribute('aria-pressed',x===b)); }); }
 function modal(title,html){ const m=el(`<div class="modal" role="dialog" aria-label="${title}"><div class="bx"><h2>${title}</h2>${html}<button class="btn">${T.close}</button></div></div>`,app); const x=()=>m.remove(); m.querySelector('.bx>.btn').onclick=x; m.onclick=e=>{ if(e.target===m) x(); }; return m; }
 const about=()=>modal(T.about,T.aboutBody+`<p>${T.title} v${DC.version}</p>`);
 let playing='normal';
-async function start(cls,seed,vs){ const g=++game; step=null; side=cls; const other=vs&&vs!==cls?vs:foeFor(cls); rival=other; playing=level; store(null); ME=0; FOE=1; logs=[]; const first=Math.random()<.5?0:1;
-  S=E.create({seed:seed??(Math.random()*2**31|0),first,cls:[cls,other],log:1}); phase='mull';
-  await new Promise(done=>{ const pick=new Set(), P=S.p[ME];
-    app.innerHTML=`<div class="screen"><h1 style="font-size:34px">${T.mullTitle}</h1><div>${first===ME?T.first:T.second(DC.rules.secondHp)}</div><div class="mull">${P.hand.map((id,i)=>cardHTML(id,P,{open:1,at:`data-i="${i}"`,cls:''})).join('')}</div><div>${T.mullHint}</div><button class="btn" id="ok">${T.mullKeep}</button><span class="ver">v${DC.version}</span></div>`;
-    app.querySelectorAll('.mull .card').forEach(c=>{ c.style.setProperty('--w',innerWidth<900?'106px':'130px'); c.onclick=()=>{ const i=+c.dataset.i; pick.has(i)?pick.delete(i):pick.add(i); c.classList.toggle('pick',pick.has(i)); c.setAttribute('aria-pressed',pick.has(i)); $('#ok').textContent=pick.size?T.mullSwap(pick.size):T.mullKeep; }; });
+// החלפה ביד הפתיחה. keep = מספר הקלפים הראשונים שנשארים תמיד
+const mullScreen=(note,keep=0)=>new Promise(done=>{ phase='mull'; const pick=new Set(), P=S.p[ME];
+    app.innerHTML=`<div class="screen"><h1 style="font-size:34px">${T.mullTitle}</h1><div>${note}</div><div class="mull">${P.hand.map((id,i)=>cardHTML(id,P,{open:1,at:`data-i="${i}"`,cls:i<keep?'kept':''})).join('')}</div><div>${T.mullHint}</div><button class="btn" id="ok">${T.mullKeep}</button><span class="ver">v${DC.version}</span></div>`;
+    app.querySelectorAll('.mull .card').forEach(c=>{ c.style.setProperty('--w',innerWidth<900?'106px':'130px'); if(+c.dataset.i<keep){ c.append(el(`<b class="keep">${T.mullStay}</b>`)); c.setAttribute('aria-disabled','true'); return; } c.onclick=()=>{ const i=+c.dataset.i; pick.has(i)?pick.delete(i):pick.add(i); c.classList.toggle('pick',pick.has(i)); c.setAttribute('aria-pressed',pick.has(i)); $('#ok').textContent=pick.size?T.mullSwap(pick.size):T.mullKeep; }; });
     $('#ok').onclick=()=>{ E.mulligan(S,ME,[...pick]); done(); }; });
+async function start(cls,seed,vs){ const g=++game; step=null; J=null; DC.journeyUI?.mark(); side=cls; const other=vs&&vs!==cls?vs:foeFor(cls); rival=other; playing=level; store(null); ME=0; FOE=1; logs=[]; const first=Math.random()<.5?0:1;
+  S=E.create({seed:seed??(Math.random()*2**31|0),first,cls:[cls,other],log:1});
+  await mullScreen(first===ME?T.first:T.second(DC.rules.secondHp));
   if(g!==game) return; E.mulligan(S,FOE,DC.ai.mull(S,FOE)); phase='main'; V=E.clone(S); build(); loop(g,false); }
-function resume(x){ const g=++game; S=x.S; S.ev=[]; ME=x.ME; FOE=1-ME; side=S.p[ME].cls; rival=S.p[FOE].cls; playing=x.foe||'normal'; logs=x.logs||[]; phase='main'; V=E.clone(S); build(); loop(g,true); }
+// עוזבים את המשחק בלי לצייר מסך: מסכי המסע מציירים בעצמם
+function leave(){ game++; step=null; J=null; sel=null; resolveTurn=null; phase='menu'; S=null; }
+// קרב של המסע: S מוכן, hooks מ-journey-ui.js. old = משחק שמור מאמצע הקרב
+async function fight(x,hooks,old){ const g=++game; step=null; J=hooks; S=x; S.ev??=[]; ME=0; FOE=1; playing='normal'; logs=old?.logs||[]; lastHit=null;
+  if(!old&&hooks.keep){ await mullScreen(T.first,hooks.keep); if(g!==game) return; }
+  phase='main'; V=E.clone(S); if(V.p[FOE].hp<=0) FOE=living()[0]??1; build(); loop(g,!!old); }
+function resume(x){ const g=++game; J=null; S=x.S; S.ev=[]; ME=x.ME; FOE=1-ME; side=S.p[ME].cls; rival=S.p[FOE].cls; playing=x.foe||'normal'; logs=x.logs||[]; phase='main'; V=E.clone(S); build(); loop(g,true); }
 // ---------- לוח ----------
 // השחקן תמיד למטה
 const vis=p=>ME===0?p:E.N-1-p, cx=p=>(vis(p)%E.W+.5)*100/E.W, cy=p=>((vis(p)/E.W|0)+.93)*100/E.H;
 const cell=p=>$(`.cell[data-p="${p}"]`);
 function build(){ const cells=[...Array(E.N)].map((_,v)=>{ const p=vis(v), x=v%E.W, y=v/E.W|0, pl=S.pillars.includes(p); return `<button class="cell ${(x+y)%2?'alt':''} ${pl?'pil':''}" data-p="${p}" aria-label="${pl?T.pillar:T.cell(x,y)}">${pl?DC.pillar():''}<span class="mk"></span></button>`; }).join('');
-  app.innerHTML=`<div class="game"><section class="pan foe"></section><section class="arena"><div class="board">${cells}<div class="ray"></div><div class="rayt"></div>${[FOE,ME].map(w=>`<div class="tok" data-w="${w===ME?'me':'foe'}" data-c="${S.p[w].cls}"><div class="in">${DC.figure(S.p[w].cls)}</div><span class="cv"></span><button class="cn" hidden></button></div>`).join('')}</div><div class="dice"></div></section><section class="pan me"></section><section class="acts"></section><section class="hand"><div class="in"></div></section><aside class="side-log"></aside></div>`;
+  app.innerHTML=`<div class="game"><section class="pan foe"></section><section class="arena"><div class="board">${cells}<div class="ray"></div><div class="rayt"></div>${[...S.p.keys()].sort((a,b)=>(a===ME)-(b===ME)).map(w=>`<div class="tok" data-w="${w===ME?'me':'foe'}" data-u="${w}" data-c="${S.p[w].cls}"><div class="in">${DC.figure(S.p[w].cls)}</div>${w!==ME&&multi()?`<span class="tn">${unitNo(w)}</span><span class="thp"><i></i></span>`:''}<span class="cv"></span><button class="cn" hidden></button></div>`).join('')}</div><div class="dice"></div></section><section class="pan me"></section><section class="acts"></section><section class="hand"><div class="in"></div></section><aside class="side-log"></aside></div>`;
   app.querySelectorAll('.cell').forEach(c=>c.onclick=()=>tapCell(+c.dataset.p));
   render(); if(logs.length) $('.side-log').innerHTML=logs.join(''); }
 const openLog=()=>{ const m=modal(T.log,`<div class="ev">${logs.join('')}</div>`); const e=m.querySelector('.ev'); e.scrollTop=e.scrollHeight; };
-const openQuit=()=>{ const m=modal(T.gameMenu,`${rollRows()}<div class="row"><button class="btn alt" id="yes">${T.quit}</button></div>`); bindRolls(m); m.querySelector('#yes').onclick=()=>{ menu(); }; };
+const openQuit=()=>{ const m=modal(T.gameMenu,`${rollRows()}${J?J.rows():''}<div class="row"><button class="btn alt" id="yes">${J?T.j.quit:T.quit}</button></div>`); bindRolls(m); J?.bind(m); m.querySelector('#yes').onclick=()=>{ m.remove(); J?J.quit():menu(); }; };
 // ריכוז: הקלף שמחזיק מצב או שטח. concWarn: מה הקלף הזה יסיים.
 const holds=(ops,id)=>(ops||[]).some(o=>((o.op==='conc'||o.op==='zone')&&(!id||o.id===id))||holds(o.fail,id)||holds(o.on,id));
 const concCard=id=>Object.values(cards).find(c=>c.conc&&holds(c.ops,id));
 const concWarn=(P,d)=>!P.conc||!d||!d.conc?'':T.concEnd(concCard(P.conc.id).name);
-function concInfo(w){ const c=V.p[w].conc; if(c) info(T.concOn(concCard(c.id).name),`${num(zones[c.id]?zones[c.id].text:T.whose(statuses[c.id].text,c.on===FOE))}<br>${T.tip.conc}`); }
+function concInfo(w){ const c=V.p[w].conc; if(c) info(T.concOn(concCard(c.id).name),`${num(zones[c.id]?zones[c.id].text:T.whose(statuses[c.id].text,isFoe(c.on)))}<br>${T.tip.conc}`); }
 // ---------- Sneak Attack ----------
 const dice6=P=>E.sum(P,'sneak'), hideDef=P=>classes[P.cls].actions.find(a=>a.hide&&a.lvl<=P.lvl);
 // האם Sneak Attack זמין עכשיו ל-w, ולמה. [זמין?, הטקסט]
-function sneakNow(w){ const t=1-w, L=T.sneak; if(V.turn!==w) return ['',L.wait]; const at=op=>E.noSneak(V,w,t,op,E.edge(V,w,t,op)), r=at({kind:'ranged',by:'weapon'}), m=at({kind:'melee',by:'weapon'}); return r==='used'?['no',L.used]:!r?['yes',L.any]:!m?['yes',L.near]:['no',m==='dis'?L.dis:L.adv]; }
+function sneakNow(w){ const t=w===ME?FOE:ME, L=T.sneak; if(V.turn!==w) return ['',L.wait]; const at=op=>E.noSneak(V,w,t,op,E.edge(V,w,t,op)), r=at({kind:'ranged',by:'weapon'}), m=at({kind:'melee',by:'weapon'}); return r==='used'?['no',L.used]:!r?['yes',L.any]:!m?['yes',L.near]:['no',m==='dis'?L.dis:L.adv]; }
 // הערה בחלונית של התקפה: כמה Sneak Attack מוסיף, או למה לא
 function sneakNote(def){ const P=V.p[ME], o=dice6(P)&&(def.ops||[]).find(x=>x.op==='strike'||x.op==='atk'); if(!o||V.turn!==ME||E.dist(P.pos,foePos())>E.rangeOf(P,def)) return null; const op=o.op==='strike'?E.strikeOp(P):o, r=E.noSneak(V,ME,FOE,op,E.edge(V,ME,FOE,op)); return r==='none'?null:r?['cov',T.sneak.no[r]]:['snk',icon('dagger')+num(T.sneak.add(dice6(P)))]; }
 // אפשר להתחבא מהמשבצת p?
 const canHide=p=>{ const P=V.p[ME]; return !!hideDef(P)&&P.b>0&&!P.st.some(s=>statuses[s.id].adv&&s.id===hideDef(P).ops[0].id)&&E.hideAt(V,ME,p); };
 // כל הרמות של מקצוע, מהנתונים שלו בלבד. now = הרמה עכשיו, ובלי now (מסך הבחירה) כולן נראות אותו דבר
-function levels(c,now){ const K=classes[c]; const m=modal(K.name,`<ol class="lvs">${[...Array(E.MAXLVL)].map((_,i)=>{ const l=i+1, F=K.features.filter(f=>f.lvl===l), sum=(k,v)=>F.reduce((n,f)=>n+(f[k]||0),v), sl=K.slots?sum('slots',l===1?K.slots.start:0):0, plus=n=>`<bdi>${l===1?'':'+'}${n}</bdi>`;
-  return `<li class="${!now?'':l<now?'got':l===now?'got now':'next'}"${l===now?' aria-current="step"':''}><b class="n">${l}</b><div class="ft">${F.map(f=>`<div><h3>${icon(f.icon)}${f.name}</h3><p>${num(f.text)}</p></div>`).join('')}</div><span class="up"><span>${plus(sum('hp',l===1?K.hp:K.hpUp))} HP</span>${sl?`<span class="k-${kindOf(c)}">${plus(sl)} ${icon(kindOf(c))}</span>`:''}</span></li>`; }).join('')}</ol>`);
+// open = במסע: רמת הפתיחה. עד אליה זהב מלא, ומה שהתחמם בקרב הזה במסגרת בלבד
+function levels(c,now){ const K=classes[c], open=J&&S&&S.p[ME].cls===c?J.open:0; const m=modal(K.name,`<ol class="lvs">${[...Array(E.MAXLVL)].map((_,i)=>{ const l=i+1, F=K.features.filter(f=>f.lvl===l), sum=(k,v)=>F.reduce((n,f)=>n+(f[k]||0),v), sl=K.slots?sum('slots',l===1?K.slots.start:0):0, plus=n=>`<bdi>${l===1?'':'+'}${n}</bdi>`;
+  return `<li class="${!now?'':open&&l>open&&l<=now?'warm'+(l===now?' now':''):l<now?'got':l===now?'got now':'next'}"${l===now?' aria-current="step"':''}><b class="n">${l}</b><div class="ft">${F.map(f=>`<div><h3>${icon(f.icon)}${f.name}</h3><p>${num(f.text)}</p></div>`).join('')}</div><span class="up"><span>${plus(sum('hp',l===1?K.hp:K.hpUp))} HP</span>${sl?`<span class="k-${kindOf(c)}">${plus(sl)} ${icon(kindOf(c))}</span>`:''}</span></li>`; }).join('')}</ol>`);
   m.classList.add('lvm'); const at=m.querySelector('.now'), box=m.querySelector('.lvs'); if(at) box.scrollTop=at.offsetTop-box.offsetTop-box.clientHeight/2+at.offsetHeight/2; m.querySelector('.bx>.btn').focus({preventScroll:true}); }
 function chip(k,html,cls=''){ return `<button class="chip ${cls}" data-tip="${k}">${html}</button>`; }
 const coverNow=()=>E.cover(V,V.p[ME].pos,V.p[FOE].pos), cvIc=c=>`<i class="cv${c}">${icon(c===2?'shield':'half')}</i>`;
+// כמה אויבים: כפתור לכל אחד, עם ה-HP שלו. נגיעה מכוונת אליו
+function foesPanel(){ const box=$('.pan.foe'), L=enemies(); box.classList.add('many'); box.classList.toggle('on',isFoe(V.turn));
+  if(!box.firstChild) box.innerHTML=`<div class="foes">${L.map(w=>`<button class="fc" data-u="${w}"><span class="fn">${classes[V.p[w].cls].bow?icon('arrow'):''}<bdi>${nameOf(w)}</bdi></span><span class="hp"><u></u><i></i><b></b></span></button>`).join('')}</div><span class="meta"></span><span class="tools">${sndBtn()}<button class="lg" aria-label="${T.log}">${T.log}</button><button class="mn" aria-label="${T.gameMenu}">☰</button></span>`;
+  for(const b of box.querySelectorAll('.fc')){ const w=+b.dataset.u, P=V.p[w], hp=Math.max(0,P.hp/P.max*100), h=b.querySelector('.hp'); b.classList.toggle('down',P.hp<=0); b.classList.toggle('turn',V.turn===w); b.setAttribute('aria-pressed',w===FOE); h.classList.toggle('low',hp<30); h.querySelector('i').style.width=h.querySelector('u').style.width=hp+'%'; h.querySelector('b').textContent=P.hp>0?`${P.hp} / ${P.max}`:T.fallen; b.onclick=()=>P.hp>0&&retarget(w); }
+  const P=V.p[FOE], cov=coverNow();
+  box.querySelector('.meta').innerHTML=chip('ac',(cov?cvIc(cov):icon('shield'))+`<bdi>${E.AC(P)}${cov===1?` <b class="plus">+${DC.rules.cover}</b>`:''}</bdi>`,cov?'cov':'')+`<span class="sts">${P.st.map(s=>{ const d=statuses[s.id]; return chip('st:'+s.id+':'+FOE,icon(d.icon)+(s.left||(d.n&&d.n<50?s.n:'')),'st '+(d.bad?'bad':'')); }).join('')}</span>`;
+  box.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>tip(b.dataset.tip)); box.querySelector('.lg').onclick=openLog; bindSnd(); box.querySelector('.mn').onclick=openQuit; }
+// מיקוד על אויב אחר. אם יש בחירה פתוחה, היא נבנית מחדש מולו
+function retarget(w){ FOE=w; const a=sel?.a, open=sel?.open; if(sel) closePop(); render(); if(!a) return;
+  const node=a.k==='c'?$(`.hand .card[data-i="${a.i}"]`):$(`.ab[data-x="${a.k==='m'?'move':a.id}"]`); pick(a,node,w); if(sel&&open){ sel.open=open; sheet(); }
+  if(sel&&!sel.ok&&sel.kind==='target') float(w,sel.why,'txt'); }
 function panel(w){ const P=V.p[w], K=classes[P.cls], me=w===ME, max=E.slotMax(P), cov=coverNow(), steps=E.has(P,'noMove')?0:E.left(P);
   const box=$(me?'.pan.me':'.pan.foe'); box.classList.toggle('on',V.turn===w);
   const st=P.st.map(s=>{ const d=statuses[s.id]; return chip('st:'+s.id+':'+w,icon(d.icon)+(s.left||(d.n&&d.n<50?s.n:'')),'st '+(d.bad?'bad':'')); }).join('');
@@ -105,24 +139,24 @@ function panel(w){ const P=V.p[w], K=classes[P.cls], me=w===ME, max=E.slotMax(P)
   if(K.slots) box.querySelector('.slots').innerHTML=`<b>${resOf(P.cls).name}</b><bdi>${P.slots}/${max}</bdi><span class="pips">${[...Array(max)].map((_,i)=>`<i class="${i<P.slots?'':'no'}">${icon(kindOf(P.cls))}</i>`).join('')}</span><small>${moreSlots(P)}</small>`;
   if(dice6(P)&&!K.slots){ const [k,x]=sneakNow(w); box.querySelector('.slots').innerHTML=`${icon('dagger')}<b>${T.sneak.name}</b><bdi>${dice6(P)}d6</bdi><small class="${k}">${x}</small>`; }
   box.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>tip(b.dataset.tip)); if(me) box.querySelector('.endb').onclick=()=>endTurn(); else { box.querySelector('.lg').onclick=openLog; bindSnd(); box.querySelector('.mn').onclick=openQuit; } }
-function tip(k){ let t,x; if(k.startsWith('st:')){ const [,id,w]=k.split(':'), s=statuses[id]; t=s.name; x=num(T.whose(s.text,+w===FOE)); } else if(k.startsWith('sneak:')){ t=T.sneak.name; x=num(T.sneak.tip(dice6(V.p[+k.slice(6)]))); } else if(k.startsWith('res:')){ const c=k.slice(4), q=resOf(c), n=classes[c].slots.note; t=q.name; x=num(q.tip+(n?' '+n:'')); } else { x=k==='m'?T.tip.m(E.speed(V.p[ME])):T.tip[k]; t={ac:'AC',hand:T.foe,a:'Action',b:'Bonus Action',m:'Move',r:'Reaction'}[k]; } if(k.startsWith('ac')&&coverNow()) x+=`<br>${num(T.coverTip[coverNow()])}`; if(k==='hand') x=`${T.tip.hand}: ${V.p[FOE].hand.length}`;
+function tip(k){ let t,x; if(k.startsWith('st:')){ const [,id,w]=k.split(':'), s=statuses[id]; t=s.name; x=num(T.whose(s.text,isFoe(+w))); } else if(k.startsWith('sneak:')){ t=T.sneak.name; x=num(T.sneak.tip(dice6(V.p[+k.slice(6)]))); } else if(k.startsWith('res:')){ const c=k.slice(4), q=resOf(c), n=classes[c].slots.note; t=q.name; x=num(q.tip+(n?' '+n:'')); } else { x=k==='m'?T.tip.m(E.speed(V.p[ME])):T.tip[k]; t={ac:'AC',hand:T.foe,a:'Action',b:'Bonus Action',m:'Move',r:'Reaction'}[k]; } if(k.startsWith('ac')&&coverNow()) x+=`<br>${num(T.coverTip[coverNow()])}`; if(k==='hand') x=`${T.tip.hand}: ${V.p[FOE].hand.length}`;
   info(t,x); }
 function info(t,x){ closePop(); const p=el(`<div class="pop"><div class="tipbox"><h3>${t}</h3>${x}</div></div>`,app); p.onclick=()=>p.remove(); }
 const canAct=()=>resolveTurn&&!busy;
-function render(){ if(phase!=='main'||!$('.game')) return; panel(FOE); panel(ME); const P=V.p[ME], ready=canAct();
-  for(const w of [FOE,ME]){ const t=tok(w), Q=V.p[w]; t.style.left=cx(Q.pos)+'%'; t.style.top=cy(Q.pos)+'%'; t.style.zIndex=4+(vis(Q.pos)/E.W|0); t.classList.toggle('prone',Q.st.some(s=>statuses[s.id].stand)); t.classList.toggle('hush',Q.st.some(s=>statuses[s.id].hush)); t.classList.toggle('held',E.has(Q,'noMove')); const cv=coverNow(); t.querySelector('.cv').innerHTML=cv?cvIc(cv):''; const cn=t.querySelector('.cn'), cc=Q.conc&&concCard(Q.conc.id); cn.hidden=!cc; if(cc&&cn.dataset.id!==cc.id){ cn.dataset.id=cc.id; cn.innerHTML=icon(cc.icon); cn.setAttribute('aria-label',`${nameOf(w)}, ${T.concOn(cc.name)}`); } cn.onclick=()=>concInfo(w); t.classList.toggle('edge',vis(Q.pos)%E.W===E.W-1); }
+function render(){ if(phase!=='main'||!$('.game')) return; if(V.p[FOE].hp<=0&&living().length) FOE=living()[0]; if(multi()) foesPanel(); else panel(FOE); panel(ME); const P=V.p[ME], ready=canAct();
+  for(const w of V.p.keys()){ const t=tok(w), Q=V.p[w]; t.classList.toggle('down',Q.hp<=0&&multi()); const bar=t.querySelector('.thp i'); if(bar) bar.style.width=Math.max(0,Q.hp/Q.max*100)+'%'; t.style.left=cx(Q.pos)+'%'; t.style.top=cy(Q.pos)+'%'; t.style.zIndex=4+(vis(Q.pos)/E.W|0); t.classList.toggle('prone',Q.st.some(s=>statuses[s.id].stand)); t.classList.toggle('hush',Q.st.some(s=>statuses[s.id].hush)); t.classList.toggle('held',E.has(Q,'noMove')); const cv=w===ME?coverNow():E.cover(V,V.p[ME].pos,Q.pos); t.querySelector('.cv').innerHTML=cv?cvIc(cv):''; const cn=t.querySelector('.cn'), cc=Q.conc&&concCard(Q.conc.id); cn.hidden=!cc; if(cc&&cn.dataset.id!==cc.id){ cn.dataset.id=cc.id; cn.innerHTML=icon(cc.icon); cn.setAttribute('aria-label',`${nameOf(w)}, ${T.concOn(cc.name)}`); } cn.onclick=()=>concInfo(w); t.classList.toggle('edge',vis(Q.pos)%E.W===E.W-1); }
   document.querySelectorAll('.cell').forEach(c=>{ const p=+c.dataset.p; for(const z in zones) c.classList.toggle('z-'+z,V.zones.some(q=>q.id===z&&q.cells>>p&1)); });
   // כמה נזק נשאר לשטח עם תקרה: מספר על משבצת אחת שלו, רצוי בלי דמות ובלי עמוד
   document.querySelectorAll('.zl').forEach(x=>x.remove()); for(const z of V.zones){ const cap=zones[z.id].cap; if(!cap) continue; const l=E.cellsOf(z.cells).sort((a,b)=>vis(a)-vis(b)), p=l.find(q=>!V.pillars.includes(q)&&V.p.every(Q=>Q.pos!==q))??l[0], n=cap-(z.dealt||0); $(`.cell[data-p="${p}"]`).append(el(`<b class="zl" aria-label="${zones[z.id].name}: ${T.capLeft(n,cap)}">${n}</b>`)); }
   // יכולות. Move ראשון
   const list=classes[P.cls].actions.filter(a=>a.lvl<=P.lvl).concat(P.st.map(s=>granted[statuses[s.id].grant]).filter(Boolean)), box=$('.acts'); box.innerHTML='';
   { const ok=ready&&!E.moveBlocked(S,ME), b=el(`<button class="ab ${ok?'ok':'off'}" data-x="move"><span class="tp">${costIc('m')}<bdi class="stp">${E.has(P,'noMove')?0:E.left(P)}/${E.speed(P)}</bdi></span><span>${T.move}</span></button>`,box); b.setAttribute('aria-label',`${T.move}, ${T.left(E.left(P),E.speed(P))}`); b.onclick=()=>pick({k:'m'},b); }
-  for(const a of list){ const r=E.blocked(V,ME,a), ok=ready&&!r; if(a.once&&P.used[a.id]) continue; const b=el(`<button class="ab ${ok?'ok':'off'}" data-x="${a.id}"><span class="tp">${costIc(a.cost)}<span class="k">${icon(a.icon,'k')}</span>${plusOf(a)}</span><span>${a.name}</span></button>`,box); if(ok&&withAdv(a)) advMark(b); b.onclick=()=>pick({k:'x',id:a.id},b); }
+  for(const a of list){ const r=blockedMe(a), ok=ready&&!r; if(a.once&&E.spent(P,a)) continue; const b=el(`<button class="ab ${ok?'ok':'off'}" data-x="${a.id}"><span class="tp">${costIc(a.cost)}<span class="k">${icon(a.icon,'k')}</span>${plusOf(a)}</span><span>${a.name}</span></button>`,box); if(ok&&withAdv(a)) advMark(b); b.onclick=()=>pick({k:'x',id:a.id},b); }
   box.classList.remove('packed'); box.classList.toggle('tight',box.children.length>5); box.classList.toggle('packed',box.scrollWidth>box.clientWidth+1);
   hand();
-  const more=ready&&E.legal(S,ME).some(a=>a.k!=='m'); $('.endb').disabled=!ready; $('.endb').classList.toggle('done',ready&&!more); paint(); }
+  const more=ready&&E.legal(S,ME).some(a=>a.k!=='m'); $('.endb').disabled=!ready; $('.endb').classList.toggle('done',ready&&!more); paint(); J?.render({ V, ME, FOE, ready, targets }); }
 function hand(){ const P=V.p[ME], box=$('.hand .in'), n=P.hand.length, ready=canAct(), W=$('.hand').clientWidth-6, cw=parseFloat(getComputedStyle($('.hand')).getPropertyValue('--w'))||92, gap=n>1?Math.min(cw+8,Math.max(44,(W-cw)/(n-1))):0, tot=cw+gap*(n-1);
-  box.style.width=Math.max(tot,0)+'px'; box.innerHTML=P.hand.map((id,i)=>{ const c=cards[id], r=E.blocked(V,ME,c); return cardHTML(id,P,{ cls:(ready&&!r?'ok':r&&!(c.react&&c.level<=P.lvl)?'off':'')+(fresh===i?' new':''), at:`data-i="${i}" style="left:${(i*gap).toFixed(1)}px;z-index:${i}"` }); }).join(''); fresh=null;
+  box.style.width=Math.max(tot,0)+'px'; box.innerHTML=P.hand.map((id,i)=>{ const c=cards[id], r=blockedMe(c); return cardHTML(id,P,{ cls:(ready&&!r?'ok':r&&!(c.react&&c.level<=P.lvl)?'off':'')+(fresh===i?' new':''), at:`data-i="${i}" style="left:${(i*gap).toFixed(1)}px;z-index:${i}"` }); }).join(''); fresh=null;
   box.querySelectorAll('.card').forEach(b=>{ if(b.classList.contains('ok')&&withAdv(cards[b.dataset.id])) advMark(b); b.onclick=()=>pick({k:'c',id:b.dataset.id,i:+b.dataset.i},b); }); }
 // ---------- כמה צריך להוציא ----------
 // הכול מחושב ב-E.odds. כאן רק הטקסט
@@ -130,7 +164,7 @@ const atkOp=def=>{ const o=(def?.ops||[]).find(x=>x.op==='strike'||x.op==='atk')
 // קוביות שנוספות לפגיעה הבאה בנשק (Blessed Strikes), כשהן זמינות עכשיו
 const holyOf=def=>{ const o=atkOp(def), n=o?E.holyDice(V,ME,o):0; return n?`+${n}d8`:''; }, plusOf=def=>{ const h=holyOf(def); return h?`<bdi class="hb">${h}</bdi>`:''; };
 const firstTo=def=>def.pick&&def.pick!=='zone'?E.spots(V,ME,def)[0]?.to:undefined;
-const withAdv=def=>!!atkOp(def)&&E.odds(V,ME,def,{to:firstTo(def)})?.atks?.[0].m>0;
+const withAdv=def=>!!atkOp(def)&&E.odds(V,ME,def,{to:firstTo(def),t:multi()&&aimed(def)?targets(def).includes(FOE)?FOE:targets(def)[0]:FOE})?.atks?.[0].m>0;
 function advMark(b){ b.classList.add('adv'); b.append(el(`<b class="av" aria-hidden="true">ADV</b>`)); b.setAttribute('aria-label',`${b.getAttribute('aria-label')||b.innerText.replace(/\s+/g,' ').replace(' ADV','')}, ${T.odds.adv}`); }
 const pct=p=>`<b class="pc">${p<=0?0:p>=1?100:Math.min(99,Math.max(1,Math.round(p*100)))}%</b>`;
 const sg=x=>`<span class="sg">${x}</span>`;
@@ -151,14 +185,17 @@ function oddsText(R,w=ME){ const O=T.odds, n=[], more=[]; let line=''; const why
   else if(R.zone){ const z=R.zone; if(z.enter) line=`${O.enter}: ${saveText(z.later)}`; else { line=`${O.now}: ${z.now?saveText(z.now):z.in?O.held:O.nobody}`; if(z.now) why(z.now); if(z.me) more.push(`${O.alsoMe}: ${saveText(z.me,0)}`); const s=z.now, q=z.later; more.push(`${O.later}: ${s&&q.need===s.need&&q.p===s.p?O.same:saveText(q,0)}`); } }
   return { big:bigOdds(R), line, more, notes:n }; }
 // השורה של מה שנבחר עכשיו, כשיש מטרה
-function selOdds(){ if(!showOdds||!sel?.def||sel.def.react||sel.def.level>V.p[ME].lvl) return null; const d=sel.def; if(sel.kind==='target'?E.aim(V,ME,d,FOE):!sel.spots.size) return null; const R=E.odds(V,ME,d,{to:sel.to??(sel.kind==='go'?sel.spots.keys().next().value:undefined)}); return R&&oddsText(R); }
+function selOdds(){ if(!showOdds||!sel?.def||sel.def.react||sel.def.level>V.p[ME].lvl) return null; const d=sel.def; if(sel.kind==='target'?E.aim(V,ME,d,FOE):!sel.spots.size) return null; const to=sel.to??(sel.kind==='go'?sel.spots.keys().next().value:undefined); const R=E.odds(V,ME,d,{to,t:d.pick==='charge'?chargeAt(to):FOE}); return R&&oddsText(R); }
+// Charge: את מי תוקפים מהמשבצת הזאת. המוקד אם הוא צמוד אליה
+const chargeAt=to=>to!==undefined&&E.dist(to,foePos())===1?FOE:sel.spots.get(to)?.t??FOE;
 // ---------- בחירה ----------
 // נגיעה בקלף או ביכולת מסמנת את הטווח על הלוח ופותחת חלונית. נגיעה שנייה, כפתור, או נגיעה ביריב משחקים.
 // sel = {a, def, kind, ok, why, spots, to, tap}. kind: target על היריב, self על עצמי, zone שטח, go מעבר למשבצת
 function closePop(){ $('.pop')?.remove(); $('.sheet:not(.stepbar)')?.remove(); document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); sel=null; paint(); }
 const foePos=()=>V.p[FOE].pos;
-function pick(a,node){ const key=a.k+(a.id||'')+(a.i??''); if(sel&&sel.key===key){ if(sel.ok&&(sel.kind==='target'||sel.kind==='self'||sel.kind==='zone')) return commit(); return closePop(); }
-  closePop(); const P=V.p[ME], mv=a.k==='m', def=mv?null:E.defOf(P,a), ready=canAct(), r=mv?E.moveBlocked(V,ME):E.blocked(V,ME,def); node?.classList.add('sel');
+function pick(a,node,forced){ const key=a.k+(a.id||'')+(a.i??''); if(sel&&sel.key===key){ if(sel.ok&&(sel.kind==='target'||sel.kind==='self'||sel.kind==='zone')) return commit(); return closePop(); }
+  closePop(); const P=V.p[ME], mv=a.k==='m', def=mv?null:E.defOf(P,a), ready=canAct(); if(def&&aimed(def)&&forced===undefined){ const L=targets(def); if(L.length&&!L.includes(FOE)){ FOE=weakest(L); render(); node=a.k==='c'?$(`.hand .card[data-i="${a.i}"]`):$(`.ab[data-x="${a.id}"]`); } }
+  const r=mv?E.moveBlocked(V,ME):def.range&&!def.pick?E.blocked(V,ME,def,FOE):E.blocked(V,ME,def); node?.classList.add('sel');
   sel={ a, key, def, ok:ready&&!r, why:!r||(!ready&&r!=='lvl'&&r!=='react')?T.why.wait:whyText(r,def), kind:mv||(def.pick&&def.pick!=='zone'&&def.pick!=='pillar')?'go':def.pick?'zone':def.range?'target':'self', spots:new Map() };
   if(!r||r==='react'){ if(mv) for(const m of E.moves(V,ME)) sel.spots.set(m.to,{to:m.to,oa:m.oa,z:E.moveZones(V,ME,m)}); else if(def.pick) for(const s of E.spots(V,ME,def)) sel.spots.set(s.to,{...s,z:s.cells!==undefined?[]:[...new Set([...(s.path||[]),s.to].flatMap(q=>E.zonesAt(V,q).filter(z=>E.harms(V,z,ME)).map(z=>z.id)))]}); }
   // שטח מתחיל מהמקום שפוגע ביריב ולא בי, ואפשר להזיז
@@ -177,14 +214,14 @@ function ray(){ const L=aimLine(), R=$('.ray'); document.querySelectorAll('.pil'
   // חסום: הקו נעצר בעמוד, והמשך שלו מקווקו
   if(L.st==='no'){ const vx=(bx-ax)/100*E.W,vy=(by-ay)/100*E.H,wx=(mx(L.by)-ax)/100*E.W,wy=(my(L.by)-ay)/100*E.H,k=(vx*wx+vy*wy)/(vx*vx+vy*vy),qx=ax+(bx-ax)*k,qy=ay+(by-ay)*k; h=ln(ax,ay,qx,qy,'no')+ln(qx,qy,bx,by,'dead'); } else h=ln(ax,ay,bx,by,L.st);
   R.innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${h}</svg>`; }
-const MARKS=['hid','rng','tgt','go','opp','hot','area','at'];
+const MARKS=['hid','rng','tgt','tgt2','go','opp','hot','area','at'];
 function paint(){ const B=document.querySelectorAll('.cell'); if(!B.length) return; const me=V.p[ME].pos, rg=sel&&sel.def&&sel.def.range?E.rangeOf(V.p[ME],sel.def):0, area=sel&&sel.kind==='zone'&&sel.to!==undefined?sel.spots.get(sel.to).cells:0;
   // משבצות שאפשר להתחבא בהן: כשבוחרים Move או Hide
   const hides=new Set(); if(sel&&(sel.a.k==='m'||sel.def?.hide)){ if(canHide(me)) hides.add(me); if(!E.moveBlocked(V,ME)) for(const m of E.moves(V,ME)) if(canHide(m.to)) hides.add(m.to); }
   if(sel?.def?.shade) for(const p of sel.spots.keys()) hides.add(p); if(step) for(const p of [me,...step.opts.keys()]) if(canHide(p)) hides.add(p);
   $('.board').classList.toggle('pickd',!!(sel||step));
   B.forEach(c=>{ const p=+c.dataset.p, on=new Set(); let mk=''; if(sel){ const s=sel.kind==='go'&&sel.spots.get(p); if(s){ on.add('go'); if(s.oa){ on.add('opp'); mk+=icon('swords'); } if(s.z.length){ on.add('hot'); mk+=icon(zones[s.z[0]].icon); } if(sel.to===p) on.add('at'); const cv=E.cover(V,p,foePos()); if(cv) mk+=cvIc(cv); }
-      if((sel.kind==='target'||sel.kind==='zone')&&p!==me&&E.dist(me,p)<=rg&&!c.classList.contains('pil')&&(sel.kind==='zone'||sel.def.place||E.cover(V,me,p)<2)){ on.add('rng'); if(sel.kind==='target'&&p===foePos()) on.add('tgt'); } if(sel.kind==='self'&&p===me) on.add('rng'); if(sel.def?.pick==='pillar'&&sel.spots.has(p)){ on.add('rng'); if(sel.to===p) on.add('at'); } if(area>>p&1) on.add('area'); if(hides.has(p)){ on.add('hid'); mk+=`<i class="hd">${icon('hide')}</i>`; } }
+      if((sel.kind==='target'||sel.kind==='zone')&&p!==me&&E.dist(me,p)<=rg&&!c.classList.contains('pil')&&(sel.kind==='zone'||sel.def.place||E.cover(V,me,p)<2)){ on.add('rng'); if(sel.kind==='target'&&p===foePos()) on.add('tgt'); else if(sel.kind==='target'&&multi()&&foeAt(p)>=0&&!E.blocked(V,ME,sel.def,foeAt(p))) on.add('tgt2'); } if(sel.kind==='self'&&p===me) on.add('rng'); if(sel.def?.pick==='pillar'&&sel.spots.has(p)){ on.add('rng'); if(sel.to===p) on.add('at'); } if(area>>p&1) on.add('area'); if(hides.has(p)){ on.add('hid'); mk+=`<i class="hd">${icon('hide')}</i>`; } }
     if(step&&(step.opts.has(p)||p===me)){ const z=step.opts.get(p)||[], cv=E.cover(V,p,foePos()); on.add(p===me?'rng':'go'); if(z.length){ on.add('hot'); mk+=icon(zones[z[0]].icon); } if(step.at===p) on.add('at'); if(cv) mk+=cvIc(cv); if(hides.has(p)){ on.add('hid'); mk+=`<i class="hd">${icon('hide')}</i>`; } }
     for(const k of MARKS) c.classList.toggle(k,on.has(k)); c.querySelector('.mk').innerHTML=mk; }); ray(); }
 // למה ההתקפה הזאת ב-Advantage או ב-Disadvantage, עוד לפני שמשחקים אותה
@@ -207,8 +244,8 @@ function sheet(){ $('.sheet:not(.stepbar)')?.remove(); const od=selOdds(), P=V.p
   const ov=Math.max(...['.tx','.bt'].map(q=>n.querySelector(q)).map(x=>x.scrollHeight-x.clientHeight)); if(ov>0){ if(innerWidth>=900) n.style.marginBottom=-Math.min(ov+1,90)+'px'; else n.style.containIntrinsicSize=`0 ${n.offsetHeight+Math.min(ov+1,40)}px`; }
   if(sel.open&&od) n.classList.add('open');
   n.onclick=e=>{ if(e.target.closest('.x')) return closePop(); if(e.target.closest('.oi,.ex')) return; if(sel&&sel.ok&&(e.target.closest('.go')||sel.kind==='target'||sel.kind==='self')) commit(); }; }
-function commit(){ const s=sel; if(!s||!s.ok||!canAct()) return; const a={...s.a}; if(s.kind==='go'||s.kind==='zone'){ if(s.to===undefined) return; a.to=s.to; } doAct(a); }
-function tapCell(p){ if(ate) return; if(step){ const z=step.opts.get(p); if(!z) return; if(z.length&&step.at!==p){ const n=zones[z[0]]; step.at=p; step.note(`<span class="hot">${icon(n.icon)}${(n.enter?T.trapWarn:T.zoneWarn)(n.name)}</span>`); return paint(); } return step.end(p); } if(!sel){ if(p===V.p[ME].pos){ const b=$('.ab[data-x=move]'); return pick({k:'m'},b); } const z=E.zonesAt(V,p)[0]; if(z) return info(zones[z.id].name,num(zones[z.id].text)+(zones[z.id].cap?`<br>${T.capLeft(zones[z.id].cap-(z.dealt||0),zones[z.id].cap)}.`:'')+(z.left?`<br>${T.turnsLeft(z.left,z.src===ME)}`:'')); if(S.pillars.includes(p)) return info(T.pillar,num(T.pillarText)); return; }
+function commit(){ const s=sel; if(!s||!s.ok||!canAct()) return; const a={...s.a}; if(s.kind==='go'||s.kind==='zone'){ if(s.to===undefined) return; a.to=s.to; } if(multi()&&s.def){ if(aimed(s.def)) a.t=FOE; else if(s.def.pick==='charge') a.t=chargeAt(s.to); } J?.acted(a,s.def); doAct(a); }
+function tapCell(p){ if(ate) return; if(step){ const z=step.opts.get(p); if(!z) return; if(z.length&&step.at!==p){ const n=zones[z[0]]; step.at=p; step.note(`<span class="hot">${icon(n.icon)}${(n.enter?T.trapWarn:T.zoneWarn)(n.name)}</span>`); return paint(); } return step.end(p); } if(sel&&sel.kind==='target'&&multi()){ const w=foeAt(p); if(w>=0&&w!==FOE) return retarget(w); } if(!sel){ if(multi()&&foeAt(p)>=0){ FOE=foeAt(p); return render(); } if(p===V.p[ME].pos){ const b=$('.ab[data-x=move]'); return pick({k:'m'},b); } const z=E.zonesAt(V,p)[0]; if(z) return info(zones[z.id].name,num(zones[z.id].text)+(zones[z.id].cap?`<br>${T.capLeft(zones[z.id].cap-(z.dealt||0),zones[z.id].cap)}.`:'')+(z.left?`<br>${T.turnsLeft(z.left,z.src===ME)}`:'')); if(S.pillars.includes(p)) return info(T.pillar,num(T.pillarText)); return; }
   if(sel.ok){ if(sel.kind==='go'){ const s=sel.spots.get(p); if(s){ // משבצת מסוכנת צריכה אישור
         const sure=!(s.oa||s.z.length)||sel.to===p; sel.to=p; if(sure) return commit(); paint(); return sheet(); } }
     else if(sel.kind==='zone'){ const t=sel.def.pick==='pillar'?(sel.spots.has(p)?p:[...sel.spots.values()].find(s=>s.cells>>p&1)?.to):E.anchor(zones[sel.def.zone].shape,p); if(sel.spots.has(t)){ if(sel.tap===p&&sel.to===t) return commit(); sel.to=t; sel.tap=p; paint(); return sheet(); } }
@@ -222,6 +259,7 @@ async function drive(gen,g){ let r=gen.next(); for(;;){ await play(g); if(g!==ga
 async function loop(g,mid){ while(S.over===null&&g===game){ const w=S.turn;
     if(!mid){ await drive(E.begin(S),g); if(g!==game) return; sync(); } mid=false; if(S.over!==null) break;
     if(w===ME){ busy=false; hurry=false; const p=new Promise(r=>resolveTurn=r); render(); store(snap()); await p; if(g!==game) return; }
+    else if(classes[S.p[w].cls].brain){ let i=0; for(const a of classes[S.p[w].cls].brain(S,E)){ await wait(i++?260:120); if(g!==game) return; await drive(E.act(S,a),g); if(g!==game) return; sync(); if(S.over!==null||S.p[w].hp<=0) break; } }
     else for(let i=0;i<14&&S.over===null;i++){ await wait(i?260:120); const a=playing==='hard'?DC.ai.choose(S,{samples:DC.aiSamples,depth:2,ms:DC.aiMs}):DC.ai.normal(S,w)||{k:'e'}; if(g!==game) return; if(a.k==='e') break; await drive(E.act(S,a),g); if(g!==game) return; sync(); }
     if(S.over===null){ await drive(E.finish(S),g); if(g!==game) return; sync(); } }
   if(g===game) finale(); }
@@ -233,14 +271,14 @@ function ask(q,g){ return new Promise(done=>{ const P=S.p[ME], one=q.opts?.lengt
     step={ end, note:t=>{ m.querySelector('.nt').innerHTML=t; }, opts:new Map(q.opts.map(o=>[o.to,E.moveZones(S,ME,o)])) }; m.querySelector('.no').onclick=()=>end(null); paint(); return; }
   if(q.k==='opp'){ const m=el(`<div class="react" role="dialog"><h2>${T.oa}</h2><div class="q">${T.oppQ(nameOf(q.by),q.name)}</div>${showOdds?askOdds(E.odds(S,ME,E.oppOf(P).def,{t:q.by,ops:[E.oppOf(P).op],opp:1}),'',oppWhy(S,ME,q.by)?[['edge',oppWhy(S,ME,q.by)]]:[]):''}<div class="row"><button class="btn yes">${T.oppYes}</button><button class="btn alt no">${T.oppNo}</button></div></div>`,app); const end=v=>{ m.remove(); if(g===game) done(v); }; m.querySelector('.yes').onclick=()=>end(true); m.querySelector('.no').onclick=()=>end(false); return; }
   const m=el(`<div class="react" role="dialog"><h2>Reaction</h2><div class="q">${T.reactQ[q.on](q.on==='hit'?q.total:q.n,q.ac)}</div><div class="opts ${one?'one':''}">${q.opts.map(id=>cardHTML(id,P,{big:1})).join('')}</div>${afterOdds(q)}<button class="btn alt no">${T.no}</button></div>`,app);
-  const end=v=>{ m.remove(); if(g===game) done(v); }; m.querySelector('.no').onclick=()=>end(null); m.querySelectorAll('.card').forEach(c=>c.onclick=()=>end(c.dataset.id)); }); }
-function finale(){ store(null); phase='end'; const w=S.over===ME; tell('finale',{win:w}); el(`<div class="modal"><div class="bx" style="border:0;background:none">${DC.figure(S.p[S.over].cls).replace('class="fig"','class="fig" style="height:30dvh"')}<div class="endt ${w?'w':'l'}">${w?T.win:T.lose}</div><div>${T.rounds(S.round)}</div><div class="row"><button class="btn" id="ag">${T.again}</button><button class="btn alt" id="sw">${T.swap}</button></div><button class="chip" id="mn" style="min-height:44px">${T.menu}</button></div></div>`,app);
+  const end=v=>{ m.remove(); if(g===game) done(v); }; m.querySelector('.no').onclick=()=>end(null); m.querySelectorAll('.card').forEach(c=>c.onclick=()=>end(c.dataset.id)); J?.ask(m,q); }); }
+function finale(){ store(null); phase='end'; const w=S.over===S.p[ME].side; tell('finale',{win:w}); if(J) return J.end(w); el(`<div class="modal"><div class="bx" style="border:0;background:none">${DC.figure(S.p[S.over].cls).replace('class="fig"','class="fig" style="height:30dvh"')}<div class="endt ${w?'w':'l'}">${w?T.win:T.lose}</div><div>${T.rounds(S.round)}</div><div class="row"><button class="btn" id="ag">${T.again}</button><button class="btn alt" id="sw">${T.swap}</button></div><button class="chip" id="mn" style="min-height:44px">${T.menu}</button></div></div>`,app);
   $('#ag').onclick=()=>start(side,undefined,rival); $('#sw').onclick=()=>start(rival,undefined,side); $('#mn').onclick=menu; }
 // ---------- אירועים ----------
 // k: h כותרת, n פעולה, g טוב לשחקן, b רע לשחקן
-const good=x=>x?'g':'b', nameOf=w=>classes[S.p[w].cls].name;
+const good=x=>x?'g':'b', unitNo=w=>S.p.filter((q,i)=>i<=w&&classes[q.cls].name===classes[S.p[w].cls].name).length, nameOf=w=>{ const n=classes[S.p[w].cls].name; return S.p.filter(q=>classes[q.cls].name===n).length>1?`${n} ${unitNo(w)}`:n; };
 function log(k,h,w){ const x=`<div class="ln ${k} ${w===undefined?'':w===ME?'m':'f'}">${h}</div>`; logs.push(x); if(logs.length>300) logs.shift(); const s=$('.side-log'); if(s){ s.insertAdjacentHTML('beforeend',x); s.scrollTop=s.scrollHeight; } }
-const tok=w=>$(`.tok[data-w=${w===ME?'me':'foe'}]`);
+const tok=w=>$(`.tok[data-u="${w}"]`);
 function pulse(w,c,lvl=''){ const t=tok(w); t.classList.remove(c); void t.offsetWidth; t.dataset.hit=lvl; t.classList.add(c); setTimeout(()=>t.classList.remove(c),420); }
 // at = משבצת, אם זה לא על דמות
 // שכבה בגודל הלוח מעל האפקטים, כדי שמספר הנזק תמיד ייקרא
@@ -252,11 +290,11 @@ async function toast(h,ms){ const t=el(`<div class="toast">${h}</div>`,$('.arena
 // ---------- אפקטים וצלילים ----------
 // מה ש-fx.js ו-sound.js צריכים מהמסך. at = מרכז הדמות במשבצת, בפיקסלים, ו-u גודל משבצת
 const mid=(e,u)=>{ const r=e&&e.getBoundingClientRect(); return r&&r.width?{x:r.left+r.width/2,y:r.top+r.height/2,u:u||r.width/2}:null; };
-const view={ get me(){return ME}, wait, tok:w=>tok(w), board:()=>$('.board'), pos:w=>V.p[w].pos, dice:()=>mid($('.dice .d:not(.x)')), pip:w=>mid(document.querySelectorAll(`.pan.${w===ME?'me':'foe'} .pips i`)[V.p[w].slots]),
+const view={ get me(){return ME}, other:w=>V.p[foeOf(w)].pos, loser:side=>side===V.p[ME].side?lastHit??FOE:ME, wait, tok:w=>tok(w), board:()=>$('.board'), pos:w=>V.p[w].pos, dice:()=>mid($('.dice .d:not(.x)')), pip:w=>mid(document.querySelectorAll(`.pan.${w===ME?'me':'foe'} .pips i`)[V.p[w].slots]),
   at:p=>{ const b=$('.board').getBoundingClientRect(); return { x:b.left+cx(p)/100*b.width, y:b.top+cy(p)/100*b.height-b.height*.1, u:b.height/E.H }; } };
 const tell=(t,e)=>DC.cues.tell(t,e,view);
 // התקפה או לחש בדרך ליריב, לפי הסוג מתוך הנתונים. to = משבצת אחרת, כשעמוד עצר
-async function fly(w,name,o={}){ const k=DC.cues.kind(name), p=tell('fly',{ w,to:V.p[1-w].pos,...k,...o }); if(k.melee) await wait(170); await p; }
+async function fly(w,name,o={}){ const k=DC.cues.kind(name), p=tell('fly',{ w,to:V.p[foeOf(w)].pos,...k,...o }); if(k.melee) await wait(170); await p; }
 const sign=n=>n<0?'− '+-n:'+ '+n;
 async function dice(e,big,eq,res,ok,head=''){ const why=T.edgeText(e.ed); if(why) eq+=`<small class="why">${why}</small>`; const D=$('.dice'), mine=e.w===ME; D.className='dice on '+(big?'':'sm ')+(mine?'':'foe'); D.innerHTML=`<div class="hd">${head}</div>${showOdds&&e.need!==undefined?`<div class="nd">${e.ac===undefined?T.odds.dieNeed(e.need):T.odds.need(e.need)}</div>`:''}<div class="ds">${e.d.map(()=>`<div class="d ${calm?'':'spin'}">${DC.die()}<b></b></div>`).join('')}</div><div class="eq"></div><div class="rs"></div>`;
   const ds=[...D.querySelectorAll('.d')], bs=ds.map(x=>x.querySelector('b')); const n=calm?1:big?8:4; for(let i=0;i<n&&!hurry;i++){ bs.forEach(b=>b.textContent=1+Math.floor(Math.random()*20)); tell('rattle',{big}); await wait(big?62:50); }
@@ -289,19 +327,19 @@ function outcome(e){ const mine=e.w===ME, n=e.name;
 // ביומן: שתי הקוביות, איזו נבחרה ולמה
 const logWhy=e=>{ const t=T.edgeText(e.ed); return t?`<small class="wy">${e.d.length>1?T.edge.dice(e.d,e.r)+'. ':''}${t}</small>`:''; };
 const H={
-  async turn(e){ closePop(); V.turn=e.w; V.p[e.w].a=V.p[e.w].b=V.p[e.w].m=V.p[e.w].r=1; V.p[e.w].mu=0; V.p[e.w].tused={}; series=[]; if(e.round) log('h',T.round(e.round)); await toast(e.w===ME?T.yourTurn:T.foeTurn,e.w===ME?620:480); if(e.round===DC.rules.clear-1&&(V.wall||V.zones.length)){ log('n',T.clearSoon); await toast(`<small>${T.clearSoon}</small>`,1300); } },
+  async turn(e){ closePop(); V.turn=e.w; V.p[e.w].a=V.p[e.w].b=V.p[e.w].m=V.p[e.w].r=1; V.p[e.w].mu=0; V.p[e.w].tused={}; series=[]; if(e.round) log('h',T.round(e.round)); await toast(e.w===ME?T.yourTurn:multi()?T.unitTurn(nameOf(e.w)):T.foeTurn,e.w===ME?620:480); if(e.round===DC.rules.clear-1&&(V.wall||V.zones.length)){ log('n',T.clearSoon); await toast(`<small>${T.clearSoon}</small>`,1300); } },
   // העמודים מתפוררים. השטחים יורדים באירועים conc ו-unzone שבאים מיד אחרי
   async collapse(e){ log('n',T.cleared); e.pillars.forEach(p=>cell(p).classList.add('fallen')); await toast(`<small>${T.cleared}</small>`,1100); V.pillars=[]; V.wall=0; e.pillars.forEach(unpillar); render(); },
   async level(e){ const P=V.p[e.w]; P.lvl=e.lvl; P.hp=e.hp; P.max=e.max; P.slots=e.slots; render(); const fs=e.f.map(id=>classes[P.cls].features.find(f=>f.id===id)), me=e.w===ME; log('n',`${nameOf(e.w)} ${T.lvl(e.lvl)}: ${fs.map(f=>f.name).join(', ')}`,e.w);
     const n=el(`<div class="lvup ${me?'':'sm'}"><div class="l">${me?T.lvl(e.lvl):classes[P.cls].name+' '+T.lvl(e.lvl)}</div>${fs.map(f=>`<div class="n">${f.name}</div>${me?`<div class="t">${num(f.text)}</div>`:''}`).join('')}${me?`<div class="t">${num('+'+e.up)} HP${e.sl?` · ${num('+'+e.sl)} ${resOf(P.cls).name}`:''}</div>`:''}</div>`,$('.arena')); await wait(me?1500:800); n.remove(); },
   async draw(e){ V.p[e.w].hand.push(e.id); if(e.w===ME){ fresh=V.p[ME].hand.length-1; render(); await wait(320); } else render(); },
   async play(e){ const P=V.p[e.w], c=cards[e.id]; E.take(P.hand,e.id,e.i); if(c.s) P.slots--; for(const x of c.cost) P[x]=Math.max(0,P[x]-1); log('n',`${nameOf(e.w)}: ${c.name}${c.burn?`. ${T.burned(c.name)}`:''}`,e.w); render(); const n=el(`<div class="shown">${cardHTML(e.id,P,{big:1,tag:'div',open:1})}</div>`,$('.arena')); await wait(e.w===ME?420:1000); n.remove(); },
-  async use(e){ const P=V.p[e.w], d=E.defOf(P,{k:'x',id:e.id}); for(const c of d.cost) P[c]=Math.max(0,P[c]-1); if(d.once) P.used[d.id]=1; if(d.perTurn) P.tused[d.id]=1; log('n',`${nameOf(e.w)}: ${d.name}`,e.w); render(); if(e.w!==ME||!d.basic) await toast(d.name,e.w===ME?420:620); },
+  async use(e){ const P=V.p[e.w], d=E.defOf(P,{k:'x',id:e.id}); for(const c of d.cost) P[c]=Math.max(0,P[c]-1); if(d.once) P.used[d.id]=(P.used[d.id]||0)+1; if(d.perTurn) P.tused[d.id]=1; log('n',`${nameOf(e.w)}: ${d.name}`,e.w); render(); if(e.w!==ME||!d.basic) await toast(d.name,e.w===ME?420:620); },
   async react(e){ const P=V.p[e.w], c=cards[e.id]; reacted=c.name; P.hand.splice(P.hand.indexOf(e.id),1); P.r=0; if(c.s) P.slots--; log('n',`${nameOf(e.w)}, Reaction: ${c.name}`,e.w); render(); const n=el(`<div class="shown">${cardHTML(e.id,P,{big:1,tag:'div',open:1})}</div>`,$('.arena')); await wait(e.w===ME?450:900); n.remove(); },
   async roll(e){ const tot=e.r+e.b, ok=(e.w===ME)===e.hit, eq=`<bdi>${e.r} ${sign(e.b)} = ${tot}</bdi> ${T.vs} AC ${e.ac}${e.cov?`<small>${T.cover}</small>`:''}`, head=seriesHead(e); await dice(e,e.big||e.of>1||e.r===20||e.r===1,eq,e.crit?T.crit:e.r===1?`${T.nat1}. ${T.miss}`:e.hit?T.hit:T.miss,ok,head); mark(e,ok,e.hit?'✓':'✕');
     log(good(ok),`${e.name||''}${e.of>1?`, ${T.atkOf(e.i,e.of)}`:''}: ${e.crit?T.crit:e.hit?T.hit:T.miss} (<bdi>${tot}</bdi> ${T.vs} AC ${e.ac})${e.saved?`. ${T.savedBy}`:''}${logWhy(e)}`); crit=e.crit; if(e.hit) await fly(e.w,e.name); else if(e.saved){ await fly(e.w,e.name,{to:e.by}); await pillarHit(e.on,e.by); } else fly(e.w,e.name,{miss:1}); },
   // Save שקט הוא Concentration אחרי פגיעה. נכשל: האירוע lost מגיע מיד אחריו
-  async save(e){ if(e.quiet){ if(!e.ok||!V.p[e.w].conc) return; tell('hold',e); float(e.w,T.held,'txt'); log(good(e.w===ME),T.heldLog(concCard(V.p[e.w].conc.id).name)+logWhy(e)); await wait(480); return; } const n=`${e.stat.toUpperCase()} ${e.check?'Check':'Save'}`, [t,ok]=outcome(e); await dice(e,true,`${nameOf(e.w)}: ${n} <bdi>${e.r+e.b}</bdi> ${T.vs} DC ${e.dc}${e.cov?`<small>${T.half2}</small>`:''}`,t,ok); log(good(ok),`${e.name&&!e.free?e.name+': ':''}${t} (${nameOf(e.w)}, ${n} <bdi>${e.r+e.b}</bdi> ${T.vs} DC ${e.dc})${e.saved?`. ${T.savedBy}`:''}${logWhy(e)}`); if(e.saved&&e.by>=0) await pillarHit(e.w,e.by); const k=DC.cues.kind(e.name); if(e.name&&!e.free&&!e.re&&!k.zone&&(e.dmg||!e.ok)) await fly(1-e.w,e.name); },
+  async save(e){ if(e.quiet){ if(!e.ok||!V.p[e.w].conc) return; tell('hold',e); float(e.w,T.held,'txt'); log(good(e.w===ME),T.heldLog(concCard(V.p[e.w].conc.id).name)+logWhy(e)); await wait(480); return; } const n=`${e.stat.toUpperCase()} ${e.check?'Check':'Save'}`, [t,ok]=outcome(e); await dice(e,true,`${nameOf(e.w)}: ${n} <bdi>${e.r+e.b}</bdi> ${T.vs} DC ${e.dc}${e.cov?`<small>${T.half2}</small>`:''}`,t,ok); log(good(ok),`${e.name&&!e.free?e.name+': ':''}${t} (${nameOf(e.w)}, ${n} <bdi>${e.r+e.b}</bdi> ${T.vs} DC ${e.dc})${e.saved?`. ${T.savedBy}`:''}${logWhy(e)}`); if(e.saved&&e.by>=0) await pillarHit(e.w,e.by); const k=DC.cues.kind(e.name); if(e.name&&!e.free&&!e.re&&!k.zone&&(e.dmg||!e.ok)) await fly(foeOf(e.w),e.name,{to:V.p[e.w].pos}); },
   async auto(e){ await fly(e.w,e.name,{n:e.count}); },
   async sneak(e){ V.p[e.w].tused.sneak=1; render(); if(rolls[e.w===ME?'me':'foe']!=='off') return wait(160); float(e.on,`${T.sneak.name} +${e.n}`,'txt snk'); await wait(520); },
   // ההטלה באה אחרי שהפגיעה ודאית, ולפני שה-HP יורד. גדולה: Critical Hit, ‏Sneak Attack או 4 קוביות ומעלה
@@ -313,7 +351,7 @@ const H={
   async blocked(e){ const fm=e.all&&hitNow?`<bdi class="fm">${formula(hitNow.e,hitNow.cuts)}</bdi>`:''; hitNow=null; crit=false; float(e.w,T.blocked,'txt'); const s=series.length-1; if(s>=0) series[s]={k:good(e.w===ME),t:'✕'}; log(good(e.w===ME),T.blocked+fm); await wait(420); },
   async image(e){ seriesHead(e); mark(e,e.w===ME,'✕'); log(good(e.w===ME),`${e.of>1?T.atkOf(e.i,e.of)+': ':''}${e.hit?T.image:T.imageMiss}`); float(e.w,(e.of>1?`${e.i}/${e.of} `:'')+(e.hit?T.image:T.imageMiss),'txt'); const s=V.p[e.w].st.find(x=>statuses[x.id].images); if(s) s.left=e.left; render(); await wait(620); },
   async cut(e){ const by=reacted; if(hitNow) hitNow.cuts.push({n:e.n,name:by}); float(e.w,`<bdi>${by} ${sign(-e.n)}</bdi>`,'txt sv'); log(good(e.w===ME),`${by}: ${T.cut(e.n)}`); await wait(480); },
-  async dmg(e){ const P=V.p[e.w], t=e.tier=DC.impact.of(e.n,P.max,{crit,kill:e.hp<=0}), last=hitNow?.e.parts.at(-1); e.crit=crit; crit=false; e.weak=!!hitNow&&(hitNow.cuts.length>0||last.k==='half'||last.k==='evasion'); if(t.stop&&!calm) await wait(t.stop); P.hp=e.hp; pulse(e.w,'hurt',t.id); countUp(float(e.w,'−'+e.n,`dm ${t.id}${e.weak?' weak':''}`),e.n,t.count); log(good(e.w!==ME),`${nameOf(e.w)} <bdi>−${e.n}</bdi> HP${hitNow?`<bdi class="fm">${formula(hitNow.e,hitNow.cuts)}</bdi>`:''}`); hitNow=null; render(); await wait(560+(calm?0:t.more)); },
+  async dmg(e){ const P=V.p[e.w], t=e.tier=DC.impact.of(e.n,P.max,{crit,kill:e.hp<=0}), last=hitNow?.e.parts.at(-1); e.crit=crit; crit=false; e.weak=!!hitNow&&(hitNow.cuts.length>0||last.k==='half'||last.k==='evasion'); if(t.stop&&!calm) await wait(t.stop); P.hp=e.hp; if(e.w!==ME) lastHit=e.w; pulse(e.w,'hurt',t.id); countUp(float(e.w,'−'+e.n,`dm ${t.id}${e.weak?' weak':''}`),e.n,t.count); log(good(e.w!==ME),`${nameOf(e.w)} <bdi>−${e.n}</bdi> HP${hitNow?`<bdi class="fm">${formula(hitNow.e,hitNow.cuts)}</bdi>`:''}`); hitNow=null; render(); await wait(560+(calm?0:t.more)); },
   // deathWard: נשארים עם 1 HP
   async ward(e){ const n=statuses[e.id].name; float(e.w,n,'txt sv'); log(good(e.w===ME),T.warded(n)); await toast(T.warded(n),900); },
   // קלף שנזרק מהיד: שני הצדדים רואים איזה
@@ -333,6 +371,8 @@ const H={
   async tick(e){ await toast(statuses[e.id].name,460); },
   async gain(e){ if(e.a) V.p[e.w].a+=e.a; if(e.b) V.p[e.w].b+=e.b; if(e.sneak) V.p[e.w].tused.sneak=0; if(e.slots) V.p[e.w].slots=S.p[e.w].slots; render(); await wait(200); },
   async over(){ await wait(700); },
+  // אחד מכמה אויבים נפל, והקרב נמשך
+  async down(e){ V.p[e.w].hp=0; log(good(e.w!==ME),T.fell1(nameOf(e.w))); render(); await wait(420); },
   async reshuffle(){}
 };
 const unpillar=p=>{ const c=cell(p); c.classList.remove('pil','blk','hlf','fallen'); c.querySelector('.pl')?.remove(); c.setAttribute('aria-label',T.cell(vis(p)%E.W,vis(p)/E.W|0)); };
@@ -343,8 +383,8 @@ async function play(g){ const list=S.ev.splice(0); for(const e of list){ if(g!==
 addEventListener('pointerdown',e=>{ ate=false; if(phase!=='main'||canAct()||!naps.size||e.target.closest('button:not(.cell),.pop,.modal,.react,.sheet')) return; ate=hurry=true; [...naps].forEach(f=>f()); },true);
 addEventListener('resize',()=>{ if(phase==='main') render(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(phase==='main') closePop(); $('.modal .bx>.btn')?.click(); } });
-DC.ui={ get S(){return S}, get V(){return V}, start, menu, state:()=>({phase,me:ME,busy,turn:S&&S.turn===ME,ready:!!canAct()}) };
-const hot=window.claude&&window.claude.hot; if(hot&&hot.snapshot) hot.snapshot(()=>({save:kept}));
-const boot=d=>{ if(d&&d.save) kept=d.save; menu(); };
+DC.ui={ get S(){return S}, get V(){return V}, get foe(){return FOE}, start, menu, leave, fight, fits, modal, figure:c=>DC.figure(c), target:retarget, state:()=>({phase,me:ME,busy,turn:S&&S.turn===ME,ready:!!canAct()}) };
+const hot=window.claude&&window.claude.hot; if(hot&&hot.snapshot) hot.snapshot(()=>({save:kept,journey:DC.journeyUI?.kept()}));
+const boot=d=>{ if(d&&d.save) kept=d.save; DC.journeyUI?.boot(d?.journey); menu(); };
 if(hot&&hot.ready) hot.ready(boot); else boot(hot&&hot.data);
 })();

@@ -103,7 +103,7 @@ const ON={
     else for(let i=0;i<n;i++) add({ s:'fly',kind:e.kind,u:n>1?u*.75:u,x:A.x,y:A.y,x0:A.x,y0:A.y,x1,y1,arc:n>1?(i-(n-1)/2)*u*.9:0,at:i*.07,life:ms/1000,drag:0,fade:9 });
     if(!e.miss) await v.wait(ms+(n-1)*70); },
   // לפי הדרגה (DC.impact). מוחצת: האפקט קופא לרגע, ואז גל הדף, הדיפה ורעידה
-  async dmg(e,v){ const B=v.at(v.pos(e.w)), A=v.at(v.pos(1-e.w)), t=e.tier||DC.impact.tiers[1], w=e.weak?DC.impact.weak.k:1, a=ang(A,B), c=C[e.type]||C.force; hit(e.type,B.x,B.y,B.u,t.k*w,a); shown['tier-'+t.id]=1; if(calm) return;
+  async dmg(e,v){ const B=v.at(v.pos(e.w)), A=v.at(v.other(e.w)), t=e.tier||DC.impact.tiers[1], w=e.weak?DC.impact.weak.k:1, a=ang(A,B), c=C[e.type]||C.force; hit(e.type,B.x,B.y,B.u,t.k*w,a); shown['tier-'+t.id]=1; if(calm) return;
     if(t.stop){ hold=t.stop/1000*DC.speed; await v.wait(t.stop); hold=0; }
     if(e.crit) ring(C.buff[1],B.x,B.y,B.u,{gr:6,w:8,life:.5}); for(let i=0;i<t.wave;i++) ring(c[i%3],B.x,B.y,B.u,{r:B.u*.3,gr:5+i*2,w:11-i*3,life:.5,at:i*.05}); if(t.shake) shake(v,t.shake*w);
     if(t.knock){ const d=B.u*t.knock*w, x=Math.cos(a)*d, y=Math.sin(a)*d; body(v,e.w,[{translate:'0 0'},{translate:`${x}px ${y}px`,offset:.22,easing:'ease-in-out'},{translate:'0 0'}],{duration:(t.wave?420:320)*Math.max(.1,DC.speed)}); } if(t.knock) chips(c,B.x,B.y,B.u,(t.wave?16:8)*w,1.2); },
@@ -120,7 +120,7 @@ const ON={
   ward(e,v){ const B=v.at(v.pos(e.w)); hit('ward',B.x,B.y,B.u,1.2); },
   gain(e,v){ const B=v.at(v.pos(e.w)); hit('buff',B.x,B.y,B.u); },
   move(e,v){ const A=v.at(e.from), B=v.at(e.to), k={ tele:'tele', shade:'shade', slip:'dash' }[e.how]||'move'; hit(k,A.x,A.y,A.u,1,ang(A,B)); if(k==='tele'||k==='shade'||e.how==='leap') hit(k,B.x,B.y,B.u); },
-  discard(e,v){ const B=v.at(v.pos(e.w)), A=v.at(v.pos(1-e.w)); hit('steal',B.x,B.y,B.u,1,ang(A,B)); },
+  discard(e,v){ const B=v.at(v.pos(e.w)), A=v.at(v.other(e.w)); hit('steal',B.x,B.y,B.u,1,ang(A,B)); },
   newzone(e,v){ const k=DC.zones[e.id].look||DC.zones[e.id].type||'web'; for(let p=0;p<DC.engine.N;p++) if(e.cells>>p&1){ const B=v.at(p); hit(k,B.x,B.y,B.u,.9); } },
   // המשאב יוצא מהמקום שהתרוקן בפס ומגיע לדמות
   play(e,v){ const c=DC.cards[e.id]; if(c.s) spend(e.w,v,DC.classes[c.cls].slots.kind||'slot'); }, react(e,v){ ON.play(e,v); },
@@ -129,7 +129,7 @@ const ON={
   level(e,v){ const B=v.at(v.pos(e.w)), me=e.w===v.me; if(calm) return hit('buff',B.x,B.y,B.u,1.3); shown.level=1; many(me?26:12,i=>({ s:'star',n:8,x:B.x+R(-.4,.4)*B.u,y:B.y+B.u*.4,a:-Math.PI/2+R(-.35,.35),v:B.u*R(2,5.5),drag:1.4,r:B.u*R(.04,.1),life:R(.6,1.1),at:i*.018,c:any(C.buff),glow:1 })); ring(C.buff[0],B.x,B.y+B.u*.3,B.u,{gr:5,w:6,life:.6}); },
   hold(e,v){ const B=v.at(v.pos(e.w)); hit('shield',B.x,B.y,B.u,.8); },
   lost(e,v){ const B=v.at(v.pos(e.w)); if(calm) return hit('debuff',B.x,B.y,B.u); shown.lost=1; chips(C.slot,B.x,B.y-B.u*.2,B.u,14,1); add({ s:'ring',x:B.x,y:B.y,r:B.u*.6,gr:.4,life:.3,c:C.slot[1],w:5 }); },
-  over(e,v){ const l=1-e.w, B=v.at(v.pos(l)); if(calm) return; v.tok(l)?.querySelector('.in').animate([{rotate:'0deg',opacity:1},{rotate:'80deg',opacity:.35}],{duration:620*Math.max(.1,DC.speed),easing:'ease-in',fill:'forwards'}); chips(C.move,B.x,B.y,B.u,18,1); shake(v,7); },
+  over(e,v){ const l=v.loser(e.w), B=v.at(v.pos(l)); if(calm) return; v.tok(l)?.querySelector('.in').animate([{rotate:'0deg',opacity:1},{rotate:'80deg',opacity:.35}],{duration:620*Math.max(.1,DC.speed),easing:'ease-in',fill:'forwards'}); chips(C.move,B.x,B.y,B.u,18,1); shake(v,7); },
   finale(e){ if(calm) return; shown[e.win?'win':'lose']=1; const u=Math.min(innerWidth,700)/6, jewel=['#ffd267','#ff5b6b','#5fa8ff','#74efc9','#c79bff'];
     if(e.win){ many(70,()=>({ s:'shard',x:R(0,innerWidth),y:-R(10,innerHeight*.3),a:Math.PI/2,v:u*R(1,2),up:-u*1.2,drag:.6,r:u*R(.06,.13),life:R(1.8,2.8),at:R(0,.5),c:any(jewel),rot:R(0,6),vr:R(-6,6) })); many(4,i=>({ s:'ring',x:innerWidth/2,y:innerHeight*.35,r:u*.3,gr:9,life:.9,at:i*.14,c:C.buff[1],w:7 })); }
     else many(34,()=>({ s:'puff',x:R(0,innerWidth),y:-R(0,innerHeight*.2),a:Math.PI/2+R(-.3,.3),v:u*R(1,1.8),drag:.15,r:u*R(.04,.1),life:R(1.8,3),at:R(0,.6),c:any(['#6c6280','#463c5c','#8e2f3a']) })); } };

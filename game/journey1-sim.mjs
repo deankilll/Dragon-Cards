@@ -1,5 +1,5 @@
 // בדיקת מסע 1 במשחקים. קובץ אחד, לא נוגע ב-src: התוספות למנוע נעשות בזיכרון (PATCH) והמפלצות מוגדרות כאן.
-// 0.10.6: שני ה-PATCH של שטחים עודכנו ל-harms. wizard.hp עלה מ-0.9 ל-1.03 (קרב 2 יצא 94.5 מול יעד 92). תוצאות: reports/journey1-0.10.6.md
+// 0.10.6: שני ה-PATCH של שטחים עודכנו ל-harms. wizard.hp נוסה ב-1.03 ודין החזיר ל-0.9 (בטוטוריאל עדיף קל). המספרים של המשחק עצמו: journeysim.mjs
 // לשים בתיקיית game/ (נכתב מול 0.9.3) ולהריץ:
 //   node journey1-sim.mjs fights 600            ארבעת הקרבות, בכל סוגי השחקן
 //   node journey1-sim.mjs fights 600 3,4 hard   רק קרבות 3 ו-4, רק השחקן הקשה
@@ -19,7 +19,7 @@ export const TUNE={
   goblin:{ hp:12, d:[1,6], plus:0, ac:13, archer:1 },   // לכל אחד משלושת ה-Goblins. archer = כמה מהם עם Shortbow
   // hp = חלק מה-HP הרגיל. ac = בלי Mage Armor, שמוסיף 3 ב-Level 2, אז 11 נותן AC 14. drop = קלפים שיוצאים מהחפיסה שלו. cap = הרמה שבה הוא מפסיק לעלות
   // stay: 1 = לא מסתתר ולא בורח, 2 = גם נשאר קרוב
-  wizard:{ hp:1.03, lvl:3, cap:10, stay:2, ac:11, drop:['shieldspell','mirror'] },
+  wizard:{ hp:.9, lvl:3, cap:10, stay:2, ac:11, drop:['shieldspell','mirror'] },
   // hit = תוספת ל-+5 מה-SRD. gaze = נזק המבט, חצי בהצלחה. oa = יש Opportunity Attack, חוץ מהתור שבו הוא מתכונן
   basilisk:{ hp:195, hit:7, bite:[2,6], venom:[2,6], plus:13, dc:12, range:2, speed:3, gaze:[10,6], st:'stare', oa:1 },
   // multi = כמה מכות אלה בתור. hit = תוספת ל-+6 מה-SRD. smash = המכה המסומנת. jav = Javelin, כשהאלה תקועה או כשהשחקן רחוק
