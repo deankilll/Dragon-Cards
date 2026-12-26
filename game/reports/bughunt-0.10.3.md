@@ -21,8 +21,8 @@
 ## שונה מה-SRD, לא שונה כאן
 | מה | אצלנו | ב-SRD |
 |---|---|---|
-| Insect Plague | ‏6d10, בלי Concentration | ‏4d10, עם Concentration |
-| Guardian of Faith | ‏4d8, גם בהנחה, בלי תקרה | ‏20 נזק, רק בכניסה, עד 60 |
+| Insect Plague (תוקן ב-0.10.4) | ‏6d10, בלי Concentration | ‏4d10, עם Concentration |
+| Guardian of Faith (מ-0.10.4: ‏2d8 עם תקרה) | ‏4d8, גם בהנחה, בלי תקרה | ‏20 נזק, רק בכניסה, עד 60 |
 | Spirit Guardians | ‏4d8, בסוף התור, צמוד | ‏3d8, בתחילת התור או בכניסה, 15 רגל |
 | Wall of Fire, Cloudkill | ‏6d8, ‏8d8 | ‏5d8, ‏5d8 |
 | Thunderwave, Vampiric Touch | ‏3d8, ‏4d6 | ‏2d8, ‏3d6 |

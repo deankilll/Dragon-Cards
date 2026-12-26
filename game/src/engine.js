@@ -121,7 +121,7 @@ function spots(S,w,def){ const P=S.p[w], o=[];
 // עמוד צמוד למשבצת a נופל ממנה והלאה, על עד n משבצות. עמוד אחר או סוף הלוח עוצרים
 function fallSpots(S,a,n){ const o=[]; for(const p of NB[a]) if(S.wall>>p&1){ let m=0; const dx=X(p)-X(a), dy=Y(p)-Y(a); for(let k=1;k<=n;k++){ const q=at(X(p)+dx*k,Y(p)+dy*k); if(q<0||S.wall>>q&1) break; m|=1<<q; } if(m) o.push({ to:p, cells:m }); } return o; }
 // נזק צפוי מכניסה לשטח. לבחירת מסלול ול-AI
-const zoneHarm=z=>{ const d=zones[z.id]; return d.harm?d.harm:d.d?avg(d.d)*(d.save?.75:1):8; };
+const zoneHarm=z=>{ const d=zones[z.id]; const h=d.harm?d.harm:d.d?avg(d.d)*(d.save?.75:1):8; return d.cap?Math.min(h,d.cap-(z.dealt||0)):h; };
 // foes: שטח שפוגע רק ביריבים של מי שהניח אותו
 const harms=(S,z,w)=>!(zones[z.id].foes&&S.p[z.src].side===S.p[w].side);
 const zonesAt=(S,p)=>S.zones.filter(z=>z.cells>>p&1);
@@ -203,7 +203,10 @@ function* hurt(S,w,n,type,o){ const P=S.p[w]; if(S.over!==null||n<=0||P.hp<=0) r
 // שטח פוגע בכל דמות לכל היותר פעם אחת בכל תור
 function* zoneHit(S,w,z,cast){ const P=S.p[w], d=zones[z.id]; if(P.hp<=0||S.over!==null||z.hit>>w&1||!harms(S,z,w)||!S.zones.includes(z)||cast&&d.enter) return; if(d.st&&P.st.some(s=>s.id===d.st)) return; z.hit|=1<<w; if(S.stat&&S.stat.zone) S.stat.zone(w,z.id);
   if(!cast) emit(S,{t:'zone',w,id:z.id}); const sv=(cast&&d.castSave)||d.save, dc=DCof(S.p[z.src]); let e=null; if(sv) e=save(S,w,sv,dc,0,0,{name:d.name,cov:cast?dexCover(S,S.p[z.src].pos,w,sv):0,by:cast?coverBy(S,S.p[z.src].pos,P.pos):-1});
-  if(d.d){ const q=pool(S); let n=roll(S,d.d,1,q); if(cast&&cast.evo){ n+=cast.evo; if(q) q.push({k:'stat',stat:'int',n:cast.evo}); } const all=n; if(e) e.dmg=n=halved(P,e,n,1); cutTo(q,all,n,e&&e.ev); yield* hurt(S,w,n,d.type,{src:z.src,name:d.name,parts:q}); }
+  if(d.d){ const q=pool(S); let n=roll(S,d.d,1,q); if(cast&&cast.evo){ n+=cast.evo; if(q) q.push({k:'stat',stat:'int',n:cast.evo}); } const all=n; if(e) e.dmg=n=halved(P,e,n,1); cutTo(q,all,n,e&&e.ev);
+    // cap: כמה נזק השטח עושה בסך הכול. מה שנשאר, ואז הוא נעלם
+    if(d.cap&&n>d.cap-(z.dealt||0)){ n=d.cap-(z.dealt||0); if(e) e.dmg=n; if(q) q.push({k:'cap',n}); }
+    const got=yield* hurt(S,w,n,d.type,{src:z.src,name:d.name,parts:q}); if(d.cap&&got&&S.over===null){ z.dealt=(z.dealt||0)+got; if(z.dealt>=d.cap) dropTrap(S,q=>q===z,1); else if(S.zones.includes(z)) emit(S,{t:'zoneleft',w:z.src,id:z.id,dealt:z.dealt}); } }
   else if(d.st){ e.fx=[d.st]; if(!e.ok) addSt(S,w,d.st,z.src,dc,z.id); } }
 // דמות מגיעה למשבצת. how: walk, dash, push, pull, tele, leap
 function* arrive(S,w,p,how){ const P=S.p[w], from=P.pos; P.pos=p; emit(S,{t:'move',w,from,to:p,how});
@@ -274,7 +277,7 @@ function* attack(S,w,t,c,op,V,sc){ const A=S.p[w], T=S.p[t], melee=op.kind==='me
     if(op.drain&&got) heal(S,w,got>>1); }
   if(op.on&&T.hp>0) yield* runOps(S,w,t,c,op.on,V); if(S.over!==null) return;
   if(melee&&!op.summon&&sc.d&&dist(A.pos,T.pos)===1) for(const s of T.st.slice()){ const th=statuses[s.id].thorns; if(th){ const q=pool(S); yield* hurt(S,w,roll(S,th.d,1,q),th.type,{src:t,name:statuses[s.id].name,parts:q}); if(S.over!==null) return; } } }
-const dropTrap=(S,f)=>{ for(const z of S.zones.slice()) if(z.left!==undefined&&f(z)){ S.zones=S.zones.filter(q=>q!==z); emit(S,{t:'unzone',w:z.src,id:z.id}); S.p.forEach((P,i)=>{ for(const s of P.st.slice()) if(s.zone===z.id&&s.src===z.src) rmSt(S,i,s.id); }); } };
+const dropTrap=(S,f,spent)=>{ for(const z of S.zones.slice()) if(z.left!==undefined&&f(z)){ S.zones=S.zones.filter(q=>q!==z); emit(S,{t:'unzone',w:z.src,id:z.id,...(spent?{spent}:{})}); S.p.forEach((P,i)=>{ for(const s of P.st.slice()) if(s.zone===z.id&&s.src===z.src) rmSt(S,i,s.id); }); } };
 // סבב DC.rules.clear: העמודים וכל השטחים יורדים מהלוח, כדי שאי אפשר יהיה לחכות מאחוריהם בלי סוף
 function clearBoard(S){ if(!S.wall&&!S.zones.length) return; emit(S,{t:'collapse',w:S.turn,pillars:S.pillars,zones:S.zones.map(z=>z.cells)}); S.wall=0; S.pillars=[]; S.p.forEach((P,i)=>{ if(P.conc&&P.conc.zone) endConc(S,i); }); dropTrap(S,()=>true); }
 const fxOf=ops=>(ops||[]).filter(o=>o.op==='st'||o.op==='conc').map(o=>o.id);

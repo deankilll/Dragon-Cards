@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.4 (26.12.2026)
+איזון ה-Cleric. הזוגות בלי Cleric זהים ל-0.10.3 באותם seeds.
+- Insect Plague: ‏Concentration ו-4d10, כמו ב-SRD (היה 6d10 בלי ריכוז). נשאר כל עוד הריכוז נמשך, ולא 3 תורות. לכן הוא ו-Spirit Guardians מסיימים זה את זה, וזה כתוב לפני ההטלה.
+- Guardian of Faith: ‏2d8 במקום 4d8, עד 60 נזק בסך הכול ואז הוא נעלם. כמה נשאר מופיע על הלוח, בהסבר וביומן.
+- Spirit Guardians ‏3d8 במקום 4d8. ‏Final Dawn ‏6d8 במקום 8d8. ‏Flame Strike ‏4d6 + 4d6 במקום 5d6 + 5d6.
+- ניצחונות Cleric מול Fighter, ‏Wizard, ‏Rogue: ברגיל 44.2%, ‏56.0%, ‏51.6%. בקשה 54.7%, ‏53.8%, ‏51.8%. דוח: `game/reports/matrix-0.10.4.md`.
+
 ## 0.10.3 (26.12.2026)
 ציד באגים בכל הקלפים, היכולות, המצבים והשטחים. לא שונו מספרים. הטבלה המלאה: `game/reports/bughunt-0.10.3.md`.
 - Arcane Hand: ‏Clenched Fist זמין רק מהתור הבא, כמו שכתוב.
