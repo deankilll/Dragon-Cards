@@ -1,7 +1,9 @@
 // יריב מחשב. לכל פעולה חוקית משחק קדימה כמה עתידים אפשריים ובוחר את הטוב בממוצע.
 // לא רואה את היד של השני: בכל עתיד הקלפים הנסתרים מעורבבים מחדש. אין קוד לקלף מסוים.
 (function(){
-const E=DC.engine, { cards, classes, statuses, granted, zones }=DC, { avg, has, sum, mod, dist }=E;
+// אותו מפעל כמו במנוע: DC כאן בפנים = סט הנתונים, והמנוע שלו
+function make(DC){
+const E=DC.engine, TEAM=!!DC.rules.team, { cards, classes, statuses, granted, zones }=DC, { avg, has, sum, mod, dist }=E;
 const drive=(g,S)=>{ let r=g.next(); while(!r.done) r=g.next(react(S,r.value)); return r.value; };
 const pHit=(b,ac,m)=>{ let p=Math.max(.05,Math.min(.95,(21+b-ac)/20)); return m>0?1-(1-p)*(1-p):m<0?p*p:p; };
 // גאומטריה בין משבצת שלי ליריב: d מרחק, cov מחסה (0, 1 Half, 2 Total)
@@ -179,6 +181,10 @@ function choose(S,o){ const w=S.turn, P=S.p[w], L=shortlist(S,w); if(!L.length) 
   let b=0,bv=-1e9; for(let i=0;i<n;i++){ const a=L[i], d=E.defOf(P,a), pr=!d?(a.k==='e'?.4:0):d.pick==='charge'?value(S,w,t,d,[d.ops[1]],{d:1,cov:false,pos:P.pos}):value(S,w,t,d,d.ops,g,a.to), v=tot[i]/done+Math.min(20,pr)/70*PRIOR; if(v>bv+1e-9){ bv=v; b=i; } } return L[b]; }
 const PRIOR=.35;
 const mull=(S,w)=>S.p[w].hand.filter(id=>cards[id].level>DC.rules.aiKeep);
+// kit = החישובים הפנימיים, בשביל היריב של הצוות (duo-ai.js)
+return { choose, react, mull, quick, normal, drive, value, geo, danger, kit:{ usable, threats, scout, setup, inZone, aura, sight, reach, within, grow, slotCost, concCost, concNow, extra, sly, stepBest } };
+}
 DC.rules.aiKeep=2;
-DC.ai={ choose, react, mull, quick, normal, drive, value, geo, danger };
+DC.makeAI=make;
+DC.ai=make(DC);
 })();

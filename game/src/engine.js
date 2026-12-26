@@ -2,16 +2,20 @@
 // כל פעולה היא generator שעוצר כששחקן צריך להחליט על Reaction ומקבל תשובה.
 // S.p הוא רשימת דמויות. לכל דמות יש side (צד) ו-pos (משבצת), אז אפשר יותר מדמות אחת לכל צד.
 (function(){
-const { cards, classes, statuses, granted, zones } = DC, MAXLVL=10;
-// ---------- לוח: 4 רוחב על 5 אורך. משבצת = y*4+x ----------
-const W=4, H=5, N=W*H, X=p=>p%W, Y=p=>(p/W)|0, DIRS=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
+// מנוע אחד לכל גודל לוח וסט כללים: ‏DC.engine הוא 1 נגד 1 על 4×5, ו-DC.duo.engine הוא 2 נגד 2 על 5×6.
+// DC כאן בפנים = סט הנתונים שהתקבל (cards, classes, statuses, granted, zones, decks, rules). עד 32 משבצות.
+// TEAM (rules.team) מדליק את כל מה ששייך רק לצוות: חבר, דמות שנפלה, צורות אמיתיות לשטחים. בלי זה הכול כמו ב-1 נגד 1
+function make(DC,W,H){
+const { cards, classes, statuses, granted, zones } = DC, MAXLVL=10, TEAM=!!DC.rules.team;
+// ---------- לוח: W רוחב על H אורך. משבצת = y*W+x ----------
+const N=W*H, X=p=>p%W, Y=p=>(p/W)|0, DIRS=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]];
 const at=(x,y)=>x>=0&&x<W&&y>=0&&y<H?y*W+x:-1;
 const DIST=new Uint8Array(N*N), HALF=new Int32Array(N*N), TOTAL=new Int32Array(N*N), around=D=>[...Array(N)].map((_,p)=>D.map(d=>at(X(p)+d[0],Y(p)+d[1])).filter(q=>q>=0)), NB=around(DIRS);
 // Move ו-Charge: רק למעלה, למטה, ימינה ושמאלה. כל השאר (טווח, צמידות, משיכה, שטחים) כולל אלכסון
 const STEPS=[[0,-1],[1,0],[0,1],[-1,0]], STEP=around(STEPS);
 // הקו בין שני מרכזים עובר בתוך משבצת c? נגיעה בפינה לא נחשבת
 function crosses(a,b,c){ let t0=0,t1=1; for(const f of [X,Y]){ const s=f(a),d=f(b)-s,lo=f(c)-.499,hi=f(c)+.499; if(!d){ if(s<lo||s>hi) return false; continue; } let u=(lo-s)/d,v=(hi-s)/d; if(u>v)[u,v]=[v,u]; t0=Math.max(t0,u); t1=Math.min(t1,v); } return t1-t0>1e-6; }
-// כמה הקו רחוק ממרכז המשבצת c. על הלוח הזה זה תמיד עד 0.32 או מ-0.40, אז אין מקרי ביניים סביב שליש
+// כמה הקו רחוק ממרכז המשבצת c. על 4×5 זה תמיד עד 0.32 או מ-0.40, ועל 5×6 עד 0.32 או מ-0.34, אז אף קו לא יושב בדיוק על שליש
 const off=(a,b,c)=>{ const vx=X(b)-X(a),vy=Y(b)-Y(a); return Math.abs(vx*(Y(c)-Y(a))-vy*(X(c)-X(a)))/Math.hypot(vx,vy); };
 for(let a=0;a<N;a++) for(let b=0;b<N;b++){ DIST[a*N+b]=Math.max(Math.abs(X(a)-X(b)),Math.abs(Y(a)-Y(b))); let m=0; for(let c=0;c<N;c++) if(c!==a&&c!==b&&crosses(a,b,c)){ if(off(a,b,c)<=1/3) TOTAL[a*N+b]|=1<<c; else m|=1<<c; } HALF[a*N+b]=m; }
 const dist=(a,b)=>DIST[a*N+b];
@@ -428,8 +432,11 @@ function mulligan(S,w,picks){ const P=S.p[w], ix=new Set(); if(!picks.length) re
   // הקלפים שהוחזרו לא נשלפים שוב, אלא אם בלעדיהם אין יד חוקית
   if(deal(S,P,ids.length)) P.deck.push(...ids); else { P.deck.push(...ids); deal(S,P,ids.length); } shuffle(S,P.deck); }
 function clone(S){ return { ...(S.fix?{fix:S.fix.slice()}:{}), rng:S.rng,n:S.n,round:S.round,wrap:S.wrap,turn:S.turn,first:S.first,over:S.over,dec:S.dec.slice(),ev:null,stat:null,wall:S.wall,pillars:S.pillars,zones:S.zones.map(z=>({...z})),p:S.p.map(P=>({ cap:P.cap, cls:P.cls,side:P.side,pos:P.pos,sp:P.sp,mu:P.mu,root:P.root,lvl:P.lvl,hp:P.hp,max:P.max,deck:P.deck.slice(),hand:P.hand.slice(),disc:P.disc.slice(),a:P.a,b:P.b,m:P.m,r:P.r,slots:P.slots,used:{...P.used},tused:{...P.tused},st:P.st.map(s=>({...s})),conc:P.conc?{...P.conc}:null,started:P.started })) }; }
+return { closeBy, spent,odds,holyDice,chance,take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
+}
 // speed: משבצות ב-Move, למקצוע שלא קבע אחרת. root: 1 = לחש על היריב שעולה Spell Slot מסיים את ה-Move (כבוי מ-0.7.4). cover: תוספת של Half Cover ל-AC ול-DEX Save. open: לפחות minLow קלפים עד רמה low, ולכל היותר maxHigh קלפים מעל רמה high. draw/pick: שליפה בתור (pick=2: שולפים 2 ובוחרים אחד). clear: הסבב שבו העמודים והשטחים יורדים מהלוח
 // layouts: סידורי העמודים האפשריים, לפי מספר משבצת
 DC.rules={ layouts:[[5,9,10,14],[6,9,10,13],[4,6,13,15],[5,7,12,14]], speed:2, root:0, cover:2, handFirst:5, handSecond:6, secondHp:16, open:{ low:3, minLow:2, high:7, maxHigh:1 }, draw:1, pick:1, clear:16 };
-DC.engine={ closeBy, spent,odds,holyDice,chance,take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
+DC.makeEngine=make;
+DC.engine=make(DC,4,5);
 })();
