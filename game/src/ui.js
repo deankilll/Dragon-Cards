@@ -30,6 +30,10 @@ const snap=()=>S&&phase==='main'&&S.over===null&&!busy&&S.turn===ME?{ v:DC.versi
 let kept=null; function store(x){ if(J) return J.save(x); kept=x; try{ x?localStorage.setItem(KEY,JSON.stringify(x)):localStorage.removeItem(KEY); }catch(e){} }
 function saved(){ try{ const x=JSON.parse(localStorage.getItem(KEY)); if(fits(x)) return x; }catch(e){} return fits(kept)?kept:null; }
 // משחק מגרסה שעדיין מתאימה, וכל הקלפים והמקצועות שבו מוכרים
+// משחק שמור מגרסה שלא מתאימה: לא נמחק, עובר הצדה, ומודיעים פעם אחת
+const NOTE=KEY+'-note';
+function shelve(){ try{ const raw=localStorage.getItem(KEY); if(!raw) return; let x=null; try{ x=JSON.parse(raw); }catch(e){} if(fits(x)) return; localStorage.setItem(`${KEY}-old-${x?.v||'x'}-${Date.now()}`,raw); localStorage.setItem(NOTE,x?.v||'?'); localStorage.removeItem(KEY); }catch(e){} }
+const oldNote=()=>{ let v=null; try{ v=localStorage.getItem(NOTE); }catch(e){} return v?`<div class="jnote" role="status"><span>${T.oldGame(v==='?'?'':v)}</span><button id="gnok">${T.j.gotIt}</button></div>`:''; };
 function fits(x){ try{ return !!x&&DC.saves.includes(x.v)&&x.S.p.every(P=>classes[P.cls]&&[...P.hand,...P.deck,...P.disc].every(id=>cards[id])); }catch(e){ return false; } }
 // ---------- טקסט ----------
 // שני מונחים באנגלית עם פסיק או נקודה ביניהם: סימן כיוון, כדי שהסדר לא יתהפך בעברית
@@ -59,9 +63,10 @@ function bindSnd(){ const b=$('.snd'); b.onclick=()=>{ DC.sound.toggle(); b.inne
 // ---------- מסכים ----------
 const heroes=()=>Object.keys(classes).filter(c=>!classes[c].monster);
 function menu(){ game++; step=null; J=null; phase='menu'; S=null; const sv=saved();
-  app.innerHTML=`<div class="screen"><h1>${T.title}</h1>${DC.journeyUI?.button()||''}<h2>${T.choose}</h2><div class="sides">${heroes().map(c=>{ const K=classes[c]; return `<div class="sd"><button class="side" data-c="${c}" aria-pressed="${c===side}">${DC.figure(c)}<b>${K.name}</b><span class="row"><span class="stat">${icon('heal')}${K.hp}</span><span class="stat">${icon('shield')}${K.ac}</span></span></button><button class="lvo" data-c="${c}" aria-label="${T.lvls} ${K.name}">${T.lvls}</button></div>`; }).join('')}</div><h2>${T.chooseFoe}</h2><div class="vss"></div><div class="lvls" role="group" aria-label="${T.foeLevel}"><h3>${T.foeLevel}</h3>${Object.keys(T.levels).map(l=>`<button data-l="${l}" aria-pressed="${l===level}">${T.levels[l]}</button>`).join('')}</div><div class="row"><button class="btn" id="go">${T.start}</button>${sv?`<button class="btn alt" id="res">${T.resume}</button>`:''}</div><div class="row"><button class="chip" id="set" style="min-height:44px">${T.settings}</button><button class="chip" id="about" style="min-height:44px">${T.about}</button></div><span class="ver">v${DC.version}</span>${sndBtn()}</div>`; bindSnd();
+  app.innerHTML=`<div class="screen"><h1>${T.title}</h1>${oldNote()}${DC.journeyUI?.button()||''}<h2>${T.choose}</h2><div class="sides">${heroes().map(c=>{ const K=classes[c]; return `<div class="sd"><button class="side" data-c="${c}" aria-pressed="${c===side}">${DC.figure(c)}<b>${K.name}</b><span class="row"><span class="stat">${icon('heal')}${K.hp}</span><span class="stat">${icon('shield')}${K.ac}</span></span></button><button class="lvo" data-c="${c}" aria-label="${T.lvls} ${K.name}">${T.lvls}</button></div>`; }).join('')}</div><h2>${T.chooseFoe}</h2><div class="vss"></div><div class="lvls" role="group" aria-label="${T.foeLevel}"><h3>${T.foeLevel}</h3>${Object.keys(T.levels).map(l=>`<button data-l="${l}" aria-pressed="${l===level}">${T.levels[l]}</button>`).join('')}</div><div class="row"><button class="btn" id="go">${T.start}</button>${sv?`<button class="btn alt" id="res">${T.resume}</button>`:''}</div><div class="row"><button class="chip" id="set" style="min-height:44px">${T.settings}</button><button class="chip" id="about" style="min-height:44px">${T.about}</button></div><span class="ver">v${DC.version}</span>${sndBtn()}</div>`; bindSnd();
   app.querySelectorAll('.side').forEach(b=>b.onclick=()=>{ side=b.dataset.c; app.querySelectorAll('.side').forEach(x=>x.setAttribute('aria-pressed',x===b)); foes(); }); foes();
   if($('#jr')) $('#jr').onclick=()=>DC.journeyUI.open();
+  if($('#gnok')) $('#gnok').onclick=()=>{ try{ localStorage.removeItem(NOTE); }catch(e){} $('.jnote').remove(); };
   app.querySelectorAll('.lvo').forEach(b=>b.onclick=()=>levels(b.dataset.c));
   app.querySelectorAll('.lvls button').forEach(b=>b.onclick=()=>{ setLevel(b.dataset.l); app.querySelectorAll('.lvls button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
   $('#go').onclick=()=>start(side,undefined,rival); $('#about').onclick=about; $('#set').onclick=()=>bindRolls(modal(T.settings,rollRows())); if(sv) $('#res').onclick=()=>resume(sv); }
@@ -385,6 +390,6 @@ addEventListener('resize',()=>{ if(phase==='main') render(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(phase==='main') closePop(); $('.modal .bx>.btn')?.click(); } });
 DC.ui={ get S(){return S}, get V(){return V}, get foe(){return FOE}, start, menu, leave, fight, fits, modal, figure:c=>DC.figure(c), target:retarget, state:()=>({phase,me:ME,busy,turn:S&&S.turn===ME,ready:!!canAct()}) };
 const hot=window.claude&&window.claude.hot; if(hot&&hot.snapshot) hot.snapshot(()=>({save:kept,journey:DC.journeyUI?.kept()}));
-const boot=d=>{ if(d&&d.save) kept=d.save; DC.journeyUI?.boot(d?.journey); menu(); };
+const boot=d=>{ if(d&&d.save) kept=d.save; DC.journeyUI?.boot(d?.journey); shelve(); menu(); };
 if(hot&&hot.ready) hot.ready(boot); else boot(hot&&hot.data);
 })();

@@ -3,12 +3,20 @@
 const J=DC.journey, T=DC.str, L=T.j, { classes, cards, icon }=DC, $=s=>document.querySelector(s), app=$('#app');
 const KEY='dragon-cards-journey', MARK='dragon-cards-before-lock';
 // run = ההתקדמות (journey.js). tips: off = בלי הסברים, seen = כמה פעמים כל הסבר הוצג. מי שעשה את הפעולה לא רואה אותו שוב
-const data={ run:null, tips:{ off:0, seen:{} } };
-const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} };
+// note = שמירה מגרסה קודמת שלא התאימה: מה לא התאים, עד שמאשרים
+const data={ run:null, tips:{ off:0, seen:{} }, note:null };
+// v של המסע = הגרסה שכתבה אותו אחרונה. לפיה (DC.saves) יודעים אם הוא עדיין מתאים
+const save=()=>{ if(data.run) data.run.v=DC.version; try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} };
+// שמירה שלא מתאימה לא נמחקת: עותק שלה נשאר בצד
+const shelve=(v,raw)=>{ try{ localStorage.setItem(`${KEY}-old-${v||'x'}-${Date.now()}`,raw); }catch(e){} };
+const fitsRun=r=>r.id==='j1'&&DC.saves.includes(r.v)&&Array.isArray(r.got)&&r.got.every(J.reward)&&r.next>=0&&r.next<=J.FIGHTS.length&&(r.pick===null||!!J.REWARDS[r.pick]);
+const fitsSnap=s=>{ try{ const F=J.FIGHTS[s.fi]; return DC.ui.fits(s)&&!!F&&!F.soon&&s.S.p.every(P=>P.st.every(x=>DC.statuses[x.id]))&&s.S.zones.every(z=>DC.zones[z.id]); }catch(e){ return false; } };
 // מי ששיחק לפני שייכנסו נעילות לדמויות. בגרסה הבאה זה מה שמשאיר לו הכול פתוח
 const mark=()=>{ try{ if(!localStorage.getItem(MARK)) localStorage.setItem(MARK,DC.version); }catch(e){} };
-function boot(hot){ let x=null; try{ x=JSON.parse(localStorage.getItem(KEY)); }catch(e){} x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{} };
-  const r=x?.run; if(r&&r.id==='j1'&&DC.saves.includes(r.v)){ data.run=r; if(r.snap&&!DC.ui.fits(r.snap)) r.snap=null; }
+function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{} }; data.note=x?.note||null;
+  const r=x?.run;
+  if(r&&fitsRun(r)){ data.run=r; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } }
+  else if(r||broken){ shelve(r?.v,raw??JSON.stringify(x)); data.note={ k:'run', v:r?.v||'' }; save(); }
   try{ if(Object.keys(localStorage).some(k=>k.startsWith('dragon-cards'))) mark(); }catch(e){} }
 const copy=x=>JSON.parse(JSON.stringify(x)), fig=f=>DC.ui.figure(f);
 // ---------- מסכים ----------
@@ -19,9 +27,10 @@ function open(){ data.run??=J.newRun(); save(); if(data.run.pick!==null) return 
 function map(){ const run=data.run, lvl=J.LEVELS[Math.min(run.next,J.LEVELS.length-1)], got=run.got.map(J.reward);
   const row=(f,i)=>{ const done=i<run.next, cur=!run.over&&i===run.next&&!f.soon, going=run.snap?.fi===i;
     return `<li class="${done?'done':cur?'cur':f.soon?'soon':'wait'}" data-f="${f.id}"><b class="n">${done?'✓':i+1}</b>${f.look?fig(f.look):'<span class="jq" aria-hidden="true">?</span>'}<div class="jt"><h3><bdi>${f.name}</bdi></h3><p>${f.teach}</p></div>${cur?`<div class="act"><button class="btn fight">${going?L.resume:L.fight}</button>${i===0&&!going?`<button class="chip skip">${L.skip}</button>`:''}</div>`:`<span class="st">${f.soon?L.soon:done?L.done:''}</span>`}</li>`; };
-  screen('jmap',`<h1>${L.title}</h1><section class="jbox jhero">${fig(J.HERO)}<div class="jlv"><b>${lvl}</b><small>${L.open}</small></div><div class="jgear"><div class="jchips">${got.map(r=>`<span class="jchip">${icon(r.icon)}<bdi>${r.name}</bdi></span>`).join('')}</div><div class="jsec ${run.second?'':'no'}">${icon('heal')}<span>${L.second}: ${run.second?L.has:L.used}</span></div></div></section>${run.over?`<p class="jh">${L.over}</p>`:''}<ol class="jfights">${J.FIGHTS.map(row).join('')}</ol><div class="row"><button class="btn alt" id="back">${L.back}</button><button class="chip" id="restart">${run.over?L.new:L.restart}</button></div>`);
-  on('.jfights .fight',()=>play(run.next)); on('.jfights .skip',()=>{ J.won(run); save(); rewards(); }); on('#back',()=>DC.ui.menu()); on('#restart',restart); }
-const fresh=()=>{ data.run=J.newRun(); data.tips.seen={}; save(); map(); };
+  const n=data.note, note=n?`<div class="jnote" role="status"><span>${n.k==='run'?L.oldRun(n.v):L.oldFight}</span><button id="jnok">${L.gotIt}</button></div>`:'';
+  screen('jmap',`<h1>${L.title}</h1>${note}<section class="jbox jhero">${fig(J.HERO)}<div class="jlv"><b>${lvl}</b><small>${L.open}</small></div><div class="jgear"><div class="jchips">${got.map(r=>`<span class="jchip">${icon(r.icon)}<bdi>${r.name}</bdi></span>`).join('')}</div><div class="jsec ${run.second?'':'no'}">${icon('heal')}<span>${L.second}: ${run.second?L.has:L.used}</span></div></div></section>${run.over?`<p class="jh">${L.over}</p>`:''}<ol class="jfights">${J.FIGHTS.map(row).join('')}</ol><div class="row"><button class="btn alt" id="back">${L.back}</button><button class="chip" id="restart">${run.over?L.new:L.restart}</button></div>`);
+  on('.jfights .fight',()=>play(run.next)); on('.jfights .skip',()=>{ J.won(run); save(); rewards(); }); on('#back',()=>DC.ui.menu()); on('#restart',restart); on('#jnok',()=>{ data.note=null; save(); $('.jnote').remove(); }); }
+const fresh=()=>{ data.run=J.newRun(); data.tips.seen={}; data.note=null; save(); map(); };
 function restart(){ const r=data.run; if(r.over||(!r.next&&!r.snap&&r.pick===null)) return fresh(); const m=DC.ui.modal(L.restart,`<p>${L.sure}</p><div class="row"><button class="btn alt" id="yes">${L.yes}</button></div>`); m.querySelector('#yes').onclick=()=>{ m.remove(); fresh(); }; }
 function rewards(){ const run=data.run, list=J.REWARDS[run.pick]; let id=null;
   screen('jpick',`<h2>${L.pick}</h2><div class="jrw">${list.map(r=>`<button class="rw" data-id="${r.id}" aria-pressed="false">${icon(r.icon)}<span><b><bdi>${r.name}</bdi></b><small>${r.text}</small></span></button>`).join('')}</div><button class="btn" id="take" disabled>${L.take}</button>`);
@@ -34,7 +43,7 @@ function defeat(fi){ const run=data.run, F=J.FIGHTS[fi];
   screen('jlose',`<h2>${run.over?L.over:L.lose}</h2>${fig(F.look)}<p class="jh">${run.over?L.overText:L.again}</p><div class="row"><button class="btn" id="retry">${run.over?L.new:L.retry}</button><button class="btn alt" id="tomap">${L.toMap}</button></div>`);
   on('#retry',()=>run.over?fresh():play(fi)); on('#tomap',map); }
 // ---------- קרב ----------
-function play(fi){ const run=data.run, F=J.FIGHTS[fi], old=run.snap?.fi===fi?copy(run.snap):null; mark(); cur=null; shownAt='';
+function play(fi){ const run=data.run, F=J.FIGHTS[fi], old=run.snap?.fi===fi?copy(run.snap):null; mark(); cur=null; shownAt=''; data.note=null;
   const S=old?old.S:J.create(run,fi,Math.random()*2**31|0,{ log:1 });
   DC.ui.fight(S,hooks(fi,F),old); }
 function hooks(fi,F){ return { open:J.LEVELS[fi], keep:F.keep?.length||0,
