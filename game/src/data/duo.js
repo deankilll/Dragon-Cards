@@ -32,9 +32,47 @@ D.cards.pillarfall={ ...D.cards.pillarfall, text:D.cards.pillarfall.text.replace
 // חדשים, מה-SRD
 const add=(cls,l)=>{ for(const c of l) D.cards[c.id]={ ...c, cls, duo:1 }; };
 add('wizard',[
-  { id:'shatter', level:4, s:2, school:'evo', name:'Shatter', cost:'a', icon:'sound', range:3, pick:'blast', shape:'sq2', text:'רעש על 2×2. ‏CON Save: {d} נזק thunder. הצלחה: חצי.'+all+' גם אתה.', ops:[{ op:'save', stat:'con', d:[3,8], half:1, type:'thunder' }] },
+  { id:'shatter', level:4, s:2, school:'evo', name:'Shatter', cost:'a', icon:'wave', range:3, pick:'blast', shape:'sq2', text:'רעש על 2×2. ‏CON Save: {d} נזק thunder. הצלחה: חצי.'+all+' גם אתה.', ops:[{ op:'save', stat:'con', d:[3,8], half:1, type:'thunder' }] },
   { id:'lightning', level:5, s:3, school:'evo', name:'Lightning Bolt', cost:'a', icon:'bolt', range:4, pick:'blast', shape:'line', text:'קו ישר ממך עד סוף הלוח. ‏DEX Save: {d} נזק lightning. הצלחה: חצי.'+all, ops:[{ op:'save', stat:'dex', d:[8,6], half:1, type:'lightning' }] },
 ]);
+// ---------- קלפים שמחזקים חבר ----------
+// aid:1 = על עצמי או על חבר, עד range. orig = מה שונה מה-SRD (מקורי), לתצוגה ב"אודות". בלי orig = לפי ה-SRD, חוץ ממשך: דקה או שעה הן 2 עד 4 תורות, כמו בכל המשחק
+const S=D.statuses;
+S.help={ name:'Help', icon:'voice', bad:1, palAdv:1, srcStart:1, worth:0, text:'ההתקפה הבאה נגדך של מי שעוזרים לו ב-Advantage, עד תחילת התור הבא של מי שעזר.' };
+S.sharp={ name:'Oil of Sharpness', icon:'dagger', hit:3, sharp:3, n:2, worth:10, text:'עוד ‎+3 לפגיעה ולנזק של התקפות נשק.' };
+S.heroism={ name:'Potion of Heroism', icon:'potion', tmp:10, bless:[1,4], n:3, worth:12, text:'עוד 1d4 לכל התקפה ו-Save, ו-10 HP זמניים שיורדים קודם.' };
+S.hasted={ name:'Haste', icon:'speed', ac:2, speed:2, dexAdv:1, grant:'swing', worth:14, text:'AC ‎+2, עוד 2 משבצות ב-Move, ‏Advantage ב-DEX Save, ועוד מכת נשק אחת בכל תור.' };
+S.enlarged={ name:'Enlarge', icon:'fist', wdice:[1,4], strAdv:1, worth:6, text:'כל פגיעת נשק: עוד 1d4 נזק. ‏Advantage ב-STR Save וב-STR Check.' };
+S.ginv={ name:'Greater Invisibility', icon:'mirror', adv:1, foeDis:1, hush:1, worth:14, text:'‏Advantage להתקפות שלך ו-Disadvantage להתקפות נגדך.' };
+D.granted.swing={ id:'swing', melee:1, range:1, name:'Haste', cost:'', icon:'speed', perTurn:1, text:'מכת נשק אחת, בלי Action.', ops:[{ op:'swing' }] };
+add('fighter',[
+  { id:'protection', level:2, name:'Protection', cost:'r', icon:'shield', orig:'ב-SRD זה Fighting Style ולא קלף', react:{ on:'guard' }, text:'Reaction. כשתוקפים חבר שצמוד אליך: ההתקפה ב-Disadvantage.' },
+  { id:'heroism', level:5, aid:1, range:1, name:'Potion of Heroism', cost:'b', icon:'potion', orig:'Bonus Action, ו-3 תורות', text:'עליך או על חבר צמוד: 10 HP זמניים, ועוד 1d4 לכל התקפה ו-Save. ‏3 תורות של מי ששתה.', ops:[{ op:'st', id:'heroism', who:'target' }] },
+]);
+add('wizard',[
+  { id:'enlarge', level:3, s:2, conc:1, aid:1, range:2, name:'Enlarge', cost:'b', icon:'fist', orig:'Bonus Action', text:'עליך או על חבר: כל פגיעת נשק מוסיפה 1d4 נזק, ו-Advantage ב-STR Save.', ops:[{ op:'conc', id:'enlarged', who:'target' }] },
+  { id:'hastespell', level:6, s:3, conc:1, aid:1, range:2, name:'Haste', cost:'b', icon:'speed', orig:'Bonus Action, עוד 2 משבצות במקום Move כפול, ובלי העייפות בסוף', text:'עליך או על חבר: AC ‎+2, עוד 2 משבצות ב-Move, ‏Advantage ב-DEX Save, ועוד מכת נשק אחת בכל תור.', ops:[{ op:'conc', id:'hasted', who:'target' }] },
+  { id:'ginvspell', level:8, s:4, conc:1, aid:1, range:1, name:'Greater Invisibility', cost:'b', icon:'mirror', orig:'Bonus Action', text:'עליך או על חבר צמוד: ‏Advantage להתקפות שלו ו-Disadvantage להתקפות נגדו.', ops:[{ op:'conc', id:'ginv', who:'target' }] },
+]);
+add('rogue',[
+  { id:'help', level:1, needMate:1, range:1, name:'Help', cost:'b', icon:'voice', orig:'Bonus Action במקום Action', text:'על יריב צמוד: ההתקפה הבאה של החבר עליו ב-Advantage, עד תחילת התור הבא שלך.', ops:[{ op:'st', id:'help', who:'foe' }] },
+  { id:'oil', level:5, aid:1, range:1, name:'Oil of Sharpness', cost:'b', icon:'dagger', orig:'Bonus Action במקום דקה, ו-2 תורות', text:'עליך או על חבר צמוד: עוד ‎+3 לפגיעה ולנזק של התקפות נשק. ‏2 תורות של מי שקיבל.', ops:[{ op:'st', id:'sharp', who:'target' }] },
+]);
+// אותם קלפים מ-1 נגד 1, ומעכשיו גם על חבר. הטווח מה-SRD: נגיעה = 1, ‏60ft = 3
+const aid=(id,range,text,more)=>{ const c=D.cards[id]; D.cards[id]={ ...c, aid:1, range, text, ...more, ops:c.ops.map(o=>({ ...o, who:'target' })) }; }, burnt=' אחרי השימוש הקלף יוצא מהמשחק.';
+aid('potion',1,'עליך או על חבר צמוד: ריפוי {h}.');
+aid('healword',3,'עליך או על חבר: ריפוי {h}, עד חצי מה-HP שלו.'+burnt);
+aid('cure',1,'עליך או על חבר צמוד: ריפוי {h}, עד חצי מה-HP שלו.'+burnt);
+aid('faithcard',3,'עליך או על חבר: AC ‎+2 כל עוד הריכוז נמשך.');
+aid('wardcard',1,'עליך או על חבר צמוד. פעם אחת: נזק שמוריד ל-0 משאיר 1 HP.'+burnt);
+D.cards.masscure={ ...D.cards.masscure, text:'עליך וגם על חבר עד 3 משבצות: ריפוי {h}, עד חצי מה-HP של כל אחד.'+burnt, ops:[{ ...D.cards.masscure.ops[0], all:3 }] };
+{ const K=D.classes.cleric; D.classes.cleric={ ...K, actions:K.actions.map(a=>a.id==='preserve'?{ ...a, aid:1, range:2, text:'עליך או על חבר: ריפוי {h}, עד חצי מה-HP שלו. פעם במשחק.', ops:a.ops.map(o=>({ ...o, who:'target' })) }:a) }; }
+// ---------- חפיסות: 20 קלפים לכל דמות ----------
+// out: עותק אחד יוצא על כל אזכור. in: נכנס. ה-Cleric עם אותה חפיסה כמו ב-1 נגד 1
+const deck=(cls,out,into)=>{ const l=D.decks[cls].slice(); for(const id of out) l.splice(l.indexOf(id),1); D.decks[cls]=l.concat(into); };
+deck('fighter',['brace','javelins'],['protection','heroism']);
+deck('wizard',['missile','thunderwave','misty','vampiric','slowcard','fireshield','handcard'],['burning','enlarge','shatter','lightning','hastespell','icestorm','ginvspell']);
+deck('rogue',['steady','uncanny'],['help','oil']);
 D.engine=DC.makeEngine(D,5,6);
 D.ai=DC.makeAI(D);
 })();
