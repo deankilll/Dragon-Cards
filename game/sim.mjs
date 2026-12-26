@@ -31,7 +31,7 @@ function run({from,to,samples,depth,sets,q,pair}){ const DC=load(sets), E=DC.eng
       if(S.over===null&&w!==first) st.lead[S.round]=Math.sign(S.p[0].hp/S.p[0].max-S.p[1].hp/S.p[1].max); }
     out.push({first,wall:S.pillars.join(),win:S.over,round:S.round,n:S.n,turns,st,hp:S.over!==null?S.p[S.over].hp:0}); }
   return out; }
-if(!isMainThread){ parentPort.postMessage(run(workerData)); }
+if(!isMainThread&&!workerData.hunt){ parentPort.postMessage(run(workerData)); }
 else if(process.argv[1]===fileURLToPath(import.meta.url)){
   const a=process.argv.slice(2), sets=a.filter(x=>x.includes('=')).map(x=>x.replace(/^--/,'')), nums=a.filter(x=>/^\d+$/.test(x)).map(Number), q=a.filter(x=>/^(quick|[qr][01])$/.test(x)), rep=a.find(x=>x.endsWith('.md')), pair=(a.find(x=>/^(fighter|wizard|rogue|cleric)-(fighter|wizard|rogue|cleric)$/.test(x))||'fighter-wizard').split('-'), NM=pair.map(c=>c[0].toUpperCase()+c.slice(1));
   const N=nums[0]||400, samples=nums[1]||6, depth=nums[2]||2, W=os.cpus().length, t0=Date.now();

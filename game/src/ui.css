@@ -205,4 +205,5 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 }
 @media (min-width:900px) and (max-height:760px){.hand{--w:104px}.hand .card{--w:104px}}
 @media (max-width:899px) and (max-height:700px){.hand{--w:80px}.hand .card{--w:80px}.pan{padding:4px 8px}.game{gap:4px}}
+@media (max-width:374px){.pan.foe{column-gap:5px}.pan.foe .who{font-size:15px}.pan.foe .hp b{font-size:12px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.fl{animation:none}.dice.n20::before{animation:none}}

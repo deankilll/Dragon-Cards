@@ -144,8 +144,8 @@ function normal(S,w){ const P=S.p[w], t=E.foe(S,w); if(t<0) return null; const h
   if(P.a){ const m=best(M.filter(m=>!m.oa),m=>{ P.pos=m.to; const h=hit(); P.pos=pos; return h?h[1]-m.n*.1:-1e9; }); if(m) return {k:'m',to:m.to}; }
   for(const d of classes[P.cls].actions) if(d.basic&&d.pick==='charge'&&d.lvl<=P.lvl&&!E.blocked(S,w,d)){ const s=E.spots(S,w,d).find(s=>ok.path(s.path)); if(s) return {k:'x',id:d.id,to:s.to}; }
   if(inside&&M.length){ const th=threats(S,w,t), m=best(M,m=>-th(m.to)-m.cost); return {k:'m',to:m.to}; }
-  // משחק ארוך שבו שני הצדדים מחכים מאחורי עמוד: מתקרבים למקום שאפשר לתקוף ממנו
-  if(S.round>12&&P.a&&!P.mu&&M.length){ const T=S.p[t].pos, see=sight(S), vis=see[0][T]|see[1][T], occ=S.wall|1<<T|S.zones.reduce((m,z)=>m|z.cells,0); let from=0; for(const d of base) from|=within(E.rangeOf(P,d),T)&vis; from&=~occ;
+  // תור שלם בלי Action ובלי תזוזה, או משחק ארוך: לא ממשיכים לחכות מאחורי עמוד, מתקרבים למקום שאפשר לתקוף ממנו
+  if((S.round>12||P.wait)&&P.a&&!P.mu&&M.length){ const T=S.p[t].pos, see=sight(S), vis=see[0][T]|see[1][T], occ=S.wall|1<<T|S.zones.reduce((m,z)=>m|z.cells,0); let from=0; for(const d of base) from|=within(E.rangeOf(P,d),T)&vis; from&=~occ;
     const gap=p=>{ let m=1<<p, k=0; while(!(m&from)&&k<12){ m=grow(m,occ); k++; } return k; }, m=best(M,m=>-gap(m.to)-m.n*.1-(m.oa?.5:0)); if(m&&gap(m.to)<gap(P.pos)) return {k:'m',to:m.to}; }
   return null; }
 // קלף שיוצא מהמשחק אחרי השימוש שווה שמירה עד שהוא עושה את כל שלו
