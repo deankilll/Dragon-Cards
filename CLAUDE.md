@@ -112,6 +112,7 @@
 
 ### פתוח אחרי 0.10.3 (דין עוד לא החליט)
 - ‏Cleric מעל היעד בכל התאים (58-71%), בגלל הפגיעה ברגע ההנחה. הצעה שנבדקה: Insect Plague ‏2d10, ‏Guardian of Faith ‏2d8, ‏42 HP בהתחלה: ‏44.4-56.2% (`reports/matrix-0.10.3.md`).
+- ניסיון 0.10.4 (סולם הצעדים של דין) נכשל: מול Wizard ‏57-60% גם ב-42 HP. הקוד נשאר 0.10.3. הכללים שנבדקו שמורים כ-patch, וההצעה: גם Final Dawn ‏6d8 ו-Flame Strike ‏4d6+4d6, בלי להוריד HP (`reports/cleric-0.10.4-trial.md`).
 - עותק שני של Pearl of Power: לא מומלץ עכשיו. ה-Cleric נתקע בלי Slot פחות מה-Wizard. אם כן, במקום Radiant Rebuke (`reports/slots-0.10.2.md`).
 - הבדלים מה-SRD: `reports/bughunt-0.10.3.md`.
 
