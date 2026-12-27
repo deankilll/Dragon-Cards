@@ -404,7 +404,7 @@ const H={
   // מהלך מסומן שיורד: הסימון נעלם כשהמכה מגיעה
   async fall(e){ await wait(calm?120:380); V.zones=V.zones.filter(z=>!(z.id===e.id&&z.src===e.w)); render(); await wait(420); },
   async unzone(e){ V.zones=V.zones.filter(z=>!(z.id===e.id&&z.src===e.w)); render(); if(e.spent){ const t=T.capDone(zones[e.id].name,zones[e.id].cap); log('n',t); await toast(`<small>${t}</small>`,900); } },
-  async st(e){ const d=statuses[e.id], P=V.p[e.w]; P.st=P.st.filter(s=>s.id!==e.id); P.st.push({id:e.id,n:d.n||0,left:d.images||0}); float(e.w,d.name,'txt'); log(good(!d.bad===(ours(e.w))),`${nameOf(e.w)}: ${d.name}`); render(); await wait(420); },
+  async st(e){ const d=statuses[e.id], P=V.p[e.w]; P.st=P.st.filter(s=>s.id!==e.id); P.st.push({id:e.id,n:d.n||0,left:d.images||0,src:e.src}); float(e.w,d.name,'txt'); log(good(!d.bad===(ours(e.w))),`${nameOf(e.w)}: ${d.name}`); render(); await wait(420); },
   async unst(e){ V.p[e.w].st=V.p[e.w].st.filter(s=>s.id!==e.id); render(); },
   async lost(e){ const n=concCard(e.id).name; float(e.w,T.lost(n),'txt'); log(good(!ours(e.w)),T.lost(n)); await wait(560); },
   async tick(e){ await toast(statuses[e.id].name,460); },

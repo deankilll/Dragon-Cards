@@ -33,7 +33,7 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding
 <header><h1>איך ייראה המסך במחשב</h1><p>שלושה כיוונים שונים, אותם קרבות בכולם. לחיצה על תמונה פותחת אותה בגודל מלא. במוקאפים שום דבר לא לחיץ.</p>
 <div class="pick"><b>ההמלצה: ב, לוח השחקן</b><span>הלוח והדמויות גדולים, וכל מה שלוחצים עליו נמצא באזור אחד. הוא עובד אותו דבר ב-1 נגד 1, במסע וב-2 נגד 2.</span></div></header>
 <nav>${O.map(o=>`<a href="#${o.id}"${o.rec?' class="rec"':''}>${o.n}. ${o.t}</a>`).join('')}</nav>
-${O.map(o=>`<section id="${o.id}"><h2>${o.n}. ${o.t}</h2><p>${o.p}</p><div class="pc"><div class="g"><b>היתרון</b>${o.good}</div><div class="b"><b>החיסרון</b>${o.bad}</div></div>${[1440,1920].map(w=>`<h3>${w===1440?'1440×900':'1920×1080'}</h3><div class="gr">${ST.map(s=>im(o,s,w)).join('')}</div>`).join('')}</section>`).join('\n')}
+${O.map(o=>`<section id="${o.id}"><h2>${o.n}. ${o.t}</h2><p>${o.p}</p><div class="pc"><div class="g"><b>היתרון</b>${o.good}</div><div class="b"><b>החיסרון</b>${o.bad}</div></div>${[1440,1920].map(w=>`<h3 dir="ltr">${w===1440?'1440×900':'1920×1080'}</h3><div class="gr">${ST.map(s=>im(o,s,w)).join('')}</div>`).join('')}</section>`).join('\n')}
 <dialog><button aria-label="סגירה">✕</button><img alt=""></dialog>
 <script>const d=document.querySelector('dialog'),g=d.querySelector('img');document.querySelectorAll('.im').forEach(b=>b.onclick=()=>{const i=b.querySelector('img');g.src=i.src;g.alt=i.alt;d.showModal();});d.onclick=()=>d.close();</script>
 </body></html>`;

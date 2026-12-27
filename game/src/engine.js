@@ -198,7 +198,7 @@ function legal(S,w){ const P=S.p[w], out=[], seen={}, F=foesOf(S,w); if(P.hp<=0)
 // בצוות: מי שכבר נפל לא מקבל מצב
 function addSt(S,w,id,src,dc,zone){ const P=S.p[w], d=statuses[id]; if(TEAM&&P.hp<=0) return; P.st=P.st.filter(s=>s.id!==id); P.st.push({ id, n:d.n||0, left:d.images||0, src, dc:dc||0, ...(zone?{zone}:{}) }); // פעולה שמצב נותן (Arcane Hand, ‏Spiritual Weapon) מתחילה בתור הבא, לא בתור של ההטלה
   if(TEAM&&d.tmp) P.tmp=Math.max(P.tmp,d.tmp);
-  if(d.grant&&w===S.turn) P.tused[d.grant]=2; emit(S,{t:'st',w,id}); }
+  if(d.grant&&w===S.turn) P.tused[d.grant]=2; emit(S,{t:'st',w,id,...(TEAM?{src}:{})}); } // src: התצוגה שואלת מי הטיל (Help)
 function rmSt(S,w,id){ const P=S.p[w]; if(P.st.some(s=>s.id===id)){ P.st=P.st.filter(s=>s.id!==id); if(TEAM&&statuses[id].tmp) P.tmp=0; emit(S,{t:'unst',w,id});
   for(const Q of S.p) if(Q.conc&&Q.conc.id===id&&Q.conc.on===w){ Q.conc=null; emit(S,{t:'conc',w:S.p.indexOf(Q),id:null}); } } }
 function endConc(S,w){ const c=S.p[w].conc; if(!c) return; S.p[w].conc=null; emit(S,{t:'conc',w,id:null});
