@@ -1,5 +1,7 @@
 // צלילים שנוצרים בקוד עם Web Audio. שומע אירועים דרך DC.cues. מתחיל אחרי הנגיעה הראשונה.
 (function(){
+// הסט שמשחקים בו עכשיו (2 נגד 2 או הרגיל)
+const dat=()=>DC.now||DC;
 const KEY='dragon-cards-mute'; let ctx=null,out=null,muted=false; try{ muted=localStorage.getItem(KEY)==='1'; }catch(e){}
 // מתכון = רשימת קולות. t: צליל [t, צורה, תדר התחלה, תדר סוף, אורך, עוצמה, השהיה, עלייה]. n: רעש [n, מסנן, התחלה, סוף, Q, אורך, עוצמה, השהיה, עלייה]
 const t=(...a)=>['t',...a], n=(...a)=>['n',...a], up=(f,gap,len,v,w='triangle')=>f.map((x,i)=>t(w,x,x,len,v,i*gap,.008));
@@ -54,12 +56,12 @@ document.addEventListener('visibilitychange',back); addEventListener('pageshow',
 // ---------- איזה צליל לכל אירוע ----------
 const far=(w,v)=>w===v.me?1:.75, ON={
   turn(e,v){ if(e.w===v.me) play('turn'); }, level(e,v){ play('level',e.w===v.me?1:.35); }, draw(){},
-  play(e,v){ play('card',far(e.w,v)); const c=DC.cards[e.id]; if(c.s) play(DC.classes[c.cls].slots.kind||'slot',far(e.w,v)); }, react(e,v){ ON.play(e,v); },
+  play(e,v){ play('card',far(e.w,v)); const c=dat().cards[e.id]; if(c.s) play(dat().classes[c.cls].slots.kind||'slot',far(e.w,v)); }, react(e,v){ ON.play(e,v); },
   rattle(e){ play('rattle',e.big?1:.7); }, thud(e){ play('land',e.big?.8:.5); }, land(e){ if(e.r===20||e.crit) play('nat20'); else if(e.r===1) play('nat1'); play('land',e.big?1:.7); },
   fly(e){ if(e.melee){ if(!e.miss) return; play('miss'); } else play(e.miss?'miss':e.kind,1,e.miss?undefined:'fly'); },
   dmg(e){ const t=e.tier||DC.impact.tiers[1], v=t.vol*(e.weak?DC.impact.weak.vol:1); play(e.type,v); if(e.crit) play('crit'); else if(t.wave) play('boom',e.weak?.6:1); }, blocked(){ play('shield'); }, cut(){ play('shield',.8); }, image(){ play('miss'); }, pillar(){ play('cover'); },
-  heal(){ play('heal'); }, st(e){ play(DC.cues.state(DC.statuses[e.id]),.8); }, gain(){ play('buff'); }, ward(){ play('ward'); }, move(e){ play({ tele:'tele', shade:'shade', slip:'dash' }[e.how]||'move',e.how==='walk'||e.how==='dash'?.7:1); },
-  newzone(e){ play(DC.zones[e.id].look||DC.zones[e.id].type||'web'); }, fall(e){ play(DC.zones[e.id].fall||'bludgeoning',1.1); }, sneak(){ play('sneak'); }, discard(){ play('steal'); }, topple(){ play('cover'); play('bludgeoning'); }, collapse(){ play('over'); play('bludgeoning',.8); }, hold(){ play('hold'); }, lost(){ play('lost'); }, over(){ play('over'); }, finale(e){ play(e.win?'win':'lose'); } };
+  heal(){ play('heal'); }, st(e){ play(DC.cues.state(dat().statuses[e.id]),.8); }, gain(){ play('buff'); }, ward(){ play('ward'); }, move(e){ play({ tele:'tele', shade:'shade', slip:'dash' }[e.how]||'move',e.how==='walk'||e.how==='dash'?.7:1); },
+  newzone(e){ play(dat().zones[e.id].look||dat().zones[e.id].type||'web'); }, fall(e){ play(dat().zones[e.id].fall||'bludgeoning',1.1); }, sneak(){ play('sneak'); }, discard(){ play('steal'); }, topple(){ play('cover'); play('bludgeoning'); }, collapse(){ play('over'); play('bludgeoning',.8); }, hold(){ play('hold'); }, lost(){ play('lost'); }, over(){ play('over'); }, finale(e){ play(e.win?'win':'lose'); } };
 DC.cues.hear((k,e,v)=>{ ON[k]&&ON[k](e,v); });
 DC.sound={ kinds:Object.keys(KIT), list:Object.keys(ONE), play, get heard(){ return heard; }, get state(){ return ctx?ctx.state:'none'; }, get muted(){ return muted; },
   toggle(){ muted=!muted; try{ localStorage.setItem(KEY,muted?'1':'0'); }catch(e){} if(muted){ if(ctx) ctx.suspend().catch(()=>{}); } else { wake(); play('turn'); } return muted; },

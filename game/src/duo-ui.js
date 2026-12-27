@@ -1,0 +1,104 @@
+// 2 נגד 2: רק מה ששונה מ-ui.js. שורת הדמויות, הצצה ביד של החבר, סימונים על הלוח, בחירת צוות, סוף קרב ושמירה.
+// כל מה שקורה בקרב (בחירה, הטלות, אירועים) נשאר ב-ui.js. הסידור בטלפון ובמחשב הוא אותו HTML, ורק duo.css מסדר אותו אחרת.
+(function(){
+let K=null, S0=null, look=null; const T=DC.str, D=T.duo, icon=DC.icon, DS=DC.duo, E=DS.engine, KEY='dragon-cards-duo', TKEY=KEY+'-teams', NOTE=KEY+'-note';
+const HEROES=()=>Object.keys(DS.classes).filter(c=>!DS.classes[c].monster), nm=c=>DS.classes[c].name, pct=p=>Math.min(99,Math.max(1,Math.round(p*100)))+'%', whole=p=>p<=0?'0%':p>=1?'100%':pct(p);
+const bust=(w,P=K.V.p[w])=>`<span class="bust">${DC.figure(P.cls)}</span>`, mate=(V,w)=>[...V.p.keys()].find(i=>i!==w&&V.p[i].side===V.p[w].side);
+// ---------- שמירה ----------
+let kept=null;
+const store=x=>{ kept=x; try{ x?localStorage.setItem(KEY,JSON.stringify(x)):localStorage.removeItem(KEY); }catch(e){} };
+function fits(x){ try{ return !!x&&DC.saves.includes(x.v)&&x.S.p.length===4&&x.S.board===E.W+'x'+E.H&&x.S.over===null&&x.S.p.every(P=>DS.classes[P.cls]&&P.st.every(s=>DS.statuses[s.id])&&[...P.hand,...P.deck,...P.disc].every(id=>DS.cards[id]))&&x.S.zones.every(z=>DS.zones[z.id]); }catch(e){ return false; } }
+function saved(){ try{ const x=JSON.parse(localStorage.getItem(KEY)); if(fits(x)) return x; }catch(e){} return fits(kept)?kept:null; }
+// שמירה שלא מתאימה לא נמחקת, אלא עוברת הצדה, ומודיעים פעם אחת
+function shelve(){ try{ const raw=localStorage.getItem(KEY); if(!raw) return; let x=null; try{ x=JSON.parse(raw); }catch(e){} if(fits(x)) return; localStorage.setItem(`${KEY}-old-${x?.v||'x'}-${Date.now()}`,raw); localStorage.setItem(NOTE,x?.v||'?'); localStorage.removeItem(KEY); }catch(e){} }
+// ---------- בחירת צוות ----------
+let my=['fighter','wizard'], his=['rogue','cleric'];
+try{ const x=JSON.parse(localStorage.getItem(TKEY)), good=t=>Array.isArray(t)&&t.length===2&&t[0]!==t[1]&&t.every(c=>HEROES().includes(c)); if(x&&good(x.my)&&good(x.his)){ my=x.my; his=x.his; } }catch(e){}
+const button=()=>`<button class="jbtn dbtn" id="duo">${DC.figure(my[0])}${DC.figure(my[1])}<span><b>${D.title}</b><small>${saved()?D.resume:D.sub}</small></span></button>`;
+function open(){ const {$,app}=K, sv=saved(), row=(l,k)=>HEROES().map(c=>{ const i=l.indexOf(c), C=DS.classes[c]; return `<button class="pk ${k}" data-c="${c}" aria-pressed="${i>=0}">${i>=0?`<i class="n">${i+1}</i>`:''}${DC.figure(c)}<b>${C.name}</b>${k==='m'?`<span class="row"><span class="stat">${icon('heal')}${C.hp}</span><span class="stat">${icon('shield')}${C.ac}</span></span>`:''}</button>`; }).join(''); let note=null; try{ note=localStorage.getItem(NOTE); }catch(e){}
+  app.innerHTML=`<div class="screen teamsc"><button class="bk" id="bk" aria-label="${T.menu}">${icon('back')}</button><h1>${D.title}</h1>${note?`<div class="jnote" role="status"><span>${T.oldGame(note==='?'?'':note)}</span><button id="gnok">${T.j.gotIt}</button></div>`:''}${sv?`<div class="cont"><button class="btn" id="cont">${T.resume}</button><small>${sv.S.p.filter(P=>P.side===0).map(P=>nm(P.cls)).join(D.and)}, ${T.round(sv.S.round)}</small></div>`:''}<div class="cols"><section class="tm"><h2>${D.mine}</h2><p>${D.pick}</p><div class="pks">${row(my,'m')}</div></section><section class="tf"><h2>${D.foes}</h2><div class="pks f">${row(his,'f')}</div><button class="btn alt rnd">${icon('d20')}${D.random}</button></section></div><button class="btn${sv?' alt':''} go" id="go"${my.length===2&&his.length===2?'':' disabled'}>${my.length===2?my.map(nm).join(D.and)+D.start:D.need}</button><span class="ver">v${DC.version}</span></div>`;
+  // נגיעה בשלישית מחליפה את מי שנבחרה ראשונה, אז תמיד יש צוות מלא
+  const sw=(l,c)=>l.includes(c)?l.filter(x=>x!==c):[...l,c].slice(-2), keep=()=>{ try{ localStorage.setItem(TKEY,JSON.stringify({my,his})); }catch(e){} }, again=()=>{ const y=$('.teamsc').scrollTop; open(); $('.teamsc').scrollTop=y; };
+  app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{ if(b.classList.contains('m')) my=sw(my,b.dataset.c); else his=sw(his,b.dataset.c); if(my.length===2&&his.length===2) keep(); again(); });
+  $('.rnd').onclick=()=>{ const l=HEROES(); his=[]; while(his.length<2) his.push(l.splice(Math.random()*l.length|0,1)[0]); if(my.length===2) keep(); again(); };
+  $('#bk').onclick=K.menu; $('#go').onclick=()=>start(); if(sv) $('#cont').onclick=()=>{ S0=null; DC.ui.team(revived(sv),hooks,sv); };
+  if(note) $('#gnok').onclick=()=>{ try{ localStorage.removeItem(NOTE); }catch(e){} $('.jnote').remove(); }; }
+const revived=x=>({...x.S,ev:[],stat:null});
+function start(seed,t=[my,his]){ store(null); look=null; hooks.blast=0; DC.ui.team(E.create({ seed:seed??(Math.random()*2**31|0), teams:t.map(x=>x.slice()), log:1 }),hooks); }
+// ---------- שורת הדמויות ----------
+const nextUp=V=>{ const n=V.p.length; for(let q=(V.turn+1)%n,i=0;i<n;i++,q=(q+1)%n) if(V.p[q].hp>0) return q; };
+// מי משחק לפני w, מבין מי שעומד
+const before=(V,w)=>{ const n=V.p.length; for(let q=(w+n-1)%n;q!==w;q=(q+n-1)%n) if(V.p[q].hp>0) return q; return w; };
+const stIcons=P=>{ const l=P.st.map(s=>DS.statuses[s.id]).filter(Boolean).sort((a,b)=>(b.bad||0)-(a.bad||0)), c=P.conc&&K.concCard(P.conc.id); return (c?`<i class="cc">${icon('conc')}</i>`:'')+l.slice(0,c?2:3).map(d=>`<i class="${d.bad?'bad':''}">${icon(d.icon)}</i>`).join(''); };
+function panels(){ const { V,$,ME,FOE,sel }=K, box=$('.strip'); if(!V.p.length) return; if(look!==null&&V.p[look].hp<=0) look=null;
+  if(!box.firstChild){ box.innerHTML=V.p.map((P,w)=>`<button class="tile ${K.ours(w)?'m':'f'}" data-u="${w}"><em></em>${bust(w)}<span class="nm">${nm(P.cls)}</span><span class="ac"></span><span class="hp"><u></u><i></i><b></b></span><span class="ts"></span></button>`).join('')+`<span class="tools"><button class="mn" aria-label="${T.gameMenu}">☰</button></span>`;
+    box.querySelectorAll('.tile').forEach(b=>b.onclick=()=>unit(+b.dataset.u)); box.querySelector('.mn').onclick=K.openQuit;
+    // במחשב: כל צוות בטור שלו, מלמעלה למטה לפי סדר התורות
+    for(const s of [0,1]) V.p.map((P,w)=>w).filter(w=>(K.ours(w)?0:1)===s).forEach((w,i)=>box.querySelector(`.tile[data-u="${w}"]`).dataset.row=i+1); }
+  const nx=nextUp(V); for(const b of box.querySelectorAll('.tile')){ const w=+b.dataset.u, P=V.p[w], dn=P.hp<=0, hp=Math.max(0,P.hp/P.max*100), h=b.querySelector('.hp'), now=V.turn===w&&!dn, em=b.querySelector('em');
+    b.classList.toggle('now',now); b.classList.toggle('dn',dn); b.classList.toggle('look',look===w); b.classList.toggle('aim',!!sel&&(sel.kind==='target'&&sel.ok&&w===FOE||sel.kind==='ally'&&sel.ok&&w===sel.t)); b.classList.toggle('hurt',!!sel&&sel.ok&&K.ours(w)&&hits(sel).some(x=>x.w===w));
+    em.textContent=now?D.now:w===nx?D.next:''; em.className=now?'':'nx'; em.hidden=!now&&w!==nx; b.querySelector('.ac').innerHTML=`${icon('shield')}<bdi>${E.AC(P)}</bdi>`; h.classList.toggle('low',hp<30); h.querySelector('i').style.width=h.querySelector('u').style.width=hp+'%'; h.querySelector('b').textContent=dn?T.fallen:`${P.hp}${P.tmp?`+${P.tmp}`:''}/${P.max}`; b.querySelector('.ts').innerHTML=dn?'':stIcons(P);
+    b.setAttribute('aria-label',`${K.nameOf(w)}, ${dn?T.fallen:`${P.hp} HP, AC ${E.AC(P)}`}${now?', '+D.now:''}`); }
+  bar(); }
+// היד של החבר: פס במקום הפאנל שלי והיכולות. במחשב גם שתי לשוניות מעל היד
+function bar(){ const { V,$,ME }=K, g=$('.game'), b=$('.peek'), on=look!==null; g.classList.toggle('see',on); b.hidden=!on;
+  if(on){ const mineNow=K.ours(V.turn)&&V.turn!==look; b.innerHTML=`${bust(look)}<div><b>${D.handOf(nm(V.p[look].cls))}</b><small>${D.watch(nm(V.p[before(V,look)].cls))}</small><span class="sts">${chips(look)}</span></div><button class="btn alt bk">${mineNow||V.turn!==look?D.back(nm(V.p[ME].cls)):T.close}</button>`; b.querySelector('.bk').onclick=()=>peek(null); bind(b); }
+  const us=[...V.p.keys()].filter(K.ours), t=$('.tabs'); t.innerHTML=us.map(w=>`<button data-u="${w}" class="${(look??ME)===w?'on':''}"${V.p[w].hp<=0?' disabled':''}>${bust(w)}${D.handOf(nm(V.p[w].cls))}</button>`).join(''); t.querySelectorAll('button').forEach(x=>x.onclick=()=>peek(+x.dataset.u===ME?null:+x.dataset.u)); }
+const chips=w=>K.V.p[w].st.map(s=>{ const d=DS.statuses[s.id]; return K.chip('st:'+s.id+':'+w,icon(d.icon)+(s.left||(d.n&&d.n<50?s.n:'')),'st '+(d.bad?'bad':'')); }).join('');
+const bind=box=>box.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>{ const [,id,w]=b.dataset.tip.split(':'), d=DS.statuses[id]; K.info(d.name,K.num(T.whose(d.text,!K.ours(+w)))); });
+function peek(w){ if(look===w) return; look=w; if(K.phase!=='main'||!K.$('.game')) return; K.closePop(); K.render(); }
+// נגיעה בדמות, בשורה או על הלוח
+function unit(w){ const { V,ME,sel }=K, P=V.p[w]; if(sel&&sel.ok){ if(sel.kind==='target'&&!K.ours(w)&&P.hp>0) return w===K.FOE?undefined:K.retarget(w); if(sel.kind==='ally'&&sel.al.includes(w)){ sel.t=w; K.paint(); K.sheet(); return panels(); } }
+  if(P.hp>0&&K.ours(w)&&w!==ME) return peek(look===w?null:w); K.closePop(); if(look!==null) peek(null); if(!K.ours(w)&&P.hp>0) K.FOE=w; card(w); }
+// כל מה שידוע על דמות: בשורה אין מקום לזה
+function card(w){ const P=K.V.p[w], C=DS.classes[P.cls], cc=P.conc&&K.concCard(P.conc.id), res=C.slots?`<span class="k-${K.kindOf(P.cls)}">${K.resOf(P.cls).name} <bdi>${P.slots}/${E.slotMax(P)}</bdi></span>`:'';
+  const m=K.modal(K.nameOf(w),`<div class="uc ${K.ours(w)?'m':'f'}">${DC.figure(P.cls)}<div class="uf"><span>${T.lvl(P.lvl)}</span><span>${icon('heal')}<bdi>${Math.max(0,P.hp)}/${P.max}</bdi> HP</span><span>${icon('shield')}AC <bdi>${E.AC(P)}</bdi></span><span>${icon('cards')}${D.cards(P.hand.length)}</span>${res}</div></div>${P.hp<=0?`<p>${P.raised?D.gone:D.fell}</p>`:''}${P.tmp?`<p>${D.tmp(P.tmp)}</p>`:''}<div class="ul">${cc?`<div><b>${icon('conc')}${T.concOn(cc.name)}</b></div>`:''}${P.st.map(s=>{ const d=DS.statuses[s.id]; return `<div class="${d.bad?'bad':''}"><b>${icon(d.icon)}${d.name}</b><span>${K.num(T.whose(d.text,!K.ours(w)))}</span></div>`; }).join('')}</div>`); m.classList.add('ucm'); }
+// קלף ביד של החבר: רק לקרוא
+function show(id,w){ K.closePop(); const p=K.el(`<div class="pop">${K.cardHTML(id,K.V.p[w],{big:1,tag:'div',open:1})}<div class="why">${D.only}</div></div>`,K.app); p.onclick=()=>p.remove(); }
+// ---------- מטרות ----------
+// מי ייפגע מהשטח שנבחר, ובאיזה סיכוי: [{w,p}]
+function hits(sel){ const { V,ME }=K; if(!sel||!sel.ok||sel.kind!=='zone'||sel.to===undefined) return []; const d=sel.def, s=sel.spots.get(sel.to); if(!s) return [];
+  if(d.pick==='blast') return E.odds(V,ME,d,{to:sel.to})?.hits.map(h=>({w:h.w,p:h.p}))||[];
+  const l=E.inside(V,ME,s.cells); if(d.pick==='pillar') return l.map(w=>({w,p:E.odds(V,ME,d,{to:sel.to,t:w})?.save?.p}));
+  return l.map(w=>({w,z:E.odds(V,ME,d,{to:sel.to,t:w})?.zone?.now})).filter(x=>x.z).map(x=>({w:x.w,p:x.z.sure?1:x.z.p})); }
+const hurts=sel=>hits(sel).some(h=>K.ours(h.w));
+// בחירה התחילה: על מי, ומאיפה מתחיל השטח
+function picked(sel){ const { V,ME }=K, d=sel.def; if(sel.kind==='ally'){ sel.al=sel.ok?E.targetsOf(V,ME,d).filter(i=>!E.aim(V,ME,d,i)):[]; const pal=sel.al.find(i=>i!==ME); sel.t=d.lift?sel.al[0]:d.ops[0].op==='heal'?sel.al.slice().sort((a,b)=>V.p[a].hp/V.p[a].max-V.p[b].hp/V.p[b].max)[0]:pal??sel.al[0]; }
+  if(sel.kind==='zone'&&sel.ok&&d.pick!=='pillar'&&sel.spots.size){ const val=to=>{ sel.to=to; return hits(sel).reduce((n,h)=>n+(K.ours(h.w)?-1.6:1)*(1+h.p),0); }; let b=null, bv=-1e9; for(const to of sel.spots.keys()){ const v=val(to); if(v>bv){ bv=v; b=to; } } sel.to=d.pick==='zone'&&bv<=0?undefined:b; } }
+// איזה שטח נגיעה במשבצת p בוחרת. בחרוט ובקו: הכיוון, ומי שכבר נבחר נשאר אם p בתוכו
+function spotAt(sel,p){ const d=sel.def; if(E.isPlaced(d)){ const a=E.anchor(d.shape,p); if(sel.spots.has(a)) return a; return [...sel.spots.values()].filter(s=>s.cells>>p&1).sort((x,y)=>E.dist(x.to,p)-E.dist(y.to,p))[0]?.to; } if(sel.spots.has(p)) return p; if(sel.spots.get(sel.to)?.cells>>p&1) return sel.to; return [...sel.spots.values()].find(s=>s.cells>>p&1)?.to; }
+const on=sel=>sel.kind==='target'?D.on(K.nameOf(K.FOE)):sel.kind==='ally'?(sel.def.lift?`: ${nm(K.V.p[sel.t].cls)}`:sel.t===K.ME?D.self:D.on(nm(K.V.p[sel.t].cls))):'';
+function notes(sel){ const { V,ME }=K, o=[]; if(!sel.ok) return o; if(sel.nope) o.push(['alt',D.nope]); const h=hits(sel); for(const x of h) if(K.ours(x.w)) o.push(['risk',icon('warn')+(x.w===ME?D.meIn:D.palIn(nm(V.p[x.w].cls)))]);
+  if(sel.kind==='zone'&&h.length&&K.odds) o.push(['vic',h.map(x=>`<b class="${K.ours(x.w)?'m':'f'}">${x.w===ME?D.me:nm(V.p[x.w].cls)}${x.p===undefined?'':` <bdi>${whole(x.p)}</bdi>`}</b>`).join('')]);
+  const other=sel.kind==='target'?K.targets(sel.def).find(i=>i!==K.FOE):sel.kind==='ally'?sel.al.find(i=>i!==sel.t):undefined; if(other!==undefined) o.push(['alt',D.move(K.nameOf(other))]);
+  if(sel.kind==='ally'&&sel.def.lift) o.push(['',D.rise(nm(V.p[sel.t].cls),Math.ceil(V.p[sel.t].max*DS.rules.raise))]); return o; }
+// תגיות על הלוח: הסיכוי מעל כל מטרה
+function tags(sel){ const { $,V,ME }=K, B=$('.board'); if(!B) return; let L=B.querySelector('.tags'); if(!L) L=K.el('<div class="tags"></div>',B); const l=[]; if(sel&&sel.ok){
+    if(sel.kind==='target'&&K.odds) for(const t of K.targets(sel.def)){ const r=E.odds(V,ME,sel.def,{t}), p=r?.atks?r.atks[0].p:r?.save&&!r.save.sure?r.save.p:undefined; if(p!==undefined) l.push([t,`<b>${whole(p)}</b>${r.atks&&r.atks[0].cov?K.cvIc(1):''}`,t===K.FOE?'':'dim']); }
+    if(sel.kind==='zone') for(const h of hits(sel)) if(K.ours(h.w)||K.odds) l.push([h.w,(K.ours(h.w)?icon('warn'):'')+(K.odds&&h.p!==undefined?`<b>${whole(h.p)}</b>`:''),K.ours(h.w)?'warn':'pink']);
+    if(sel.kind==='ally') for(const t of sel.al) l.push([t,sel.def.lift?`${icon('heal')}<b>${D.lift}</b>`:icon(sel.def.icon),t===sel.t?'aid':'aid dim']); }
+  L.innerHTML=l.map(([w,h,c])=>{ const p=V.p[w].pos, y=p/E.W|0; return `<div class="tag ${c}${y?'':' lo'}" style="left:${K.cx(p)}%;top:${(y+(y?0:1))*100/E.H}%">${h}</div>`; }).join(''); }
+// נגיעה בלוח. true = טופל כאן
+function tap(p,sel){ const { V,ME }=K, w=V.p.findIndex(P=>P.pos===p); if(sel){ if(sel.kind!=='ally'||!sel.ok) return false; if(!sel.al.includes(w)){ K.closePop(); return true; } if(w!==sel.t){ unit(w); return true; } return false; }
+  if(w>=0&&w!==ME){ unit(w); return true; } return false; }
+// ההרמה מופיעה רק כשיש את מי להרים, וראשונה
+const order=l=>{ const { V,ME }=K, m=mate(V,ME), can=V.p[m].hp<=0&&!V.p[m].raised, r=l.filter(a=>a.lift); return can?[...r,...l.filter(a=>!a.lift)]:l.filter(a=>!a.lift); };
+// ---------- אירועים שיש רק בצוות ----------
+const events={
+  async init(e){ const h=e.order.map((u,i)=>`<li class="${u.side?'f':'m'}"><i>${i+1}</i>${bust(u.w)}<b>${K.nameOf(u.w)}</b><bdi>${u.d+u.dex}</bdi></li>`).join(''); K.log('h','Initiative'); e.order.forEach(u=>K.log('n',`${K.nameOf(u.w)}: <bdi>d20 (${u.d}) ${u.dex<0?'−':'+'} ${Math.abs(u.dex)} = ${u.d+u.dex}</bdi>${u.held?'. '+D.held:''}`,u.w)); const n=K.el(`<div class="inits"><h3>Initiative</h3><ol>${h}</ol>${e.order.some(u=>u.held)?`<small>${D.held}</small>`:''}</div>`,K.$('.arena')); await K.wait(2200); n.remove(); },
+  async alone(e){ K.V.p[e.w].a+=e.a; K.log('n',D.alone,e.w); if(K.ours(e.w)){ K.render(); await K.toast(`<small>${D.alone}</small>`,900); } },
+  async raise(e){ const P=K.V.p[e.w]; Object.assign(P,{ hp:e.hp, max:e.max, lvl:e.lvl, slots:e.slots, raised:1 }); K.log(K.good(K.ours(e.w)),D.rose(K.nameOf(e.w),e.hp)); K.render(); K.float(e.w,'+'+e.hp,'heal'); await K.wait(700); },
+  // השטח נדלק לרגע, ואז Save לכל אחד
+  async blast(e){ hooks.blast=1; const l=E.cellsOf(e.cells).map(p=>K.$(`.cell[data-p="${p}"]`)); l.forEach(c=>c.classList.add('boom')); await K.wait(460); l.forEach(c=>c.classList.remove('boom')); },
+  async absorb(e){ K.V.p[e.w].tmp=e.left; K.float(e.w,D.soak(e.n),'txt sv'); K.log(K.good(K.ours(e.w)),D.soakLog(K.nameOf(e.w),e.n)); K.render(); await K.wait(420); } };
+// ---------- סוף ----------
+function end(win){ store(null); look=null; const { S,app,$ }=K, side=S.over, t=[0,1].map(s=>S.p.filter(P=>P.side===s).map(P=>P.cls)), f=S.p.filter(P=>P.side===side);
+  K.el(`<div class="modal dend"><div class="bx"><div class="two">${f.map(P=>`<span class="${P.hp<=0?'dn':''}">${DC.figure(P.cls)}<b>${nm(P.cls)}</b><small>${P.hp>0?`<bdi>${P.hp}/${P.max}</bdi> HP`:T.fallen}</small></span>`).join('')}</div><div class="endt ${win?'w':'l'}">${win?T.win:T.lose}</div><div>${T.rounds(S.round)}</div><div class="row"><button class="btn" id="ag">${T.again}</button><button class="btn alt" id="sw">${D.other}</button></div><button class="chip" id="mn" style="min-height:44px">${T.menu}</button></div></div>`,app);
+  $('#ag').onclick=()=>start(undefined,t); $('#sw').onclick=quit; $('#mn').onclick=()=>{ DC.ui.leave(); K.menu(); }; }
+function quit(){ look=null; DC.ui.leave(); open(); }
+const hooks={ blast:0, save:store, panels, look:()=>look, peek, show, order, picked, spotAt, hits, hurts, on, notes, tags, tap, end, quit, after(){},
+  // מי הטיל את הלחש ש-w עושה נגדו Save: מי שבתור, או מי שהגיב
+  source:(w,re)=>[K.V.turn!==w?K.V.turn:re??w,w], face:w=>`${bust(w)}<b>${nm(K.V.p[w].cls)}</b>`,
+  rows:()=>`<div class="row"><button class="btn alt" id="dlog">${icon('cards')}${T.log}</button>${K.sndBtn()}</div>`, bind(m){ m.querySelector('#dlog').onclick=()=>{ m.remove(); K.openLog(); }; K.bindSnd(); } };
+DC.duoUI={ hooks, button, open, events, start, fits, kept:()=>kept, init:k=>{ K=k; }, boot(x){ if(x) kept=x; shelve(); }, get look(){ return look; } };
+})();
