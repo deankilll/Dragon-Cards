@@ -74,7 +74,7 @@ function* smashBrain(S,E){ const w=S.turn, t=E.foe(S,w), z=mine(S,w,'smash');
   if(z){ const on=z.cells>>S.p[t].pos&1; yield { k:'x', id:'smash' }; if(!on&&can(S,E,w,'jav',t)) yield { k:'x', id:'jav', t }; return; }
   const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; if(can(S,E,w,'club',t)) yield { k:'x', id:'club', t }; else if(can(S,E,w,'jav',t)) yield { k:'x', id:'jav', t };
   if(S.over===null&&S.p[w].hp>0&&E.dist(S.p[w].pos,S.p[t].pos)<=2&&smashCells(S,w,E)) yield { k:'x', id:'raise' }; }
-DC.addClass({ ...base, id:'ogre', name:'Ogre', boss:1, look:'ogre', main:'str', speed:3, hp:182, ac:11, mods:{ str:4, dex:-1, con:3, int:-3, wis:-2, cha:-2 }, weapon:{ name:'Greatclub', d:[2,8], plus:13, type:'bludgeoning' }, opp:[{ lvl:1, use:'club' }],
+DC.addClass({ ...base, id:'ogre', name:'Ogre', boss:1, look:'ogre', main:'str', speed:3, hp:186, ac:11, mods:{ str:4, dex:-1, con:3, int:-3, wis:-2, cha:-2 }, weapon:{ name:'Greatclub', d:[2,8], plus:13, type:'bludgeoning' }, opp:[{ lvl:1, use:'club' }],
   actions:[ { id:'club', lvl:1, basic:1, attack:1, name:'Greatclub', icon:'hammer', cost:'a', melee:1, range:1, ops:[{ op:'atk', kind:'melee', by:'weapon', hit:2, count:2, d:[2,8], mod:1, plus:13, type:'bludgeoning' }] },
     { id:'jav', lvl:1, attack:1, name:'Javelin', icon:'spear', cost:'b', range:4, ops:[{ op:'atk', kind:'ranged', by:'weapon', hit:6, d:[7,6], mod:1, plus:0, type:'piercing' }] },
     { id:'raise', lvl:1, name:'מרים את הנשק', icon:'hammer', cost:'', ops:[{ op:'mark', id:'smash', cells:smashCells },{ op:'st', id:'ready', who:'self' }] },

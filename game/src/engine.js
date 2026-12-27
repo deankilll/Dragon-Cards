@@ -55,7 +55,8 @@ function rnd(S){ let t=S.rng=(S.rng+0x6D2B79F5)|0; t=Math.imul(t^t>>>15,1|t); t=
 const die=(S,n)=>S.fix&&S.fix.length?S.fix.shift():1+Math.floor(rnd(S)*n);
 // into = רשימה שאליה נרשמות הקוביות שיצאו, לתצוגה בלבד. k = מאיפה הן: dice, crit, st, sneak, holy
 const roll=(S,d,times=1,into,k='dice',id)=>{ let s=0; const r=into?[]:null; for(let i=0;i<d[0]*times;i++){ const v=die(S,d[1]); s+=v; if(r) r.push(v); } if(r&&r.length) into.push(id?{k,id,d:[r.length,d[1]],r}:{k,d:[r.length,d[1]],r}); return s; };
-// Critical Hit: מטילים את הקוביות פעם אחת, ולפניהן מתווסף המקסימום שלהן (חלק נפרד, k:'max', ‏of = של איזו הטלה)
+// Critical Hit: קוביות של נשק או קלף מוטלות פעם אחת, ולפניהן מתווסף המקסימום שלהן (חלק נפרד, k:'max', ‏of = של איזו הטלה).
+// קוביות של יכולת מקצוע (Sneak Attack) מוטלות פעמיים, בלי מקסימום: roll עם times=2
 const critRoll=(S,d,crit,into,k='dice',id)=>{ const m=crit?d[0]*d[1]:0; if(m&&into) into.push({ k:'max', of:k, d:[d[0],d[1]], n:m, ...(id?{id}:{}) }); return m+roll(S,d,1,into,k,id); };
 // איזו יכולת מתווספת לנזק. ב-Save ‏op.stat הוא של המטרה, אז מוסיפים את היכולת הראשית של מי שהטיל
 const dmgStat=(P,op)=>op.op!=='save'&&op.stat||classes[P.cls].main;
@@ -351,7 +352,7 @@ function* attack(S,w,t,c,op,V,sc){ const A=S.p[w], T=S.p[t], melee=op.kind==='me
     if(!spell&&op.type!=='none') for(const s of A.st){ const wd=statuses[s.id].wdice; if(wd) n+=critRoll(S,wd,crit,q,'st',s.id); }
     // holy = כמה קוביות d8 נוספות בפגיעת נשק, פעם בתור שלי
     const hd=holyDice(S,w,op); if(hd){ A.tused.holy=1; n+=critRoll(S,[hd,8],crit,q,'holy'); }
-    if(sneak){ const v=critRoll(S,[sum(A,'sneak'),6],crit,q,'sneak'); A.tused.sneak=1; n+=v; if(S.stat&&S.stat.sneak) S.stat.sneak(w,melee,v); emit(S,{t:'sneak',w,on:t,n:v,d:sum(A,'sneak')}); }
+    if(sneak){ const v=roll(S,[sum(A,'sneak'),6],crit?2:1,q,'sneak'); A.tused.sneak=1; n+=v; if(S.stat&&S.stat.sneak) S.stat.sneak(w,melee,v); emit(S,{t:'sneak',w,on:t,n:v,d:sum(A,'sneak')}); }
     if(!V.evo&&c&&c.school==='evo'&&has(A,'evo')){ V.evo=1; n+=mod(A,'int'); if(q) q.push({k:'stat',stat:'int',n:mod(A,'int')}); }
     const got=yield* hurt(S,t,n,op.type,{src:w,name:c&&c.name,opp:V.opp,atk:1,parts:q,crit}); if(S.over!==null) return;
     if(op.drain&&got) heal(S,w,got>>1); }

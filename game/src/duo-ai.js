@@ -70,12 +70,13 @@ function plan(S,w){ const P=S.p[w], Q=targets(S,w), { F, W, M, weak }=Q; if(!F.l
   const drift=p=>{ const k=far[p]; let v=k?k*(late&&P.a?4:.4)+Math.max(0,k-2)*.6:0; if(body&&body[p]) v+=body[p]*2.5; return v; };
   // n = כמה משבצות כבר הלכו
   const score=(p,n,adv,free)=>{ const x=P.a||P.b?pots(p,adv):{v:0}; return x.v-after(p,Math.max(0,left-n),free)*(late&&!x.v?.3:1)-(x.v>0&&!body?0:drift(p)); };
-  return { S, w, P, F, U, M, foes, pals, left, score, pots, use, risk, after, nears, down, body }; }
+  return { S, w, P, F, U, M, foes, pals, left, score, pots, use, risk, after, nears, down, body, drift }; }
 // ---------- הבחירה ----------
 function normal(S,w){ const X=plan(S,w); if(!X) return null; const { P, F, U, left, score, pots, pals }=X, hot=p=>S.zones.some(z=>z.cells>>p&1&&E.harms(S,z,w)&&!(z.hit>>w&1&&zones[z.id].enter)), stuck=S.zones.some(z=>z.cells>>P.pos&1&&!zones[z.id].enter&&E.harms(S,z,w));
   const adv=has(P,'adv'), here=score(P.pos,0,adv); let bv=here+.6, best=null; const go=(v,a)=>{ if(v>bv){ bv=v; best=a; } };
   // לא נכנסים לשטח מסוכן. מי שכבר בתוכו עובר בו רק כדי לצאת
-  const ML=left?E.moves(S,w).filter(m=>stuck?!hot(m.to):!S.zones.length||!E.moveZones(S,w,m).length):[]; for(const m of ML) go(score(m.to,m.n,adv)-m.cost,{k:'m',to:m.to});
+  // אחרי תור שלם של המתנה (P.wait) מותר גם דרך שטח, והנזק הצפוי שלו כבר בתוך m.cost
+  const ALL=left?E.moves(S,w):[], ML=P.wait?ALL:ALL.filter(m=>stuck?!hot(m.to):!S.zones.length||!E.moveZones(S,w,m).length); for(const m of ML) go(score(m.to,m.n,adv)-m.cost,{k:'m',to:m.to});
   for(const u of U){ const d=u.d, self=d.ops.filter(o=>o.op==='st'&&o.who==='self').map(o=>statuses[o.id]), sees=self.some(s=>s.adv)&&!adv&&P.a>0;
     // התקפה שהיא גם תזוזה
     if(d.pick==='charge'){ for(const s of E.spots(S,w,d)) if(!s.path.some(hot)){ const v=X.use({a:u.a,d:{...d,pick:0,range:1,melee:1,attack:has(P,'chargeExtra'),basic:1,ops:[d.ops[1]]},price:u.price},s.to,1,adv); if(v) go(v.v-X.after(s.to,0)-E.zonesAt(S,s.to).length*2,{...u.a,to:s.to,t:v.a.t}); } continue; }
@@ -89,6 +90,8 @@ function normal(S,w){ const X=plan(S,w); if(!X) return null; const { P, F, U, le
   if(best) return best;
   // נשארים כאן: קודם מה שחינם, אחר כך Bonus Action ואז Action
   const x=pots(P.pos,adv); if(x.f&&x.f.v>4) return x.f.a; if(x.b) return x.b.a; if(P.a&&x.a) return x.a.a; if(x.f&&x.f.v>1) return x.f.a;
+  // שני צדדים שמחכים זה לזה מעבר לשטח שלא נגמר: מי שכבר חיכה תור מתקרב בכל זאת, כדי שהקרב ייגמר
+  if(P.wait&&P.a){ let q=null, bd=X.drift(P.pos)-.01; for(const m of ALL){ const d=X.drift(m.to); if(d<bd||q&&d===bd&&m.cost<q.cost){ bd=d; q=m; } } if(q) return {k:'m',to:q.to}; }
   return null; }
 // הכי טוב שיוצא אחרי שהתחבאתי ב-p ונשארו n משבצות: לזוז למקום שרואים ממנו ולתקוף עם Advantage
 function ambush(X,p,n){ const { S }=X; let b=X.score(p,X.left-n,1); if(n>0) for(let m=K.reach(S,p,n,S.wall|X.foes)&~X.pals&~(1<<p);m;m&=m-1){ const q=low(m); if(E.unitAt(S,q)>=0) continue; const v=X.score(q,X.left-n+1,1)-.2; if(v>b) b=v; } return b-.8; }

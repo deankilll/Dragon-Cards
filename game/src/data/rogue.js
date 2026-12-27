@@ -6,7 +6,7 @@ DC.addClass({
   weapon:{ name:'Shortsword', d:[1,6], plus:0, type:'piercing' },
   opp:[{ lvl:1, use:'shortsword' }],
   features:[
-    { lvl:1,  id:'sneak1', name:'Sneak Attack', icon:'dagger', text:'צריך Melee צמוד או Advantage, בלי Disadvantage. פגיעה מוסיפה 2d6. פעם בתור שלך.', mod:{ sneak:2 } },
+    { lvl:1,  id:'sneak1', name:'Sneak Attack', icon:'dagger', text:'צריך Melee צמוד או Advantage, בלי Disadvantage. פגיעה מוסיפה 2d6, וב-Critical Hit פי שניים קוביות. פעם בתור שלך.', mod:{ sneak:2 } },
     { lvl:2,  id:'cunning', name:'Cunning Action', icon:'hide', text:'Bonus Action: ‏Hide מאחורי Total Cover (מרמה 9 גם Half Cover), או Disengage. עד סוף התור שלך.', use:'hide' },
     { lvl:3,  id:'fastF', name:'Fast Hands', icon:'speed', text:'צריך שה-Bonus Action נוצל. מקבלים עוד Bonus Action. פעם במשחק. ‏Sneak Attack עולה ל-3d6.', use:'fasthands', mod:{ sneak:1 } },
     { lvl:4,  id:'asi4',  name:'DEX 18', icon:'leap', text:'עוד ‎+1 לפגיעה, לנזק, ל-AC, ל-DEX Save ול-DC של הקלפים.', mod:{ dex:1, ac:1 } },
