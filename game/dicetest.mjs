@@ -11,9 +11,9 @@ const WANT={
   'rogue-fighter normal':'9d3044eb581941fd456afc71', 'rogue-fighter hard':'c842d7bba83c7e3ab2825034',
   'rogue-wizard normal':'532788636b81ee23571b615b', 'rogue-wizard hard':'644208e1fc0df728532d9020',
   // Cleric עודכן ב-0.10.1 (8 HP לרמה) וב-0.10.2 (שטח פוגע ברגע ההנחה). כל הזוגות עודכנו ב-0.10.3 (Arcane Hand, ‏Slow, ‏Reaction, והיריב הרגיל)
-  'cleric-fighter normal':'8f700cc0b69241143b6896c3', 'cleric-fighter hard':'6d1151c0629dfa1b74e22e9e',
-  'cleric-wizard normal':'adaa56f750aa96b12a7adf4d', 'cleric-wizard hard':'6da31b7045de073112f4e0f5',
-  'cleric-rogue normal':'a3c75bfc0ddb9d74ce56ac70', 'cleric-rogue hard':'8e3c9acb90019b64d5a3c7e9' };
+  'cleric-fighter normal':'668df07e3d5310006cf982b0', 'cleric-fighter hard':'23f289fd38b2f1530f620faf',
+  'cleric-wizard normal':'0a2c8aadd282d93d45362a52', 'cleric-wizard hard':'b6bcf4213deee0356d03282d',
+  'cleric-rogue normal':'39bdfd4920304b158205f948', 'cleric-rogue hard':'9da50e834618db5bbfb3ed81' };
 for(const cls of [['fighter','wizard'],['rogue','fighter'],['rogue','wizard'],['cleric','fighter'],['cleric','wizard'],['cleric','rogue']]) for(const [mode,N] of [['normal',80],['hard',8]]) t(`${cls.join('-')} ${mode}: אותו משחק`,()=>{ const h=crypto.createHash('sha256'); for(let s=0;s<N;s++) game(h,cls,s,mode); const x=h.digest('hex').slice(0,24), k=cls.join('-')+' '+mode; if(process.env.SHOW) console.log(`  '${k}':'${x}',`); assert.equal(x,WANT[k],k); });
 // סכום החלקים = הנזק. half ו-evasion מחליפים את הסכום
 const total=ps=>ps.reduce((a,p)=>p.k==='half'||p.k==='evasion'||p.k==='cap'?p.n:a+(p.r?p.r.reduce((x,y)=>x+y,0):p.n),0);

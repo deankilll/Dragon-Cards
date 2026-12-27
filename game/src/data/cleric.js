@@ -39,7 +39,7 @@ DC.addCards('cleric', [
   { id:'pearl', level:5, restore:1, name:'Pearl of Power', cost:'b', icon:'pearl', text:'מחזיר 2 Spell Slots שנוצלו.', ops:[{ op:'gain', slots:2 }] },
   { id:'jlightning', level:6, name:'Javelin of Lightning', cost:'a', icon:'bolt', range:4, text:'DC 15 DEX Save: {d} נזק lightning. הצלחה: חצי.', ops:[{ op:'save', stat:'dex', dc:15, d:[7,6], half:1, type:'lightning' }] },
   { id:'dawnburst', level:6, s:3, name:'Dawnburst', cost:'a', icon:'dawn', range:1, text:'CON Save: {d} נזק radiant. כישלון: גם Blinded עד סוף התור הבא של היריב. הצלחה: חצי נזק.', ops:[{ op:'save', stat:'con', d:[4,8], half:1, type:'radiant', fail:[{ op:'st', id:'blinded' }] }] },
-  { id:'flamestrike', place:1, level:8, s:5, name:'Flame Strike', cost:'a', icon:'fire', range:3, text:'DEX Save: {d} נזק fire ו-radiant. הצלחה: חצי.', ops:[{ op:'save', stat:'dex', d:[4,6], d2:[4,6], half:1, type:'radiant' }] },
+  { id:'flamestrike', place:1, level:8, s:5, name:'Flame Strike', cost:'a', icon:'fire', range:3, text:'DEX Save: {d} נזק fire ו-radiant. הצלחה: חצי.', ops:[{ op:'save', stat:'dex', d:[5,6], d2:[4,6], half:1, type:'radiant' }] },
   { id:'plague', level:9, s:5, conc:1, name:'Insect Plague', cost:'a', icon:'locust', pick:'zone', zone:'locusts', range:4, text:'נחיל על 3×3 משבצות. מי שעומד שם עכשיו, נכנס או מסיים שם תור, גם אתה: CON Save, ‏4d10 נזק piercing. הצלחה: חצי. פעם אחת בכל תור. כל עוד הריכוז נמשך.', ops:[{ op:'zone', id:'locusts' }] },
   { id:'finaldawn', level:10, s:5, name:'Final Dawn', cost:'a', icon:'sun', range:3, text:'CON Save: {d} נזק radiant. כישלון: גם Blinded עד סוף התור הבא של היריב. הצלחה: חצי נזק.', ops:[{ op:'save', stat:'con', d:[6,8], half:1, type:'radiant', fail:[{ op:'st', id:'blinded' }] }] },
   // Life Domain

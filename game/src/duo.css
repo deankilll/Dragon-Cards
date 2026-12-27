@@ -94,3 +94,5 @@
  .cols{grid-template-columns:1fr 1fr;max-width:1080px;gap:40px}.pks.f{grid-template-columns:repeat(2,1fr)}.pk .fig,.pk.f .fig{height:min(150px,17dvh)}.pk.f b{font-size:21px}.teamsc h1{font-size:50px}.teamsc{gap:18px}.pk .n,.pk.f .n{top:8px;right:9px;width:28px;height:28px;font-size:16px}
 }
 @media (min-width:900px) and (max-height:760px){.duo .hand,.duo .hand .card{--w:100px}.duo .ab{min-height:44px}}
+/* מסך קצר: כשחלונית ארוכה פתוחה המשבצת 33px, והתגית נשארת מעל תווית ה-HP */
+@media (max-width:899px) and (max-height:740px){.tag.tin,.tag.tin.warn{margin-top:-1px;padding-top:0;padding-bottom:0}.tag.tin b{font-size:14px;line-height:1.1}}
