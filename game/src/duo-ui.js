@@ -16,17 +16,17 @@ let my=['fighter','wizard'], his=['rogue','cleric'];
 try{ const x=JSON.parse(localStorage.getItem(TKEY)), good=t=>Array.isArray(t)&&t.length===2&&t[0]!==t[1]&&t.every(c=>HEROES().includes(c)); if(x&&good(x.my)&&good(x.his)){ my=x.my; his=x.his; } }catch(e){}
 const button=()=>`<button class="jbtn dbtn" id="duo">${DC.figure(my[0])}${DC.figure(my[1])}<span><b>${D.title}</b><small>${D.sub}</small></span></button>`;
 function open(){ const {$,app}=K, row=(l,k)=>HEROES().map(c=>{ const i=l.indexOf(c), C=DS.classes[c]; return `<button class="pk ${k}" data-c="${c}" aria-pressed="${i>=0}">${i>=0?`<i class="n">${i+1}</i>`:''}${DC.figure(c)}<b>${C.name}</b>${k==='m'?`<span class="row"><span class="stat">${icon('heal')}${C.hp}</span><span class="stat">${icon('shield')}${C.ac}</span></span>`:''}</button>`; }).join(''); let note=null; try{ note=localStorage.getItem(NOTE); }catch(e){}
-  app.innerHTML=`<div class="screen teamsc"><button class="bk" id="bk" aria-label="${T.menu}">${icon('back')}</button><h1>${D.title}</h1>${note?`<div class="jnote" role="status"><span>${T.oldGame(note==='?'?'':note)}</span><button id="gnok">${T.j.gotIt}</button></div>`:''}<div class="cols"><section class="tm"><h2>${D.mine}</h2><p>${D.pick}</p><div class="pks">${row(my,'m')}</div></section><section class="tf"><h2>${D.foes}</h2><div class="pks f">${row(his,'f')}</div><button class="btn alt rnd">${icon('d20')}${D.random}</button></section></div><button class="btn go" id="go"${my.length===2&&his.length===2?'':' disabled'}>${my.length===2?my.map(nm).join(D.and)+D.start:D.need}</button><span class="ver">v${DC.version}</span></div>`;
+  app.innerHTML=`<div class="screen teamsc"><button class="bk" id="bk" aria-label="${T.menu}">${icon('back')}</button><h1>${D.title}</h1>${note?`<div class="jnote" role="status"><span>${T.oldGame(note==='?'?'':note)}</span><button id="gnok">${T.j.gotIt}</button></div>`:''}<div class="cols"><section class="tm"><h2>${D.mine}</h2><p>${D.pick}</p><div class="pks">${row(my,'m')}</div></section><section class="tf"><h2>${D.foes}</h2><div class="pks f">${row(his,'f')}</div><button class="btn alt rnd">${icon('d20')}${D.random}</button></section></div>${DC.arena.html('duo')}<div class="gorow"><button class="btn go" id="go"${my.length===2&&his.length===2?'':' disabled'}>${my.length===2?my.map(nm).join(D.and)+D.start:D.need}</button></div><span class="ver">v${DC.version}</span></div>`;
   // נגיעה בשלישית מחליפה את מי שנבחרה ראשונה, אז תמיד יש צוות מלא
   const sw=(l,c)=>l.includes(c)?l.filter(x=>x!==c):[...l,c].slice(-2), keep=()=>{ try{ localStorage.setItem(TKEY,JSON.stringify({my,his})); }catch(e){} }, again=()=>{ const y=$('.teamsc').scrollTop; open(); $('.teamsc').scrollTop=y; };
   app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{ if(b.classList.contains('m')) my=sw(my,b.dataset.c); else his=sw(his,b.dataset.c); if(my.length===2&&his.length===2) keep(); again(); });
   $('.rnd').onclick=()=>{ const l=HEROES(); his=[]; while(his.length<2) his.push(l.splice(Math.random()*l.length|0,1)[0]); if(my.length===2) keep(); again(); };
-  $('#bk').onclick=K.menu; $('#go').onclick=()=>K.fresh(resumable(),()=>start());
+  DC.arena.bind('duo',app); $('#bk').onclick=K.menu; $('#go').onclick=()=>K.fresh(resumable(),()=>start());
   if(note) $('#gnok').onclick=()=>{ try{ localStorage.removeItem(NOTE); }catch(e){} $('.jnote').remove(); }; }
 // מה ששמור, בשביל "המשך משחק" בתפריט הראשי: הטקסט, ומתי נשמר
 function resumable(){ const x=saved(); return x&&{ id:'cont', at:x.at||0, text:`${D.title}, ${Object.keys(DC.classes).filter(c=>x.S.p.some(P=>P.side===0&&P.cls===c)).map(nm).join(D.and)}, ${T.round(x.S.round)}`, go:()=>DC.ui.team(revived(x),hooks,x) }; }
 const revived=x=>({...x.S,ev:[],stat:null});
-function start(seed,t=[my,his]){ store(null); look=null; hooks.blast=0; DC.ui.team(E.create({ seed:seed??(Math.random()*2**31|0), teams:t.map(x=>x.slice()), log:1 }),hooks); }
+function start(seed,t=[my,his]){ store(null); look=null; hooks.blast=0; DC.ui.team(E.create({ seed:seed??(Math.random()*2**31|0), teams:t.map(x=>x.slice()), pillars:DC.arena.pillars('duo'), log:1 }),hooks); }
 // ---------- שורת הדמויות ----------
 const nextUp=V=>{ const n=V.p.length; for(let q=(V.turn+1)%n,i=0;i<n;i++,q=(q+1)%n) if(V.p[q].hp>0) return q; };
 // מי משחק לפני w, מבין מי שעומד
@@ -79,7 +79,7 @@ function hits(sel){ const { V,ME }=K; if(!sel||!sel.ok||sel.kind!=='zone'||sel.t
   return l.map(w=>({w,z:E.odds(V,ME,d,{to:sel.to,t:w})?.zone?.now})).filter(x=>x.z).map(x=>({w:x.w,p:x.z.sure?1:x.z.p})); }
 const hurts=sel=>hits(sel).some(h=>K.ours(h.w));
 // בחירה התחילה: על מי, ומאיפה מתחיל השטח
-function picked(sel){ if(DK.on()) setTimeout(DK.rezoom); if(look!==null&&DK.on()){ look=null; bar(); } const { V,ME }=K, d=sel.def; if(sel.kind==='ally'){ sel.al=sel.ok?E.targetsOf(V,ME,d).filter(i=>!E.aim(V,ME,d,i)):[]; const pal=sel.al.find(i=>i!==ME); sel.t=d.lift?sel.al[0]:d.ops[0].op==='heal'?sel.al.slice().sort((a,b)=>V.p[a].hp/V.p[a].max-V.p[b].hp/V.p[b].max)[0]:pal??sel.al[0]; }
+function picked(sel){ if(look!==null&&DK.on()){ look=null; bar(); } const { V,ME }=K, d=sel.def; if(sel.kind==='ally'){ sel.al=sel.ok?E.targetsOf(V,ME,d).filter(i=>!E.aim(V,ME,d,i)):[]; const pal=sel.al.find(i=>i!==ME); sel.t=d.lift?sel.al[0]:d.ops[0].op==='heal'?sel.al.slice().sort((a,b)=>V.p[a].hp/V.p[a].max-V.p[b].hp/V.p[b].max)[0]:pal??sel.al[0]; }
   if(sel.kind==='zone'&&sel.ok&&d.pick!=='pillar'&&sel.spots.size){ const val=to=>{ sel.to=to; return hits(sel).reduce((n,h)=>n+(K.ours(h.w)?-1.6:1)*(1+h.p),0); }; let b=null, bv=-1e9; for(const to of sel.spots.keys()){ const v=val(to); if(v>bv){ bv=v; b=to; } } sel.to=d.pick==='zone'&&bv<=0?undefined:b; } }
 // איזה שטח נגיעה במשבצת p בוחרת. בחרוט ובקו: הכיוון, ומי שכבר נבחר נשאר אם p בתוכו
 function spotAt(sel,p){ const d=sel.def; if(E.isPlaced(d)){ const a=E.anchor(d.shape,p); if(sel.spots.has(a)) return a; return [...sel.spots.values()].filter(s=>s.cells>>p&1).sort((x,y)=>E.dist(x.to,p)-E.dist(y.to,p))[0]?.to; } if(sel.spots.has(p)) return p; if(sel.spots.get(sel.to)?.cells>>p&1) return sel.to; return [...sel.spots.values()].find(s=>s.cells>>p&1)?.to; }
@@ -90,7 +90,8 @@ function notes(sel){ const { V,ME }=K, o=[]; if(!sel.ok) return o; if(sel.a.k===
   if(sel.kind==='ally'&&sel.def.lift) o.push(['',D.rise(nm(V.p[sel.t].cls),Math.ceil(V.p[sel.t].max*DS.rules.raise))]); return o; }
 // תגיות על הלוח: הסיכוי מעל כל מטרה
 function tags(sel){ const { $,V,ME }=K, B=$('.board'); if(!B) return; let L=B.querySelector('.tags'); if(!L) L=K.el('<div class="tags"></div>',B); const l=[]; if(sel&&sel.ok){
-    if(sel.kind==='target'&&K.odds) for(const t of K.targets(sel.def)){ const r=E.odds(V,ME,sel.def,{t}), p=r?.atks?r.atks[0].p:r?.save&&!r.save.sure?r.save.p:undefined; if(p!==undefined) l.push([t,`<b>${whole(p)}</b>${r.atks&&r.atks[0].cov?K.cvIc(1):''}`,t===K.FOE?'':'dim']); }
+    // האחוז, ולידו ADV או DIS של ההתקפה על המטרה הזאת. התג נשאר גם כשהאחוזים כבויים
+    if(sel.kind==='target') for(const t of K.targets(sel.def)){ const r=E.odds(V,ME,sel.def,{t}), m=r?.atks?.[0].m||0, p=!K.odds?undefined:r?.atks?r.atks[0].p:r?.save&&!r.save.sure?r.save.p:undefined, h=(p!==undefined?`<b>${whole(p)}</b>${r.atks&&r.atks[0].cov?K.cvIc(1):''}`:'')+(m?`<i class="ed ${m>0?'adv':'dis'}" role="img" aria-label="${m>0?T.odds.adv:T.odds.dis}">${m>0?'ADV':'DIS'}</i>`:''); if(h) l.push([t,h,(t===K.FOE?'':'dim')+(m?' edg':'')]); }
     if(sel.a.k==='m') for(const {f} of freed()) l.push([f,icon('flank')+`<b>${D.free}</b>`,'free']);
     if(sel.kind==='zone') for(const h of hits(sel)) if(K.ours(h.w)||K.odds) l.push([h.w,(K.ours(h.w)?icon('warn'):'')+(K.odds&&h.p!==undefined?`<b>${whole(h.p)}</b>`:''),K.ours(h.w)?'warn':'pink']);
     if(sel.kind==='ally') for(const t of sel.al) l.push([t,sel.def.lift?`${icon('heal')}<b>${D.lift}</b>`:icon(sel.def.icon),t===sel.t?'aid':'aid dim']); }
