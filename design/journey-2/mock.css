@@ -69,3 +69,5 @@ body{overflow:hidden}
 .join .say{color:#ffe08a;font-size:18px;font-weight:700}.join .card{--w:84px}.desk .join .card{--w:96px}
 .dim{position:fixed;inset:0;background:#0b0912b8;z-index:20}
 .sheet2{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(560px,100% - 20px);z-index:21;background:var(--panel);border:2px solid var(--gold);border-radius:18px;padding:14px;display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center}.sheet2 .fig{width:84px;height:104px}.sheet2 h2{font-size:26px;color:var(--gold);text-align:right}.sheet2 p{margin:4px 0 0;font-size:19px}.sheet2 .btn{grid-column:1/-1}
+.drs.two{grid-template-columns:repeat(2,minmax(0,560px));justify-content:center}
+.dragon.low{height:27%;top:1%}.cell.melt{background:radial-gradient(circle at 50% 70%,#ff7a2e 0 14%,#5a2216 34%,#2a2438 62%)}.boss.rage{border-color:#ffb03a;box-shadow:0 0 14px #ff7a2e88}
