@@ -11,8 +11,8 @@ function say(o){ if(!box?.isConnected||cur.key!==o.key){ const calm=!!box?.isCon
     box=document.createElement('div'); box.className='guide'+(calm?' next':''); box.setAttribute('role','status'); box.innerHTML=`${ART}<p>${o.text}</p>${o.btn?`<button class="nx">${o.btn[0]}</button>`:''}`;
     if(o.btn) box.querySelector('.nx').onclick=e=>{ e.stopPropagation(); o.btn[1](); }; app().append(arrow,box); }
   cur=o; side(o.side); place(); const n=box; for(const t of [80,280,520]) setTimeout(()=>box===n&&place(),t); }
-// הדילוג: קטן, בפינה של היריב ליד התפריט, מחוץ לבועה
-function side(s){ const to=document.querySelector('.pan.foe .tools'), old=document.querySelector('.gside'); if(!s||!to) return old?.remove(); if(old) return; const b=document.createElement('button'); b.className='gside'; b.textContent=s[0]; b.onclick=e=>{ e.stopPropagation(); s[1](); }; to.prepend(b); }
+// הדילוג: קטן, מחוץ לבועה. בטלפון ליד התפריט, ובמחשב בתחתית היומן
+function side(s){ const to=document.querySelector(innerWidth<900?'.pan.foe .tools':'.jrn'), old=document.querySelector('.gside'); if(!s||!to) return old?.remove(); if(old?.parentNode===to) return; old?.remove(); const b=document.createElement('button'); b.className='gside'; b.textContent=s[0]; b.onclick=e=>{ e.stopPropagation(); s[1](); }; innerWidth<900?to.prepend(b):to.append(b); }
 const over=(a,b)=>Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l))*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));
 const R=(e,up=0,m=0)=>{ const r=e.getBoundingClientRect(); return { l:r.left-m, r:r.right+m, t:r.top-r.height*up-m, b:r.bottom+m }; };
 const apart=(a,b)=>Math.hypot(Math.max(0,a.l-b.r,b.l-a.r),Math.max(0,a.t-b.b,b.t-a.b));

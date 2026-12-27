@@ -1,7 +1,7 @@
 // 2 נגד 2: רק מה ששונה מ-ui.js. שורת הדמויות, הצצה ביד של החבר, סימונים על הלוח, בחירת צוות, סוף קרב ושמירה.
 // כל מה שקורה בקרב (בחירה, הטלות, אירועים) נשאר ב-ui.js. הסידור בטלפון ובמחשב הוא אותו HTML, ורק duo.css מסדר אותו אחרת.
 (function(){
-let K=null, look=null; const DK=DC.duoDesk; const T=DC.str, D=T.duo, icon=DC.icon, DS=DC.duo, E=DS.engine, KEY='dragon-cards-duo', TKEY=KEY+'-teams', NOTE=KEY+'-note';
+let K=null, look=null; const DK=DC.desk; const T=DC.str, D=T.duo, icon=DC.icon, DS=DC.duo, E=DS.engine, KEY='dragon-cards-duo', TKEY=KEY+'-teams', NOTE=KEY+'-note';
 const HEROES=()=>Object.keys(DS.classes).filter(c=>!DS.classes[c].monster), nm=c=>DS.classes[c].name, pct=p=>Math.min(99,Math.max(1,Math.round(p*100)))+'%', whole=p=>p<=0?'0%':p>=1?'100%':pct(p);
 const bust=(w,P=K.V.p[w])=>`<span class="bust">${DC.bust(P.cls)}</span>`, mate=(V,w)=>[...V.p.keys()].find(i=>i!==w&&V.p[i].side===V.p[w].side);
 // ---------- שמירה ----------
@@ -31,18 +31,19 @@ function start(seed,t=[my,his]){ store(null); look=null; hooks.blast=0; DC.ui.te
 const nextUp=V=>{ const n=V.p.length; for(let q=(V.turn+1)%n,i=0;i<n;i++,q=(q+1)%n) if(V.p[q].hp>0) return q; };
 // מי משחק לפני w, מבין מי שעומד
 const before=(V,w)=>{ const n=V.p.length; for(let q=(w+n-1)%n;q!==w;q=(q+n-1)%n) if(V.p[q].hp>0) return q; return w; };
-const stIcons=P=>{ const l=P.st.map(s=>DS.statuses[s.id]).filter(Boolean).sort((a,b)=>(b.bad||0)-(a.bad||0)), c=P.conc&&K.concCard(P.conc.id); return (c?`<i class="cc">${icon('conc')}</i>`:'')+l.slice(0,c?3:4).map(d=>`<i class="${d.bad?'bad':''}">${icon(d.icon)}</i>`).join(''); };
-function panels(){ const { V,$,ME,FOE,sel }=K, box=$('.strip'); if(!V.p.length) return; if(look!==null&&V.p[look].hp<=0) look=null;
-  if(!box.firstChild){ box.innerHTML=V.p.map((P,w)=>`<button class="tile ${K.ours(w)?'m':'f'}" data-u="${w}"><em></em>${bust(w)}<span class="nm">${nm(P.cls)}</span><span class="ac"></span><span class="hp"><u></u><i></i><b></b></span><span class="ts"></span><span class="hc"></span></button>`).join('')+`<button class="mini" hidden></button><span class="tools"><button class="lg" aria-label="${T.log}">${icon('cards')}</button><button class="mn" aria-label="${T.gameMenu}">☰</button></span>`;
-    box.querySelectorAll('.tile').forEach(b=>b.onclick=()=>unit(+b.dataset.u,1)); box.querySelector('.mn').onclick=K.openQuit; box.querySelector('.lg').onclick=K.openLog;
+const stIcons=P=>{ const l=P.st.map(s=>K.statusOf(s.id)).filter(Boolean).sort((a,b)=>(b.bad||0)-(a.bad||0)), c=P.conc&&K.concCard(P.conc.id); return (c?`<i class="cc">${icon('conc')}</i>`:'')+l.slice(0,c?3:4).map(d=>`<i class="${d.bad?'bad':''}">${icon(d.icon)}</i>`).join(''); };
+// הלוחיות של הדמויות: בטלפון שורה למעלה (רק 2 נגד 2), ובמחשב הפינות, בכל המצבים
+function panels(){ const { V,$,ME,FOE,sel,E,team }=K, box=$('.strip'), nm=c=>K.classOf(c).name; if(!box||!V.p.length) return; if(look!==null&&V.p[look].hp<=0) look=null;
+  if(!box.firstChild){ box.innerHTML=V.p.map((P,w)=>`<button class="tile ${K.ours(w)?'m':'f'}" data-u="${w}"><em></em>${bust(w)}<span class="nm">${team?nm(P.cls):K.nameOf(w)}</span><span class="ac"></span><span class="hp"><u></u><i></i><b></b></span><span class="ts"></span><span class="hc"></span></button>`).join('')+(team?`<button class="mini" hidden></button>${K.tools()}`:'');
+    box.querySelectorAll('.tile').forEach(b=>b.onclick=()=>unit(+b.dataset.u,1)); if(team) K.bindTools(box);
     // במחשב: לכל דמות פינה קבועה. data-row 1 = הראשונה של הצוות בסדר התורות
-    for(const s of [0,1]) V.p.map((P,w)=>w).filter(w=>(K.ours(w)?0:1)===s).forEach((w,i)=>box.querySelector(`.tile[data-u="${w}"]`).dataset.row=i+1); }
+    for(const s of [0,1]) V.p.map((P,w)=>w).filter(w=>(K.ours(w)?0:1)===s).forEach((w,i)=>box.querySelector(`.tile[data-u="${w}"]`).dataset.row=team||!s?i+1:2+i); if(!team) box.style.setProperty('--foes',V.p.length-1); }
   const nx=nextUp(V); for(const b of box.querySelectorAll('.tile')){ const w=+b.dataset.u, P=V.p[w], dn=P.hp<=0, hp=Math.max(0,P.hp/P.max*100), h=b.querySelector('.hp'), now=V.turn===w&&!dn, em=b.querySelector('em');
-    b.classList.toggle('now',now); b.classList.toggle('dn',dn); b.classList.toggle('look',look===w); b.classList.toggle('aim',!!sel&&(sel.kind==='target'&&sel.ok&&w===FOE||sel.kind==='ally'&&sel.ok&&w===sel.t)); b.classList.toggle('hurt',!!sel&&sel.ok&&K.ours(w)&&hits(sel).some(x=>x.w===w));
-    em.textContent=now?D.now:w===nx?D.next:''; em.className=now?'':'nx'; em.hidden=!now&&w!==nx; b.querySelector('.ac').innerHTML=`${icon('shield')}<bdi>${E.AC(P)}</bdi>`; h.classList.toggle('low',hp<30); h.querySelector('i').style.width=h.querySelector('u').style.width=hp+'%'; h.querySelector('b').textContent=dn?T.fallen:`${P.hp}${P.tmp?`+${P.tmp}`:''}/${P.max}`; b.querySelector('.ts').innerHTML=dn?'':stIcons(P);
-    b.classList.toggle('big',K.ours(w)&&w===K.BIG); b.classList.toggle('mate',K.ours(w)&&w!==K.BIG); b.classList.toggle('ask',!!K.$('.game.asks')&&w===ME); b.querySelector('.hc').innerHTML=K.ours(w)||dn?'':`${icon('cards')}<bdi>${P.hand.length}</bdi>`;
+    b.classList.toggle('now',now); b.classList.toggle('dn',dn); b.classList.toggle('look',look===w); b.classList.toggle('aim',!!sel&&(sel.kind==='target'&&sel.ok&&w===FOE||sel.kind==='ally'&&sel.ok&&w===sel.t)); b.classList.toggle('hurt',team&&!!sel&&sel.ok&&K.ours(w)&&hits(sel).some(x=>x.w===w));
+    { const next=team&&w===nx; em.textContent=now?D.now:next?D.next:''; em.className=now?'':'nx'; em.hidden=!now&&!next; } b.querySelector('.ac').innerHTML=`${icon('shield')}<bdi>${E.AC(P)}</bdi>`; h.classList.toggle('low',hp<30); h.querySelector('i').style.width=h.querySelector('u').style.width=hp+'%'; h.querySelector('b').textContent=dn?T.fallen:`${P.hp}${P.tmp?`+${P.tmp}`:''}/${P.max}`; b.querySelector('.ts').innerHTML=dn?'':stIcons(P);
+    b.classList.toggle('big',K.ours(w)&&w===K.BIG); b.classList.toggle('mate',K.ours(w)&&w!==K.BIG); b.classList.toggle('ask',!!K.$('.game.asks')&&w===ME); b.querySelector('.hc').innerHTML=K.ours(w)||dn||!K.classOf(P.cls).features.length?'':`${icon('cards')}<bdi>${P.hand.length}</bdi>`;
     b.setAttribute('aria-label',`${K.nameOf(w)}, ${dn?T.fallen:`${P.hp} HP, AC ${E.AC(P)}`}${now?', '+D.now:''}`); }
-  bar(); }
+  if(team) bar(); }
 // היד של החבר. בטלפון: פס במקום הפאנל שלי והיכולות, והיד עצמה במקום היד שלי. במחשב: שורה קטנה מתחת לחבר, ולוח עם הקלפים כשלוחצים עליה
 function bar(){ const { V,$,ME,BIG }=K, g=$('.game'), b=$('.peek'), on=look!==null, X=DK.on(), pal=mate(V,BIG), m=$('.mini'); g.classList.toggle('see',on); b.hidden=!on; g.dataset.big=$(`.tile[data-u="${BIG}"]`).dataset.row;
   m.hidden=!X; if(X){ m.innerHTML=DK.mini(pal); m.disabled=V.p[pal].hp<=0; m.dataset.u=pal; m.setAttribute('aria-label',D.handOf(nm(V.p[pal].cls))); m.setAttribute('aria-expanded',look===pal); m.onclick=()=>peek(look===pal?null:pal); }
@@ -51,13 +52,13 @@ const chips=w=>K.V.p[w].st.map(s=>{ const d=DS.statuses[s.id]; return K.chip('st
 const bind=box=>box.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>{ const [,id,w]=b.dataset.tip.split(':'), d=DS.statuses[id]; K.info(d.name,K.num(T.whose(d.text,!K.ours(+w)))); });
 function peek(w){ if(look===w) return; look=w; if(K.phase!=='main'||!K.$('.game')) return; K.closePop(); K.render(); }
 // נגיעה בדמות, בשורה או על הלוח
-function unit(w,all){ const { V,ME,sel }=K, P=V.p[w]; if(sel&&sel.ok){ if(sel.kind==='target'&&!K.ours(w)&&P.hp>0) return w===K.FOE?undefined:K.retarget(w); if(sel.kind==='ally'&&sel.al.includes(w)){ sel.t=w; K.paint(); K.sheet(); return panels(); } }
+function unit(w,all){ const { V,ME,sel }=K, P=V.p[w]; if(!K.team){ if(sel&&sel.kind==='target'&&!K.ours(w)&&P.hp>0&&w!==K.FOE) return K.retarget(w); if(!K.ours(w)&&P.hp>0&&w!==K.FOE){ K.FOE=w; K.render(); } K.closePop(); return card(w); } if(sel&&sel.ok){ if(sel.kind==='target'&&!K.ours(w)&&P.hp>0) return w===K.FOE?undefined:K.retarget(w); if(sel.kind==='ally'&&sel.al.includes(w)){ sel.t=w; K.paint(); K.sheet(); return panels(); } }
   // בשורה למעלה: כל הפירוט, גם של חבר. על הלוח: היד של החבר
   if(!all&&P.hp>0&&K.ours(w)&&w!==ME) return peek(look===w?null:w); K.closePop(); if(look!==null) peek(null); if(!K.ours(w)&&P.hp>0) K.FOE=w; card(w); }
 // כל מה שידוע על דמות: בשורה אין מקום לזה
-function card(w){ const P=K.V.p[w], C=DS.classes[P.cls], cc=P.conc&&K.concCard(P.conc.id), res=C.slots?`<span class="k-${K.kindOf(P.cls)}">${K.resOf(P.cls).name} <bdi>${P.slots}/${E.slotMax(P)}</bdi></span>`:'';
-  const m=K.modal(K.nameOf(w),`<div class="uc ${K.ours(w)?'m':'f'}">${DC.figure(P.cls)}<div class="uf"><span>${T.lvl(P.lvl)}</span><span>${icon('heal')}<bdi>${Math.max(0,P.hp)}/${P.max}</bdi> HP</span><span>${icon('shield')}AC <bdi>${E.AC(P)}</bdi></span><span>${icon('cards')}${D.cards(P.hand.length)}</span>${res}</div></div>${P.hp<=0?`<p>${P.raised?D.gone:D.fell}</p>`:''}${P.tmp?`<p>${D.tmp(P.tmp)}</p>`:''}<div class="ul">${cc?`<div><b>${icon('conc')}${T.concOn(cc.name)}</b></div>`:''}${P.st.map(s=>{ const d=DS.statuses[s.id]; return `<div class="${d.bad?'bad':''}"><b>${icon(d.icon)}${d.name}</b><span>${K.num(T.whose(d.text,!K.ours(w)))}</span></div>`; }).join('')}</div>`); m.classList.add('ucm');
-  if(K.ours(w)&&P.hp>0&&w!==K.ME&&K.phase==='main'){ const b=K.el(`<button class="btn alt hnd">${D.handOf(nm(P.cls))}</button>`); m.querySelector('.bx>.btn').before(b); b.onclick=()=>{ m.remove(); peek(w); }; } }
+function card(w){ const P=K.V.p[w], C=K.classOf(P.cls), E=K.E, cc=P.conc&&K.concCard(P.conc.id), res=C.slots?`<span class="k-${K.kindOf(P.cls)}">${K.resOf(P.cls).name} <bdi>${P.slots}/${E.slotMax(P)}</bdi></span>`:'';
+  const m=K.modal(K.nameOf(w),`<div class="uc ${K.ours(w)?'m':'f'}">${DC.figure(P.cls)}<div class="uf">${C.features.length?`<span>${T.lvl(P.lvl)}</span>`:''}<span>${icon('heal')}<bdi>${Math.max(0,P.hp)}/${P.max}</bdi> HP</span><span>${icon('shield')}AC <bdi>${E.AC(P)}</bdi></span>${C.features.length?`<span>${icon('cards')}${D.cards(P.hand.length)}</span>`:''}${res}</div></div>${P.hp<=0?`<p>${P.raised?D.gone:D.fell}</p>`:''}${P.tmp?`<p>${D.tmp(P.tmp)}</p>`:''}<div class="ul">${cc?`<div><b>${icon('conc')}${T.concOn(cc.name)}</b></div>`:''}${P.st.map(s=>{ const d=K.statusOf(s.id), n=s.left||(d.n&&d.n<50?s.n:''); return `<div class="${d.bad?'bad':''}"><b>${icon(d.icon)}${d.name}${n?` <bdi>${n}</bdi>`:''}</b><span>${K.num(T.whose(d.text,!K.ours(w)))}</span></div>`; }).join('')}</div>`); m.classList.add('ucm');
+  if(K.team&&K.ours(w)&&P.hp>0&&w!==K.ME&&K.phase==='main'){ const b=K.el(`<button class="btn alt hnd">${D.handOf(nm(P.cls))}</button>`); m.querySelector('.bx>.btn').before(b); b.onclick=()=>{ m.remove(); peek(w); }; } }
 // קלף ביד של החבר: רק לקרוא
 // בטלפון: הקלף עולה מתוך המניפה, והטקסט שלו נפתח מעליה, כמו ביד שלי. במחשב: חלון
 function show(id,w,node){ const on=node?.classList.contains('sel'); K.closePop(); if(innerWidth<900&&node){ if(on) return; const P=K.V.p[w], c=DS.cards[id]; node.classList.add('sel');
@@ -104,7 +105,7 @@ function tap(p,sel){ if(look!==null&&DK.on()&&!sel){ const w=K.V.p.findIndex(P=>
 const order=l=>{ const { V,ME }=K, m=mate(V,ME), can=V.p[m].hp<=0&&!V.p[m].raised, r=l.filter(a=>a.lift); return can?[...r,...l.filter(a=>!a.lift)]:l.filter(a=>!a.lift); };
 // ---------- אירועים שיש רק בצוות ----------
 // אחרי כל ציור: במחשב הכפתור הגדול אומר של מי התור, והחלונית יודעת כמה מקום יש לה
-function after(){ const e=K.$('.endb'), X=DK.on(), foe=X&&!K.ours(K.V.turn), t=foe?D.foeEnd:T.end; if(e.textContent!==t) e.textContent=t; e.classList.toggle('wait',foe); DK.fit(); DK.rezoom(); }
+function after(){ const e=K.$('.endb'); if(!e) return; const X=DK.on(), foe=X&&!K.ours(K.V.turn), t=foe?D.foeEnd:T.end; if(e.textContent!==t) e.textContent=t; e.classList.toggle('wait',foe); DK.fit(); DK.rezoom(); }
 const events={
   async init(e){ const h=e.order.map((u,i)=>`<li class="${u.side?'f':'m'}"><i>${i+1}</i>${bust(u.w)}<b>${K.nameOf(u.w)}</b><bdi>${u.d+u.dex}</bdi></li>`).join(''); K.log('h','Initiative'); e.order.forEach(u=>K.log('n',`${K.nameOf(u.w)}: <bdi>d20 (${u.d}) ${u.dex<0?'−':'+'} ${Math.abs(u.dex)} = ${u.d+u.dex}</bdi>${u.held?'. '+D.held:''}`,u.w)); const n=K.el(`<div class="inits"><h3>Initiative</h3><ol>${h}</ol>${e.order.some(u=>u.held)?`<small>${D.held}</small>`:''}</div>`,K.$('.arena')); await K.wait(2200); n.remove(); },
   async raise(e){ const P=K.V.p[e.w]; Object.assign(P,{ hp:e.hp, max:e.max, lvl:e.lvl, slots:e.slots, raised:1 }); K.log(K.good(K.ours(e.w)),D.rose(K.nameOf(e.w),e.hp)); K.render(); K.float(e.w,'+'+e.hp,'heal'); await K.wait(700); },
@@ -112,13 +113,10 @@ const events={
   async blast(e){ hooks.blast=1; const l=E.cellsOf(e.cells).map(p=>K.$(`.cell[data-p="${p}"]`)); l.forEach(c=>c.classList.add('boom')); await K.wait(460); l.forEach(c=>c.classList.remove('boom')); },
   async absorb(e){ K.V.p[e.w].tmp=e.left; K.float(e.w,D.soak(e.n),'txt sv'); K.log(K.good(K.ours(e.w)),D.soakLog(K.nameOf(e.w),e.n)); K.render(); await K.wait(420); } };
 // ---------- סוף ----------
-function end(win){ store(null); look=null; const { S,app,$ }=K, side=S.over, t=[0,1].map(s=>S.p.filter(P=>P.side===s).map(P=>P.cls)), f=S.p.filter(P=>P.side===side);
-  K.el(`<div class="modal dend ${win?'w':'l'}">${DK.on()?DK.rays(win):''}<div class="bx">${win?'':`<h3 class="who">${D.foes}</h3>`}<div class="two">${f.map(P=>`<span class="${P.hp<=0?'dn':''}">${DC.figure(P.cls)}<b>${nm(P.cls)}</b><small>${P.hp>0?`<bdi>${P.hp}/${P.max}</bdi> HP`:T.fallen}</small></span>`).join('')}</div><div class="endt ${win?'w':'l'}">${win?T.win:T.lose}</div><div>${T.rounds(S.round)}</div><div class="row"><button class="btn" id="ag">${T.again}</button><button class="btn alt" id="sw">${D.other}</button></div><button class="chip" id="mn" style="min-height:44px">${T.menu}</button></div></div>`,app);
-  $('#ag').onclick=()=>start(undefined,t); $('#sw').onclick=quit; $('#mn').onclick=()=>{ DC.ui.leave(); K.menu(); }; }
+function end(win){ store(null); look=null; const { S }=K, t=[0,1].map(s=>S.p.filter(P=>P.side===s).map(P=>P.cls)); K.endScreen({ win, who:win?'':D.foes, figs:S.p.filter(P=>P.side===S.over), again:()=>start(undefined,t), swap:D.other, other:quit }); }
 function quit(){ look=null; DC.ui.leave(); open(); }
-const hooks={ blast:0, flanks, lines, save:store, panels, look:()=>look, peek, show, order, picked, spotAt, hits, hurts, on, notes, tags, tap, end, quit, after, spot:DK.spot, room:DK.room, dress:DK.dress,
+const hooks={ blast:0, flanks, lines, save:store, panels, look:()=>look, peek, show, order, picked, spotAt, hits, hurts, on, notes, tags, tap, end, quit,
   // מי הטיל את הלחש ש-w עושה נגדו Save: מי שבתור, או מי שהגיב
-  source:(w,re)=>[K.V.turn!==w?K.V.turn:re??w,w], face:w=>`${bust(w)}<b>${nm(K.V.p[w].cls)}</b>`,
-  rows:()=>`<div class="row"><button class="btn alt" id="dlog">${icon('cards')}${T.log}</button>${K.sndBtn()}</div>`, bind(m){ m.querySelector('#dlog').onclick=()=>{ m.remove(); K.openLog(); }; K.bindSnd(); } };
-DC.duoUI={ hooks, resumable, button, open, events, start, fits, kept:()=>kept, init:k=>{ K=k; DK.init(k); }, boot(x){ if(x) kept=x; shelve(); }, get look(){ return look; } };
+  source:(w,re)=>[K.V.turn!==w?K.V.turn:re??w,w], face:w=>`${bust(w)}<b>${nm(K.V.p[w].cls)}</b>` };
+DC.duoUI={ hooks, panels, card, after, resumable, button, open, events, start, fits, kept:()=>kept, init:k=>{ K=k; DK.init(k); }, boot(x){ if(x) kept=x; shelve(); }, get look(){ return look; } };
 })();

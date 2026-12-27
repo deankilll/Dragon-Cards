@@ -98,8 +98,10 @@ const MON={ goblin:()=>goblin(), archer:()=>goblin(1), ogre, basilisk };
 DC.figure=id=>{ const cls=DC.classes[id]?.look||id; return MON[cls]?MON[cls]():draw(cls); };
 // פרצוף לעיגול (.bust): אותו ציור, והחלון שלו הוא ריבוע סביב הראש כולו. [מרכז x, מרכז y, רדיוס] = העיגול הקטן ביותר סביב חלקי הראש. ‏hd = חלק מהראש, לבדיקה ב-hudtest.mjs
 const HEAD={ wizard:[97.6,56,70.7,['hat','hatband']], fighter:[75.9,54.2,57.2,['plume','helm','visor']], rogue:[101.7,63.5,45.5,['hood','dark']], cleric:[95.9,55.8,52.4,['halo','cowl']] };
-DC.bust=id=>{ const h=HEAD[DC.classes[id]?.look||id]; if(!h) return DC.figure(id); const r=h[2]*1.07; return draw(DC.classes[id]?.look||id,`${h[0]-r} ${h[1]-r} ${2*r} ${2*r}`,h[3]); };
+// מפלצות: אותו ציור, והחלון על הראש
+const FACE={ goblin:'22 6 156 156', archer:'22 6 156 156', ogre:'50 -8 170 170', basilisk:'0 0 136 136' };
+DC.bust=id=>{ const l=DC.classes[id]?.look||id, h=HEAD[l]; if(FACE[l]) return DC.figure(id).replace(/viewBox="[^"]*"/,`viewBox="${FACE[l]}"`); if(!h) return DC.figure(id); const r=h[2]*1.07; return draw(DC.classes[id]?.look||id,`${h[0]-r} ${h[1]-r} ${2*r} ${2*r}`,h[3]); };
 const draw=(cls,box='0 0 200 300',hd)=>`<svg class="fig" viewBox="${box}" aria-hidden="true">${FIG[cls].map(([k,d])=>`<path ${hd?.includes(k)?'class="hd" ':''}fill-rule="evenodd" d="${d}" fill="hsl(${HUE[k][0]} ${HUE[k][1]}% ${HUE[k][2]}%)" stroke="${LEAD}" stroke-width="3" stroke-linejoin="round"/>`).join('')}</svg>`;
 // עמוד אבן שטוח
-DC.pillar=()=>`<svg class="pl" viewBox="0 0 60 80" aria-hidden="true"><ellipse cx="30" cy="72" rx="25" ry="7" fill="#0b0a12"/><g stroke="#0b0c14" stroke-width="2.4" stroke-linejoin="round"><path d="M9 62h42v9H9z" fill="#756b8c"/><path d="M15 20h30v42H15z" fill="#a79dbd"/><path d="M35 20h10v42H35z" fill="#7f7598"/><path d="M10 9h40v11H10z" fill="#c3bad4"/></g><path d="M22 24v34M29 24v34" stroke="#7f7598" stroke-width="2"/></svg>`;
+DC.pillar=()=>`<svg class="pl" viewBox="0 0 60 80" aria-hidden="true"><ellipse cx="30" cy="72" rx="25" ry="7" fill="#0b0a12"/><g stroke="#0b0c14" stroke-width="2.4" stroke-linejoin="round"><path d="M9 62h42v9H9z" fill="#857e73"/><path d="M15 20h30v42H15z" fill="#b0a99c"/><path d="M35 20h10v42H35z" fill="#8d8578"/><path d="M10 9h40v11H10z" fill="#cbc4b6"/></g><path d="M22 24v34M29 24v34" stroke="#8d8578" stroke-width="2"/></svg>`;
 })();

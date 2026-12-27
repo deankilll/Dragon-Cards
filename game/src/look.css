@@ -1,0 +1,29 @@
+/* ---------- המראה של כל המשחק ----------
+   כאן, ורק כאן, מוגדרים הצבעים, החומרים והמסגרות. כל מסך, בטלפון ובמחשב, לוקח מכאן.
+   --z = יחידת הגודל: בטלפון פיקסל אחד, ובמחשב פיקסל אחד במסך של 1440x900 */
+:root{--z:1px;
+ --ink:#f4ecdb;--dim:#cbb8a0;--gold:#e2b04f;--good:#3ecfae;--bad:#ef5b5b;--act:#3ecfae;--bon:#f2a33a;--mov:#63aeff;--rea:#c79bff;--slot:#b06bff;--stamina:#ff7f9d;
+ --bg:#2a1812;--plate:#1a1420;--panel:#1a1420;--inset:#170f12;--edge:#7d5c30;--brass:#a67c3d;--btn2:#4a3020;--btn2-low:#21130b;--pick:#3a2b17;
+ --paper:#f3e6cb;--paper-ink:#2a1a10;
+ --cell:#6b5f55;--cell2:#7b6e62;--cell-pil:#433932;
+ --plank:98px;
+ --wood:radial-gradient(ellipse at 50% 42%,#ffcf8a1f 0,#0000 50%),radial-gradient(ellipse at 50% 45%,#0000 45%,#000a 100%),repeating-linear-gradient(90deg,#0005 0 2px,#ffffff08 2px 4px,#0000 4px var(--plank)),repeating-linear-gradient(91deg,#ffffff06 0 3px,#0000 3px 11px,#0000000f 11px 17px),linear-gradient(#573626,#3a231b);
+ --wood-lid:linear-gradient(#4a2d20,#331e17);
+ --groove:repeating-linear-gradient(91deg,#0000 0 9px,#00000014 9px 14px),#5b3a28;
+ --disc:radial-gradient(#3a3050,#15101f);--coin:radial-gradient(circle at 35% 25%,#fbdd92,#d79f3c 60%,#a87324);--coin-off:radial-gradient(circle at 35% 25%,#8b7c74,#5c4c46);--able:linear-gradient(#41365c,#2b233f);--able-edge:#6a5a50;
+ --felt:radial-gradient(#5d1f29,#36121b);--felt-miss:radial-gradient(#3c3440,#221b26);--felt-gold:radial-gradient(#a4661a,#4c2310);
+ --stone-t:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22400%22%3E%3Cfilter%20id%3D%22a%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.018%20.024%22%20numOctaves%3D%225%22%20seed%3D%224%22%20stitchTiles%3D%22stitch%22%20result%3D%22n%22%2F%3E%3CfeDiffuseLighting%20in%3D%22n%22%20surfaceScale%3D%223.2%22%20diffuseConstant%3D%221.05%22%20lighting-color%3D%22%23fff%22%3E%3CfeDistantLight%20azimuth%3D%22235%22%20elevation%3D%2258%22%2F%3E%3C%2FfeDiffuseLighting%3E%3C%2Ffilter%3E%3Crect%20width%3D%22400%22%20height%3D%22400%22%20filter%3D%22url%28%23a%29%22%2F%3E%3C%2Fsvg%3E");
+ --f:'Assistant',system-ui,sans-serif;--h:'Frank Ruhl Libre',serif}
+@media (min-width:900px){:root{--z:min(calc(100vw/1440),calc(100vh/900));--plank:178px}}
+/* ---- אבן: המשבצות, והצבעים של בחירה ---- */
+.game .cell{border-radius:calc(5*var(--z));background-color:var(--cell);background-image:var(--stone-t)!important;background-size:400px 400px!important;background-blend-mode:multiply;box-shadow:inset 0 calc(2*var(--z)) 0 #ffe9c826,inset calc(2*var(--z)) 0 0 #ffe9c812,inset 0 calc(-4*var(--z)) calc(5*var(--z)) #0007,0 calc(1.5*var(--z)) calc(2*var(--z)) #1a0e0a}.game .cell:nth-child(3n){background-position:130px 70px!important}.game .cell:nth-child(4n+1){background-position:260px 190px!important}.game .cell.alt{background-color:var(--cell2)}.game .cell.pil{background-color:var(--cell-pil)}
+.game .cell:is(:nth-child(7n+3),:nth-child(11n+1)):not(.pil)::after{content:'';position:absolute;inset:0;background:no-repeat 0 0/52% 66% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M0 38L13 34L18 25L31 21L35 10L46 0M18 25L15 15M31 21L42 25' fill='none' stroke='%231c1410' stroke-width='1.5' opacity='.45'/%3E%3C/svg%3E");pointer-events:none}.game .cell:nth-child(11n+1)::after{transform:scale(-1,1)}
+.pickd .cell:not(.rng,.go,.area,.tgt,.tgt2,.aid,.aidt,.bad){filter:brightness(.72)}.game .cell.rng{background-color:#8d7f70;box-shadow:inset 0 0 0 calc(2*var(--z)) #e9d7aa99}
+.game .cell.go{background-color:#3f86cf;box-shadow:inset 0 0 0 calc(3*var(--z)) #a8d4ff}.game .cell.go.opp{background-color:#cf8324;box-shadow:inset 0 0 0 calc(3*var(--z)) #ffd08a}.game .cell.go.hot{background-color:#d0393c;box-shadow:inset 0 0 0 calc(3*var(--z)) #ffb3aa}.game .cell.go.opp.hot{box-shadow:inset 0 0 0 calc(3*var(--z)) #ffb3aa,inset 0 0 0 calc(6*var(--z)) #ffd08a}
+.game .cell.hid{background-color:#7d5cc0;box-shadow:inset 0 0 0 calc(3*var(--z)) #d3bfff}.game .cell.go.hid{background-color:#6a63d6;box-shadow:inset 0 0 0 calc(3*var(--z)) #d3bfff}
+.game .cell.tgt2{background-color:#b04a50;box-shadow:inset 0 0 0 calc(3*var(--z)) #ff8a86}.game .cell.tgt{background-color:#ea4a4e;box-shadow:inset 0 0 0 calc(5*var(--z)) #ffd0c8}.game .cell.aid{background-color:#3b8f7d;box-shadow:inset 0 0 0 calc(3*var(--z)) #7fe6cd}.game .cell.aidt{background-color:#2fb493;box-shadow:inset 0 0 0 calc(5*var(--z)) #c9fff0}
+.game .cell.area{background-color:#c2479f;box-shadow:inset 0 0 0 calc(4*var(--z)) #ffb8e6}.game .cell.area.bad{background-color:#e8641a;box-shadow:inset 0 0 0 calc(5*var(--z)) #ffd9a6}.game .cell.hlf{background-color:#a08a3a;box-shadow:inset 0 0 0 calc(4*var(--z)) #ffe08a}.game .cell.pil.blk{background-color:#c23a3e;box-shadow:inset 0 0 0 calc(4*var(--z)) #ff9a8f}.game .cell.pil.hlf{background-color:#a08a3a}.game .cell.at{outline:calc(4*var(--z)) solid #fff;outline-offset:calc(-4*var(--z))}
+.game .cell.boom{background-color:#ff9a3c;box-shadow:inset 0 0 0 calc(4*var(--z)) #fff0c0}.cell .pl{filter:drop-shadow(0 calc(3*var(--z)) calc(3*var(--z)) #0007)}
+/* ---- פס הנייר על קלף: רמה של קלף נעול, או מה חסר לקלף פתוח ---- */
+.need{position:absolute;z-index:2;left:0;right:0;bottom:calc(var(--w)*.36);height:max(19px,calc(26*var(--z)));display:flex;align-items:center;justify-content:center;gap:calc(4*var(--z));background:var(--paper);color:var(--paper-ink);direction:rtl}.need b{font:800 max(12.5px,calc(15*var(--z)))/1 var(--f);white-space:nowrap}.need .ic{font-size:max(13px,calc(17*var(--z)))}.need~.rg,.card:has(.need) .rg{display:none!important}.card.l3:not(.big) .need{bottom:calc(var(--w)*.47)}
+.need.y-a{color:#0b5a48}.need.y-b{color:#8a4705}.need.y-m{color:#174b8c}.need.y-stamina{color:#96163a}.need.y-slot{color:#6322ab}
