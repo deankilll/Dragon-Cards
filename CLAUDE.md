@@ -3,8 +3,8 @@
 משחק קלפים לדפדפן, שחקן נגד המחשב. קצב של משחק קלפים מהיר, קרב לפי כללי 5e. ממשק RTL.
 
 ## מצב
-- גרסה 0.14.2, שלב 2 (אב טיפוס), לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), ומסע 1 שלם (4 קרבות). 0.14.2 ב-main (מוזג ב-26.12.2026) ובקישור הבדיקה https://claude.ai/artifact/XteWuhuo3UBH58zs2ut69h. הקישור הקבוע נשאר על 0.13. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
-- 0.16 (מסך 2 נגד 2, איזון) בענף `claude/amazing-shannon-yhuk02`. לא ב-main ולא בקישור הקבוע. קישור לבדיקה: @@LINK@@. מסך המחשב של 2 נגד 2 זמני: **מחכים שדין יבחר כיוון למחשב** (`design/mockups-desk-0.1/`, ‏https://claude.ai/artifact/GR8UQE3yboJMQ2GP1uEfK7, מומלץ ב).
+- גרסה 0.14.2, שלב 2 (אב טיפוס), לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), ומסע 1 שלם (4 קרבות). 0.14.2 ב-main (מוזג ב-26.12.2026) ובקישור הבדיקה https://claude.ai/artifact/XteWuhuo3UBH58zs2ut69h. הקישור הקבוע על 0.14.2 (נבדק ב-27.12). דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
+- 0.16 (מסך 2 נגד 2, איזון) בענף `claude/amazing-shannon-yhuk02`. לא ב-main ולא בקישור הקבוע. קישור לבדיקה: https://claude.ai/artifact/1NmLPbnXoAbzscisEV8FQu (slug ‏`0309f0ef-9633-49c4-a8da-9f62b2a3fd5a`). מסך המחשב של 2 נגד 2 זמני: **מחכים שדין יבחר כיוון למחשב** (`design/mockups-desk-0.1/`, ‏https://claude.ai/artifact/GR8UQE3yboJMQ2GP1uEfK7, מומלץ ב).
 - לא ממזגים ל-main בלי "תמזג" מדין.
 - עיצוב שנבחר לשלב 3: כיוון ד (מיניאטורות במבוך) עם קלפי ויטראז' של כיוון ו. מקור: `design/mockups-3d-0.2/` (`worlds.js` dungeon, `cards.js` STY.f).
 - מוקאפים ישנים: `design/mockups-0.1/`, `design/mockups-3d-0.2/`. לא קוד המשחק.
