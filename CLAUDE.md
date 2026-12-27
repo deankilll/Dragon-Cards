@@ -3,12 +3,8 @@
 משחק קלפים לדפדפן, שחקן נגד המחשב. קצב של משחק קלפים מהיר, קרב לפי כללי 5e. ממשק RTL.
 
 ## מצב
-- גרסה 0.14.2, שלב 2 (אב טיפוס), לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), ומסע 1 שלם (4 קרבות). 0.14.2 ב-main (מוזג ב-26.12.2026) ובקישור הבדיקה https://claude.ai/artifact/XteWuhuo3UBH58zs2ut69h. הקישור הקבוע על 0.14.2 (נבדק ב-27.12). דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
-- 0.16 (מסך 2 נגד 2, איזון) בענף `claude/amazing-shannon-yhuk02`. לא ב-main ולא בקישור הקבוע. קישור לבדיקה: https://claude.ai/artifact/1NmLPbnXoAbzscisEV8FQu (slug ‏`0309f0ef-9633-49c4-a8da-9f62b2a3fd5a`). 
-- 0.16.1 (תיקונים ל-2 נגד 2 בטלפון) בענף `claude/admiring-heisenberg-xhzzpc`, יצא מ-0.16. באותו קישור לבדיקה של 0.16. מסך המחשב מתוכנן בצ'אט אחר.
-- 0.16.2 (תיקונים אחרי 0.16.1) בענף `claude/ecstatic-hamilton-i5ed1t`, יצא מ-0.16.1. קישור לבדיקה משלו: https://claude.ai/artifact/XrtSiqwu2qMY5cg3bimRia (slug ‏`f9e94ec5-322e-4f90-a8ea-0c944debe77b`).
-- 0.16.3 (מד HP, קובייה מעל הכול, ראשים שלמים. תצוגה בלבד) בענף `claude/charming-meitner-ksr0qn`, יצא מ-0.16.2. קישור לבדיקה משלו: https://claude.ai/artifact/MXnN6ErSUT2mVUaxSAFAqf (slug ‏`a6430ae9-a792-41f9-a5d3-8d60ec999eea`).
-- 0.16.4 (סדר היד, מד אדום ליריבים, מסך מחשב ל-2 נגד 2. תצוגה בלבד) בענף `claude/admiring-lovelace-qwaa60`, יצא מ-0.16.3. קישור לבדיקה משלו: https://claude.ai/artifact/JiKGYmKwhmRwU2SCzA17Yz (slug ‏`8f701c21-568d-4337-b4f8-c3459379be87`).
+- גרסה 0.16.4, שלב 2 (אב טיפוס). 1 נגד 1 על לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), מסע 1 שלם (4 קרבות), ו-2 נגד 2 על 5×6 עם מסך לטלפון ומסך למחשב. 0.16.4 ב-main (מוזג ב-27.12.2026, כולל כל מה שמ-0.15 עד 0.16.4) ובקישור הקבוע. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
+- קישורי בדיקה ישנים (לא מעדכנים): 0.14.2 ‏https://claude.ai/artifact/XteWuhuo3UBH58zs2ut69h, ‏0.16 ו-0.16.1 ‏https://claude.ai/artifact/1NmLPbnXoAbzscisEV8FQu, ‏0.16.2 ‏https://claude.ai/artifact/XrtSiqwu2qMY5cg3bimRia, ‏0.16.3 ‏https://claude.ai/artifact/MXnN6ErSUT2mVUaxSAFAqf, ‏0.16.4 ‏https://claude.ai/artifact/JiKGYmKwhmRwU2SCzA17Yz.
 - לא ממזגים ל-main בלי "תמזג" מדין.
 - עיצוב שנבחר לשלב 3: כיוון ד (מיניאטורות במבוך) עם קלפי ויטראז' של כיוון ו. מקור: `design/mockups-3d-0.2/` (`worlds.js` dungeon, `cards.js` STY.f).
 - מוקאפים ישנים: `design/mockups-0.1/`, `design/mockups-3d-0.2/`. לא קוד המשחק.
@@ -52,7 +48,7 @@
 - מסך הרמות (`levels` ב-`ui.js`) נבנה מ-`features`, ‏`hp`, ‏`hpUp` ו-`slots` של המקצוע. בלי טקסט משלו.
 - כל שינוי מספרים בקלף: להריץ שוב את `sim.mjs` ולעדכן את הדוח.
 
-## 2 נגד 2 (מ-0.16 במשחק, בענף בלבד)
+## 2 נגד 2 (מ-0.16 במשחק)
 - המסך: `src/duo-ui.js` (`DC.duoUI`, בחירת צוות, אריחים, הצצה, סוף, שמירה ב-`dragon-cards-duo`) ו-`src/duo.css`. הלוח, היד והחלונית נשארים ב-`ui.js`: `use(D)` מחליף סט נתונים, ו-`TM` = ההווים של 2 נגד 2 (כמו `J` במסע). הטלפון לפי מוקאפ א ב-`duo.css`.
 - מסך המחשב (מ-0.16.4, רק מ-900px): `src/duo-desk.css` (הכול בתוך media) ו-`src/duo-desk.js` (`DC.duoDesk`). יחידת הגודל `--z` = פיקסל אחד במסך 1440x900. רק `.floor` מוטה. הדמויות, המדים והאפקטים לא מוטים, והמקום שלהם מחושב ב-`at` וב-`box` מאותם מספרים של `.board` ו-`.floor`: שינוי במידות הלוח = לשנות בשני הקבצים (נבדק ב-`desktest.mjs`). `spot` = מקום קלף במניפה, `room` = הרוחב לשם, `dress` = מה חסר לקלף, `zoom` = ריחוף (עכבר בלבד), `fit` = הגובה שנשאר לחלון הצד. ב-`ui.js`: `desk()`, ‏`BIG` = הדמות שבפינה הגדולה, `modal` נפתח בצד. שמות המשתנים ב-`:root` לא יכולים להיות שם שקיים ב-`ui.css` (`--edge` דרס את המסגרות של 1 נגד 1).
 - `node desktest.mjs [תיקייה|-] [hd,desk,wide,full,ultra,pad]` (כ-40 שניות): הטיה מול DOM, שום דבר לא זז כשנפתח חלון, ריחוף ומגע, Reaction, סוף, שינוי גודל באמצע קרב. ‏`node handtest.mjs [תיקייה|-]` (כ-25 שניות): היד עם 4-8 קלפים בכל המקצועות והמצבים.
