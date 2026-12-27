@@ -140,7 +140,7 @@ const ON={
     if(slam){ shake(v,14); for(let i=0;i<3;i++) ring(C.quake[i%2],A.x,A.y+A.u*.3,A.u,{r:A.u*.3,gr:6+i*2,w:12-i*3,life:.6,at:i*.07}); } else ring(C[k][1],A.x,A.y,A.u,{gr:7,w:8,life:.6}); },
   // המשאב יוצא מהמקום שהתרוקן בפס ומגיע לדמות
   play(e,v){ const c=dat().cards[e.id]; if(c.s) spend(e.w,v,dat().classes[c.cls].slots.kind||'slot'); }, react(e,v){ ON.play(e,v); },
-  land(e,v){ if(e.r===20||e.crit){ const b=v.dice(); if(b&&!calm){ ring(C.buff[1],b.x,b.y,b.u,{gr:7,w:7,life:.55}); many(16,()=>({ s:'star',n:8,x:b.x,y:b.y,a:R(0,TAU),v:b.u*R(2,5),r:b.u*.07,life:.6,c:any(C.buff),glow:1 })); } } },
+  land(e,v){ if(e.r===20||e.crit){ const b=v.dice(); if(b&&!calm){ ring(C.buff[1],b.x,b.y,b.u,{gr:7,w:7,life:.55}); many(16,()=>{ const a=R(0,TAU); return { s:'star',n:8,x:b.x+Math.cos(a)*b.u*.8,y:b.y+Math.sin(a)*b.u*.8,a,v:b.u*R(2,5),r:b.u*.07,life:.6,c:any(C.buff),glow:1 }; }); } } },
   turn(e,v){ if(e.w===v.me){ const B=v.at(v.pos(e.w)); if(!calm) ring(C.buff[1],B.x,B.y+B.u*.3,B.u,{gr:3,w:4,life:.5}); } },
   level(e,v){ const B=v.at(v.pos(e.w)), me=e.w===v.me; if(calm) return hit('buff',B.x,B.y,B.u,1.3); shown.level=1; many(me?26:12,i=>({ s:'star',n:8,x:B.x+R(-.4,.4)*B.u,y:B.y+B.u*.4,a:-Math.PI/2+R(-.35,.35),v:B.u*R(2,5.5),drag:1.4,r:B.u*R(.04,.1),life:R(.6,1.1),at:i*.018,c:any(C.buff),glow:1 })); ring(C.buff[0],B.x,B.y+B.u*.3,B.u,{gr:5,w:6,life:.6}); },
   // עמידה אחרונה: שתי טבעות וקרני אור מהדמות

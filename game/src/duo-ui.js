@@ -3,7 +3,7 @@
 (function(){
 let K=null, look=null; const T=DC.str, D=T.duo, icon=DC.icon, DS=DC.duo, E=DS.engine, KEY='dragon-cards-duo', TKEY=KEY+'-teams', NOTE=KEY+'-note';
 const HEROES=()=>Object.keys(DS.classes).filter(c=>!DS.classes[c].monster), nm=c=>DS.classes[c].name, pct=p=>Math.min(99,Math.max(1,Math.round(p*100)))+'%', whole=p=>p<=0?'0%':p>=1?'100%':pct(p);
-const bust=(w,P=K.V.p[w])=>`<span class="bust">${DC.figure(P.cls)}</span>`, mate=(V,w)=>[...V.p.keys()].find(i=>i!==w&&V.p[i].side===V.p[w].side);
+const bust=(w,P=K.V.p[w])=>`<span class="bust">${DC.bust(P.cls)}</span>`, mate=(V,w)=>[...V.p.keys()].find(i=>i!==w&&V.p[i].side===V.p[w].side);
 // ---------- שמירה ----------
 let kept=null;
 const store=x=>{ kept=x; try{ x?localStorage.setItem(KEY,JSON.stringify(x)):localStorage.removeItem(KEY); }catch(e){} };
@@ -93,7 +93,7 @@ function tags(sel){ const { $,V,ME }=K, B=$('.board'); if(!B) return; let L=B.qu
     if(sel.kind==='zone') for(const h of hits(sel)) if(K.ours(h.w)||K.odds) l.push([h.w,(K.ours(h.w)?icon('warn'):'')+(K.odds&&h.p!==undefined?`<b>${whole(h.p)}</b>`:''),K.ours(h.w)?'warn':'pink']);
     if(sel.kind==='ally') for(const t of sel.al) l.push([t,sel.def.lift?`${icon('heal')}<b>${D.lift}</b>`:icon(sel.def.icon),t===sel.t?'aid':'aid dim']); }
   // side: בטלפון, כשאין מקום מעל הראש (שורה ראשונה, או דמות במשבצת שמעל), התגית בתוך המשבצת והדמות זזה קצת הצדה, כדי לא לכסות HP של אף אחד
-  B.querySelectorAll('.nudge').forEach(t=>t.classList.remove('nudge')); L.innerHTML=l.map(([w,h,c])=>{ const p=V.p[w].pos, y=p/E.W|0, side=!y||V.p.some(Q=>Q.pos===p-E.W); if(side) $(`.tok[data-u="${w}"]`).classList.add('nudge'); return `<div class="tag ${c}${y?'':' lo'}${side?' tin':''}" style="--x:${p%E.W};--y:${y};left:${K.cx(p)}%;top:${(y+(y?0:1))*100/E.H}%">${h}</div>`; }).join(''); 
+  B.querySelectorAll('.tok').forEach(t=>t.classList.remove('nudge','tagd')); L.innerHTML=l.map(([w,h,c])=>{ const p=V.p[w].pos, y=p/E.W|0, side=!y||V.p.some(Q=>Q.pos===p-E.W); $(`.tok[data-u="${w}"]`).classList.add(side?'nudge':'tagd'); return `<div class="tag ${c}${y?'':' lo'}${side?' tin':''}" style="--x:${p%E.W};--y:${y};left:${K.cx(p)}%;top:${(y+(y?0:1))*100/E.H}%">${h}</div>`; }).join(''); 
   // תגית רחבה שנוגעת במספר של דמות בשורה שמעליה: נכנסת לתוך המשבצת, כמו כשיש שם דמות
   const no=[...B.querySelectorAll('.plt:not([hidden]) :is(.hpb,.acb)')].map(e=>e.getBoundingClientRect()); [...L.children].forEach((t,i)=>{ if(t.classList.contains('tin')) return; const a=t.getBoundingClientRect(); if(no.some(b=>a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2)){ t.classList.add('tin'); $(`.tok[data-u="${l[i][0]}"]`).classList.add('nudge'); } }); }
 // נגיעה בלוח. true = טופל כאן
