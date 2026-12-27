@@ -12,7 +12,7 @@ D.rules={ ...DC.rules, team:1, layouts:[[6,13,16,23],[8,11,18,21],[7,10,19,22],[
 // ---------- להרים חבר: פעולה של כולם. מקורי (ב-SRD אפשר רק לייצב מי שנפל) ----------
 const raise={ id:'raise', lvl:1, lift:1, range:1, name:'להרים חבר', cost:'b', icon:'heal', text:'חבר צמוד שנפל קם עם 40% מה-HP המלא שלו. פעם אחת לכל דמות.', ops:[{ op:'raise' }] };
 for(const id in D.classes) D.classes[id]={ ...D.classes[id], actions:[...D.classes[id].actions,raise] };
-// איזון של 2 נגד 2 בלבד (אושר על ידי דין): HP לכל רמה. ב-1 נגד 1 ובמסע: Wizard ‏11, Rogue ‏8
+// איזון של 2 נגד 2 בלבד: HP לכל רמה. Wizard ‏8 ו-Rogue ‏9 אושרו על ידי דין. ‏Cleric ‏9 הוחלט לבד ב-0.16.1, ודין עוד לא אישר. ב-1 נגד 1 ובמסע: Wizard ‏11, Rogue ‏8
 D.classes.wizard.hpUp=8; D.classes.rogue.hpUp=9; D.classes.cleric.hpUp=9;
 // ---------- שטחים ----------
 // לכל קלף שטח צורה אמיתית, והוא פוגע בכל מי שבתוכה, גם בחבר וגם במי שהטיל. ב-1 נגד 1 אותם קלפים מכוונים על היריב, כמו תמיד.

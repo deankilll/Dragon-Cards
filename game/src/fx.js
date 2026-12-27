@@ -144,7 +144,6 @@ const ON={
   turn(e,v){ if(e.w===v.me){ const B=v.at(v.pos(e.w)); if(!calm) ring(C.buff[1],B.x,B.y+B.u*.3,B.u,{gr:3,w:4,life:.5}); } },
   level(e,v){ const B=v.at(v.pos(e.w)), me=e.w===v.me; if(calm) return hit('buff',B.x,B.y,B.u,1.3); shown.level=1; many(me?26:12,i=>({ s:'star',n:8,x:B.x+R(-.4,.4)*B.u,y:B.y+B.u*.4,a:-Math.PI/2+R(-.35,.35),v:B.u*R(2,5.5),drag:1.4,r:B.u*R(.04,.1),life:R(.6,1.1),at:i*.018,c:any(C.buff),glow:1 })); ring(C.buff[0],B.x,B.y+B.u*.3,B.u,{gr:5,w:6,life:.6}); },
   // עמידה אחרונה: שתי טבעות וקרני אור מהדמות
-  alone(e,v){ const B=v.at(v.pos(e.w)); if(calm) return hit('ward',B.x,B.y,B.u,1.2); shown.alone=1; for(let i=0;i<2;i++) ring(C.buff[i],B.x,B.y+B.u*.2,B.u,{gr:5+i*2,w:7-i*2,life:.6,at:i*.12}); many(14,i=>({ s:'star',n:8,x:B.x+R(-.3,.3)*B.u,y:B.y+B.u*.3,a:-Math.PI/2+R(-.5,.5),v:B.u*R(2.5,5),drag:1.3,r:B.u*R(.05,.1),life:R(.5,.9),at:i*.02,c:any(C.buff),glow:1 })); },
   hold(e,v){ const B=v.at(v.pos(e.w)); hit('shield',B.x,B.y,B.u,.8); },
   lost(e,v){ const B=v.at(v.pos(e.w)); if(calm) return hit('debuff',B.x,B.y,B.u); shown.lost=1; chips(C.slot,B.x,B.y-B.u*.2,B.u,14,1); add({ s:'ring',x:B.x,y:B.y,r:B.u*.6,gr:.4,life:.3,c:C.slot[1],w:5 }); },
   over(e,v){ const l=v.loser(e.w), B=v.at(v.pos(l)); if(calm) return; v.tok(l)?.querySelector('.in').animate([{rotate:'0deg',opacity:1},{rotate:'80deg',opacity:.35}],{duration:620*Math.max(.1,DC.speed),easing:'ease-in',fill:'forwards'}); chips(C.move,B.x,B.y,B.u,18,1); shake(v,7); },
