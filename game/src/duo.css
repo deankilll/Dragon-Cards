@@ -1,5 +1,5 @@
 /* ---------- 2 נגד 2. רק מה ששונה מ-ui.css, והכול תחת .duo או .teamsc ----------
-   אותו HTML בטלפון ובמחשב. כל הסידור של המחשב נמצא בבלוק אחד בסוף, אז אפשר להחליף אותו בלי לגעת בטלפון.
+   אותו HTML בטלפון ובמחשב. כל הסידור של המחשב ב-duo-desk.css.
    צבעי מסגרת: ירוק = שלי, אדום = יריב. זהב רק לתג "עכשיו" ולזוהר של מי שבתור. */
 .duo .board{inset:5px 3px 3px;grid-template:repeat(6,minmax(0,1fr))/repeat(5,minmax(0,1fr))}
 .duo .tok{height:16.667%}.duo .tok .in{height:94%;max-height:29cqw}.duo .tok.snug .in{height:calc(100% - var(--bz))}.duo .tok .in::before{width:min(12cqh,16cqw);height:3.6cqh}.duo .cell .pl{height:18cqh}
@@ -13,7 +13,7 @@
 .duo .tok.tagd .in{height:calc(100% - var(--bz))}.tag{position:absolute;transform:translate(-50%,-94%);display:flex;align-items:center;gap:3px;padding:3px 7px;border-radius:9px;background:#1a1526f5;border:2px solid #ffb3aa;color:#ffe1dc;white-space:nowrap;direction:rtl;font-size:16px}.tag.lo{transform:translate(-50%,-85%)}
 .tag b{font:800 18px/1 var(--f);direction:ltr}.tag.dim{border-color:#a8606a;color:#e3c3c3}.tag.dim b{font-size:16px}.tag.pink{border-color:#ff9ad8;color:#ffd0ee}.tag.warn{background:#7a2408;border-color:#ffb35c;color:#ffe0c2}.tag.aid{border-color:#6ff0cb;color:#b9ffea}.tag.aid.dim{border-color:#3f8f7d;color:#a9d6ca}.tag .cv1{font-size:15px}
 /* אין מקום מעל הדמות: התגית בפינת המשבצת והדמות זזה קצת הצדה */
-.tag.tin,.tag.tin.lo{left:calc(var(--x)*20% + 20%)!important;top:calc(var(--y)*100%/6)!important;transform:translate(-100%,0);margin:3px 0 0 -2px;padding:2px 4px;gap:2px;z-index:1}.tag.tin b{font-size:15px}.tag.tin.warn{padding:2px 3px;gap:1px}.tag.tin.warn b{font-size:14px}.tag.tin.warn .ic{font-size:12px}.tag.tin.free .ic{display:none}.tag.tin.free b{font-size:13px}
+.tag.tin,.tag.tin.lo{left:var(--rr)!important;top:var(--tt)!important;transform:translate(-100%,0);margin:3px 0 0 -2px;padding:2px 4px;gap:2px;z-index:1}.tag.tin b{font-size:15px}.tag.tin.warn{padding:2px 3px;gap:1px}.tag.tin.warn b{font-size:14px}.tag.tin.warn .ic{font-size:12px}.tag.tin.free .ic{display:none}.tag.tin.free b{font-size:13px}
 .duo .tok.nudge .in{translate:-20% 0}.tok.nudge :is(.cv,.cn){display:none}
 /* ---- שורת הדמויות ---- */
 .bust{display:block;position:relative;overflow:hidden;border-radius:50%;width:38px;height:38px;background:#0f0c17;flex:none}.bust .fig{position:absolute;inset:0;width:100%;height:100%}
@@ -30,7 +30,7 @@
 .duo .ab[data-x=raise]{color:#fff;border-color:#6ff0cb;background:#14594b;flex-grow:1.6}
 /* ---- הצצה ביד של החבר ---- */
 .peek{display:flex;align-items:center;gap:9px;background:#22304d;border:2px solid #8fb8ff;border-radius:12px;padding:8px 10px;min-height:0;overflow:hidden}.peek[hidden]{display:none}.peek>div{flex:1;min-width:0;display:grid;gap:2px}.peek b{font:800 18px/1.1 var(--h)}.peek small{font-size:14px;line-height:1.2}.peek .sts{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.peek .btn{padding:0 12px;font-size:16px;white-space:nowrap}
-.duo.see>:is(.pan.me,.acts){visibility:hidden}.hand .in.see:not(.fan) .card{border-color:#8fb8ff;filter:none}.duo .tabs{display:none}
+.duo.see>:is(.pan.me,.acts){visibility:hidden}.hand .in.see:not(.fan) .card{border-color:#8fb8ff;filter:none}.mini,.hc,.strip .lg{display:none}.floor{display:contents}
 .pop .card.big{--w:min(236px,70vw);aspect-ratio:auto;min-height:290px}
 /* ---- היד: שורה אחת, אותו גודל בכל יד וגם בהצצה. הסדר הוא סדר השליפה, והמצב רק במראה ----
    r0 אפשר לשחק עכשיו: זהב, למעלה. r1 פתוח שאי אפשר עכשיו: פלדה, נמוך, סימן "אסור". rx = תגובה: סגול, בלי סימן. r2 נעול: אפור, הכי נמוך וקצר, מנעול ו"רמה 8" */
@@ -75,18 +75,5 @@
 @media (max-width:899px) and (max-height:720px){.in.fan .r2{top:24px;height:calc(var(--w)/.7 - 14px)}.in.fan .r1{top:13px}.duo .hand{--w:min(78px,calc((100vw - 38px)/4));height:134px}.duo .hand .card:not(.big){--w:min(78px,calc((100vw - 38px)/4))}.duo .sheet{contain:size}.duo .pan.me{padding:3px 8px}.game.duo{gap:4px}.inits{gap:4px}.inits h3{font-size:20px;line-height:1}.inits ol{gap:4px}.inits li{padding:2px 12px}.inits .bust{width:30px;height:30px}.inits small{font-size:13px;line-height:1.1}}
 @media (max-width:374px){.tile{grid-template-columns:30px minmax(0,1fr)}.tile .bust{width:30px;height:30px}.tile .ts{gap:1px}.ts i{width:14px;height:14px;font-size:10.5px}.duo .acts.packed{gap:2px}.duo .acts.packed .ab{padding:2px 0;letter-spacing:-.25px}.strip{gap:4px}.pks.f .pk b{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.inits,.dmgs{animation:none}.in.fan .card{transition:none}}
-/* ==================== מחשב (זמני): צוות מול צוות ==================== */
-@media (min-width:900px){
- .game.duo{grid-template:"m1 arena f1" auto "m2 arena f2" auto "me arena log" auto "acts arena log" minmax(0,1fr) "tabs tabs tabs" auto "hand hand hand" auto/300px minmax(0,1fr) 290px;gap:9px 14px;padding-top:18px}
- .duo .strip{display:contents}.tile{grid-area:m1;flex:none;grid-template:27px 24px 18px/56px minmax(0,1fr) auto;gap:3px 11px;padding:9px 12px;justify-items:start}.tile[data-row="2"]{grid-area:m2}.tile.f{grid-area:f1}.tile.f[data-row="2"]{grid-area:f2}.tile .bust{grid-area:1/1/4/2;width:56px;height:56px}.tile .nm{grid-area:1/2;font-size:22px}.tile .ac{grid-area:1/3;flex-direction:row;font-size:18px}.tile .hp{grid-area:2/2/3/4;height:24px}.tile .hp b{font-size:14.5px}.tile .ts{grid-area:3/2/4/4}.tile em{font-size:15px;top:-12px}
- .duo .strip .tools{grid-area:hand;justify-self:end;align-self:end;z-index:5}.strip .mn{width:52px;height:48px}
- .duo .arena{grid-area:arena}.duo .board{inset:6px 0;margin:auto;height:calc(100% - 12px);aspect-ratio:5/5.1;max-width:100%}.duo .side-log{grid-area:log;font-size:15px}
- .duo .pan.me{grid-area:me;padding:8px 12px}.duo .pan.me .endb{width:92px;margin:0;min-height:56px;align-self:center}.duo .acts{grid-area:acts;display:grid;grid-template-columns:1fr 1fr;align-content:start;overflow:visible;gap:7px;margin:0;padding:3px}.duo .ab{padding:4px 8px;line-height:1.1}.duo .ab{min-height:46px;font-size:17px}.duo .pan.me .eco{flex-basis:auto}.duo .slots .pips{display:none}
- .duo .sheet{grid-area:me/me/acts/acts;align-self:stretch;margin:0!important;z-index:20}.duo .sheet p{font-size:16px}.duo.see>.acts{visibility:hidden}.duo .peek{grid-area:me/me/acts/acts;flex-direction:column;align-items:stretch;justify-content:center;gap:12px;text-align:center;z-index:20;justify-self:stretch}.duo .peek .bust{align-self:center;width:72px;height:72px}.duo .peek>div{flex:none}.peek b{font-size:22px}.peek small{font-size:16px}
- .duo .tabs{grid-area:tabs;display:flex;gap:10px;justify-content:center}.tabs button{display:flex;gap:9px;align-items:center;min-height:46px;padding:0 18px 0 20px;border-radius:12px;background:var(--panel);border:2px solid var(--edge);font-size:17px;font-weight:700}.tabs .bust{width:34px;height:34px}.tabs .on{border-color:var(--good);background:#1b3a36}.duo.see .tabs .on{border-color:#8fb8ff;background:#22304d}.tabs [disabled]{opacity:.45}
- .duo .hand,.duo .hand .card{--w:118px}.tag b{font-size:21px}.tag.dim b{font-size:19px}.tag.tin b,.tag.tin.warn b{font-size:18px}
- .cols{grid-template-columns:1fr 1fr;max-width:1080px;gap:40px}.pks.f{grid-template-columns:repeat(2,1fr)}.pk .fig,.pk.f .fig{height:min(150px,17dvh)}.pk.f b{font-size:21px}.teamsc h1{font-size:50px}.teamsc{gap:18px}.pk .n,.pk.f .n{top:8px;right:9px;width:28px;height:28px;font-size:16px}
-}
-@media (min-width:900px) and (max-height:760px){.duo .hand,.duo .hand .card{--w:100px}.duo .ab{min-height:44px}}
 /* מסך קצר: כשחלונית ארוכה פתוחה המשבצת 33px, והתגית נשארת מעל תווית ה-HP */
 @media (max-width:899px) and (max-height:740px){.tag.tin,.tag.tin.warn{margin-top:0;padding-top:0;padding-bottom:0}.tag.tin b{font-size:13.5px;line-height:1.05}}

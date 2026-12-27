@@ -1,7 +1,7 @@
 // 2 נגד 2: רק מה ששונה מ-ui.js. שורת הדמויות, הצצה ביד של החבר, סימונים על הלוח, בחירת צוות, סוף קרב ושמירה.
 // כל מה שקורה בקרב (בחירה, הטלות, אירועים) נשאר ב-ui.js. הסידור בטלפון ובמחשב הוא אותו HTML, ורק duo.css מסדר אותו אחרת.
 (function(){
-let K=null, look=null; const T=DC.str, D=T.duo, icon=DC.icon, DS=DC.duo, E=DS.engine, KEY='dragon-cards-duo', TKEY=KEY+'-teams', NOTE=KEY+'-note';
+let K=null, look=null; const DK=DC.duoDesk; const T=DC.str, D=T.duo, icon=DC.icon, DS=DC.duo, E=DS.engine, KEY='dragon-cards-duo', TKEY=KEY+'-teams', NOTE=KEY+'-note';
 const HEROES=()=>Object.keys(DS.classes).filter(c=>!DS.classes[c].monster), nm=c=>DS.classes[c].name, pct=p=>Math.min(99,Math.max(1,Math.round(p*100)))+'%', whole=p=>p<=0?'0%':p>=1?'100%':pct(p);
 const bust=(w,P=K.V.p[w])=>`<span class="bust">${DC.bust(P.cls)}</span>`, mate=(V,w)=>[...V.p.keys()].find(i=>i!==w&&V.p[i].side===V.p[w].side);
 // ---------- שמירה ----------
@@ -33,19 +33,20 @@ const nextUp=V=>{ const n=V.p.length; for(let q=(V.turn+1)%n,i=0;i<n;i++,q=(q+1)
 const before=(V,w)=>{ const n=V.p.length; for(let q=(w+n-1)%n;q!==w;q=(q+n-1)%n) if(V.p[q].hp>0) return q; return w; };
 const stIcons=P=>{ const l=P.st.map(s=>DS.statuses[s.id]).filter(Boolean).sort((a,b)=>(b.bad||0)-(a.bad||0)), c=P.conc&&K.concCard(P.conc.id); return (c?`<i class="cc">${icon('conc')}</i>`:'')+l.slice(0,c?3:4).map(d=>`<i class="${d.bad?'bad':''}">${icon(d.icon)}</i>`).join(''); };
 function panels(){ const { V,$,ME,FOE,sel }=K, box=$('.strip'); if(!V.p.length) return; if(look!==null&&V.p[look].hp<=0) look=null;
-  if(!box.firstChild){ box.innerHTML=V.p.map((P,w)=>`<button class="tile ${K.ours(w)?'m':'f'}" data-u="${w}"><em></em>${bust(w)}<span class="nm">${nm(P.cls)}</span><span class="ac"></span><span class="hp"><u></u><i></i><b></b></span><span class="ts"></span></button>`).join('')+`<span class="tools"><button class="mn" aria-label="${T.gameMenu}">☰</button></span>`;
-    box.querySelectorAll('.tile').forEach(b=>b.onclick=()=>unit(+b.dataset.u,1)); box.querySelector('.mn').onclick=K.openQuit;
-    // במחשב: כל צוות בטור שלו, מלמעלה למטה לפי סדר התורות
+  if(!box.firstChild){ box.innerHTML=V.p.map((P,w)=>`<button class="tile ${K.ours(w)?'m':'f'}" data-u="${w}"><em></em>${bust(w)}<span class="nm">${nm(P.cls)}</span><span class="ac"></span><span class="hp"><u></u><i></i><b></b></span><span class="ts"></span><span class="hc"></span></button>`).join('')+`<button class="mini" hidden></button><span class="tools"><button class="lg" aria-label="${T.log}">${icon('cards')}</button><button class="mn" aria-label="${T.gameMenu}">☰</button></span>`;
+    box.querySelectorAll('.tile').forEach(b=>b.onclick=()=>unit(+b.dataset.u,1)); box.querySelector('.mn').onclick=K.openQuit; box.querySelector('.lg').onclick=K.openLog;
+    // במחשב: לכל דמות פינה קבועה. data-row 1 = הראשונה של הצוות בסדר התורות
     for(const s of [0,1]) V.p.map((P,w)=>w).filter(w=>(K.ours(w)?0:1)===s).forEach((w,i)=>box.querySelector(`.tile[data-u="${w}"]`).dataset.row=i+1); }
   const nx=nextUp(V); for(const b of box.querySelectorAll('.tile')){ const w=+b.dataset.u, P=V.p[w], dn=P.hp<=0, hp=Math.max(0,P.hp/P.max*100), h=b.querySelector('.hp'), now=V.turn===w&&!dn, em=b.querySelector('em');
     b.classList.toggle('now',now); b.classList.toggle('dn',dn); b.classList.toggle('look',look===w); b.classList.toggle('aim',!!sel&&(sel.kind==='target'&&sel.ok&&w===FOE||sel.kind==='ally'&&sel.ok&&w===sel.t)); b.classList.toggle('hurt',!!sel&&sel.ok&&K.ours(w)&&hits(sel).some(x=>x.w===w));
     em.textContent=now?D.now:w===nx?D.next:''; em.className=now?'':'nx'; em.hidden=!now&&w!==nx; b.querySelector('.ac').innerHTML=`${icon('shield')}<bdi>${E.AC(P)}</bdi>`; h.classList.toggle('low',hp<30); h.querySelector('i').style.width=h.querySelector('u').style.width=hp+'%'; h.querySelector('b').textContent=dn?T.fallen:`${P.hp}${P.tmp?`+${P.tmp}`:''}/${P.max}`; b.querySelector('.ts').innerHTML=dn?'':stIcons(P);
+    b.classList.toggle('big',K.ours(w)&&w===K.BIG); b.classList.toggle('mate',K.ours(w)&&w!==K.BIG); b.classList.toggle('ask',!!K.$('.game.asks')&&w===ME); b.querySelector('.hc').innerHTML=K.ours(w)||dn?'':`${icon('cards')}<bdi>${P.hand.length}</bdi>`;
     b.setAttribute('aria-label',`${K.nameOf(w)}, ${dn?T.fallen:`${P.hp} HP, AC ${E.AC(P)}`}${now?', '+D.now:''}`); }
   bar(); }
-// היד של החבר: פס במקום הפאנל שלי והיכולות. במחשב גם שתי לשוניות מעל היד
-function bar(){ const { V,$,ME }=K, g=$('.game'), b=$('.peek'), on=look!==null; g.classList.toggle('see',on); b.hidden=!on;
-  if(on){ const mineNow=K.ours(V.turn)&&V.turn!==look; b.innerHTML=`${bust(look)}<div><b>${D.handOf(nm(V.p[look].cls))}</b><small>${D.watch(nm(V.p[before(V,look)].cls))}</small><span class="sts">${chips(look)}</span></div><button class="btn alt bk">${mineNow||V.turn!==look?D.back(nm(V.p[ME].cls)):T.close}</button>`; b.querySelector('.bk').onclick=()=>peek(null); bind(b); }
-  const us=[...V.p.keys()].filter(K.ours), t=$('.tabs'); t.innerHTML=us.map(w=>`<button data-u="${w}" class="${(look??ME)===w?'on':''}"${V.p[w].hp<=0?' disabled':''}>${bust(w)}${D.handOf(nm(V.p[w].cls))}</button>`).join(''); t.querySelectorAll('button').forEach(x=>x.onclick=()=>peek(+x.dataset.u===ME?null:+x.dataset.u)); }
+// היד של החבר. בטלפון: פס במקום הפאנל שלי והיכולות, והיד עצמה במקום היד שלי. במחשב: שורה קטנה מתחת לחבר, ולוח עם הקלפים כשלוחצים עליה
+function bar(){ const { V,$,ME,BIG }=K, g=$('.game'), b=$('.peek'), on=look!==null, X=DK.on(), pal=mate(V,BIG), m=$('.mini'); g.classList.toggle('see',on); b.hidden=!on; g.dataset.big=$(`.tile[data-u="${BIG}"]`).dataset.row;
+  m.hidden=!X; if(X){ m.innerHTML=DK.mini(pal); m.disabled=V.p[pal].hp<=0; m.dataset.u=pal; m.setAttribute('aria-label',D.handOf(nm(V.p[pal].cls))); m.setAttribute('aria-expanded',look===pal); m.onclick=()=>peek(look===pal?null:pal); }
+  if(on){ const mineNow=K.ours(V.turn)&&V.turn!==look; b.innerHTML=X?`<header><b>${D.handOf(nm(V.p[look].cls))}</b><button class="bk" aria-label="${T.close}">✕</button></header><div class="pkc" style="--n:${V.p[look].hand.length}">${DK.big(look)}</div>`:`${bust(look)}<div><b>${D.handOf(nm(V.p[look].cls))}</b><small>${D.watch(nm(V.p[before(V,look)].cls))}</small><span class="sts">${chips(look)}</span></div><button class="btn alt bk">${mineNow||V.turn!==look?D.back(nm(V.p[ME].cls)):T.close}</button>`; b.querySelector('.bk').onclick=()=>peek(null); if(!X) bind(b); } }
 const chips=w=>K.V.p[w].st.map(s=>{ const d=DS.statuses[s.id]; return K.chip('st:'+s.id+':'+w,icon(d.icon)+(s.left||(d.n&&d.n<50?s.n:'')),'st '+(d.bad?'bad':'')); }).join('');
 const bind=box=>box.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>{ const [,id,w]=b.dataset.tip.split(':'), d=DS.statuses[id]; K.info(d.name,K.num(T.whose(d.text,!K.ours(+w)))); });
 function peek(w){ if(look===w) return; look=w; if(K.phase!=='main'||!K.$('.game')) return; K.closePop(); K.render(); }
@@ -77,7 +78,7 @@ function hits(sel){ const { V,ME }=K; if(!sel||!sel.ok||sel.kind!=='zone'||sel.t
   return l.map(w=>({w,z:E.odds(V,ME,d,{to:sel.to,t:w})?.zone?.now})).filter(x=>x.z).map(x=>({w:x.w,p:x.z.sure?1:x.z.p})); }
 const hurts=sel=>hits(sel).some(h=>K.ours(h.w));
 // בחירה התחילה: על מי, ומאיפה מתחיל השטח
-function picked(sel){ const { V,ME }=K, d=sel.def; if(sel.kind==='ally'){ sel.al=sel.ok?E.targetsOf(V,ME,d).filter(i=>!E.aim(V,ME,d,i)):[]; const pal=sel.al.find(i=>i!==ME); sel.t=d.lift?sel.al[0]:d.ops[0].op==='heal'?sel.al.slice().sort((a,b)=>V.p[a].hp/V.p[a].max-V.p[b].hp/V.p[b].max)[0]:pal??sel.al[0]; }
+function picked(sel){ if(DK.on()) setTimeout(DK.rezoom); if(look!==null&&DK.on()){ look=null; bar(); } const { V,ME }=K, d=sel.def; if(sel.kind==='ally'){ sel.al=sel.ok?E.targetsOf(V,ME,d).filter(i=>!E.aim(V,ME,d,i)):[]; const pal=sel.al.find(i=>i!==ME); sel.t=d.lift?sel.al[0]:d.ops[0].op==='heal'?sel.al.slice().sort((a,b)=>V.p[a].hp/V.p[a].max-V.p[b].hp/V.p[b].max)[0]:pal??sel.al[0]; }
   if(sel.kind==='zone'&&sel.ok&&d.pick!=='pillar'&&sel.spots.size){ const val=to=>{ sel.to=to; return hits(sel).reduce((n,h)=>n+(K.ours(h.w)?-1.6:1)*(1+h.p),0); }; let b=null, bv=-1e9; for(const to of sel.spots.keys()){ const v=val(to); if(v>bv){ bv=v; b=to; } } sel.to=d.pick==='zone'&&bv<=0?undefined:b; } }
 // איזה שטח נגיעה במשבצת p בוחרת. בחרוט ובקו: הכיוון, ומי שכבר נבחר נשאר אם p בתוכו
 function spotAt(sel,p){ const d=sel.def; if(E.isPlaced(d)){ const a=E.anchor(d.shape,p); if(sel.spots.has(a)) return a; return [...sel.spots.values()].filter(s=>s.cells>>p&1).sort((x,y)=>E.dist(x.to,p)-E.dist(y.to,p))[0]?.to; } if(sel.spots.has(p)) return p; if(sel.spots.get(sel.to)?.cells>>p&1) return sel.to; return [...sel.spots.values()].find(s=>s.cells>>p&1)?.to; }
@@ -93,15 +94,17 @@ function tags(sel){ const { $,V,ME }=K, B=$('.board'); if(!B) return; let L=B.qu
     if(sel.kind==='zone') for(const h of hits(sel)) if(K.ours(h.w)||K.odds) l.push([h.w,(K.ours(h.w)?icon('warn'):'')+(K.odds&&h.p!==undefined?`<b>${whole(h.p)}</b>`:''),K.ours(h.w)?'warn':'pink']);
     if(sel.kind==='ally') for(const t of sel.al) l.push([t,sel.def.lift?`${icon('heal')}<b>${D.lift}</b>`:icon(sel.def.icon),t===sel.t?'aid':'aid dim']); }
   // side: בטלפון, כשאין מקום מעל הראש (שורה ראשונה, או דמות במשבצת שמעל), התגית בתוך המשבצת והדמות זזה קצת הצדה, כדי לא לכסות HP של אף אחד
-  B.querySelectorAll('.tok').forEach(t=>t.classList.remove('nudge','tagd')); L.innerHTML=l.map(([w,h,c])=>{ const p=V.p[w].pos, y=p/E.W|0, side=!y||V.p.some(Q=>Q.pos===p-E.W); $(`.tok[data-u="${w}"]`).classList.add(side?'nudge':'tagd'); return `<div class="tag ${c}${y?'':' lo'}${side?' tin':''}" style="--x:${p%E.W};--y:${y};left:${K.cx(p)}%;top:${(y+(y?0:1))*100/E.H}%">${h}</div>`; }).join(''); 
+  B.querySelectorAll('.tok').forEach(t=>t.classList.remove('nudge','tagd')); L.innerHTML=l.map(([w,h,c])=>{ const p=V.p[w].pos, y=p/E.W|0, side=!y||V.p.some(Q=>Q.pos===p-E.W); $(`.tok[data-u="${w}"]`).classList.add(side?'nudge':'tagd'); const r=K.rowOf(p), X=DK.on(); return `<div class="tag ${c}${y?'':' lo'}${side?' tin':''}" style="--rr:${X?DK.box(p).r:(p%E.W+1)*20}%;--tt:${r.t}%;left:${K.cx(p)}%;top:${y?r.t:r.b}%">${h}</div>`; }).join(''); 
   // תגית רחבה שנוגעת במספר של דמות בשורה שמעליה: נכנסת לתוך המשבצת, כמו כשיש שם דמות
   const no=[...B.querySelectorAll('.plt:not([hidden]) :is(.hpb,.acb)')].map(e=>e.getBoundingClientRect()); [...L.children].forEach((t,i)=>{ if(t.classList.contains('tin')) return; const a=t.getBoundingClientRect(); if(no.some(b=>a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2)){ t.classList.add('tin'); $(`.tok[data-u="${l[i][0]}"]`).classList.add('nudge'); } }); }
 // נגיעה בלוח. true = טופל כאן
-function tap(p,sel){ const { V,ME }=K, w=V.p.findIndex(P=>P.pos===p); if(sel){ if(sel.kind!=='ally'||!sel.ok) return false; if(!sel.al.includes(w)){ K.closePop(); return true; } if(w!==sel.t){ unit(w); return true; } return false; }
+function tap(p,sel){ if(look!==null&&DK.on()&&!sel){ const w=K.V.p.findIndex(P=>P.pos===p); if(w!==look){ peek(null); return true; } } const { V,ME }=K, w=V.p.findIndex(P=>P.pos===p); if(sel){ if(sel.kind!=='ally'||!sel.ok) return false; if(!sel.al.includes(w)){ K.closePop(); return true; } if(w!==sel.t){ unit(w); return true; } return false; }
   if(w>=0&&w!==ME){ unit(w); return true; } return false; }
 // ההרמה מופיעה רק כשיש את מי להרים, וראשונה
 const order=l=>{ const { V,ME }=K, m=mate(V,ME), can=V.p[m].hp<=0&&!V.p[m].raised, r=l.filter(a=>a.lift); return can?[...r,...l.filter(a=>!a.lift)]:l.filter(a=>!a.lift); };
 // ---------- אירועים שיש רק בצוות ----------
+// אחרי כל ציור: במחשב הכפתור הגדול אומר של מי התור, והחלונית יודעת כמה מקום יש לה
+function after(){ const e=K.$('.endb'), X=DK.on(), foe=X&&!K.ours(K.V.turn), t=foe?D.foeEnd:T.end; if(e.textContent!==t) e.textContent=t; e.classList.toggle('wait',foe); DK.fit(); DK.rezoom(); }
 const events={
   async init(e){ const h=e.order.map((u,i)=>`<li class="${u.side?'f':'m'}"><i>${i+1}</i>${bust(u.w)}<b>${K.nameOf(u.w)}</b><bdi>${u.d+u.dex}</bdi></li>`).join(''); K.log('h','Initiative'); e.order.forEach(u=>K.log('n',`${K.nameOf(u.w)}: <bdi>d20 (${u.d}) ${u.dex<0?'−':'+'} ${Math.abs(u.dex)} = ${u.d+u.dex}</bdi>${u.held?'. '+D.held:''}`,u.w)); const n=K.el(`<div class="inits"><h3>Initiative</h3><ol>${h}</ol>${e.order.some(u=>u.held)?`<small>${D.held}</small>`:''}</div>`,K.$('.arena')); await K.wait(2200); n.remove(); },
   async raise(e){ const P=K.V.p[e.w]; Object.assign(P,{ hp:e.hp, max:e.max, lvl:e.lvl, slots:e.slots, raised:1 }); K.log(K.good(K.ours(e.w)),D.rose(K.nameOf(e.w),e.hp)); K.render(); K.float(e.w,'+'+e.hp,'heal'); await K.wait(700); },
@@ -110,12 +113,12 @@ const events={
   async absorb(e){ K.V.p[e.w].tmp=e.left; K.float(e.w,D.soak(e.n),'txt sv'); K.log(K.good(K.ours(e.w)),D.soakLog(K.nameOf(e.w),e.n)); K.render(); await K.wait(420); } };
 // ---------- סוף ----------
 function end(win){ store(null); look=null; const { S,app,$ }=K, side=S.over, t=[0,1].map(s=>S.p.filter(P=>P.side===s).map(P=>P.cls)), f=S.p.filter(P=>P.side===side);
-  K.el(`<div class="modal dend"><div class="bx">${win?'':`<h3 class="who">${D.foes}</h3>`}<div class="two">${f.map(P=>`<span class="${P.hp<=0?'dn':''}">${DC.figure(P.cls)}<b>${nm(P.cls)}</b><small>${P.hp>0?`<bdi>${P.hp}/${P.max}</bdi> HP`:T.fallen}</small></span>`).join('')}</div><div class="endt ${win?'w':'l'}">${win?T.win:T.lose}</div><div>${T.rounds(S.round)}</div><div class="row"><button class="btn" id="ag">${T.again}</button><button class="btn alt" id="sw">${D.other}</button></div><button class="chip" id="mn" style="min-height:44px">${T.menu}</button></div></div>`,app);
+  K.el(`<div class="modal dend ${win?'w':'l'}">${DK.on()?DK.rays(win):''}<div class="bx">${win?'':`<h3 class="who">${D.foes}</h3>`}<div class="two">${f.map(P=>`<span class="${P.hp<=0?'dn':''}">${DC.figure(P.cls)}<b>${nm(P.cls)}</b><small>${P.hp>0?`<bdi>${P.hp}/${P.max}</bdi> HP`:T.fallen}</small></span>`).join('')}</div><div class="endt ${win?'w':'l'}">${win?T.win:T.lose}</div><div>${T.rounds(S.round)}</div><div class="row"><button class="btn" id="ag">${T.again}</button><button class="btn alt" id="sw">${D.other}</button></div><button class="chip" id="mn" style="min-height:44px">${T.menu}</button></div></div>`,app);
   $('#ag').onclick=()=>start(undefined,t); $('#sw').onclick=quit; $('#mn').onclick=()=>{ DC.ui.leave(); K.menu(); }; }
 function quit(){ look=null; DC.ui.leave(); open(); }
-const hooks={ blast:0, flanks, lines, save:store, panels, look:()=>look, peek, show, order, picked, spotAt, hits, hurts, on, notes, tags, tap, end, quit, after(){},
+const hooks={ blast:0, flanks, lines, save:store, panels, look:()=>look, peek, show, order, picked, spotAt, hits, hurts, on, notes, tags, tap, end, quit, after, spot:DK.spot, dress:DK.dress,
   // מי הטיל את הלחש ש-w עושה נגדו Save: מי שבתור, או מי שהגיב
   source:(w,re)=>[K.V.turn!==w?K.V.turn:re??w,w], face:w=>`${bust(w)}<b>${nm(K.V.p[w].cls)}</b>`,
   rows:()=>`<div class="row"><button class="btn alt" id="dlog">${icon('cards')}${T.log}</button>${K.sndBtn()}</div>`, bind(m){ m.querySelector('#dlog').onclick=()=>{ m.remove(); K.openLog(); }; K.bindSnd(); } };
-DC.duoUI={ hooks, resumable, button, open, events, start, fits, kept:()=>kept, init:k=>{ K=k; }, boot(x){ if(x) kept=x; shelve(); }, get look(){ return look; } };
+DC.duoUI={ hooks, resumable, button, open, events, start, fits, kept:()=>kept, init:k=>{ K=k; DK.init(k); }, boot(x){ if(x) kept=x; shelve(); }, get look(){ return look; } };
 })();
