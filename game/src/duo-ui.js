@@ -116,7 +116,7 @@ function end(win){ store(null); look=null; const { S,app,$ }=K, side=S.over, t=[
   K.el(`<div class="modal dend ${win?'w':'l'}">${DK.on()?DK.rays(win):''}<div class="bx">${win?'':`<h3 class="who">${D.foes}</h3>`}<div class="two">${f.map(P=>`<span class="${P.hp<=0?'dn':''}">${DC.figure(P.cls)}<b>${nm(P.cls)}</b><small>${P.hp>0?`<bdi>${P.hp}/${P.max}</bdi> HP`:T.fallen}</small></span>`).join('')}</div><div class="endt ${win?'w':'l'}">${win?T.win:T.lose}</div><div>${T.rounds(S.round)}</div><div class="row"><button class="btn" id="ag">${T.again}</button><button class="btn alt" id="sw">${D.other}</button></div><button class="chip" id="mn" style="min-height:44px">${T.menu}</button></div></div>`,app);
   $('#ag').onclick=()=>start(undefined,t); $('#sw').onclick=quit; $('#mn').onclick=()=>{ DC.ui.leave(); K.menu(); }; }
 function quit(){ look=null; DC.ui.leave(); open(); }
-const hooks={ blast:0, flanks, lines, save:store, panels, look:()=>look, peek, show, order, picked, spotAt, hits, hurts, on, notes, tags, tap, end, quit, after, spot:DK.spot, dress:DK.dress,
+const hooks={ blast:0, flanks, lines, save:store, panels, look:()=>look, peek, show, order, picked, spotAt, hits, hurts, on, notes, tags, tap, end, quit, after, spot:DK.spot, room:DK.room, dress:DK.dress,
   // מי הטיל את הלחש ש-w עושה נגדו Save: מי שבתור, או מי שהגיב
   source:(w,re)=>[K.V.turn!==w?K.V.turn:re??w,w], face:w=>`${bust(w)}<b>${nm(K.V.p[w].cls)}</b>`,
   rows:()=>`<div class="row"><button class="btn alt" id="dlog">${icon('cards')}${T.log}</button>${K.sndBtn()}</div>`, bind(m){ m.querySelector('#dlog').onclick=()=>{ m.remove(); K.openLog(); }; K.bindSnd(); } };

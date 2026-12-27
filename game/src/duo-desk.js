@@ -11,6 +11,8 @@ const box=p=>({ t:at(p,.5,0).y, b:at(p,.5,1).y, x:at(p,.5,.93).x, l:at(p,0,.5).x
 // ---------- היד ----------
 const WIDE=816, CARD=106;
 const spot=(i,n)=>{ const mid=(n-1)/2, step=Math.min(103,(WIDE-52-CARD)/Math.max(1,n-1)), d=i-mid, f=Math.min(1,3/Math.max(1,mid)); return `--x:${(d*step).toFixed(1)};--y:${(d*d*.9*f*f).toFixed(1)};--rot:${(d*1.7*f).toFixed(2)}deg;z-index:${i}`; };
+// כמה רוחב יש לשם, בפיקסלים. מילה שלא נכנסת ב-11px: ציור בלי שם
+const room=(i,n)=>{ const step=Math.min(103,(WIDE-52-CARD)/Math.max(1,n-1)); return (i<n-1?Math.min(step,CARD):CARD)*Math.min(innerWidth/1440,innerHeight/900)*.93-6; };
 // מה חסר לקלף פתוח: סמל ומילה קצרה. הסיבה המלאה על הקלף המוגדל
 const lack=(r,P)=>{ const k=DC.duo.classes[P.cls].slots?K.kindOf(P.cls):'b'; return { a:['a','Action'], b:['b','Bonus'], hasb:['b','Bonus'], m:['m','Move'], moved:['m','Move'], stuck:['m','Move'], slot:[k,k==='slot'?'Slot':'Stamina'], far:['range','טווח'], total:['pillar','חסום'], cap:['heal','מעל חצי'], line:['dash','קו ישר'], near:['range','צמוד'], target:['range','מטרה'], nomate:['kin','חבר'], beside:['kin','מקום'], spot:['m','מקום'], pillar:['pillar','עמוד'], nocover:['shield','Cover'], shade:['shield','Cover'], full:[k,'מלא'] }[r]||['warn','לא עכשיו']; };
 function dress(b,c,P,r,k){ if(k===1&&!c.react){ const [s,t]=lack(r,P); b.append(K.el(`<span class="need y-${s}">${icon(s)}<b>${t}</b></span>`)); } }
@@ -34,5 +36,5 @@ function fit(){ const g=K.$('.game'); if(!g||!on()) return; const z=Math.min(inn
 function rays(win){ const c=win?['#d99a2b','#f0c05a','#1f9c86','#36c3a6','#b9502c','#f3d68a']:['#28314f','#3a4670','#4c2438','#69304a','#1f2740','#56608a']; let z=win?7:3, o=''; const rnd=()=>(z=z*16807%2147483647)/2147483647, N=26, rs=[0,300,560,900,1500], pt=(k,r)=>{ const a=(k+(r%2?.3:0))/N*Math.PI*2; return `${(Math.cos(a)*rs[r]).toFixed(1)} ${(Math.sin(a)*rs[r]).toFixed(1)}`; };
   for(let r=0;r<4;r++) for(let k=0;k<N;k++) o+=`<path d="M${pt(k,r)}L${pt(k+1,r)}L${pt(k+1,r+1)}L${pt(k,r+1)}Z" fill="${c[rnd()*c.length|0]}"/>`; return `<svg class="rays" viewBox="-800 -450 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#0c0a12" stroke-width="5" stroke-linejoin="round">${o}</g></svg>`; }
 const on=()=>!!K&&K.team&&innerWidth>=900;
-DC.duoDesk={ init:k=>{ K=k; }, on, at, box, spot, dress, zoom, rezoom:()=>zoom(hov&&hov.isConnected?hov:null), arrow, mini, big, fit, rays };
+DC.duoDesk={ init:k=>{ K=k; }, on, at, box, spot, room, dress, zoom, rezoom:()=>zoom(hov&&hov.isConnected?hov:null), arrow, mini, big, fit, rays };
 })();

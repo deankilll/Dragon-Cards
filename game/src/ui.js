@@ -238,8 +238,8 @@ function hand(){ const big=desk(), look=TM&&!big?TM.look():null, P=V.p[look??ME]
   box.style.width=big?'':Math.max(tot,0)+'px'; const edge=big?0:parseFloat(getComputedStyle(box.firstElementChild||box).borderLeftWidth)||2, vis=gap-edge, cov=!big&&gap<cw-4;
   // המפתח: איזה קלף, והעותק הכמה שלו
   const up=TM&&box.querySelector('.card.sel'), seen={}, copy=P.hand.map(id=>seen[id]=(seen[id]||0)+1);
-  keyed(box,P.hand.map((id,i)=>{ const c=cards[id], r=why[i], k=rank(i), hid=cov&&i<n-1, f=hid&&nameFit(c.name,vis-2), at=big?TM.spot(i,n):`left:${(i*gap).toFixed(1)}px;z-index:${i};--vis:${(hid?vis:cw-2*edge).toFixed(1)}px${f?`;--ns:${f.s}px;--nh:${Math.ceil(f.n*f.s*1.04+5)}px`:''}`;
-    const b=el(cardHTML(id,P,{ cls:(ready&&!r?'ok':r&&!(c.react&&c.level<=P.lvl)&&(!fan||mine)?'off':'')+(fan?` r${k}${c.react&&k===1?' rx':''}`:'')+(hid?` cov${f?f.n>2?' n3':'':' nn'}${vis>=58?' wide':''}`:'')+(fresh===i?' new':''), at:`data-i="${i}" data-n="${copy[i]}" style="${at}"` }));
+  keyed(box,P.hand.map((id,i)=>{ const c=cards[id], r=why[i], k=rank(i), hid=cov&&i<n-1, f=(hid||big)&&nameFit(c.name,big?TM.room(i,n):vis-2), at=big?TM.spot(i,n)+(f&&f.s<13?`;--ns:${f.s}px`:''):`left:${(i*gap).toFixed(1)}px;z-index:${i};--vis:${(hid?vis:cw-2*edge).toFixed(1)}px${f?`;--ns:${f.s}px;--nh:${Math.ceil(f.n*f.s*1.04+5)}px`:''}`;
+    const b=el(cardHTML(id,P,{ cls:(ready&&!r?'ok':r&&!(c.react&&c.level<=P.lvl)&&(!fan||mine)?'off':'')+(fan?` r${k}${c.react&&k===1?' rx':''}`:'')+(hid?` cov${f?f.n>2?' n3':'':' nn'}${vis>=58?' wide':''}`:'')+(big&&!f?' nn':'')+(fresh===i?' new':''), at:`data-i="${i}" data-n="${copy[i]}" style="${at}"` }));
     if(big) TM.dress(b,c,P,r,k); else if(fan&&k===1&&!c.react) b.append(el(`<i class="nw">${icon('noway')}</i>`));
     b.onclick=e=>{ const n=e.currentTarget; if(look!==null) return TM.show(n.dataset.id,look,n); pick({k:'c',id:n.dataset.id,i:+n.dataset.i},n); }; return b; }),n=>n.dataset.id+'#'+n.dataset.n);
   // יד ארוכה מהמסך: קלף חדש (או תחילת קרב) גולל לקצה הימני
