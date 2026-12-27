@@ -10,10 +10,10 @@ D.rules={ ...DC.rules, team:1, layouts:[[6,13,16,23],[8,11,18,21],[7,10,19,22],[
   // raise: חלק מה-HP המלא שאיתו קם מי שהרימו אותו
   raise:.4 };
 // ---------- להרים חבר: פעולה של כולם. מקורי (ב-SRD אפשר רק לייצב מי שנפל) ----------
-const raise={ id:'raise', lvl:1, lift:1, range:1, name:'להרים חבר', cost:'a', icon:'heal', text:'חבר צמוד שנפל קם עם 40% מה-HP המלא שלו. פעם אחת לכל דמות.', ops:[{ op:'raise' }] };
+const raise={ id:'raise', lvl:1, lift:1, range:1, name:'להרים חבר', cost:'b', icon:'heal', text:'חבר צמוד שנפל קם עם 40% מה-HP המלא שלו. פעם אחת לכל דמות.', ops:[{ op:'raise' }] };
 for(const id in D.classes) D.classes[id]={ ...D.classes[id], actions:[...D.classes[id].actions,raise] };
 // איזון של 2 נגד 2 בלבד (אושר על ידי דין): HP לכל רמה. ב-1 נגד 1 ובמסע: Wizard ‏11, Rogue ‏8
-D.classes.wizard.hpUp=8; D.classes.rogue.hpUp=9;
+D.classes.wizard.hpUp=8; D.classes.rogue.hpUp=9; D.classes.cleric.hpUp=9;
 // ---------- שטחים ----------
 // לכל קלף שטח צורה אמיתית, והוא פוגע בכל מי שבתוכה, גם בחבר וגם במי שהטיל. ב-1 נגד 1 אותם קלפים מכוונים על היריב, כמו תמיד.
 // 5ft של ה-SRD לא נכנסים ללוח, אז הצורות לפי הרדיוס: ‏20ft = ‏3×3 (כמו Cloudkill), ‏10ft = ‏2×2. חרוט: ‏15ft = שתי שורות, ‏60ft = שלוש.
@@ -47,6 +47,9 @@ S.hasted={ name:'Haste', icon:'speed', ac:2, speed:2, dexAdv:1, grant:'swing', w
 S.enlarged={ name:'Enlarge', icon:'fist', wdice:[1,4], strAdv:1, worth:6, text:'כל פגיעת נשק: עוד 1d4 נזק. ‏Advantage ב-STR Save וב-STR Check.' };
 S.ginv={ name:'Greater Invisibility', icon:'mirror', adv:1, foeDis:1, hush:1, worth:14, text:'‏Advantage להתקפות שלך ו-Disadvantage להתקפות נגדך.' };
 D.granted.swing={ id:'swing', melee:1, range:1, name:'Haste', cost:'', icon:'speed', perTurn:1, text:'מכת נשק אחת, בלי Action.', ops:[{ op:'swing' }] };
+add('cleric',[
+  { id:'kinstep', level:3, s:2, needMate:1, beside:1, range:3, pick:'tele', name:'Kindred Step', cost:'b', icon:'kin', orig:'קלף מקורי שלנו, לא מה-SRD', text:'שיגור עד 3 משבצות, רק למשבצת פנויה שצמודה לחבר. בלי Opportunity Attack.', ops:[{ op:'tele' }] },
+]);
 add('fighter',[
   { id:'protection', level:2, name:'Protection', cost:'r', icon:'shield', orig:'ב-SRD זה Fighting Style ולא קלף', react:{ on:'guard' }, text:'Reaction. כשתוקפים חבר שצמוד אליך: ההתקפה ב-Disadvantage.' },
   { id:'heroism', level:5, aid:1, range:1, name:'Potion of Heroism', cost:'b', icon:'potion', orig:'Bonus Action, ו-3 תורות', text:'עליך או על חבר צמוד: 10 HP זמניים, ועוד 1d4 לכל התקפה ו-Save. ‏3 תורות של מי ששתה.', ops:[{ op:'st', id:'heroism', who:'target' }] },
@@ -70,11 +73,12 @@ aid('wardcard',1,'עליך או על חבר צמוד. פעם אחת: נזק שמ
 D.cards.masscure={ ...D.cards.masscure, text:'עליך וגם על חבר עד 3 משבצות: ריפוי {h}, עד חצי מה-HP של כל אחד.'+burnt, ops:[{ ...D.cards.masscure.ops[0], all:3 }] };
 { const K=D.classes.cleric; D.classes.cleric={ ...K, actions:K.actions.map(a=>a.id==='preserve'?{ ...a, aid:1, range:2, text:'עליך או על חבר: ריפוי {h}, עד חצי מה-HP שלו. פעם במשחק.', ops:a.ops.map(o=>({ ...o, who:'target' })) }:a) }; }
 // ---------- חפיסות: 20 קלפים לכל דמות ----------
-// out: עותק אחד יוצא על כל אזכור. in: נכנס. ה-Cleric עם אותה חפיסה כמו ב-1 נגד 1
+// out: עותק אחד יוצא על כל אזכור. in: נכנס
 const deck=(cls,out,into)=>{ const l=D.decks[cls].slice(); for(const id of out) l.splice(l.indexOf(id),1); D.decks[cls]=l.concat(into); };
 deck('fighter',['brace','javelins'],['protection','heroism']);
 deck('wizard',['missile','thunderwave','misty','vampiric','slowcard','fireshield','handcard'],['burning','enlarge','shatter','lightning','hastespell','icestorm','ginvspell']);
 deck('rogue',['steady','uncanny'],['help','oil']);
+deck('cleric',['gbolt'],['kinstep']);
 D.engine=DC.makeEngine(D,5,6);
 D.ai=DC.makeAI(D);
 })();

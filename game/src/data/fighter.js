@@ -11,7 +11,7 @@ DC.addClass({
   features:[
     { lvl:1,  id:'windF',  name:'Second Wind', icon:'heal', text:'Bonus Action, פעם במשחק: ריפוי 1d10 + הרמה שלך.', use:'wind' },
     { lvl:2,  id:'surgeF', name:'Action Surge', icon:'speed', text:'פעם במשחק: עוד Action בתור הזה.', use:'surge' },
-    { lvl:3,  id:'crit',   name:'Improved Critical', icon:'d20', text:'Critical Hit גם ב-19. ב-Critical Hit המקסימום של קוביות הנזק נוסף להטלה.', mod:{ crit:1 }, slots:1 },
+    { lvl:3,  id:'crit',   name:'Improved Critical', icon:'d20', text:'Critical Hit גם ב-19. ב-Critical Hit נוסף להטלה חצי מהמקסימום של קוביות הנזק, ומסבב 5 כל המקסימום.', mod:{ crit:1 }, slots:1 },
     { lvl:4,  id:'asi4',   name:'STR 18', icon:'fist', text:'עוד ‎+1 לפגיעה, לנזק, ל-STR Save ול-DC של הקלפים.', mod:{ str:1 } },
     { lvl:5,  id:'extra',  name:'Extra Attack', icon:'swords', text:'אחרי כל התקפה ב-Action, עוד מכת Longsword, אם היריב בטווח שלה.', mod:{ extra:1 }, slots:1 },
     { lvl:6,  id:'asi6',   name:'CON 18', icon:'heal', text:'עוד 8 HP ו-‎+1 ל-CON Save.', mod:{ con:1 }, hp:8 },

@@ -32,7 +32,7 @@ function plan(S,w){ const P=S.p[w], Q=targets(S,w), { F, W, M, weak }=Q; if(!F.l
     // לשמור על החלש: לעמוד ליד מי שיכול להגיע אליו, או צמוד אליו עם קלף ששומר עליו
     if(weak!==undefined){ const m=S.p[weak].pos; for(const t of F){ const T=S.p[t]; if(dist(T.pos,m)<=E.speed(T)+1&&dist(p,T.pos)===1) v-=1.5; } if(ward&&dist(p,m)===1) v-=2.5; }
     return rm[p]=v; };
-  const guards=F.filter(t=>S.p[t].r&&!has(S.p[t],'noReact')), oaOf=(p,q)=>{ let c=0; for(const t of guards){ const f=S.p[t].pos; if(dist(p,f)===1&&dist(q,f)>1) c+=E.oaCost(S,t,w)*.8; } return c; }, safe=has(P,'safe'), am={};
+  const guards=F.filter(t=>S.p[t].r&&!has(S.p[t],'noReact')), oaOf=(p,q)=>{ let c=0; for(const t of guards){ const f=S.p[t].pos; if(dist(p,f)===1&&dist(q,f)>1&&E.flank(S,w,t,p)<0) c+=E.oaCost(S,t,w)*.8; } return c; }, safe=has(P,'safe'), am={};
   // הסכנה בסוף התור אם נשארו עוד n משבצות אחרי מה שעושים ב-p
   const after=(p,n,free=safe)=>{ const k=(p*8+n)*2+(free?1:0); if(am[k]!==undefined) return am[k]; let b=risk(p); if(n>0) for(let m=K.reach(S,p,n,occ)&stop&~(1<<p);m;m&=m-1){ const q=low(m), v=risk(q)+.3; if(v<b){ const c=v+(free?0:oaOf(p,q)); if(c<b) b=c; } } return am[k]=b; };
   // ---------- מה עושים ממשבצת p ----------
@@ -81,7 +81,7 @@ function normal(S,w){ const X=plan(S,w); if(!X) return null; const { P, F, U, le
     // התקפה שהיא גם תזוזה
     if(d.pick==='charge'){ for(const s of E.spots(S,w,d)) if(!s.path.some(hot)){ const v=X.use({a:u.a,d:{...d,pick:0,range:1,melee:1,attack:has(P,'chargeExtra'),basic:1,ops:[d.ops[1]]},price:u.price},s.to,1,adv); if(v) go(v.v-X.after(s.to,0)-E.zonesAt(S,s.to).length*2,{...u.a,to:s.to,t:v.a.t}); } continue; }
     if((d.pick==='tele'||d.pick==='leap')&&d.shade){ for(const s of E.spots(S,w,d)) if(!hot(s.to)&&P.a) go(ambush(X,s.to,ML.length?left:0)-3,{...u.a,to:s.to}); continue; }
-    if(d.pick==='tele'||d.pick==='leap'){ for(const s of E.spots(S,w,d)) if(!hot(s.to)) go(score(s.to,d.cost==='m'?9:0,adv)-u.price-3,{...u.a,to:s.to}); continue; }
+    if(d.pick==='tele'||d.pick==='leap'){ for(const s of E.spots(S,w,d)) if(!hot(s.to)) go(score(s.to,d.cost==='m'?9:0,adv)-(d.cost==='b'?pots(s.to,adv).b?.v||0:0)-u.price-1,{...u.a,to:s.to}); continue; }
     // להתחבא ואז לתקוף: ממשבצת מוסתרת, גם אם צריך קודם ללכת אליה
     if(d.hide&&sees){ if(E.hideAt(S,w,P.pos)) go(ambush(X,P.pos,left),u.a); else for(const m of ML.filter(m=>E.hideAt(S,w,m.to)).sort((x,y)=>x.n+x.cost-y.n-y.cost).slice(0,4)) go(ambush(X,m.to,left-m.n)-m.cost-.2,{k:'m',to:m.to}); continue; }
     if(sees&&!d.pick){ go(score(P.pos,0,1)+self.reduce((s,x)=>s+x.worth,0)-u.price-1,u.a); for(const m of ML) go(score(m.to,m.n,1)-m.cost-u.price-1+self.reduce((s,x)=>s+x.worth,0),u.a); }
