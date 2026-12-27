@@ -74,6 +74,8 @@ const HUE={halo:[45,94,60],robe1:[42,42,88],stole:[4,64,46],hem:[42,84,54],shaft
 const GOB=[['#5a3d28','M66 150L92 150L90 212L58 212Z'],['#5a3d28','M106 150L134 150L142 212L110 212Z'],['#8a5a34','M58 108C80 98 122 98 142 108L148 164L52 166Z'],['#3a2a1c','M54 140L146 138L147 150L53 152Z'],['#7fae45','M52 112L30 146L42 156L66 132Z'],['#7fae45','M144 112L168 130L158 144L136 130Z'],['#6b4526','M156 118L170 116L176 146L164 148Z'],['#cfdadd','M166 116C178 84 190 70 198 30C200 76 194 104 178 120Z'],['#6f9c3b','M48 66L2 38L20 74L52 94Z'],['#6f9c3b','M150 66L198 36L180 74L148 94Z'],['#8fc04f','M44 72C44 34 74 14 100 14C128 14 156 34 156 72C152 100 126 118 100 118C74 118 48 100 44 72Z'],['#ffe25a','M64 58L92 66L84 80L66 74Z'],['#ffe25a','M136 58L108 66L116 80L134 74Z'],['#6f9c3b','M94 76L106 76L110 90L90 90Z'],['#3a1418','M74 98C90 106 112 106 128 98L120 108C108 112 92 112 80 108Z'],['#ffffff','M82 100l4 9 5-7ZM112 102l5 7 4-9Z']];
 const BOW=[['#b07a3c','M22 92C-4 120 -4 176 24 204L30 198C10 172 10 126 30 98Z'],['#eadfc4','M26 96L29 200L26 200L23 96Z']];
 const LEAD='#0c0d14';
+// על הלוח (DC.token) בלי האוויר שמעל הראש, כדי שגודל הציור יהיה גודל הדמות
+DC.token=id=>DC.figure(id).replace('viewBox="0 -82 200 300"','viewBox="0 12 200 204"');
 const goblin=bow=>`<svg class="fig mon" viewBox="0 -82 200 300" aria-hidden="true">${(bow?GOB.concat(BOW):GOB).map(([c,d])=>`<path d="${d}" fill="${c}" stroke="${LEAD}" stroke-width="3.4" stroke-linejoin="round"/>`).join('')}</svg>`;
 // Basilisk ו-Ogre: ציור מקורי. ‏.wp = הנשק, ‏.eyes = העיניים. ‏ui.css מזיז אותם לפי התנוחה (pose)
 const P=l=>l.map(([c,d])=>`<path d="${d}" fill="${c}" stroke="${LEAD}" stroke-width="3.6" stroke-linejoin="round"/>`).join('');
@@ -94,7 +96,10 @@ const basilisk=()=>`<svg class="fig mon" viewBox="0 0 320 240" aria-hidden="true
  ['#8a3f2a','M88 36L104 8L112 46Z'],['#8a3f2a','M66 30L74 2L90 34Z'],['#2f5230','M34 62C48 40 82 42 92 62L84 70C70 58 50 60 40 72Z']])}<g class="eyes">${P([['#d8ff4a','M42 76C48 56 80 56 86 74C80 94 50 96 42 76Z']])}<path d="M64 60L70 75L64 90L58 75Z" fill="#142006"/></g></svg>`;
 const MON={ goblin:()=>goblin(), archer:()=>goblin(1), ogre, basilisk };
 DC.figure=id=>{ const cls=DC.classes[id]?.look||id; return MON[cls]?MON[cls]():draw(cls); };
-const draw=cls=>`<svg class="fig" viewBox="0 0 200 300" aria-hidden="true">${FIG[cls].map(([k,d])=>`<path fill-rule="evenodd" d="${d}" fill="hsl(${HUE[k][0]} ${HUE[k][1]}% ${HUE[k][2]}%)" stroke="${LEAD}" stroke-width="3" stroke-linejoin="round"/>`).join('')}</svg>`;
+// פרצוף לעיגול (.bust): אותו ציור, והחלון שלו הוא ריבוע סביב הראש כולו. [מרכז x, מרכז y, רדיוס] = העיגול הקטן ביותר סביב חלקי הראש. ‏hd = חלק מהראש, לבדיקה ב-hudtest.mjs
+const HEAD={ wizard:[97.6,56,70.7,['hat','hatband']], fighter:[75.9,54.2,57.2,['plume','helm','visor']], rogue:[101.7,63.5,45.5,['hood','dark']], cleric:[95.9,55.8,52.4,['halo','cowl']] };
+DC.bust=id=>{ const h=HEAD[DC.classes[id]?.look||id]; if(!h) return DC.figure(id); const r=h[2]*1.07; return draw(DC.classes[id]?.look||id,`${h[0]-r} ${h[1]-r} ${2*r} ${2*r}`,h[3]); };
+const draw=(cls,box='0 0 200 300',hd)=>`<svg class="fig" viewBox="${box}" aria-hidden="true">${FIG[cls].map(([k,d])=>`<path ${hd?.includes(k)?'class="hd" ':''}fill-rule="evenodd" d="${d}" fill="hsl(${HUE[k][0]} ${HUE[k][1]}% ${HUE[k][2]}%)" stroke="${LEAD}" stroke-width="3" stroke-linejoin="round"/>`).join('')}</svg>`;
 // עמוד אבן שטוח
 DC.pillar=()=>`<svg class="pl" viewBox="0 0 60 80" aria-hidden="true"><ellipse cx="30" cy="72" rx="25" ry="7" fill="#0b0a12"/><g stroke="#0b0c14" stroke-width="2.4" stroke-linejoin="round"><path d="M9 62h42v9H9z" fill="#756b8c"/><path d="M15 20h30v42H15z" fill="#a79dbd"/><path d="M35 20h10v42H35z" fill="#7f7598"/><path d="M10 9h40v11H10z" fill="#c3bad4"/></g><path d="M22 24v34M29 24v34" stroke="#7f7598" stroke-width="2"/></svg>`;
 })();

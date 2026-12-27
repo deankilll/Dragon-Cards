@@ -11,7 +11,7 @@ DC.addClass({
   features:[
     { lvl:1,  id:'windF',  name:'Second Wind', icon:'heal', text:'Bonus Action, פעם במשחק: ריפוי 1d10 + הרמה שלך.', use:'wind' },
     { lvl:2,  id:'surgeF', name:'Action Surge', icon:'speed', text:'פעם במשחק: עוד Action בתור הזה.', use:'surge' },
-    { lvl:3,  id:'crit',   name:'Improved Critical', icon:'d20', text:'Critical Hit גם ב-19.', mod:{ crit:1 }, slots:1 },
+    { lvl:3,  id:'crit',   name:'Improved Critical', icon:'d20', text:'Critical Hit גם ב-19. ב-Critical Hit נוסף להטלה חצי מהמקסימום של קוביות הנזק, ומסבב 5 כל המקסימום.', mod:{ crit:1 }, slots:1 },
     { lvl:4,  id:'asi4',   name:'STR 18', icon:'fist', text:'עוד ‎+1 לפגיעה, לנזק, ל-STR Save ול-DC של הקלפים.', mod:{ str:1 } },
     { lvl:5,  id:'extra',  name:'Extra Attack', icon:'swords', text:'אחרי כל התקפה ב-Action, עוד מכת Longsword, אם היריב בטווח שלה.', mod:{ extra:1 }, slots:1 },
     { lvl:6,  id:'asi6',   name:'CON 18', icon:'heal', text:'עוד 8 HP ו-‎+1 ל-CON Save.', mod:{ con:1 }, hp:8 },
@@ -46,6 +46,6 @@ DC.addCards('fighter', [
   { id:'necklace', place:1, level:8, s:1, name:'Necklace of Fireballs', cost:'a', icon:'fire', range:3, text:'DC 15 DEX Save: {d} נזק fire. הצלחה: חצי.', ops:[{ op:'save', stat:'dex', dc:15, d:[8,6], half:1, type:'fire' }] },
   { id:'giantstr', level:9, name:'Potion of Giant Strength', cost:'b', icon:'fist', text:'STR 25 עד סוף המשחק: ‎+2 לפגיעה, לנזק, ל-STR Save ול-DC של הקלפים.', ops:[{ op:'st', id:'giant', who:'self' }] },
   { id:'skull', level:9, s:1, name:'Skullsplitter', cost:'a', attack:1, melee:1, range:1, icon:'axe', text:'Melee: {d} נזק. STR Save או Prone עד תחילת התור הבא של היריב.', ops:[{ op:'atk', kind:'melee', by:'weapon', d:[4,12], mod:1, type:'slashing', on:[{ op:'save', stat:'str', fail:[{ op:'st', id:'prone' }] }] }] },
-  { id:'vorpal', level:10, s:1, name:'Vorpal Sword', cost:'a', attack:1, melee:1, range:1, icon:'sword', text:'Melee, ‎+3 לפגיעה: {d} נזק. Critical Hit: עוד 6d8.', ops:[{ op:'atk', kind:'melee', by:'weapon', hit:3, d:[4,8], mod:1, plus:3, critDice:[6,8], type:'slashing' }] },
+  { id:'vorpal', level:10, s:1, name:'Vorpal Sword', cost:'a', attack:1, melee:1, range:1, icon:'sword', text:'Melee, ‎+3 לפגיעה: {d} נזק. Critical Hit: עוד הטלה של 6d8.', ops:[{ op:'atk', kind:'melee', by:'weapon', hit:3, d:[4,8], mod:1, plus:3, critDice:[6,8], type:'slashing' }] },
   { id:'onslaught', level:10, s:1, name:'Onslaught', cost:'a', attack:1, melee:1, range:1, icon:'swords', text:'4 מכות Longsword: {w} נזק כל אחת.', ops:[{ op:'strike', count:4 }] },
 ]);

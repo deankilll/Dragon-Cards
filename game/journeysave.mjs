@@ -23,7 +23,7 @@ await go(prev); await p.click('#jr'); await p.click('.jfights .skip'); if(picks)
 const keep=await p.evaluate(()=>JSON.stringify(localStorage));
 // בגרסה החדשה הכול ממשיך
 await go(ver); ok(!await note(),'בלי הודעה כשהכול מתאים'); ok((await p.textContent('.ver')).includes(ver),'מספר הגרסה במסך');
-ok(!!await p.$('#resume, .resume')||(await p.textContent('#app')).includes('המשך משחק'),'אפשר להמשיך את ה-1 נגד 1');
+ok(!!await p.$('#res')||(await p.textContent('#app')).includes('המשך משחק'),'אפשר להמשיך את ה-1 נגד 1');
 await p.click('#jr'); ok(!await note(),'בלי הודעה במסע'); ok((await p.textContent('.jhero .jlv b'))==='3'&&!await p.$('.jchips'),'הרמה נשארה, והשיפורים לא מוצגים');
 ok((await p.textContent('.jfights .fight'))==='להמשיך','אפשר להמשיך את הקרב'); await p.click('.jfights .fight'); await ready(); ok(await units()===fight,'אותו קרב, אותו מצב');
 ok((await stored(J)).run.v===ver,'השמירה מסומנת בגרסה החדשה');
