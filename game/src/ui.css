@@ -50,9 +50,10 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .pan .who{font:800 17px/1 var(--h);display:flex;gap:7px;align-items:center;white-space:nowrap}
 .pan .who .lvb{padding:0 3px;font:700 13px var(--f);color:var(--gold);position:relative;z-index:1;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}.pan .who .lvb::after{content:'';position:absolute;inset:-15px 0}
 .hp{position:relative;height:22px;border-radius:99px;background:#0c0a13;overflow:hidden;border:1px solid #000}
-.hp i,.hp u{position:absolute;inset:0 0 0 auto;border-radius:99px;transition:width .45s}
-.hp i{background:linear-gradient(#5fe0bd,#219a7e)}.hp u{background:#f7d58a;transition:width .9s .25s}
-.hp.low i{background:linear-gradient(#ff8c7c,#c53a3a)}
+.hp i,.hp u{position:absolute;inset:0 auto 0 0;border-radius:99px;transition:width .45s}
+.hp i{background:linear-gradient(#35c795,#178a63)}.hp u{background:#f7d58a;transition:width .9s .25s}
+/* כמו על הלוח: אדום ליריבים, המילוי מתרוקן מימין לשמאל, ו-HP נמוך הוא קו ענבר סביב המד ולא צבע אחר */
+:is(.pan.foe,.fc,.tile.f) .hp i{background:linear-gradient(#ea4d55,#b3222e)}.hp.low{box-shadow:0 0 0 1.5px #ffbf47,0 0 5px 1px #ffbf4788}
 .hp b{position:absolute;inset:0;display:grid;place-items:center;font:700 14px/1 var(--f);text-shadow:0 1px 3px #000,0 0 2px #000;direction:ltr;font-variant-numeric:tabular-nums}
 .meta{grid-column:1/-1;display:flex;gap:2px;align-items:center;flex-wrap:wrap;min-height:32px}
 .chip{min-width:44px;min-height:32px;padding:0 6px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;position:relative}
@@ -378,3 +379,17 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .card.l3:not(.big) .nm{font-size:calc(var(--w)*.115);line-height:1.02}.card.l3:not(.big) .rg{bottom:calc(var(--w)*.47)}.card.l3:not(.big) .lock{bottom:40%}
 .fl{z-index:14}.dmgs,.oan,.ended{z-index:16}
 @media (max-width:899px){.screen:has(.conts){gap:9px;padding-top:12px}.screen:has(.conts) .side .fig{height:74px;width:auto}.screen:has(.conts) .side{padding-block:6px 8px}.screen:has(.conts) h1{font-size:34px}.conts{gap:6px}.cont{min-height:50px;padding-block:4px}}
+
+/* ---------- היד, בכל המצבים ----------
+   cov = קלף מתחת לשכן: רואים רק --vis פיקסלים משמאל, וכל מה שעל הקלף מסתדר בתוכם. --ns = גודל השם, --nh = הגובה שלו.
+   nn = מילה בשם לא נכנסת: ציור בלי שם. wide = יש מקום גם לטווח. קלף שנבחר עולה למעלה ונראה שלם */
+.hand .cov:not(.sel,.hint){width:calc(var(--vis) + var(--w)*.15);height:calc(var(--w)/.7);aspect-ratio:auto}.hand .cov:not(.sel,.hint) :is(.glass,.nm){width:var(--vis);align-self:flex-start}
+.hand .cov:not(.sel,.hint) .nm{font:800 var(--ns)/1.04 var(--f);letter-spacing:-.1px;padding:2px 1px;min-height:max(var(--nh),calc(var(--w)*.34));overflow-wrap:normal;word-break:normal}
+.hand .cov.nn:not(.sel,.hint) .nm{display:none}
+.hand .cov:not(.sel,.hint) .lv{width:min(calc(var(--w)*.27),calc(var(--vis)*.43));height:auto;aspect-ratio:1;left:1px;top:2px;font-size:min(calc(var(--w)*.15),13.5px,calc(var(--vis)*.36));border-width:1.5px}
+.hand .cov:not(.sel,.hint) .co{right:calc(100% - var(--vis) + 1px);top:2px;padding:3px clamp(1px,calc(var(--vis)*.25 - 8.5px),3px);font-size:min(calc(var(--w)*.17),calc(var(--vis)*.33))}
+.hand .cov:not(.sel,.hint) .co .sl{font-size:max(11px,calc(var(--w)*.125))}.hand .cov:not(.sel,.hint) .co .sl .ic{font-size:clamp(7.5px,calc(var(--vis)*.2),9.5px)}
+.hand .cov:not(.sel,.hint) .rg{display:none}.hand .cov.wide:not(.sel,.hint,.locked) .rg{display:flex;bottom:calc(max(var(--nh),var(--w)*.34) + 3px)}.hand .cov.nn.wide:not(.sel,.hint,.locked) .rg{bottom:4px}
+.hand .cov:not(.sel,.hint) .lock{inset:auto auto calc(max(var(--nh),var(--w)*.34) + 5px) 0;width:var(--vis);font-size:min(calc(var(--w)*.3),calc(var(--vis)*.6))}.hand .cov.nn:not(.sel,.hint) .lock{bottom:22%}
+.hand .cov:not(.sel,.hint) .av{left:calc(var(--vis)/2)}
+.hand .card:not(.big) .nm{font-size:max(11px,calc(var(--w)*.125))}.hand .card.l3:not(.big) .nm{font-size:max(11px,calc(var(--w)*.115))}.hand .card.l3:not(.big,.cov) :is(.rg,.lock){bottom:max(38px,calc(var(--w)*.47))}

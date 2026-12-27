@@ -32,10 +32,9 @@
 .peek{display:flex;align-items:center;gap:9px;background:#22304d;border:2px solid #8fb8ff;border-radius:12px;padding:8px 10px;min-height:0;overflow:hidden}.peek[hidden]{display:none}.peek>div{flex:1;min-width:0;display:grid;gap:2px}.peek b{font:800 18px/1.1 var(--h)}.peek small{font-size:14px;line-height:1.2}.peek .sts{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.peek .btn{padding:0 12px;font-size:16px;white-space:nowrap}
 .duo.see>:is(.pan.me,.acts){visibility:hidden}.hand .in.see:not(.fan) .card{border-color:#8fb8ff;filter:none}.duo .tabs{display:none}
 .pop .card.big{--w:min(236px,70vw);aspect-ratio:auto;min-height:290px}
-/* ---- היד בטלפון: מניפה בשורה אחת, אותו גודל בכל יד וגם בהצצה ----
-   r0 אפשר לשחק עכשיו: זהב, למעלה. r1 פתוח שאי אפשר עכשיו: פלדה, נמוך, סימן "אסור". rx = תגובה: סגול, בלי סימן. r2 נעול: אפור, הכי נמוך וקצר, מנעול ו"רמה 8".
-   cov = חלק מהקלף מתחת לשכן, רואים רק --vis פיקסלים משמאל. slim = צר, השם לאורך */
-.hand .lock :is(em,b),.lock em,.lock b{display:none}
+/* ---- היד: שורה אחת, אותו גודל בכל יד וגם בהצצה. הסדר הוא סדר השליפה, והמצב רק במראה ----
+   r0 אפשר לשחק עכשיו: זהב, למעלה. r1 פתוח שאי אפשר עכשיו: פלדה, נמוך, סימן "אסור". rx = תגובה: סגול, בלי סימן. r2 נעול: אפור, הכי נמוך וקצר, מנעול ו"רמה 8" */
+.lock em,.lock b{display:none}
 .in.fan .card{transition:left .25s,top .2s,transform .15s;transform-origin:50% 100%;overflow:hidden}
 .in.fan .card .lv{border-width:1.5px}
 .in.fan .r0{top:5px}.in.fan .r1{top:15px;border-color:#7f93b5;background:#1a2030}.in.fan .r1.off:not(.locked){filter:none}.in.fan .r1 .glass{filter:grayscale(.75) brightness(.5);border-color:#7f93b5}.in.fan .r1 .nm{color:#c3cde0}.in.fan .r1 .lv{border-color:#7f93b5;color:#d5def0}
@@ -43,9 +42,8 @@
 .nw{display:none}.in.fan .nw{display:grid;position:absolute;z-index:2;top:calc(var(--w)*.36);left:calc(var(--vis)/2);transform:translateX(-50%);font-size:25px;color:#ffb0a6;filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 3px #000)}
 .in.fan .r2{top:27px;border-color:#6b6778;background:#17161d;height:calc(var(--w)/.7 - 18px);aspect-ratio:auto}.in.fan .r2 .glass{filter:grayscale(1) brightness(.2);border-color:#4a4756}.in.fan .r2 .nm{color:#a19daf;background:#17161d}.in.fan .r2 :is(.lv,.co,.rg){display:none}
 .in.fan .r2 .lock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;inset:0 auto 30% 0;width:var(--vis);font-size:22px;line-height:1;color:#d9d6e2}.in.fan .r2 .lock em{display:block;font:700 13.5px/1.1 var(--f);font-style:normal;margin-top:3px}.in.fan .r2 .lock b{display:block;font:800 27px/1 var(--f);color:#fff}
-.in.fan .cov:not(.sel) .nm{width:var(--vis);padding-inline:1px 3px;font-size:calc(var(--w)*.12);letter-spacing:-.2px}.in.fan .cov:not(.sel) .co{right:auto;left:calc(var(--w)*.03);top:calc(var(--w)*.33)}.in.fan .cov:not(.sel) .rg{display:none}.in.fan .cov:not(.sel) .nw{left:calc(var(--vis)*.66)}
-.in.fan .slim:not(.sel) .glass{position:absolute;inset:0;height:100%;border:0}.in.fan .slim:not(.sel) .nm{position:absolute;inset:0 auto 0 21px;width:calc(var(--vis) - 23px);min-height:0;padding:4px 0;writing-mode:vertical-rl;text-orientation:mixed;font:800 13px/1.02 var(--h);letter-spacing:0;background:#0e1222b8;border-radius:5px;text-shadow:0 1px 2px #000;overflow-wrap:normal}.in.fan .slim:not(.sel) .nw{top:auto;bottom:5px;font-size:21px}
-.in.fan .r2.l3:not(.slim) .lock{bottom:44%}.in.fan .r2.l3:not(.slim) .lock em{margin-top:0}.in.fan .r2.l3:not(.slim) .lock b{font-size:21px}.in.fan .r2.l3:not(.slim) .lock{font-size:20px}.in.fan .r2.l3:not(.slim) .lock em{font-size:12px}.in.fan .slim.lng:not(.sel) .nm{font-size:11px;line-height:.98}.in.fan .slim:not(.sel) .lv{width:20px;height:20px;top:2px;left:1px;font-size:12px}.in.fan .slim:not(.sel) .co{left:1px;top:25px;padding:3px 2px;font-size:14px;width:20px}.in.fan .slim:not(.sel) .co .sl{font-size:11.5px}.in.fan .slim:not(.sel) .co .sl .ic{font-size:9px}.in.fan .slim:not(.sel) .nw{left:11px}.in.fan .slim.r2:not(.sel) .nm{display:none}.in.fan .slim.r2:not(.sel) .lock{inset:0 auto 0 0}
+.in.fan .cov:not(.sel) .nw{top:auto;bottom:calc(max(var(--nh),var(--w)*.34) + 3px);font-size:21px}.in.fan .cov.nn:not(.sel) .nw{bottom:5px}
+.in.fan .r2 .lock{inset:0 auto max(var(--nh,0px),calc(var(--w)*.34)) 0}.in.fan .r2.nn:not(.sel) .lock{inset:0 auto 0 0}.in.fan .r2:is(.n3,.l3:not(.cov)):not(.nn) .lock{font-size:16px}.in.fan .r2:is(.n3,.l3:not(.cov)):not(.nn) .lock em{font-size:12px;margin-top:1px}.in.fan .r2:is(.n3,.l3:not(.cov)):not(.nn) .lock b{font-size:21px}
 .in.fan .card .av{left:calc(var(--vis)/2);right:auto;transform:translateX(-50%)}
 .in.fan .r0.ok{box-shadow:0 0 0 1.5px var(--gold),0 0 10px #e2b04f88}
 .in.fan .card.sel{z-index:40!important;top:3px;transform:scale(1.07);--vis:var(--w)!important}

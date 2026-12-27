@@ -215,20 +215,31 @@ function markNote(){ $('.mnote')?.remove(); if(!canAct()) return; const z=V.zone
   const all=P.a&&DC.monsters.hitLeave(S,E,ME,z.src,z.cells,can?E.left(P):0).ok, k=all?'hitLeave':!inside?'end':!can?'stay':P.a?'out':'now';
   if(k) $('.arena').append(el(`<div class="mnote${inside?' in':''}" role="status">${icon(zones[z.id].icon)}<span>${T.markNote[k]}</span></div>`)); }
 function keyed(box,nodes,key){ const old=new Map([...box.children].map(n=>[key(n),n])); nodes.forEach((n,i)=>{ let o=old.get(key(n)); if(o){ old.delete(key(n)); for(const a of [...o.attributes]) if(!n.hasAttribute(a.name)) o.removeAttribute(a.name); for(const a of n.attributes) if(o.getAttribute(a.name)!==a.value) o.setAttribute(a.name,a.value); if(o.innerHTML!==n.innerHTML) o.innerHTML=n.innerHTML; o.onclick=n.onclick; } else o=n; if(box.children[i]!==o) box.insertBefore(o,box.children[i]||null); }); for(const n of old.values()) n.remove(); }
-// מניפה (2 נגד 2 בטלפון): שורה אחת בכל גודל יד. קודם מה שאפשר לשחק עכשיו, אחר כך פתוחים שאי אפשר, ובסוף הנעולים. הראשון מימין, גלוי כולו, והשאר חופפים ומראים את הצד השמאלי שלהם
-const fanned=()=>!!TM&&innerWidth<900;
+// ---------- היד ----------
+// בכל המצבים: הסדר הוא סדר השליפה (P.hand), הישן משמאל והחדש מימין. הימני מעל כולם וגלוי כולו, והשאר חופפים ורואים את הצד השמאלי שלהם.
+// fanned = 2 נגד 2 בטלפון, desk = 2 נגד 2 במחשב (duo-desk.js)
+const fanned=()=>!!TM&&innerWidth<900, desk=()=>!!TM&&innerWidth>=900;
 // הרוחב בפועל: בטלפון הוא min() ב-CSS, אז אי אפשר לקרוא אותו מהמשתנה
 const cardW=()=>{ const x=el('<i class="card" style="visibility:hidden"></i>',$('.hand .in')), w=x.getBoundingClientRect().width; x.remove(); return w; };
-function hand(){ const look=TM?TM.look():null, P=V.p[look??ME], box=$('.hand .in'), n=P.hand.length, ready=canAct()&&look===null, fan=fanned(), W=$('.hand').clientWidth-(fan?0:6), cw=fan?cardW():parseFloat(getComputedStyle($('.hand')).getPropertyValue('--w'))||92, gap=n>1?Math.min(cw+8,Math.max(44,(W-cw)/(n-1))):0;
-  if(TM){ box.classList.toggle('fan',fan); box.classList.toggle('see',look!==null); }
-  // הסדר נקבע רק לפי התור של מי שהיד שלו. בתור של אחר, ובהצצה: פתוח או נעול
+// שם על קלף מכוסה: הגופן הכי גדול (11 עד 13) שבו כל מילה נכנסת ברוחב w, עד 3 שורות. אין כזה: 0, ומציגים ציור בלי שם
+const inkW=new Map(), ink=(t,s)=>{ if(!inkW.has(t)){ const g=ink.g??=document.createElement('canvas').getContext('2d'); g.font='800 100px Assistant'; inkW.set(t,g.measureText(t).width/100); } return inkW.get(t)*s; };
+function nameFit(name,w){ for(let s=13;s>=11;s-=.5){ let n=1, x=0; for(const t of name.split(' ')){ const q=ink(t,s); if(q>w){ n=9; break; } if(x&&x+ink(' ',s)+q>w){ n++; x=q; } else x+=(x?ink(' ',s):0)+q; } if(n<=3) return {s,n}; } return null; }
+document.fonts?.ready.then(()=>{ inkW.clear(); if(phase==='main') render(); });
+const STEP=35; // כמה רואים לכל הפחות מקלף מכוסה ב-1 נגד 1 ובמסע. מעבר לזה היד נגללת, והחדש תמיד במסך
+function hand(){ const big=desk(), look=TM&&!big?TM.look():null, P=V.p[look??ME], box=$('.hand .in'), n=P.hand.length, ready=canAct()&&look===null, fan=!!TM; box.classList.toggle('fan',fan); box.classList.toggle('see',look!==null);
+  const W=$('.hand').clientWidth-(fan?0:6), cw=big?0:fan?cardW():parseFloat(getComputedStyle($('.hand')).getPropertyValue('--w'))||92, all=n>1?(W-cw)/(n-1):0, gap=n<2?0:fan?Math.min(cw+5,all):Math.min(cw+8,Math.max(STEP,all)), tot=cw+gap*(n-1);
+  // r0 אפשר עכשיו, r1 פתוח, r2 נעול. רק המראה, לא הסדר. בתור של אחר ובהצצה: פתוח או נעול
   const why=P.hand.map(id=>look!==null?null:blockedMe(cards[id])), mine=look===null&&V.turn===ME, rank=i=>cards[P.hand[i]].level>P.lvl?2:mine&&why[i]?1:0;
-  const row=P.hand.map((_,i)=>i); if(fan) row.sort((a,b)=>rank(a)-rank(b)||a-b);
-  // כמה רואים מכל קלף: לנעול מספיקה רצועה צרה עם המנעול והרמה, והשאר מתחלק בין הפתוחים
-  const all=n>1?(W-cw)/(n-1):0, lk=row.slice(1).filter(i=>rank(i)===2).length, slot=cw+5, gl=all>=slot?slot:Math.min(all,46), go=n-1>lk?Math.min(slot,(W-cw-gl*lk)/(n-1-lk)):0, gs=row.map((i,k)=>!k?0:rank(i)!==2?go:n-1>lk&&go<slot?gl:Math.min(slot,(W-cw-go*(n-1-lk))/lk)), sum=k=>gs.slice(0,k+1).reduce((a,b)=>a+b,0), tot=fan?cw+sum(n-1):cw+gap*(n-1); box.style.width=Math.max(tot,0)+'px';
-  const at=k=>fan?`left:${(tot-cw-sum(k)).toFixed(1)}px;z-index:${n-k};--vis:${(k?Math.min(gs[k],cw):cw).toFixed(1)}px`:`left:${(k*gap).toFixed(1)}px;z-index:${k}`, kinds=(i,k)=>fan?` r${rank(i)}${cards[P.hand[i]].react&&rank(i)===1?' rx':''}${k&&gs[k]<cw-4?gs[k]<60?` cov slim${cards[P.hand[i]].name.length>14?' lng':''}`:' cov':''}`:'';
+  box.style.width=big?'':Math.max(tot,0)+'px'; const edge=big?0:parseFloat(getComputedStyle(box.firstElementChild||box).borderLeftWidth)||2, vis=gap-edge, cov=!big&&gap<cw-4;
   // המפתח: איזה קלף, והעותק הכמה שלו
-  const up=TM&&box.querySelector('.card.sel'), seen={}, copy=P.hand.map(id=>seen[id]=(seen[id]||0)+1); keyed(box,row.map((i,k)=>{ const id=P.hand[i], c=cards[id], r=why[i], b=el(cardHTML(id,P,{ cls:(ready&&!r?'ok':r&&!(c.react&&c.level<=P.lvl)&&(!fan||mine)?'off':'')+kinds(i,k)+(fresh===i?' new':''), at:`data-i="${i}" data-n="${copy[i]}" style="${at(k)}"` })); if(fan&&rank(i)===1&&!c.react) b.append(el(`<i class="nw">${icon('noway')}</i>`)); b.onclick=e=>{ const n=e.currentTarget; if(look!==null) return TM.show(n.dataset.id,look,n); pick({k:'c',id:n.dataset.id,i:+n.dataset.i},n); }; return b; }),n=>n.dataset.id+'#'+n.dataset.n); fresh=null; if(up&&up.isConnected) up.classList.add('sel');
+  const up=TM&&box.querySelector('.card.sel'), seen={}, copy=P.hand.map(id=>seen[id]=(seen[id]||0)+1);
+  keyed(box,P.hand.map((id,i)=>{ const c=cards[id], r=why[i], k=rank(i), hid=cov&&i<n-1, f=hid&&nameFit(c.name,vis-2), at=big?TM.spot(i,n):`left:${(i*gap).toFixed(1)}px;z-index:${i};--vis:${(hid?vis:cw-2*edge).toFixed(1)}px${f?`;--ns:${f.s}px;--nh:${Math.ceil(f.n*f.s*1.04+5)}px`:''}`;
+    const b=el(cardHTML(id,P,{ cls:(ready&&!r?'ok':r&&!(c.react&&c.level<=P.lvl)&&(!fan||mine)?'off':'')+(fan?` r${k}${c.react&&k===1?' rx':''}`:'')+(hid?` cov${f?f.n>2?' n3':'':' nn'}${vis>=58?' wide':''}`:'')+(fresh===i?' new':''), at:`data-i="${i}" data-n="${copy[i]}" style="${at}"` }));
+    if(big) TM.dress(b,c,P,r,k); else if(fan&&k===1&&!c.react) b.append(el(`<i class="nw">${icon('noway')}</i>`));
+    b.onclick=e=>{ const n=e.currentTarget; if(look!==null) return TM.show(n.dataset.id,look,n); pick({k:'c',id:n.dataset.id,i:+n.dataset.i},n); }; return b; }),n=>n.dataset.id+'#'+n.dataset.n);
+  // יד ארוכה מהמסך: קלף חדש (או תחילת קרב) גולל לקצה הימני
+  const H=$('.hand'); if(!fan&&(H.dataset.n===undefined||n>+H.dataset.n)) H.scrollLeft=1e4; H.dataset.n=n;
+  fresh=null; if(up&&up.isConnected) up.classList.add('sel');
   if(look===null) box.querySelectorAll('.card.ok').forEach(b=>{ if(withAdv(cards[b.dataset.id])) advMark(b); }); }
 // ---------- כמה צריך להוציא ----------
 // הכול מחושב ב-E.odds. כאן רק הטקסט
