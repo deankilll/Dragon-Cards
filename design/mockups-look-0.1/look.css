@@ -1,0 +1,71 @@
+/* מוקאפ בלבד: אותו חומר לכל המסכים. נטען מעל המשחק 0.16.4 */
+:root{--brass:#a67c3d;--brass2:#d9ab5b;--plate:#1a1420;--dark:#170f12;--woodc:linear-gradient(#573626,#3a231b)}
+.lk{background:var(--wood)!important}
+.lk .bustm{display:block;position:relative;overflow:hidden;border-radius:50%;flex:none;box-sizing:border-box;border:3px solid var(--good);background:radial-gradient(#3a3050,#15101f);box-shadow:0 0 0 2px #2a1712,0 0 0 3.5px var(--brass),0 3px 7px #000a}.lk .bustm .fig{position:absolute;inset:0;width:100%;height:100%}
+.lk .fo .bustm{border-color:var(--bad)}
+@media (max-width:899px){
+:root{--z:1px;--wood:radial-gradient(ellipse at 50% 42%,#ffcf8a1f 0,#0000 55%),radial-gradient(ellipse at 50% 45%,#0000 45%,#0009 100%),repeating-linear-gradient(90deg,#0005 0 1.5px,#ffffff08 1.5px 3px,#0000 3px 98px),repeating-linear-gradient(91deg,#ffffff06 0 2px,#0000 2px 8px,#0000000f 8px 12px),linear-gradient(#573626,#3a231b);--stone-t:STONE}
+.game.lk{gap:5px;padding:7px 8px 4px;max-width:none}
+.game.lk{grid-template-rows:auto minmax(170px,1fr) auto auto auto}
+/* שורה עליונה: משמאל תמיד יומן ותפריט */
+.lk .topr{display:flex;gap:6px;align-items:center;min-width:0}.lk .tb{display:flex;gap:4px;order:9;flex:none;margin-inline-start:auto}
+.lk .tb button{width:44px;height:44px;border-radius:50%;background:#1d1520;border:2px solid var(--brass);display:grid;place-items:center;font-size:19px;color:var(--ink);box-shadow:0 2px 5px #0008}
+.lk .pl8{background:#1a1420e8;border:2px solid var(--brass);border-radius:12px}
+.lk .fo{flex:1;min-width:0;display:flex;align-items:center;position:relative}
+.lk .fo .bustm{width:58px;height:58px;z-index:1}
+.lk .fo .pl8{flex:1;min-width:0;margin-inline-start:-28px;padding:5px 34px 5px 9px;display:grid;gap:4px}
+.lk .r1{display:flex;gap:7px;align-items:center;font:800 18px/1 var(--h);white-space:nowrap}.lk .r1 .lvx{font:700 13px/1 var(--f);color:var(--gold);padding:4px 7px;border-radius:7px;background:var(--dark);box-shadow:inset 0 0 0 1.5px var(--brass)}
+.lk .r1 .sp{margin-inline-start:auto;display:flex;gap:9px;font:700 14px/1 var(--f)}.lk .r1 .sp span{display:flex;gap:3px;align-items:center}
+.lk .hp{height:19px;background:#0c0a13;flex:1;min-width:0}.lk .hp b{font-size:13px}
+.lk .fo .hp i{background:linear-gradient(#ea4d55,#b3222e)}
+.lk .r3{display:flex;gap:7px;align-items:center;font:700 13px/1 var(--f);white-space:nowrap;min-height:17px}.lk .r3 .pips{gap:0}.lk .r3 .pips .ic{font-size:14px}.lk .r3 .sts{margin-inline-start:auto;display:flex;gap:3px}.lk .r3 .sts i{width:19px;height:19px;border-radius:5px;display:grid;place-items:center;background:#5a2432;color:#ffc3bd;font-size:13px}
+.lk .k-slot b{color:#d9b8ff}.lk .k-slot .pips{color:var(--slot)}.lk .k-stamina b{color:#ffb3c4}.lk .k-stamina .pips{color:var(--stamina)}.lk .pips .no .ic{fill:none;stroke:#8d78ad;stroke-width:2.4}
+/* 2 נגד 2: ארבעה עיגולים באותה שורה */
+.lk .strip{padding:9px 0 0;gap:4px;align-items:center}
+.lk .strip .tile{background:#1a1420e8;border:2px solid var(--brass);border-radius:11px;min-height:48px;padding:2px;grid-template:36px 5px/36px minmax(0,1fr)}.lk .strip .tile .bust{width:36px;height:36px;box-sizing:border-box;border:2.5px solid var(--good);background:radial-gradient(#3a3050,#15101f)}.lk .strip .tile.f .bust{border-color:var(--bad)}
+.lk .strip .tile.now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 13px 2px #e2b04fcc}.lk .strip .tile em.nx{background:#efe6fb;color:#2a2140}
+.lk .strip .tools{display:none}
+/* פס דק באריח, המספרים על הלוח */
+.lk .strip .tile .hp{height:6px;border:0}.lk .strip .tile .hp b{display:none}
+.lk .tok.now .in::before{box-shadow:0 0 0 3px var(--gold),0 0 18px 6px var(--gold)}
+/* לוח אבן שקוע בשולחן */
+.lk .arena{border:0;border-radius:11px;background:repeating-linear-gradient(91deg,#0000 0 9px,#00000014 9px 14px),#5b3a28;box-shadow:0 0 0 2px var(--brass),0 0 0 4px #2a1712,0 6px 14px #0009;margin:3px 3px}
+.lk .board{inset:4px!important;gap:3px}
+.lk .cell{border-radius:5px;background-color:#6b5f55;background-image:var(--stone-t);background-size:300px 300px;background-blend-mode:multiply;box-shadow:inset 0 2px 0 #ffe9c826,inset 2px 0 0 #ffe9c812,inset 0 -3px 4px #0007}
+.lk .cell:nth-child(3n){background-position:130px 70px}.lk .cell:nth-child(4n+1){background-position:260px 190px}.lk .cell.alt{background-color:#7b6e62}.lk .cell.pil{background-color:#433932}
+/* הפאנל שלי: אותו מבנה ב-1 נגד 1 וב-2 נגד 2 */
+.game.lk .pan.me{display:flex!important;align-items:center;gap:0;padding:0 3px;border:0;background:none;margin-top:3px;min-width:0}
+.lk .pan.me .bustm{width:66px;height:66px;z-index:1}.lk .pan.me.on .bustm{box-shadow:0 0 0 3px var(--gold),0 0 15px 3px #e2b04fcc}
+.lk .pan.me .pl8{flex:1;min-width:0;margin:0 -34px 0 -35px;padding:6px 40px 6px 41px;display:grid;gap:5px}
+.lk .ec{display:flex;gap:4px}.lk .ec span{flex:1;height:32px;border-radius:9px;background:var(--dark);box-shadow:inset 0 0 0 1.5px var(--brass);display:flex;gap:3px;align-items:center;justify-content:center;font:800 16px/1 var(--f)}.lk .ec .ic{font-size:17px}.lk .ec .no{opacity:.38}
+.lk .pan.me .r3{justify-content:center}
+.lk .gold{width:70px;height:70px;border-radius:50%;flex:none;z-index:1;background:radial-gradient(circle at 35% 25%,#fbdd92,#d79f3c 60%,#a87324);color:#2a1a04;box-shadow:0 0 0 3px #3a2017,0 0 0 5px var(--brass),0 4px 9px #000a;font:800 18px/1.02 var(--h);display:grid;place-items:center;text-align:center;margin-inline-start:5px}
+.lk .acts{margin:0}.lk .ab{background:linear-gradient(#41365c,#2b233f);border:2px solid #6a5a50;border-radius:11px}.lk .ab.ok{border-color:#d0a24c}.lk .ab.off{opacity:1;color:#a79c9c;background:#251c25}.lk .ab.off .tp{opacity:.5}
+/* קלפים: פס נייר עם "רמה 8", בדיוק כמו במחשב */
+.lk .in.fan .card.r2{top:15px;height:auto;aspect-ratio:.7;border-color:#6c6480}.lk .in.fan .r2 .glass{filter:grayscale(1) brightness(.34)}
+.game.lk .in.fan .card.r2 .lock{display:flex;inset:36% 0 auto!important;width:var(--vis);flex-direction:row;gap:4px;height:23px;background:#f3e6cbf2;color:#2a1a10;font-size:14px;direction:rtl}.game.lk .in.fan .card.r2 .lock :is(em,b){display:block;font:800 14px/1 var(--f)!important;color:#2a1a10!important;margin:0!important}
+.lk .in.fan .card.r2{height:calc(var(--w)/.7)!important}.game.lk .in.fan .r2.thin .nm{display:none}.game.lk .in.fan .r2.thin .lock svg{display:none}.lk .in.fan .r1{border-color:#6f6470}.lk .in.fan .r1 .glass{filter:brightness(.55) saturate(.6);border-color:#6f6470}.lk .in.fan .nw{display:none}.lk .in.fan .r1.rx{border-color:var(--rea)}.lk .in.fan .r1.rx .glass{filter:none;border-color:var(--rea)}
+.lk .need2{position:absolute;z-index:2;left:0;width:var(--vis);top:36%;height:23px;display:flex;align-items:center;justify-content:center;gap:3px;background:#f3e6cbf2;color:#0b5a48;font:800 13px/1 var(--f);direction:rtl}
+.lk .r1 .rg,.lk .r2 .rg{display:none}
+}
+@media (min-width:900px){
+.lk.mono .board{width:calc(700*var(--z));left:calc(50% - calc(350*var(--z)))}.lk.mono .floor{width:calc(700*var(--z));grid-template:repeat(5,minmax(0,1fr))/repeat(4,minmax(0,1fr))}
+.lk.mono .cell{display:block}.lk.mono .cell .pl{height:80%;max-width:none}
+.lk.mono .tok .in{max-height:none;height:92%}.lk.mono .tok .in::before{width:calc(100*var(--z));height:calc(27*var(--z))}
+.lk.mono .strip{display:contents}.lk.mono .pan.foe{display:none}
+.lk.mono{--side:calc(330*var(--z))!important;grid-template-columns:calc(330*var(--z)) minmax(0,1fr) calc(330*var(--z))!important}
+.lk.mono .tile.f{grid-area:1/3;--b:calc(112*var(--z))}.lk.mono .tile.f .bust{width:var(--b);height:var(--b);margin-block:calc(-14*var(--z))}.lk.mono .tile.f{margin-top:calc(8*var(--z))}
+.lk.mono .fres{grid-area:1/3;align-self:start;margin-top:calc(136*var(--z));z-index:3;display:flex;gap:calc(10*var(--z));align-items:center;justify-content:center;font:700 max(13px,calc(16*var(--z)))/1 var(--f)}
+.lk.mono .fres>span{display:flex;gap:6px;align-items:center;min-height:calc(34*var(--z));padding:0 calc(11*var(--z));border-radius:calc(9*var(--z));background:#170f12;box-shadow:inset 0 0 0 2px var(--brass)}.lk .fres b{color:#d9b8ff}.lk .fres .pips{color:var(--slot);display:flex}.lk .fres .lvx{color:var(--gold)}.lk .fres .pips .no .ic{fill:none;stroke:#8d78ad;stroke-width:2.4}.lk .fres .pips .ic{font-size:calc(17*var(--z))}
+.lk.mono .pan.me .endb{right:calc(var(--rim) + calc(100*var(--z)));top:calc(300*var(--z));width:calc(130*var(--z));height:calc(130*var(--z));font-size:calc(28*var(--z))}
+/* הטור השמאלי: יומן קבוע. חלון הקלף נפתח במקומו, אטום */
+.lk.mono .jrn{grid-area:1/1/5/2;z-index:3;display:flex;flex-direction:column;min-height:0;border-radius:calc(14*var(--z));border:calc(2*var(--z)) solid var(--brass);background:#1a1420;box-shadow:0 calc(6*var(--z)) calc(14*var(--z)) #0008;direction:rtl;overflow:hidden}
+.lk .jrn header{display:flex;align-items:center;justify-content:space-between;padding:calc(10*var(--z)) calc(12*var(--z));background:linear-gradient(#4a2d20,#331e17);border-bottom:2px solid var(--brass)}.lk .jrn header b{font:800 calc(23*var(--z))/1 var(--h)}
+.lk .jrn header button{width:max(44px,calc(46*var(--z)));height:max(44px,calc(46*var(--z)));border-radius:50%;background:#1d1520;border:2px solid var(--brass);display:grid;place-items:center;font-size:calc(20*var(--z))}
+.lk .jrn .bd{flex:1;min-height:0;overflow:hidden;padding:calc(12*var(--z)) calc(14*var(--z));display:flex;flex-direction:column;gap:calc(7*var(--z));font:600 max(13.5px,calc(16*var(--z)))/1.35 var(--f)}
+.lk .jrn .ln.n{background:none;font-weight:800}.lk .jrn .ln{padding-inline-start:calc(10*var(--z));border-inline-start:3px solid #0000}.lk .jrn .ln.g{border-color:var(--good)}.lk .jrn .ln.b{border-color:var(--bad)}.lk .jrn .ln.h{text-align:center;color:var(--gold);font:800 calc(18*var(--z))/1.3 var(--h);border:0;padding-top:calc(8*var(--z));margin-top:calc(5*var(--z));border-top:1px solid #a67c3d66}
+.lk.mono .hand .in .card{left:calc(50% + var(--x)*calc(.93*var(--z)))}.lk.mono .hand .in .r2 .rg{display:none}
+.arena:has(.tok.boss) .lk .board,.game.lk.mono .arena:has(.tok.boss) .board{inset:calc(14*var(--z)) auto auto calc(50% - calc(350*var(--z)));height:calc(718*var(--z))}.lk.bossf .tok.boss .in{height:128%}.lk.bossf .fres{display:none}.lk.bossf .tile.f .bust .fig{transform:scale(1.75);transform-origin:47% 4%}.lk.bossf .cell.z-smash{background-color:#a5301f;box-shadow:inset 0 0 0 calc(4*var(--z)) #ff8a6a}.lk.bossf .cell.z-smash::before{opacity:.45;animation:none}
+.lk.bossf .tile.f{--b:calc(142*var(--z));min-height:calc(142*var(--z));padding-block:calc(26*var(--z))}.lk.bossf .tile.f .bust{margin-block:calc(-26*var(--z))}.lk.bossf .tile.f::before{margin-block:calc(-6*var(--z))}.lk.bossf .tile.f .nm{font-size:calc(30*var(--z))}
+.lk .mnote{top:calc(26*var(--z));font-size:calc(18*var(--z));padding:calc(5*var(--z)) calc(18*var(--z));z-index:30}.lk .wl{font-size:calc(16*var(--z))}.lk .wi{font-size:calc(44*var(--z))}
+}
