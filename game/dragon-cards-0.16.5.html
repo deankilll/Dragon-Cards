@@ -108,8 +108,8 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .slots{display:flex;align-items:center;gap:6px;min-height:17px;min-width:0;font:700 13px/1 var(--f);position:relative;white-space:nowrap}.slots::after{content:'';position:absolute;inset:-13px 0}
 .slots b{color:#d9b8ff}.slots small{font-size:12.5px;color:var(--dim)}.pips{display:flex;min-width:0;color:var(--slot);direction:ltr}.pips i{display:block;flex:0 1 auto;min-width:6px}.pips .ic{font-size:14px}.pips .no .ic{fill:none;stroke:#8d78ad;stroke-width:2.4}.slots.k-stamina b{color:#ffb3c4}.slots.k-stamina .pips{color:var(--stamina);gap:1px}.slots.k-stamina .pips .no .ic{stroke:#a8687a}
 .card .co .sl{display:flex;align-items:center;gap:1px;font:700 calc(var(--w)*.15)/1 var(--f);direction:ltr}.card .co .sl .ic{font-size:calc(var(--w)*.12)}
-.arena{position:relative;border-radius:11px;overflow:hidden;container-type:size;background:var(--groove);box-shadow:0 0 0 2px var(--brass),0 0 0 4px #2a1712,0 6px 14px #0009;margin:3px}
-.board{position:absolute;inset:4px;display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:3px;direction:ltr;container-type:size}
+.arena{position:relative;border-radius:11px;overflow:hidden;container-type:size;background:var(--groove);box-shadow:0 0 0 2px var(--brass),0 0 0 4px #2a1712,0 6px 14px #0009;margin:2px 3px}
+.board{position:absolute;inset:3px;display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:3px;direction:ltr;container-type:size}
 .cell{position:relative;min-width:0;min-height:0;border-radius:5px}
 .cell .pl{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);height:21cqh;max-width:88%;width:auto;z-index:2}.cell.pil{cursor:default}
 .cell::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}
@@ -135,7 +135,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .tok .fig{height:100%;width:auto;filter:drop-shadow(0 3px 4px #000a);position:relative}
 .tok .in::before{content:'';position:absolute;bottom:-1cqh;width:min(15cqh,20cqw);height:4.4cqh;border-radius:50%;background:#0b0a12;border:2px solid var(--ring);box-shadow:0 0 10px var(--ring)}
 .tok .cv{position:absolute;bottom:calc(var(--bz) + 2px);right:calc(var(--o)*-1);font-size:clamp(13px,calc(var(--u)*.21),21px);display:grid;z-index:2}.tok .cv i{padding:3px;border-radius:50%;background:#170f12e6;box-shadow:0 0 0 2px currentColor}
-.tok .cn{position:absolute;bottom:calc(var(--bz) - 7px);left:calc(var(--o)*-1 - 8px);width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:16px;z-index:3;pointer-events:auto;color:#f0dcff}.tok .cn[hidden]{display:none}.tok .cn .ic{position:relative}.tok .cn::before{content:'';position:absolute;inset:9px;border-radius:50%;background:#2c1746;box-shadow:0 0 0 2px #0b0a12,0 0 0 4px #d08bff,0 0 10px 4px #d08bff80}.pickd .tok .cn{pointer-events:none}
+.tok .cn{position:absolute;bottom:calc(var(--bz) - 7px);left:calc(var(--o)*-1 - 7px);width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:16px;z-index:3;pointer-events:auto;color:#f0dcff}.tok .cn[hidden]{display:none}.tok .cn .ic{position:relative}.tok .cn::before{content:'';position:absolute;inset:9px;border-radius:50%;background:#2c1746;box-shadow:0 0 0 2px #0b0a12,0 0 0 4px #d08bff,0 0 10px 4px #d08bff80}.pickd .tok .cn{pointer-events:none}
 .tok[data-w=me]{--ring:var(--good)}.tok[data-w=foe]{--ring:var(--bad)}
 .tok.held .in::after{content:'';position:absolute;inset:35% -6% -4%;border-radius:12px;background:repeating-linear-gradient(45deg,#f2f4fa 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,#f2f4fa 0 2px,transparent 2px 9px);opacity:.6}
 .tok.boss .in{height:160%;max-height:48cqw}.tok.boss.edge .fig{translate:-9% 0}.tok.boss.edgel .fig{translate:9% 0}.tok.boss .in::before{width:min(22cqh,27cqw);height:5.4cqh}.tok .wp{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}.tok .fig{overflow:visible}
@@ -345,7 +345,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .gside{min-height:44px;max-width:74px;padding:0 4px;font-size:12px;line-height:1.15;font-weight:600;color:var(--dim);text-decoration:underline;background:none}
 .guide.in{position:static;max-width:min(460px,100%);animation:none;box-shadow:none}.guide.in .goff{background:none;color:#6b4a1c;font-weight:600;font-size:13px;text-decoration:underline}
 @media (max-width:899px){.guide{padding:5px 10px 5px 5px;gap:1px 6px;border-radius:15px}.guide .gf{width:44px;height:44px}.guide p{font-size:16px;line-height:1.22;max-width:196px}}
-.ubx p bdi{white-space:normal}.lvb.hint{outline-width:2px!important;outline-offset:2px!important;border-radius:4px}
+.ubx p bdi{white-space:normal}.lvb.hint{outline-width:2px!important;outline-offset:2px!important;border-radius:4px}.slots.hint{outline-width:2px!important;outline-offset:3px!important;border-radius:4px}
 .unl{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#0b0810b3;transition:background .3s}.unl.go{background:transparent}
 .ubx{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;width:min(320px,82vw);max-height:calc(100dvh - 24px);overflow:hidden;padding:18px 16px;border-radius:22px;background:var(--panel);border:3px solid var(--gold);box-shadow:0 0 22px 6px #e2b04f99;text-align:center;animation:pop .3s}
 .ubx small{color:var(--dim);font-weight:700}.ubx h3{margin:0;width:100%;white-space:nowrap;font:800 30px/1.1 var(--h)}.ubx p{margin:0;max-width:100%;overflow-wrap:anywhere;font-size:18px;font-weight:700}.uic .ic{font-size:84px;color:var(--gold)}
@@ -364,6 +364,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .jfoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0;padding:0;list-style:none}.jfoes li{display:grid;justify-items:center;gap:4px;width:78px;font-weight:700;font-size:14.5px}.jfoes .fig{height:64px;width:72px;filter:grayscale(.75) brightness(.8)}.jfoes b{color:#7ff0d0}
 /* הראש של הבוס לא נחתך בשורה העליונה */
 @media (max-width:899px){.arena:has(.tok.boss) .board{inset:max(34px,9.5cqh) 3px 3px}}
+@media (max-width:899px){.board .tok.boss.snug .in{height:82%}}
 .tok.boss .fig.hint{outline:none!important;filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 10px var(--gold))}
 
 /* משפט על סימון של בוס, בפס הריק שמעל הלוח. נעלם כשהמדריך אומר הסבר */
@@ -430,7 +431,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .nb{white-space:nowrap}
 /* בזמן השיעור הדילוג תופס בטלפון את המקום של היומן */
 .tools:has(.gside) .lg{display:none}.tools .gside{width:58px;padding:0;color:var(--ink)}
-@media (max-width:374px){.guide{max-width:246px;padding-inline-end:6px}}
+@media (max-width:374px){#app:has(.game.les) .guide{max-width:246px;padding-inline-end:6px}}
 /* ---------- 2 נגד 2. רק מה ששונה מ-ui.css, והכול תחת .duo או .teamsc ----------
    אותו HTML בטלפון ובמחשב. כל הסידור של המחשב ב-desk.css.
    צבעי מסגרת: ירוק = שלי, אדום = יריב. זהב רק לתג "עכשיו" ולזוהר של מי שבתור. */
@@ -487,7 +488,8 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 @media (max-width:899px){.duo .peek{grid-column:1;grid-row:3/5;contain:size;z-index:20}.duo .strip{grid-row:1}.duo .sheet .risk{font-size:14px;padding:2px 8px}}
 
 @media (max-width:899px) and (max-height:790px){.duo .sheet .vic{display:none}.duo .sheet .p,.duo .sheet p{line-height:1.22}}
-@media (max-width:899px) and (max-height:720px){.duo .sheet{contain:size}.duo .pan.me{padding:3px 8px}.game.duo{gap:4px}.inits{gap:4px}.inits h3{font-size:20px;line-height:1}.inits ol{gap:4px}.inits li{padding:2px 12px}.inits .bust{width:30px;height:30px}.inits small{font-size:13px;line-height:1.1}}
+@media (max-width:899px){.duo .pl8{gap:3px;padding-block:4px}.game.duo{gap:5px}}
+@media (max-width:899px) and (max-height:720px){.duo .sheet{contain:size}.duo .pl8{gap:2px;padding-block:3px}.duo .pl8 .eco .chip{min-height:29px}.duo .pan.me .endb{width:64px;height:64px}.game.duo{gap:4px}.inits{gap:4px}.inits h3{font-size:20px;line-height:1}.inits ol{gap:4px}.inits li{padding:2px 12px}.inits .bust{width:30px;height:30px}.inits small{font-size:13px;line-height:1.1}}
 @media (max-width:374px){.tile{grid-template-columns:30px minmax(0,1fr)}.tile .bust{width:30px;height:30px}.tile .ts{gap:1px}.ts i{width:14px;height:14px;font-size:10.5px}.duo .acts.packed{gap:2px}.duo .acts.packed .ab{padding:2px 0;letter-spacing:-.25px}.strip{gap:4px}.pks.f .pk b{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.inits,.dmgs{animation:none}.hand .card{transition:none}}
 /* מסך קצר: כשחלונית ארוכה פתוחה המשבצת 33px, והתגית נשארת מעל תווית ה-HP */
@@ -2506,8 +2508,10 @@ const apart=(a,b)=>Math.hypot(Math.max(0,a.l-b.r,b.l-a.r),Math.max(0,a.t-b.b,b.t
 // עוברים על כל המקומות במסך: קודם לא להסתיר כלום, אחר כך הכי קרוב למטרה
 function place(){ if(!box?.isConnected) return hide(); const at=cur.at.filter(x=>x?.isConnected), W=innerWidth, H=innerHeight; if(!at.length){ box.style.visibility='hidden'; arrow.innerHTML=''; return; } box.style.visibility='';
   const T=at.map(e=>R(e)), hard=[...[...document.querySelectorAll('.gside')].map(e=>R(e)),...at.map(e=>R(e,0,2)),...cur.keep().filter(Boolean).map(e=>R(e,e.matches('.cell')?.36:0,2))], soft=[...document.querySelectorAll('.game .hand .card,.game .ab,.game .hp,.game .sheet .tx,.game .eco,.game .tools')].filter(e=>e.offsetWidth).map(e=>R(e));
+  // כפתורים שאפשר ללחוץ עכשיו: עדיף לכסות משבצות ריקות
+  const use=[...document.querySelectorAll('.game .ab.ok,.game .endb')].map(e=>R(e));
   const figs=cur.keep().filter(Boolean).map(e=>R(e,0,-4)), bars=[...document.querySelectorAll('.game .hp,.game .endb')].map(e=>R(e)), w=box.offsetWidth, h=box.offsetHeight; let best=null, low=Infinity;
-  for(let y=PAD;y<=H-h-PAD;y+=6) for(let x=PAD;x<=W-w-PAD;x+=6){ const B={ l:x, r:x+w, t:y, b:y+h }; let s=0; for(const k of T) s+=Math.abs(apart(B,k)-GAP)*(T.length>1?.5:1); if(s>=low) continue; for(const k of hard) s+=over(B,k)*50; if(s>=low) continue; for(const k of soft) s+=over(B,k)*.012; s+=Math.abs(x+w/2-(T[0].l+T[0].r)/2)*.05; if(s>=low) continue; for(const k of T) s+=crosses(line(B,k),k,figs)*400+crosses(line(B,k),k,bars)*60; if(s<low){ low=s; best=B; } }
+  for(let y=PAD;y<=H-h-PAD;y+=6) for(let x=PAD;x<=W-w-PAD;x+=6){ const B={ l:x, r:x+w, t:y, b:y+h }; let s=0; for(const k of T) s+=Math.abs(apart(B,k)-GAP)*(T.length>1?.5:1); if(s>=low) continue; for(const k of hard) s+=over(B,k)*50; if(s>=low) continue; for(const k of soft) s+=over(B,k)*.012; for(const k of use) s+=over(B,k)*.02; s+=Math.abs(x+w/2-(T[0].l+T[0].r)/2)*.05; if(s>=low) continue; for(const k of T) s+=crosses(line(B,k),k,figs)*400+crosses(line(B,k),k,bars)*60; if(s<low){ low=s; best=B; } }
   if(!best) best={ l:PAD, r:PAD+w, t:PAD, b:PAD+h }; box.style.left=best.l+'px'; box.style.top=best.t+'px';
   arrow.setAttribute('viewBox',`0 0 ${W} ${H}`); arrow.innerHTML=cur.quiet?'':T.map(k=>tail(best,k)).join(''); }
 // החץ: מהצד של הבועה שפונה למטרה, עד שפת המטרה. גם הוא לא עובר על דמויות
@@ -3055,7 +3059,7 @@ function panel(w){ const P=V.p[w], K=classes[P.cls], me=w===ME, max=E.slotMax(P)
   const box=$(me?'.pan.me':'.pan.foe'); box.classList.toggle('on',V.turn===w); if(box.dataset.u!==String(w)){ box.innerHTML=''; box.dataset.u=w; }
   const hp=Math.max(0,P.hp/P.max*100), bar='<span class="hp"><u></u><i></i><b></b></span>';
   if(!box.firstChild){ const res=K.slots?`<button class="slots k-${kindOf(P.cls)}" data-tip="res:${P.cls}"></button>`:dice6(P)?`<button class="slots k-sneak" data-tip="sneak:${w}"></button>`:'';
-    box.innerHTML=`<button class="bust" aria-label="${nameOf(w)}">${DC.bust(P.cls)}</button><div class="pl8"><div class="r1"><span class="who">${K.name}</span><button class="lvb" aria-haspopup="dialog"${K.features.length?'':' hidden'}></button>${me?bar:'<span class="meta"></span>'}</div>${me?'<span class="meta"></span>':bar}<div class="r3">${res}<button class="sts" aria-label="${nameOf(w)}"></button></div></div>${me?`<button class="btn endb">${T.end}</button>`:tools()}`;
+    box.innerHTML=`<button class="bust" aria-label="${nameOf(w)}">${DC.bust(P.cls)}</button><div class="pl8"><div class="r1"><span class="who">${K.name}</span><button class="lvb" aria-haspopup="dialog"${K.features.length?'':' hidden'}></button>${me?bar:'<span class="meta"></span>'}</div>${me?'<span class="meta"></span>':bar}<div class="r3">${res}<span class="sts"></span></div></div>${me?`<button class="btn endb">${T.end}</button>`:tools()}`;
     box.querySelector('.bust').onclick=box.querySelector('.sts').onclick=()=>details(+box.dataset.u); if(!me) bindTools(box); }
   const lb=box.querySelector('.lvb'); lb.textContent=T.lvl(P.lvl); lb.onclick=()=>levels(P.cls,V.p[w].lvl); const h=box.querySelector('.hp'); h.classList.toggle('low',hp<30); h.querySelector('i').style.width=h.querySelector('u').style.width=hp+'%'; h.querySelector('b').textContent=`${P.hp} / ${P.max}`;
   box.querySelector('.meta').innerHTML=me?`<span class="eco">${['a','b','m','r'].map(k=>chip(k,`<span class="c-${k}">${icon(k)}</span>`+(k==='m'?steps:P[k]>1?P[k]:''),(k==='m'?steps:P[k])&&!(k==='r'&&E.has(P,'noReact'))?'':'no')).join('')}</span>`:acChip(P)+(K.features.length?chip('hand',icon('cards')+P.hand.length):'');
@@ -3111,7 +3115,9 @@ function warns(){ document.querySelectorAll('.wi,.wl').forEach(x=>x.remove()); f
 function markNote(){ $('.mnote')?.remove(); if(!canAct()) return; const z=V.zones.find(x=>zones[x.id].warn&&V.p[x.src].side!==V.p[ME].side); if(!z||!DC.monsters) return; const P=S.p[ME], inside=z.cells>>P.pos&1, can=!E.moveBlocked(S,ME);
   const all=P.a&&DC.monsters.hitLeave(S,E,ME,z.src,z.cells,can?E.left(P):0).ok, k=all?'hitLeave':!inside?'end':!can?'stay':P.a?'out':'now';
   if(k) $('.arena').append(el(`<div class="mnote${inside?' in':''}" role="status">${icon(zones[z.id].icon)}<span>${T.markNote[k]}</span></div>`)); }
-function keyed(box,nodes,key){ const old=new Map([...box.children].map(n=>[key(n),n])); nodes.forEach((n,i)=>{ let o=old.get(key(n)); if(o){ old.delete(key(n)); for(const a of [...o.attributes]) if(!n.hasAttribute(a.name)) o.removeAttribute(a.name); for(const a of n.attributes) if(o.getAttribute(a.name)!==a.value) o.setAttribute(a.name,a.value); if(o.innerHTML!==n.innerHTML) o.innerHTML=n.innerHTML; o.onclick=n.onclick; } else o=n; if(box.children[i]!==o) box.insertBefore(o,box.children[i]||null); }); for(const n of old.values()) n.remove(); }
+// ילד אחרי ילד ולא innerHTML: ריקון של קלף באמצע לחיצה מבטל את הלחיצה בדפדפן
+function kids(o,n){ const a=[...o.childNodes], b=[...n.childNodes]; b.forEach((y,i)=>{ if(!a[i]) o.append(y); else if(!a[i].isEqualNode(y)) a[i].replaceWith(y); }); for(const x of a.slice(b.length)) x.remove(); }
+function keyed(box,nodes,key){ const old=new Map([...box.children].map(n=>[key(n),n])); nodes.forEach((n,i)=>{ let o=old.get(key(n)); if(o){ old.delete(key(n)); for(const a of [...o.attributes]) if(!n.hasAttribute(a.name)) o.removeAttribute(a.name); for(const a of n.attributes) if(o.getAttribute(a.name)!==a.value) o.setAttribute(a.name,a.value); kids(o,n); o.onclick=n.onclick; } else o=n; if(box.children[i]!==o) box.insertBefore(o,box.children[i]||null); }); for(const n of old.values()) n.remove(); }
 // ---------- היד ----------
 // בכל המצבים: הסדר הוא סדר השליפה (P.hand), הישן משמאל והחדש מימין. הימני מעל כולם וגלוי כולו, והשאר חופפים ורואים את הצד השמאלי שלהם.
 // desk = המסך של המחשב, בכל המצבים (desk.js, desk.css)

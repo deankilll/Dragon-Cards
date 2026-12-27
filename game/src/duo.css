@@ -54,7 +54,8 @@
 @media (max-width:899px){.duo .peek{grid-column:1;grid-row:3/5;contain:size;z-index:20}.duo .strip{grid-row:1}.duo .sheet .risk{font-size:14px;padding:2px 8px}}
 
 @media (max-width:899px) and (max-height:790px){.duo .sheet .vic{display:none}.duo .sheet .p,.duo .sheet p{line-height:1.22}}
-@media (max-width:899px) and (max-height:720px){.duo .sheet{contain:size}.duo .pan.me{padding:3px 8px}.game.duo{gap:4px}.inits{gap:4px}.inits h3{font-size:20px;line-height:1}.inits ol{gap:4px}.inits li{padding:2px 12px}.inits .bust{width:30px;height:30px}.inits small{font-size:13px;line-height:1.1}}
+@media (max-width:899px){.duo .pl8{gap:3px;padding-block:4px}.game.duo{gap:5px}}
+@media (max-width:899px) and (max-height:720px){.duo .sheet{contain:size}.duo .pl8{gap:2px;padding-block:3px}.duo .pl8 .eco .chip{min-height:29px}.duo .pan.me .endb{width:64px;height:64px}.game.duo{gap:4px}.inits{gap:4px}.inits h3{font-size:20px;line-height:1}.inits ol{gap:4px}.inits li{padding:2px 12px}.inits .bust{width:30px;height:30px}.inits small{font-size:13px;line-height:1.1}}
 @media (max-width:374px){.tile{grid-template-columns:30px minmax(0,1fr)}.tile .bust{width:30px;height:30px}.tile .ts{gap:1px}.ts i{width:14px;height:14px;font-size:10.5px}.duo .acts.packed{gap:2px}.duo .acts.packed .ab{padding:2px 0;letter-spacing:-.25px}.strip{gap:4px}.pks.f .pk b{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.inits,.dmgs{animation:none}.hand .card{transition:none}}
 /* מסך קצר: כשחלונית ארוכה פתוחה המשבצת 33px, והתגית נשארת מעל תווית ה-HP */

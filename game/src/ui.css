@@ -65,8 +65,8 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .slots{display:flex;align-items:center;gap:6px;min-height:17px;min-width:0;font:700 13px/1 var(--f);position:relative;white-space:nowrap}.slots::after{content:'';position:absolute;inset:-13px 0}
 .slots b{color:#d9b8ff}.slots small{font-size:12.5px;color:var(--dim)}.pips{display:flex;min-width:0;color:var(--slot);direction:ltr}.pips i{display:block;flex:0 1 auto;min-width:6px}.pips .ic{font-size:14px}.pips .no .ic{fill:none;stroke:#8d78ad;stroke-width:2.4}.slots.k-stamina b{color:#ffb3c4}.slots.k-stamina .pips{color:var(--stamina);gap:1px}.slots.k-stamina .pips .no .ic{stroke:#a8687a}
 .card .co .sl{display:flex;align-items:center;gap:1px;font:700 calc(var(--w)*.15)/1 var(--f);direction:ltr}.card .co .sl .ic{font-size:calc(var(--w)*.12)}
-.arena{position:relative;border-radius:11px;overflow:hidden;container-type:size;background:var(--groove);box-shadow:0 0 0 2px var(--brass),0 0 0 4px #2a1712,0 6px 14px #0009;margin:3px}
-.board{position:absolute;inset:4px;display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:3px;direction:ltr;container-type:size}
+.arena{position:relative;border-radius:11px;overflow:hidden;container-type:size;background:var(--groove);box-shadow:0 0 0 2px var(--brass),0 0 0 4px #2a1712,0 6px 14px #0009;margin:2px 3px}
+.board{position:absolute;inset:3px;display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(4,minmax(0,1fr));gap:3px;direction:ltr;container-type:size}
 .cell{position:relative;min-width:0;min-height:0;border-radius:5px}
 .cell .pl{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);height:21cqh;max-width:88%;width:auto;z-index:2}.cell.pil{cursor:default}
 .cell::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none}
@@ -92,7 +92,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .tok .fig{height:100%;width:auto;filter:drop-shadow(0 3px 4px #000a);position:relative}
 .tok .in::before{content:'';position:absolute;bottom:-1cqh;width:min(15cqh,20cqw);height:4.4cqh;border-radius:50%;background:#0b0a12;border:2px solid var(--ring);box-shadow:0 0 10px var(--ring)}
 .tok .cv{position:absolute;bottom:calc(var(--bz) + 2px);right:calc(var(--o)*-1);font-size:clamp(13px,calc(var(--u)*.21),21px);display:grid;z-index:2}.tok .cv i{padding:3px;border-radius:50%;background:#170f12e6;box-shadow:0 0 0 2px currentColor}
-.tok .cn{position:absolute;bottom:calc(var(--bz) - 7px);left:calc(var(--o)*-1 - 8px);width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:16px;z-index:3;pointer-events:auto;color:#f0dcff}.tok .cn[hidden]{display:none}.tok .cn .ic{position:relative}.tok .cn::before{content:'';position:absolute;inset:9px;border-radius:50%;background:#2c1746;box-shadow:0 0 0 2px #0b0a12,0 0 0 4px #d08bff,0 0 10px 4px #d08bff80}.pickd .tok .cn{pointer-events:none}
+.tok .cn{position:absolute;bottom:calc(var(--bz) - 7px);left:calc(var(--o)*-1 - 7px);width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:16px;z-index:3;pointer-events:auto;color:#f0dcff}.tok .cn[hidden]{display:none}.tok .cn .ic{position:relative}.tok .cn::before{content:'';position:absolute;inset:9px;border-radius:50%;background:#2c1746;box-shadow:0 0 0 2px #0b0a12,0 0 0 4px #d08bff,0 0 10px 4px #d08bff80}.pickd .tok .cn{pointer-events:none}
 .tok[data-w=me]{--ring:var(--good)}.tok[data-w=foe]{--ring:var(--bad)}
 .tok.held .in::after{content:'';position:absolute;inset:35% -6% -4%;border-radius:12px;background:repeating-linear-gradient(45deg,#f2f4fa 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,#f2f4fa 0 2px,transparent 2px 9px);opacity:.6}
 .tok.boss .in{height:160%;max-height:48cqw}.tok.boss.edge .fig{translate:-9% 0}.tok.boss.edgel .fig{translate:9% 0}.tok.boss .in::before{width:min(22cqh,27cqw);height:5.4cqh}.tok .wp{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}.tok .fig{overflow:visible}
@@ -302,7 +302,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .gside{min-height:44px;max-width:74px;padding:0 4px;font-size:12px;line-height:1.15;font-weight:600;color:var(--dim);text-decoration:underline;background:none}
 .guide.in{position:static;max-width:min(460px,100%);animation:none;box-shadow:none}.guide.in .goff{background:none;color:#6b4a1c;font-weight:600;font-size:13px;text-decoration:underline}
 @media (max-width:899px){.guide{padding:5px 10px 5px 5px;gap:1px 6px;border-radius:15px}.guide .gf{width:44px;height:44px}.guide p{font-size:16px;line-height:1.22;max-width:196px}}
-.ubx p bdi{white-space:normal}.lvb.hint{outline-width:2px!important;outline-offset:2px!important;border-radius:4px}
+.ubx p bdi{white-space:normal}.lvb.hint{outline-width:2px!important;outline-offset:2px!important;border-radius:4px}.slots.hint{outline-width:2px!important;outline-offset:3px!important;border-radius:4px}
 .unl{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#0b0810b3;transition:background .3s}.unl.go{background:transparent}
 .ubx{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;width:min(320px,82vw);max-height:calc(100dvh - 24px);overflow:hidden;padding:18px 16px;border-radius:22px;background:var(--panel);border:3px solid var(--gold);box-shadow:0 0 22px 6px #e2b04f99;text-align:center;animation:pop .3s}
 .ubx small{color:var(--dim);font-weight:700}.ubx h3{margin:0;width:100%;white-space:nowrap;font:800 30px/1.1 var(--h)}.ubx p{margin:0;max-width:100%;overflow-wrap:anywhere;font-size:18px;font-weight:700}.uic .ic{font-size:84px;color:var(--gold)}
@@ -321,6 +321,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .jfoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0;padding:0;list-style:none}.jfoes li{display:grid;justify-items:center;gap:4px;width:78px;font-weight:700;font-size:14.5px}.jfoes .fig{height:64px;width:72px;filter:grayscale(.75) brightness(.8)}.jfoes b{color:#7ff0d0}
 /* הראש של הבוס לא נחתך בשורה העליונה */
 @media (max-width:899px){.arena:has(.tok.boss) .board{inset:max(34px,9.5cqh) 3px 3px}}
+@media (max-width:899px){.board .tok.boss.snug .in{height:82%}}
 .tok.boss .fig.hint{outline:none!important;filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 10px var(--gold))}
 
 /* משפט על סימון של בוס, בפס הריק שמעל הלוח. נעלם כשהמדריך אומר הסבר */
@@ -387,4 +388,4 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .nb{white-space:nowrap}
 /* בזמן השיעור הדילוג תופס בטלפון את המקום של היומן */
 .tools:has(.gside) .lg{display:none}.tools .gside{width:58px;padding:0;color:var(--ink)}
-@media (max-width:374px){.guide{max-width:246px;padding-inline-end:6px}}
+@media (max-width:374px){#app:has(.game.les) .guide{max-width:246px;padding-inline-end:6px}}
