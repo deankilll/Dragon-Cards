@@ -242,8 +242,8 @@ function hand(){ const big=desk(), look=TM&&!big?TM.look():null, P=V.p[look??ME]
     const b=el(cardHTML(id,P,{ cls:(ready&&!r?'ok':r&&!(c.react&&c.level<=P.lvl)&&(!fan||mine)?'off':'')+(fan?` r${k}${c.react&&k===1?' rx':''}`:'')+(hid?` cov${f?f.n>2?' n3':'':' nn'}${vis>=58?' wide':''}`:'')+(big&&!f?' nn':'')+(fresh===i?' new':''), at:`data-i="${i}" data-n="${copy[i]}" style="${at}"` }));
     if(big) TM.dress(b,c,P,r,k); else if(fan&&k===1&&!c.react) b.append(el(`<i class="nw">${icon('noway')}</i>`));
     b.onclick=e=>{ const n=e.currentTarget; if(look!==null) return TM.show(n.dataset.id,look,n); pick({k:'c',id:n.dataset.id,i:+n.dataset.i},n); }; return b; }),n=>n.dataset.id+'#'+n.dataset.n);
-  // יד ארוכה מהמסך: קלף חדש (או תחילת קרב) גולל לקצה הימני
-  const H=$('.hand'); if(!fan&&(H.dataset.n===undefined||n>+H.dataset.n)) H.scrollLeft=1e4; H.dataset.n=n;
+  // יד ארוכה מהמסך: קלף חדש (או תחילת קרב) גולל לקצה הימני. כשהאצבע על היד הגלילה מחכה, כדי שהנגיעה לא תלך לאיבוד
+  const H=$('.hand'); if(!fan&&(H.dataset.n===undefined||n>+H.dataset.n)){ if(H.matches(':active')) addEventListener('pointerup',()=>setTimeout(()=>{ H.scrollLeft=1e4; }),{once:true}); else H.scrollLeft=1e4; } H.dataset.n=n;
   fresh=null; if(up&&up.isConnected) up.classList.add('sel');
   if(look===null) box.querySelectorAll('.card.ok').forEach(b=>{ if(withAdv(cards[b.dataset.id])) advMark(b); }); }
 // ---------- כמה צריך להוציא ----------
