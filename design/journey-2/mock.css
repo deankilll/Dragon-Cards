@@ -1,0 +1,61 @@
+/* רק למוקאפים. צבעים, לוח, קלפים, כפתורים ודמויות מ-game/src/ui.css */
+*{animation:none!important;transition:none!important}
+body{overflow:hidden}
+/* קרב */
+.g{height:100%;display:grid;gap:7px;padding:8px}
+.phone .g{grid-template:auto auto minmax(0,1fr) auto auto auto/minmax(0,1fr)}
+.desk .g{grid-template:auto minmax(0,1fr) auto/340px minmax(0,1fr) 340px;grid-template-areas:'bar bar bar' 'side board log' 'side hand hand';gap:12px;padding:14px}
+.desk .side2{grid-area:side;display:flex;flex-direction:column;gap:12px}.desk .g>.boss{grid-area:bar}.desk .arena{grid-area:board}.desk .right{grid-area:log;display:flex;flex-direction:column;gap:12px}.desk .hand{grid-area:hand}
+.boss{background:var(--panel);border:2px solid #b8313a;border-radius:14px;padding:6px 10px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center}
+.boss b{font:800 19px var(--h)}.boss .ph{font-size:13px;color:#ffb8a8;font-weight:700}.boss .bar{grid-column:1/-1;height:18px;border-radius:99px;background:#0c0a13;position:relative;overflow:hidden;direction:ltr}.boss .bar i{position:absolute;inset:0 auto 0 0;width:58%;background:linear-gradient(#ff7a5c,#b8313a)}.boss .bar u{position:absolute;top:0;bottom:0;width:3px;background:#0c0a13}.boss .bar span{position:absolute;inset:0;font:800 13px/18px var(--f);text-align:center}
+.turns{display:flex;gap:6px}.u{flex:1;display:grid;grid-template-columns:34px 1fr;gap:0 6px;align-items:center;background:var(--panel);border:2px solid var(--edge);border-radius:12px;padding:4px 6px;min-width:0}
+.u .fig{width:34px;height:40px;grid-row:1/3}.u b{font-size:14px;line-height:1.1}.u small{color:var(--dim);font-size:13px;direction:ltr;text-align:right}.u.now{border-color:var(--gold);background:#2d2416}.u.foe{border-bottom-color:var(--bad);border-bottom-width:4px}.u.me{border-bottom-color:var(--good);border-bottom-width:4px}
+.arena{position:relative;background:#100d18;border:2px solid var(--edge);border-radius:14px;container-type:size;min-height:0}
+.board{position:absolute;inset:0;margin:auto;padding:6px;grid-template:repeat(6,minmax(0,1fr))/repeat(5,minmax(0,1fr));width:min(100cqw,100cqh*.92);height:min(100cqh,100cqw*1.25)}
+.desk .board{width:min(100cqw,100cqh*1.05)}
+.cell .u1{position:absolute;inset:0;display:grid;place-items:end center}
+.cell .u1 .fig{height:96%;width:auto;filter:drop-shadow(0 3px 4px #000a)}
+.cell .u1::before{content:'';position:absolute;bottom:2%;width:62%;height:17%;border-radius:50%;background:#0b0a12;border:2px solid var(--ring);box-shadow:0 0 10px var(--ring)}.u1.me{--ring:var(--good)}.u1.now{--ring:var(--gold)}
+.cell .u1 .fig{position:relative;z-index:2}
+.cell.mark{background:repeating-linear-gradient(45deg,#ff5a2a 0 10px,#7a160e 10px 20px);box-shadow:inset 0 0 0 3px #ffb03a}
+.cell.lair{background:#3a1c22}
+.cell .u1.obj::before{display:none}.cell .u1.obj .fig{height:80%;align-self:center}
+.cell .ok{position:absolute;inset:auto 2px 2px;z-index:6;border-radius:7px;background:#120509f0;font:800 13px/1.2 var(--f);text-align:center;padding:2px}
+.cell .lbl{position:absolute;inset:2px 2px auto;z-index:6;font:800 13px/1.2 var(--f);text-align:center;color:#ffe58a;text-shadow:0 1px 3px #000}
+.dragon{position:absolute;z-index:5;pointer-events:none;left:50%;top:0;transform:translateX(-50%);height:25%;aspect-ratio:1.12}.dragon .fig{width:100%;height:100%;filter:drop-shadow(0 6px 8px #000c)}
+.note{background:#7a2f12;color:#ffe0c2;border-radius:10px;padding:6px 10px;text-align:center;font-weight:800;font-size:15px}
+.tip{background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:8px 12px;text-align:center;font-size:15px}.tip b{display:block;font:800 17px var(--h);color:var(--gold)}
+.row{display:flex;gap:6px;align-items:center;justify-content:center}
+.ab2{min-height:48px;padding:0 10px;border-radius:12px;background:var(--stone2);display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;border:2px solid var(--edge);white-space:nowrap}
+.endb2{min-height:48px;padding:0 14px;border-radius:12px;background:var(--gold);color:#241804;font-weight:800}
+.hand{display:flex;direction:ltr;justify-content:center;gap:8px;height:auto;overflow:visible}
+.hand .card{position:relative;--w:86px;top:0}.desk .hand .card{--w:118px}
+.log{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:10px 14px;font-size:14.5px;display:grid;gap:6px;color:var(--dim)}.log h3{font-size:18px;color:var(--ink)}
+/* מפה */
+.map{height:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 14px 12px}
+.map h1{font-size:34px;color:var(--gold)}
+.party{display:flex;gap:8px;width:100%;max-width:640px}.hero{flex:1;background:var(--panel);border:2px solid var(--edge);border-radius:14px;padding:6px;display:grid;justify-items:center;gap:2px;font-size:14px}.hero .fig{height:54px;width:44px}.hero.in{border-color:var(--good)}.hero.no .fig{filter:brightness(0) invert(.28)}.hero small{color:var(--dim);font-size:13px}
+.trail{position:relative;flex:1;width:100%;min-height:0}
+.trail svg.path{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--edge);border-radius:16px;padding:6px 10px;white-space:nowrap}
+.node .fig{width:52px;height:56px}.node b{display:block;font:800 17px var(--h)}.node small{display:block;font-size:13px;color:var(--dim)}.node .gift{display:block;font-size:13px;color:#ffe08a;font-weight:700}
+.node.done{border-color:#1f7a63}.node.cur{border-color:var(--gold);background:#2d2416;box-shadow:0 0 0 4px #f5c24f44,0 0 22px #f5c24f77}.node.lock{filter:brightness(.68) saturate(.7)}.node.final{border-color:#b8313a;background:#2c1519}
+.node .n{position:absolute;top:-10px;right:-8px;width:26px;height:26px;border-radius:50%;background:var(--stone2);display:grid;place-items:center;font-size:14px}.node.done .n{background:#1f7a63}
+.desk .node .fig{width:66px;height:74px}.desk .node.final .fig{width:110px;height:104px}.desk .hero .fig{height:76px;width:60px}
+/* הצטרפות */
+.join{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}
+.join h1{font-size:34px;color:var(--gold)}.join p{margin:0;color:var(--dim)}
+.cages{display:flex;gap:10px;width:100%;max-width:820px;justify-content:center}
+.pr{flex:1;max-width:240px;background:var(--panel);border:2px solid var(--edge);border-radius:16px;padding:8px 4px;display:grid;justify-items:center;gap:6px}
+.pr .box{position:relative;height:170px;width:100%}.pr .box>.fig{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);height:150px;width:100px}.pr .cage{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
+.desk .pr .box{height:270px}.desk .pr .box>.fig{height:240px;width:160px}
+.pr.sel{border-color:var(--gold);box-shadow:0 0 22px #f5c24f88;background:#2d2416}.pr.sel .cage{display:none}
+.pr b{font:800 19px var(--h)}.pr small{font-size:13.5px;color:var(--dim);min-height:36px}
+.join .cards{display:flex;gap:10px;direction:ltr}.join .card{--w:96px}
+/* גיליון דרקונים */
+.drs{height:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:20px}.dr{background:var(--panel);border:2px solid var(--edge);border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px}.dr.rec{border-color:var(--gold)}.dr .fig{width:100%;height:400px}.dr h2{font-size:28px}.dr p{margin:0;color:var(--dim);text-align:center;font-size:17px}.dr em{font-style:normal;background:var(--gold);color:#241804;border-radius:99px;padding:2px 12px;font-weight:800}
+.dr .mini{display:flex;align-items:end;gap:10px}.dr .mini .fig{height:64px;width:72px;background:var(--stone);border-radius:8px}
+.foes{height:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px}.fo{background:var(--panel);border:2px solid var(--edge);border-radius:16px;display:grid;justify-items:center;padding:8px;min-height:0;grid-template-rows:minmax(0,1fr) auto auto}.fo .fig{height:100%;width:100%}.fo b{font:800 22px var(--h)}.fo small{color:var(--dim);font-size:15px}
+/* ui.css נותן grid-area לחלקים של מסך הקרב. בטלפון הסדר הוא לפי ה-HTML */
+.phone .g>*,.phone .g>.arena,.phone .g>.hand{grid-area:auto}
+.cell .pl{height:92%;bottom:3%}
