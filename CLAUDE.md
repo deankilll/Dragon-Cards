@@ -3,9 +3,8 @@
 משחק קלפים לדפדפן, שחקן נגד המחשב. קצב של משחק קלפים מהיר, קרב לפי כללי 5e. ממשק RTL.
 
 ## מצב
-- גרסה 0.17 בענף `claude/magical-feynman-fi3sb9` (מסע 2, חלק ראשון), עוד לא מוזגה. ‏https://claude.ai/artifact/EneoSo27KGRkhjpZGLyf1q.
-- ב-main: ‏0.16.7, שלב 2 (אב טיפוס). 1 נגד 1 על לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), מסע 1 שלם (4 קרבות), ו-2 נגד 2 על 5×6 עם מסך לטלפון ומסך למחשב. 0.16.7 ב-main (מוזג ב-28.12.2026, כולל 0.16.5 ו-0.16.6) ובקישור הקבוע. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
-- קישורי בדיקה ישנים (לא מעדכנים): 0.14.2 ‏https://claude.ai/artifact/XteWuhuo3UBH58zs2ut69h, ‏0.16 ו-0.16.1 ‏https://claude.ai/artifact/1NmLPbnXoAbzscisEV8FQu, ‏0.16.2 ‏https://claude.ai/artifact/XrtSiqwu2qMY5cg3bimRia, ‏0.16.3 ‏https://claude.ai/artifact/MXnN6ErSUT2mVUaxSAFAqf, ‏0.16.4 ‏https://claude.ai/artifact/JiKGYmKwhmRwU2SCzA17Yz, ‏0.16.5 ‏https://claude.ai/artifact/QWzosRbwudXJ9VVuGM66FD. ‏0.16.6 ‏https://claude.ai/artifact/6Hb3XkWBTNLTG9BHRvEE9D. בדיקה של 0.16.7: ‏https://claude.ai/artifact/AaMFWPLmxLVw7fxMpeNrus.
+- גרסה 0.17.1, שלב 2 (אב טיפוס). ב-main ובקישור הקבוע מ-28.12.2026, כולל מסע 2 חלק ראשון (מפה, סיפור, קרב 1, שמירה). 1 נגד 1 על לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), מסע 1 שלם (4 קרבות), ו-2 נגד 2 על 5×6 עם מסך לטלפון ומסך למחשב. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
+- קישורי בדיקה ישנים (לא מעדכנים): 0.14.2 ‏https://claude.ai/artifact/XteWuhuo3UBH58zs2ut69h, ‏0.16 ו-0.16.1 ‏https://claude.ai/artifact/1NmLPbnXoAbzscisEV8FQu, ‏0.16.2 ‏https://claude.ai/artifact/XrtSiqwu2qMY5cg3bimRia, ‏0.16.3 ‏https://claude.ai/artifact/MXnN6ErSUT2mVUaxSAFAqf, ‏0.16.4 ‏https://claude.ai/artifact/JiKGYmKwhmRwU2SCzA17Yz, ‏0.16.5 ‏https://claude.ai/artifact/QWzosRbwudXJ9VVuGM66FD. ‏0.16.6 ‏https://claude.ai/artifact/6Hb3XkWBTNLTG9BHRvEE9D. בדיקה של 0.16.7: ‏https://claude.ai/artifact/AaMFWPLmxLVw7fxMpeNrus. בדיקה של 0.17: ‏https://claude.ai/artifact/EneoSo27KGRkhjpZGLyf1q.
 - לא ממזגים ל-main בלי "תמזג" מדין.
 - עיצוב שנבחר לשלב 3: כיוון ד (מיניאטורות במבוך) עם קלפי ויטראז' של כיוון ו. מקור: `design/mockups-3d-0.2/` (`worlds.js` dungeon, `cards.js` STY.f).
 - מוקאפים ישנים: `design/mockups-0.1/`, `design/mockups-3d-0.2/`. לא קוד המשחק.
@@ -62,7 +61,11 @@
 - ‏Pack Tactics: ‏`pack` ב-features, הכלל ב-`edgeWhy`. התג האדום: `J.adv` ב-`journey2.js` (נבדק מול הטלות אמיתיות ב-`j2test.mjs`).
 - `keep` של הבועה כולל דמויות, HP, ‏AC ו-ADV. ‏`clean:1` ב-`DC.guide.say` = חץ רק כשהוא לא עובר עליהם.
 - אין כלובים ואין בחירת חבר: הדמויות מצטרפות באמצע קרב (עוד לא נבנה, וגם לא קרבות 2-6, הקובייה והדרקון).
-- בדיקות: `node j2test.mjs`, ‏`node j2ui.mjs [390x844,360x640,1280x800] [תיקייה|-]` (כ-25 שניות), ‏`node journeysim.mjs 3000 j2 [normal|novice]` (יעד 95%).
+- בדיקות: `node j2test.mjs`, ‏`node j2ui.mjs [390x844,360x640,1280x800] [תיקייה|-]` (כ-25 שניות), ‏`node journeysim.mjs 3000 j2 [normal|novice]` (יעד מ-0.17.1: רגיל כ-93%, מתחיל כ-75%).
+
+### החלטות של דין ל-0.17.1
+- Kobold: ‏12 HP. ניצחונות 93.4% ו-74.7%.
+- ‏Shocking Grasp נשאר ברמה 6, גם עם 58% ל-Wizard מול Fighter ביריב הקשה (55.2-56.0% ברגיל, `reports/wizard-0.17.md`).
 
 ### החלטות של דין ל-0.17
 - שני הסברים בלבד בקרב 1, הניסוח שלו מילה במילה. המפה לא מגלה מי מצטרף.
@@ -75,7 +78,6 @@
 - בהסבר על ADV אין חץ: התגים מודגשים. במסך נמוך שלושת המצבים בתפריט בשורה אחת, רק עם שם.
 
 ### פתוח אחרי 0.17 (דין עוד לא החליט)
-- ‏Wizard מול Fighter: ‏55.2-56.0% ברגיל, 58.0% בקשה (`reports/wizard-0.17.md`).
 - `looktest.mjs` נכשל ב-4 בדיקות גם ב-0.16.7: מסגרת כפתור Move במחשב זהב, ובטלפון כחולה.
 
 ## 2 נגד 2 (מ-0.16 במשחק)

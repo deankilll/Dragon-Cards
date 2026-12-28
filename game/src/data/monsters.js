@@ -43,7 +43,7 @@ function* packBrain(S,E){ const w=S.turn, t=E.foe(S,w), P=S.p[w], T=S.p[t], mate
   if(b===null&&!val(P.pos)) b=approach(S,E,w,t); if(b!==null) yield { k:'m', to:b };
   if(S.over!==null||P.hp<=0) return; const id=E.dist(P.pos,T.pos)===1?'dagger':'toss'; if(can(S,E,w,id,t)) yield { k:'x', id, t }; }
 // plus:7 = הנזק כוון ב-journeysim.mjs j2 (עם 1d4+2 בלבד השחקן מנצח ב-100%)
-DC.addClass({ ...base, id:'kobold', name:'Kobold', look:'kobold', main:'dex', speed:2, hp:10, ac:13, mods:{ str:-2, dex:2, con:-1, int:-1, wis:-2, cha:-1 }, weapon:{ name:'Dagger', d:[1,4], plus:7, type:'piercing' }, opp:[{ lvl:1, use:'dagger' }],
+DC.addClass({ ...base, id:'kobold', name:'Kobold', look:'kobold', main:'dex', speed:2, hp:12, ac:13, mods:{ str:-2, dex:2, con:-1, int:-1, wis:-2, cha:-1 }, weapon:{ name:'Dagger', d:[1,4], plus:7, type:'piercing' }, opp:[{ lvl:1, use:'dagger' }],
   features:[{ lvl:1, id:'pack', name:'Pack Tactics', icon:'swords', text:'Advantage בהתקפה כש-Kobold אחר צמוד למטרה.', mod:{ pack:1 } }],
   actions:[ { id:'dagger', lvl:1, basic:1, attack:1, name:'Dagger', icon:'dagger', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] },
     { id:'toss', lvl:1, basic:1, attack:1, name:'Dagger', icon:'dagger', cost:'a', range:2, ops:[{ op:'atk', kind:'ranged', by:'weapon', d:[1,4], mod:1, plus:7, type:'piercing' }] } ],

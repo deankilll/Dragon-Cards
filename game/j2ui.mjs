@@ -28,7 +28,7 @@ await Promise.all(sz.split(',').map(async s=>{ const [w,h]=s.split('x').map(Numb
     // המפה
     ok(await p.$$eval('.rm',x=>x.length)===6&&await p.$$eval('.rm.cur',x=>x.length)===1&&await p.$$eval('.rm.shut',x=>x.length)===5,'6 חדרים, אחד פתוח'); ok(await p.textContent('.rm4 .mini-b')==='מיני בוס','מיני בוס'); await p.waitForTimeout(200); await shot('map');
     ok(await p.textContent('.story p')==='בלילה Kobolds חטפו את האבן החמה שלקחת מה-Ogre. העקבות נגמרים במחנה שלהם.','הסיפור'); for(const i of [2,3,4,5,6]){ await p.click('.rm'+i); ok(!await p.$('.story .fight')&&await p.textContent('.story p')==='נעול','חדר נעול '+i); if(i===4) await shot('locked'); } await p.click('.rm1'); ok(await p.textContent('.story .fight')==='להילחם','להילחם');
-    await p.click('.story .fight'); await ready(); await shot('start'); ok(await p.evaluate(()=>{ const S=DC.ui.S; return S.p.length===4&&S.p[0].lvl===3&&S.p.slice(1).every(q=>q.cls==='kobold'&&q.hp===10&&DC.classes.kobold.ac===13)&&S.p[0].hand.includes('handaxe'); }),'3 Kobolds, רמה 3, Handaxe ביד');
+    await p.click('.story .fight'); await ready(); await shot('start'); ok(await p.evaluate(()=>{ const S=DC.ui.S; return S.p.length===4&&S.p[0].lvl===3&&S.p.slice(1).every(q=>q.cls==='kobold'&&q.hp===12&&DC.classes.kobold.ac===13)&&S.p[0].hand.includes('handaxe'); }),'3 Kobolds, רמה 3, Handaxe ביד');
     // חבית: שם נכון
     await p.click('.cell[data-p="0"]'); ok(/חבית/.test(await p.textContent('.pop')),'שם החבית'); await shot('barrel'); await p.click('.pop',{ position:{ x:5, y:5 } });
     // תור שלם, ואז סוגרים את הדף וחוזרים. אחר כך יוצאים מהתפריט וחוזרים
