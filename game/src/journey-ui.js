@@ -45,7 +45,7 @@ function gains(a,b){ const K=classes[J.HERO], F=K.features.filter(f=>f.lvl>a&&f.
   return rows; }
 function victory(fi){ const F=J.FIGHTS[fi], a=J.LEVELS[fi], b=J.LEVELS[fi+1];
   screen('jwin',`<h2>${L.won(F.win||F.name)}</h2><div class="jup"><div class="jlv big"><b>${b}</b></div></div><p class="jh">${L.up(b)}</p><ul class="jgains">${gains(a,b).map(([i,n,t])=>`<li><button aria-expanded="false">${icon(i)}<bdi>${n}</bdi></button><p hidden>${t}</p></li>`).join('')}</ul>${fi===1&&!data.tips.off?`<p class="jwarm">${L.warm}</p>`:''}<button class="btn" id="tonext">${L.toMap}</button>`);
-  app.querySelectorAll('.jgains button').forEach(x=>x.onclick=()=>{ const p=x.nextElementSibling; p.hidden=!p.hidden; x.setAttribute('aria-expanded',!p.hidden); });
+  app.querySelectorAll('.jgains button').forEach(x=>x.onclick=()=>{ const p=x.nextElementSibling; const open=p.hidden; app.querySelectorAll('.jgains p').forEach(q=>{ q.hidden=true; q.previousElementSibling.setAttribute('aria-expanded',false); }); p.hidden=!open; x.setAttribute('aria-expanded',open); });
   on('#tonext',map); }
 // אחרי הקרב האחרון. ההתקדמות נשארת, ו'מסע חדש' מוחק אותה כמו במסך המסע
 function ending(){ screen('jend',`<h2>${L.end.title}</h2>${fig(J.HERO)}<p class="jh">${L.end.text}<br>${L.end.lvl(E.MAXLVL)}</p><ul class="jfoes">${J.FIGHTS.map(f=>`<li>${fig(f.look)}<bdi>${f.name}</bdi><b>✓</b></li>`).join('')}</ul><div class="row"><button class="btn" id="tomap">${L.toMap}</button></div>`);
@@ -79,13 +79,15 @@ function unlock(x){ if(showing) return; const calm=matchMedia('(prefers-reduced-
   const fly=()=>{ const to=document.querySelector(x.at)?.getBoundingClientRect(), box=n.querySelector('.ubx'), from=box.getBoundingClientRect(); if(calm||!to||!box.animate) return done();
     n.classList.add('go'); box.animate([{ transform:'none', opacity:1 },{ transform:`translate(${to.left+to.width/2-from.left-from.width/2}px,${to.top+to.height/2-from.top-from.height/2}px) scale(.15)`, opacity:.4 }],{ duration:400*DC.speed, easing:'ease-in', fill:'forwards' }); timer=setTimeout(done,400*DC.speed); };
   n.onclick=done; timer=setTimeout(fly,(calm?1500:1100)*DC.speed); }
-// עליית רמה באמצע קרב: כל יכולת חדשה לחוד, ואז כל הקלפים החדשים יחד
-function levelNew(F,c){ const P=c.V.p[c.ME], from=J.LEVELS[fight.fi];
-  for(const f of classes[J.HERO].features) if(f.lvl>from&&f.lvl<=P.lvl&&!seenNew(f.id)) return { key:f.id, icon:f.icon, name:f.name, text:f.text, at:f.use?`.ab[data-x=${f.use}]`:'.pan.me .lvb', glow:[f.use||'e'] };
-  const ids=[...new Set(DC.decks[J.HERO])].filter(id=>cards[id].level>from&&cards[id].level<=P.lvl), key='cards:'+P.lvl, got=ids.filter(id=>!seenNew('card:'+id));
-  if(!got.length) return null; for(const id of got) data.tips.seen['new:card:'+id]=0;
-  return { key, ids:got, icon:'cards', name:L.new.cards, text:`<bdi>${got.map(id=>cards[id].name).join(', ')}</bdi>`, at:'.hand', glow:null }; }
-function levelShow(F,c){ const x=levelNew(F,c); if(!x) return false; if(x.ids){ for(const id of x.ids) data.tips.seen['new:card:'+id]=1; data.tips.glow.push(...x.ids.map(id=>({ q:`.hand .card[data-id=${id}]`, ids:[id] }))); } unlock(x); return true; }
+// עליית רמה באמצע קרב: חלון אחד לכל מה שנפתח, יכולות ואז קלפים, שורה קצרה לכל אחד. השורה = המשפט הראשון של הטקסט
+const line=t=>(/^(Reaction\. )?[^.]*\./.exec(t)||[t])[0];
+function levelNew(c){ const P=c.V.p[c.ME], from=J.LEVELS[fight.fi], K=classes[J.HERO], fresh=x=>x>from&&x<=P.lvl;
+  return [...K.features.filter(f=>f.name&&fresh(f.lvl)&&!seenNew(f.id)).map(f=>({ key:f.id, icon:f.icon, name:f.name, text:line(f.text), q:f.use?`.ab[data-x=${f.use}]`:'.pan.me .lvb', ids:[f.use||'e'] })),
+    ...[...new Set(DC.decks[J.HERO])].filter(id=>fresh(cards[id].level)&&!seenNew('card:'+id)).map(id=>({ key:'card:'+id, icon:cards[id].icon, name:cards[id].name, text:line(DC.ui.describe(P,cards[id])), q:`.hand .card[data-id=${id}]`, ids:[id], card:1 }))]; }
+function levelShow(F,c){ if(showing) return false; const l=levelNew(c); if(!l.length) return false; const lvl=c.V.p[c.ME].lvl, n=document.createElement('div'); n.className='unl lst'; n.setAttribute('role','status');
+  n.innerHTML=`<div class="ubx"><h3>${L.new.level(lvl)}</h3><ul>${l.map(x=>`<li class="${x.card?'c':''}">${icon(x.icon)}<div><b><bdi>${x.name}</bdi>${x.card?`<small>${L.new.card}</small>`:''}</b><p>${x.text}</p></div></li>`).join('')}</ul><small>${L.new.tap}</small></div>`; app.append(n); showing=n; DC.sound.play('unlock');
+  let timer=0; const done=()=>{ if(showing!==n) return; showing=null; clearTimeout(timer); const live=n.isConnected; n.remove(); if(!live) return; for(const x of l){ data.tips.seen['new:'+x.key]=1; data.tips.glow.push({ q:x.q, ids:x.ids }); } save(); DC.ui.redraw(); };
+  n.onclick=done; timer=setTimeout(done,(1600+l.length*1100)*DC.speed); return true; }
 const glow=()=>{ document.querySelectorAll('.fresh').forEach(x=>x.classList.remove('fresh')); for(const g of data.tips.glow) document.querySelectorAll(g.q).forEach(x=>x.classList.add('fresh')); };
 const used=a=>{ const id=a.k==='e'?'e':a.k==='m'?'move':a.id, n=data.tips.glow.length; data.tips.glow=data.tips.glow.filter(g=>!g.ids.includes(id)); if(n!==data.tips.glow.length) save(); };
 // ---------- השיעור ----------

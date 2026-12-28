@@ -497,7 +497,7 @@ function skip(S,q){ for(const z of S.zones) if(z.left!==undefined&&z.src===q) z.
 // o.cls = מקצוע לכל דמות. הצדדים מתחלפים: 0,1,0,1
 function create(o){ if(TEAM) return createTeam(o); const S={ rng:o.seed|0, n:0, round:0, wrap:0, turn:o.first, first:o.first, over:null, dec:[], ev:o.log?[]:null, stat:o.stat||null, wall:0, pillars:[], zones:[], p:[] };
   // סידור עמודים אקראי מתוך DC.rules.layouts. כל סידור זהה בסיבוב של 180 מעלות, וגם מקומות ההתחלה
-  const Ls=DC.rules.layouts, ly=Ls[Math.floor(rnd(S)*Ls.length)], x=1+Math.floor(rnd(S)*2); S.pillars=(o.pillars||ly).slice(); for(const p of S.pillars) S.wall|=1<<p;
+  const Ls=o.layouts||DC.rules.layouts, ly=Ls[Math.floor(rnd(S)*Ls.length)], x=1+Math.floor(rnd(S)*2); S.pillars=(o.pillars||ly).slice(); for(const p of S.pillars) S.wall|=1<<p;
   const R=DC.rules, start=[at(x,H-1),at(W-1-x,0),at(x===1?2:1,H-1),at(x===1?1:2,0)], fs=o.first%2;
   o.cls.forEach((id,w)=>{ const K=classes[id], hp=K.hp+(w%2===fs?0:R.secondHp); S.p.push({ cls:id, side:w%2, pos:start[w], sp:0, mu:0, root:0, lvl:1, hp, max:hp, deck:shuffle(S,DC.decks[id].slice()), hand:[], disc:[], a:1,b:1,m:1,r:1, slots:K.slots?K.slots.start:0, used:{}, tused:{}, st:[], conc:null, started:0 }); });
   for(const P of S.p) deal(S,P,P.side===fs?R.handFirst:R.handSecond);
@@ -525,8 +525,8 @@ function clone(S){ return { ...(TEAM?{board:S.board}:{}),...(S.fix?{fix:S.fix.sl
 return { NB, flank, isPlaced:def=>def.pick==='blast'&&!!SHAPES[def.shape], matesOf, targetsOf, cured, realOp, bless, helped, burst, inside, pal, closeBy, spent,odds,holyDice,chance,take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,screen,soft,softBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
 }
 // speed: משבצות ב-Move, למקצוע שלא קבע אחרת. root: 1 = לחש על היריב שעולה Spell Slot מסיים את ה-Move (כבוי מ-0.7.4). cover: תוספת של Half Cover ל-AC ול-DEX Save. open: לפחות minLow קלפים עד רמה low, ולכל היותר maxHigh קלפים מעל רמה high. draw/pick: שליפה בתור (pick=2: שולפים 2 ובוחרים אחד). clear: הסבב שבו העמודים יורדים מהלוח. critFull: מאיזה סבב Critical Hit מוסיף את המקסימום המלא, ולפניו חצי
-// layouts: סידורי העמודים האפשריים, לפי מספר משבצת
-DC.rules={ layouts:[[5,9,10,14],[6,9,10,13],[4,6,13,15],[5,7,12,14]], speed:2, root:0, cover:2, handFirst:5, handSecond:6, secondHp:16, open:{ low:3, minLow:2, high:7, maxHigh:1 }, draw:1, pick:1, clear:16, critFull:5 };
+// layouts: סידורי העמודים האפשריים, לפי מספר משבצת. בלי שניים שהם תמונת מראה (נבדק ב-test.mjs). o.layouts ב-create מחליף אותם (המסע)
+DC.rules={ layouts:[[5,9,10,14],[4,6,13,15],[9,10],[5,6,13,14]], speed:2, root:0, cover:2, handFirst:5, handSecond:6, secondHp:16, open:{ low:3, minLow:2, high:7, maxHigh:1 }, draw:1, pick:1, clear:16, critFull:5 };
 DC.makeEngine=make;
 DC.engine=make(DC,4,5);
 })();

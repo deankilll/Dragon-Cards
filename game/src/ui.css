@@ -1,4 +1,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* אי אפשר לסמן טקסט או תמונות, ובלי התפריט של לחיצה ארוכה. גרירה עובדת רק בתוך רשימה שנגללת, אז העמוד עצמו לא קופץ */
+html{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}*{-webkit-user-select:inherit;user-select:inherit;-webkit-touch-callout:inherit;-webkit-user-drag:none}
+.screen,.modal,.react{overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%;touch-action:none}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:600 15px/1.35 var(--f);overflow:hidden;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -25,6 +29,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
 .stat{display:inline-flex;gap:5px;align-items:center;font-weight:700;font-variant-numeric:tabular-nums}
 .mull{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:760px}
+.mull .card{transition:transform .2s ease-in-out}.mull .card.flip{transform:rotateY(90deg)}.mull .card.got{outline:3px solid var(--gold);outline-offset:2px}.screen.rev :is(.btn:disabled,.mh){visibility:hidden}
 .mull .card.pick{outline:3px solid var(--bad);outline-offset:2px;filter:saturate(.35) brightness(.7)}
 /* ---- קלף ---- */
 .card{--w:96px;position:relative;width:var(--w);aspect-ratio:.7;border-radius:calc(var(--w)*.09);background:#141a30;border:calc(var(--w)*.024) solid #c89a45;box-shadow:0 4px 10px #0009;display:flex;flex-direction:column;overflow:hidden;text-align:center;flex:none;padding:0;color:#fdf4df}
@@ -95,7 +100,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .tok .cn{position:absolute;bottom:calc(var(--bz) - 7px);left:calc(var(--o)*-1 - 7px);width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:16px;z-index:3;pointer-events:auto;color:#f0dcff}.tok .cn[hidden]{display:none}.tok .cn .ic{position:relative}.tok .cn::before{content:'';position:absolute;inset:9px;border-radius:50%;background:#2c1746;box-shadow:0 0 0 2px #0b0a12,0 0 0 4px #d08bff,0 0 10px 4px #d08bff80}.pickd .tok .cn{pointer-events:none}
 .tok[data-w=me]{--ring:var(--good)}.tok[data-w=foe]{--ring:var(--bad)}
 .tok.held .in::after{content:'';position:absolute;inset:35% -6% -4%;border-radius:12px;background:repeating-linear-gradient(45deg,#f2f4fa 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,#f2f4fa 0 2px,transparent 2px 9px);opacity:.6}
-.tok.boss .in{height:160%;max-height:48cqw}.tok.boss.edge .fig{translate:-9% 0}.tok.boss.edgel .fig{translate:9% 0}.tok.boss .in::before{width:min(22cqh,27cqw);height:5.4cqh}.tok .wp{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}.tok .fig{overflow:visible}
+.tok.boss .in{max-height:48cqw}.tok.boss.over{z-index:1}.tok.boss.edge .fig{translate:-9% 0}.tok.boss.edgel .fig{translate:9% 0}.tok.boss .in::before{width:min(22cqh,27cqw);height:5.4cqh}.tok .wp{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}.tok .fig{overflow:visible}
 .tok[data-pose=up] .wp{transform:rotate(-38deg) translateY(-16px)}.tok[data-pose=down] .wp{transform:rotate(128deg)}.tok[data-pose=up] .eyes{animation:eyes .7s ease-in-out infinite alternate}@keyframes eyes{from{filter:none}to{filter:brightness(1.5) drop-shadow(0 0 12px #c8ff4a)}}
 .tok[data-pose=stone] .fig{filter:grayscale(1) brightness(.8) contrast(1.1)}.tok[data-pose=stone].held .in::after{display:none}
 /* מהלך מסומן: פסים אדומים, אייקון בכל משבצת, ומתי */
@@ -249,7 +254,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .oq{display:grid;justify-items:center;font-size:16px;font-weight:700;max-width:min(92vw,460px)}.oq .ex{text-align:center;font-size:15.5px}
 @media (min-width:900px){.sheet{grid-template:"hd" auto "tx" minmax(0,1fr) "nt" auto "bt" auto/minmax(0,1fr)}.sheet .hd{flex-wrap:wrap;gap:2px 6px}.sheet .hd .od{order:3;width:100%;justify-content:center;border-radius:8px;background:#170f12b0}.ov .pc{font-size:32px}.ov small,.sheet .od small{font-size:14.5px}.os{font-size:18px}.sheet.open>.ex{grid-area:tx/tx/nt/tx;font-size:15.5px}}
 @media (max-width:899px){.sheet .ex{font-size:13.5px;line-height:1.2;gap:1px}}
-.sheet .od,.oq .od{gap:5px}.oq .ex{display:flex;visibility:hidden}.oq.open .ex{visibility:visible}
+.sheet .od,.oq .od{gap:5px}.sheet .od.nob{background:none}.oq .ex{display:flex;visibility:hidden}.oq.open .ex{visibility:visible}
 /* ---- כמה אויבים ---- */
 .foes{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .fc{display:grid;gap:4px;align-content:center;min-height:56px;padding:5px 5px;border-radius:11px;background:var(--plate);border:2px solid var(--brass);min-width:0}
@@ -314,6 +319,8 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .ubx p bdi{white-space:normal}.lvb.hint{outline-width:2px!important;outline-offset:2px!important;border-radius:4px}.slots.hint{outline-width:2px!important;outline-offset:3px!important;border-radius:4px}
 .unl{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#0b0810b3;transition:background .3s}.unl.go{background:transparent}
 .ubx{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;width:min(320px,82vw);max-height:calc(100dvh - 24px);overflow:hidden;padding:18px 16px;border-radius:22px;background:var(--panel);border:3px solid var(--gold);box-shadow:0 0 22px 6px #e2b04f99;text-align:center;animation:pop .3s}
+/* עליית רמה: חלון אחד עם הכול */
+.lst .ubx{width:min(400px,92vw);gap:clamp(5px,1.2dvh,12px);padding:clamp(9px,1.8dvh,18px) 12px}.ubx ul{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:clamp(4px,.9dvh,8px)}.ubx li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;padding:clamp(4px,.9dvh,9px) 10px;border-radius:12px;background:var(--panel);border:1px solid var(--edge);text-align:start}.ubx li>.ic{font-size:32px;color:var(--gold);justify-self:center}.ubx li b{display:flex;gap:8px;align-items:center;font:800 19px/1.15 var(--h)}.ubx li b small{padding:0 8px;border-radius:99px;background:var(--btn2);font:700 12.5px/1.5 var(--f)}.ubx li p{font-size:15.5px;line-height:1.25;font-weight:600}.lst .ubx h3{font-size:25px;color:var(--gold)}
 .ubx small{color:var(--dim);font-weight:700}.ubx h3{margin:0;width:100%;white-space:nowrap;font:800 30px/1.1 var(--h)}.ubx p{margin:0;max-width:100%;overflow-wrap:anywhere;font-size:18px;font-weight:700}.uic .ic{font-size:84px;color:var(--gold)}
 .jgains{list-style:none;margin:0;padding:0;width:100%;max-width:420px;display:grid;gap:6px;flex:none}
 .jgains button{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;padding:4px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--edge);font-weight:700;font-size:16.5px}
@@ -328,9 +335,10 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* ---- סוף המסע ---- */
 .jend h2{color:var(--gold);font-size:34px}.jend>.fig{height:24dvh;width:auto;filter:drop-shadow(0 0 22px #ffcf5a88)}
 .jfoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0;padding:0;list-style:none}.jfoes li{display:grid;justify-items:center;gap:4px;width:78px;font-weight:700;font-size:14.5px}.jfoes .fig{height:64px;width:72px;filter:grayscale(.75) brightness(.8)}.jfoes b{color:#7ff0d0}
-/* הראש של הבוס לא נחתך בשורה העליונה */
+/* מקום לראש של הבוס מעל השורה העליונה */
 @media (max-width:899px){.arena:has(.tok.boss) .board{inset:max(34px,9.5cqh) 3px 3px}}
-@media (max-width:899px){.board .tok.boss.snug .in{height:82%}}
+/* גודל אחד לבוס בכל שורה: מהרגליים בשורה העליונה ועד הקצה העליון. ‏10.5cqh של הלוח = ‏9.5cqh של האזור (bosstest.mjs) */
+@media (max-width:899px){.board .tok.boss .in{height:calc(100% + max(34px,10.5cqh) - var(--bz) - 1px)}}
 .tok.boss .fig.hint{outline:none!important;filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 10px var(--gold))}
 
 /* משפט על סימון של בוס, בפס הריק שמעל הלוח. נעלם כשהמדריך אומר הסבר */
@@ -344,7 +352,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
    הלוח הוא שכבה סגורה (isolation): שום דבר שעליו לא יכול לעלות מעל הקובייה, קוביות הנזק או ההודעות */
 .board{--u:min(25cqw,20cqh);--w1:25%;isolation:isolate}.duo .board{--u:min(20cqw,16.6cqh);--w1:20%}
 .board>*{--bh:clamp(11px,calc(var(--u)*.125),14px);--sw:clamp(17px,calc(var(--u)*.24),23px);--bb:max(3px,calc(var(--sw)*.58 - var(--bh)/2 - 1px));--bz:calc(var(--bh) + var(--bb) + 1px);--o:max(calc(var(--u)*.5),27px)}
-.tok.snug .in{height:calc(100% - var(--bz))}.tok.boss.snug .in{height:100%}/* Goblin נמוך משאר הדמויות, ונכנס במשבצת גם עם שכן מעליו */.tok:not(.boss):has(.mon) .in,.tok:not(.boss).snug:has(.mon) .in{height:70%}
+.tok.snug .in{height:calc(100% - var(--bz))}/* Goblin נמוך משאר הדמויות, ונכנס במשבצת גם עם שכן מעליו */.tok:not(.boss):has(.mon) .in,.tok:not(.boss).snug:has(.mon) .in{height:70%}
 .plates{position:absolute;inset:0;z-index:11;pointer-events:none}.plt{--half:calc(var(--w1)*.46);position:absolute;left:var(--x);width:calc(var(--half)*2);height:0;transform:translateX(-50%);transition:left .24s ease-out,top .24s ease-out;color:#fff;direction:ltr}.plt[hidden]{display:none}
 .plt.boss:not(.nar){--half:calc(var(--w1)*.74);left:clamp(var(--half),var(--x),calc(100% - var(--half)))}
 .hpb{position:absolute;left:0;right:0;bottom:var(--bb);height:var(--bh);border-radius:99px;background:#0b0912;box-shadow:0 0 0 1px #05040a,0 1px 3px #000c}
@@ -398,3 +406,29 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* בזמן השיעור הדילוג תופס בטלפון את המקום של היומן */
 .tools:has(.gside) .lg{display:none}.tools .gside{width:62px;padding:0 4px;border-radius:12px;color:var(--ink);font:700 13px/1.15 var(--f);text-decoration:none;text-align:center}
 @media (max-width:374px){#app:has(.game.les) .guide{max-width:246px;padding-inline-end:6px}}
+
+/* ---------- כל מסך נכנס שלם, בלי גלילה (fittest.mjs) ----------
+   הגדלים לפי גובה המסך (dvh), כי בתוך חלון של artifact יש פחות גובה */
+.arenas{gap:0}.arenas h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.arenas button{min-height:46px;gap:2px;padding:3px 1px;align-content:center;border-radius:10px}.arenas button b{font-size:13.5px}.amap{--s:clamp(3px,.6dvh,5px);width:auto;padding:2px;gap:1px;grid-template-columns:repeat(var(--c),var(--s));grid-template-rows:repeat(var(--r),var(--s))}.amap i{aspect-ratio:auto;border-radius:.5px}.amap>b{font-size:18px!important}
+.gorow .chip{min-height:46px;flex:none;border-radius:12px;background:var(--panel);border:1px solid var(--edge)}.gorow .btn{min-width:0;flex:0 1 240px}
+.m1 h1{font-size:34px}.m1 .mull .card{--w:min(130px,18dvh)}
+@media (max-width:899px){
+.home,.teamsc{gap:clamp(5px,1.35dvh,14px);padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))}
+.home h1,.screen.home:has(.conts) h1{font-size:clamp(26px,4.8dvh,42px)}.home h2{font-size:clamp(16px,2.6dvh,23px);line-height:1.1}
+.home .sides{gap:7px}.home .sd{gap:4px}.home .side{padding:clamp(4px,.9dvh,10px) 3px;gap:clamp(1px,.5dvh,6px);border-radius:13px}.home .side .fig,.screen.home:has(.conts) .side .fig{height:clamp(30px,9.6dvh,96px)}.home .side b{font-size:19px;line-height:1.1}.home .side .row{gap:2px clamp(3px,1.6vw,7px);font-size:clamp(12.5px,3.6vw,14px);line-height:1.15}.home .side .stat{gap:3px}
+.home .conts:has(.cont+.cont){grid-template-columns:1fr 1fr}.home .cont{min-height:46px;padding:3px 8px;gap:7px}.home .cont b{font-size:18px}.home .cont small{font-size:13px}
+.home .modes .jbtn{min-height:46px;padding:2px 6px}.home .modes .jbtn span{display:grid;gap:0;justify-items:center}.home .modes .jbtn b{font-size:19px}.home .modes .jbtn small{font-size:12.5px}.home .modes .jbtn .fig{height:36px}.home .vs{min-height:44px;gap:6px;padding:1px 4px}.home .vs .fig{height:clamp(34px,5.4dvh,48px)}
+.home .lvls{grid-template-columns:auto 1fr 1fr;align-items:center;max-width:400px}.home .lvls h3{grid-column:auto;font-size:16px}.home .lvls button{min-height:44px}
+.teamsc h1{font-size:clamp(26px,4.4dvh,36px);line-height:1.1}.teamsc .cols{gap:clamp(5px,1.3dvh,14px)}.teamsc section{gap:clamp(4px,.9dvh,8px)!important}.teamsc h2{font-size:clamp(17px,2.7dvh,23px);line-height:1.1}.teamsc p{font-size:14px;line-height:1.2}.teamsc .pk{padding:clamp(3px,.8dvh,8px) 4px clamp(4px,.9dvh,9px);gap:2px}.teamsc .pk .fig{height:clamp(38px,10.4dvh,92px)}.teamsc .pk.f .fig{height:clamp(32px,6.6dvh,58px)}.teamsc .pks{gap:7px}.teamsc .rnd{min-height:44px}
+.teamsc>.ver{right:auto!important;left:12px!important}.jwin:has(.jgains p:not([hidden])) .jup{display:none}
+.gorow,.teamsc .gorow{position:static;width:100%;margin:0;padding:0;background:none;flex-wrap:nowrap;gap:8px}.gorow .chip{padding-inline:12px}
+.screen:has(.arenas)>.ver{position:absolute;bottom:auto;top:max(8px,env(safe-area-inset-top));right:12px;left:auto}.home .snd{top:max(4px,env(safe-area-inset-top))}
+/* מפת המסע, ניצחון והפסד */
+.screen.jr{padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom));gap:clamp(5px,1.3dvh,12px)}.screen.jr h1{font-size:clamp(26px,4.6dvh,40px)}.screen.jr h2{font-size:clamp(20px,3.4dvh,28px)}.jhero{padding-block:clamp(3px,.9dvh,10px)}.jhero>.fig{height:clamp(48px,10.5dvh,92px)}.jlv b{width:clamp(44px,6.8dvh,58px);height:clamp(44px,6.8dvh,58px);font-size:clamp(22px,3.5dvh,30px)}.jfights{gap:clamp(4px,.9dvh,8px)}.jfights li{padding:clamp(2px,.8dvh,8px) 8px}.jfights .fig,.jq{height:clamp(38px,7dvh,60px)}.jt h3{font-size:18px;line-height:1.15}.jt p{line-height:1.2}.jmap .btn{min-height:46px}
+.jup{gap:8px}.jup .jlv.big b{width:clamp(44px,10dvh,92px);height:clamp(44px,10dvh,92px);font-size:clamp(26px,5.8dvh,52px)}.jh{font-size:16.5px;line-height:1.25}.jwarm{padding:5px 12px;font-size:14px;line-height:1.25}.jlose>.fig,.jend>.fig{height:20dvh}
+.m1{padding:12px 10px;gap:clamp(6px,1.6dvh,14px)}.m1 .mull .card{--w:min(106px,17.5dvh,calc((100vw - 42px)/3))}
+}
+.fh{display:flex;gap:14px;align-items:center;justify-content:center}.abm .bx{max-height:calc(100dvh - 32px);grid-template-rows:auto minmax(0,1fr) auto;padding:14px}.abt{overflow:auto;display:grid;gap:12px;touch-action:pan-y;overscroll-behavior:contain}
+@media (max-width:899px) and (max-height:700px){.teamsc .pk.m{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:0 8px}.teamsc .pk.m .fig{grid-row:1/3;height:clamp(42px,8.6dvh,60px)}.teamsc .pk.m b{font-size:19px;align-self:end}.teamsc .pk.m .row{align-self:start;gap:7px;font-size:14px}}
+@media (max-width:899px) and (max-height:620px){.home:has(.conts){gap:4px}.home:has(.conts) .side .fig{height:26px!important}.home:has(.conts) h1{font-size:22px!important}.home:has(.conts) .cont small{line-height:1.05;font-size:12px}}
+@media (max-width:899px) and (max-height:620px){.jwin .jup{display:none}.jgains{gap:4px}}

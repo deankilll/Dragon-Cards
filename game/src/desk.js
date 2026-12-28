@@ -6,13 +6,15 @@ const T=DC.str, icon=DC.icon; let K=null;
 // רק המשבצות (.floor) מוטות. הדמויות, המדים והתגיות עומדים מעליהן, במקום שמחושב כאן. אותם מספרים כמו ב-CSS של .board ו-.floor
 // size קובע את המידות לפי הלוח (5x6 ב-2 נגד 2, 4x5 בשאר) ולפי גובה הקלף, ומעביר אותן ל-CSS: ‎--gw רוחב, ‎--gh גובה, ‎--gf אורך הלוח לפני ההטיה, ‎--cw רוחב קלף
 const PAD=7, GAP=4, PER=1900, DEG=15*Math.PI/180, SIN=Math.sin(DEG), COS=Math.cos(DEG), LIFT=.6; let COL=5, ROW=6, BW=812, BH=718, FH=778, OY=BH*LIFT, CW=0, CH=0, CARD=106, WIDE=816, SIDE=296;
+// בקרב בוס הלוח מתחיל נמוך יותר, כדי שהראש של הבוס ייכנס מעל השורה העליונה בלי להקטין אותו
+const HEAD=50;
 const unit=()=>Math.min(innerWidth/1440,innerHeight/900);
 // הקצה העליון של הלוח נשאר באותו מקום (2.8 מעל המסגרת) בכל גובה
 const long=h=>PER*(h+2.8)/(PER*COS-((1-LIFT)*h+2.8)*SIN);
 function size(){ const g=K.$('.game'), z=unit(), W=K.E.W, H=K.E.H; COL=W; ROW=H; SIDE=K.team?296:330; BW=K.team?812:700;
   // הקלף לא קטן מ-0.16.4: ב-1 נגד 1 ובמסע לפחות 124 פיקסלים (104 בחלון נמוך). הלוח מתקצר מעט כדי שהיד לא תכסה את השורה התחתונה
-  CARD=K.team?106:Math.max(106,(innerHeight<=760?104:124)/z); BH=K.team?718:Math.min(718,innerHeight/z-CARD/.7-31); FH=long(BH); OY=BH*LIFT; CW=(BW-2*PAD-(W-1)*GAP)/W; CH=(FH-2*PAD-(H-1)*GAP)/H;
-  const rim=Math.max(18,innerWidth/z/2-800); WIDE=K.team?816:Math.min(940,innerWidth/z-2*(rim+SIDE)-8); for(const [k,v] of Object.entries({gw:BW,gh:BH,gf:FH,cw:CARD,hw:WIDE})) g.style.setProperty('--'+k,v.toFixed(2)); }
+  CARD=K.team?106:Math.max(106,(innerHeight<=760?104:124)/z); const bt=g.classList.contains('bossf')?HEAD:0; BH=(K.team?718:Math.min(718,innerHeight/z-CARD/.7-31))-bt; FH=long(BH); OY=BH*LIFT; CW=(BW-2*PAD-(W-1)*GAP)/W; CH=(FH-2*PAD-(H-1)*GAP)/H;
+  const rim=Math.max(18,innerWidth/z/2-800); WIDE=K.team?816:Math.min(940,innerWidth/z-2*(rim+SIDE)-8); for(const [k,v] of Object.entries({bt,gw:BW,gh:BH,gf:FH,cw:CARD,hw:WIDE})) g.style.setProperty('--'+k,v.toFixed(2)); }
 // נקודה במשבצת p, באחוזים מהלוח. fx, fy = איפה בתוך המשבצת, מ-0 עד 1
 function at(p,fx=.5,fy=.5){ const X=PAD+p%COL*(CW+GAP)+fx*CW-BW/2, d=FH-(PAD+(p/COL|0)*(CH+GAP)+fy*CH), s=PER/(PER+d*SIN); return { x:(BW/2+X*s)/BW*100, y:(BH-OY-(d*COS-OY)*s)/BH*100 }; }
 const box=p=>({ t:at(p,.5,0).y, b:at(p,.5,1).y, x:at(p,.5,.93).x, l:at(p,0,.5).x, r:at(p,1,.2).x });

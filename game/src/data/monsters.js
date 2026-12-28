@@ -81,7 +81,7 @@ DC.addClass({ ...base, id:'ogre', name:'Ogre', boss:1, look:'ogre', main:'str', 
     { id:'smash', lvl:1, name:'Smash', icon:'hammer', cost:'a', ops:[{ op:'clear', ids:['ready'] },{ op:'fall', id:'smash', on:[{ op:'save', stat:'dex', dc:14, d:[7,8], plus:10, half:1, type:'bludgeoning', fail:[{ op:'st', id:'prone' }] }] },{ op:'st', id:'stuck', who:'self' }] } ],
   brain:smashBrain });
 // Wizard של קרב 2: בלי Shield ו-Mirror Image, ו-AC בסיס 11 (‏14 עם Mage Armor)
-DC.addClass({ ...classes.wizard, id:'jwizard', monster:1, look:'wizard', ac:11, brain:wizBrain });
+DC.addClass({ ...classes.wizard, id:'jwizard', slots:{ ...classes.wizard.slots, start:2 }, monster:1, look:'wizard', ac:11, brain:wizBrain });
 decks.jwizard=decks.wizard.filter(id=>id!=='shieldspell'&&id!=='mirror');
 // השיפורים הקבועים של המסע הם מצבים: המנוע קורא רק את המפתחות
 const up=(id,name,icon,text,o)=>{ DC.statuses[id]={ name, icon, text, n:999, worth:0, ...o }; };

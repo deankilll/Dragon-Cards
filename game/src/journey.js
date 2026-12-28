@@ -14,6 +14,8 @@ const FIGHTS=[
   { id:'basilisk', name:'Basilisk', teach:'עמודים ומחסה', look:'basilisk', foes:corner('basilisk') },
   { id:'ogre', name:'Ogre', teach:'הכול ביחד', look:'ogre', foes:corner('ogre') },
 ];
+// סידורי העמודים של מסע 1. קבועים כאן, כדי שהמסע לא ישתנה כשמחליפים זירות ב-1 נגד 1
+const LAYOUTS=[[5,9,10,14],[6,9,10,13],[4,6,13,15],[5,7,12,14]];
 // רמת הפתיחה לפני כל קרב
 const LEVELS=[1,3,5,7];
 // אחרי כל קרב בוחרים אחד משלושה. st = מצב קבוע, hp = עוד HP, hand = עוד קלפים ביד הפתיחה
@@ -28,7 +30,7 @@ const newRun=()=>({ v:DC.version, id:'j1', next:0, got:[], second:1, pick:null, 
 const gear=run=>(DC.journey.PICK?run.got:[]).map(reward).filter(Boolean).reduce((g,r)=>{ g.hp+=r.hp||0; g.hand+=r.hand||0; if(r.st) g.sts.push(r.st); return g; },{ hp:0, hand:0, sts:[] });
 // קרב fi: ‏HP מלא, רמת הפתיחה, והשיפורים. השחקן תמיד מתחיל. keep = כמה קלפים ביד הפתיחה אי אפשר להחליף
 function create(run,fi,seed,o={}){ const E=DC.engine, R=DC.rules, F=FIGHTS[fi], g=gear(run), keep=F.keep||[];
-  const S=E.create({ seed, first:0, cls:F.foe?[HERO,F.foe.cls]:[HERO], stat:o.stat, log:o.log, ...(o.lesson?{ pillars:LESSON.pillars }:{}) }), P=S.p[0];
+  const S=E.create({ seed, first:0, layouts:LAYOUTS, cls:F.foe?[HERO,F.foe.cls]:[HERO], stat:o.stat, log:o.log, ...(o.lesson?{ pillars:LESSON.pillars }:{}) }), P=S.p[0];
   const lift=(Q,l)=>{ const C=DC.classes[Q.cls]; Q.lvl=l; let h=C.hp+C.hpUp*(l-1); for(const x of C.features) if(x.lvl<=l) h+=x.hp||0; Q.max=Q.hp=h; Q.slots=E.slotMax(Q); };
   for(const id of g.sts) P.st.push({ id, n:999, left:0, src:0, dc:0 });
   lift(P,LEVELS[fi]); P.max+=g.hp; P.hp=P.max; if(F.cap) P.cap=F.cap;
@@ -81,5 +83,5 @@ function won(run){ run.snap=null; if(DC.journey.PICK) run.pick=run.next; else ru
 function take(run,id){ if(run.pick===null||!REWARDS[run.pick].some(r=>r.id===id)) return false; run.got.push(id); run.next=run.pick+1; run.pick=null; return true; }
 // הפסד: פעם אחת במסע מקבלים הזדמנות שנייה באותו קרב
 function lost(run){ run.snap=null; if(run.second>0) run.second--; else run.over=1; }
-DC.journey={ FIGHTS, LEVELS, REWARDS, HERO, reward, newRun, gear, create, won, take, lost, LESSON, scripted, goblinScript, PICK:0 };
+DC.journey={ FIGHTS, LAYOUTS, LEVELS, REWARDS, HERO, reward, newRun, gear, create, won, take, lost, LESSON, scripted, goblinScript, PICK:0 };
 })();

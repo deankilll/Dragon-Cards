@@ -5,6 +5,8 @@
 import fs from 'node:fs'; import vm from 'node:vm'; import crypto from 'node:crypto'; import { ORDER } from './sim.mjs';
 for(const f of [...ORDER,'data/monsters.js','journey.js']) vm.runInThisContext(fs.readFileSync(new URL('./src/'+f,import.meta.url),'utf8'),{filename:f});
 const DC=globalThis.DC, E=DC.engine, A=DC.ai, J=DC.journey, K=['fighter','wizard','rogue','cleric'];
+// 1 נגד 1 רץ כאן עם הזירות וה-Spell Slots של 0.16.6. חתימות זהות = שום דבר אחר לא השתנה. המשחקים עם הערכים החדשים נרשמים ב-dicetest.mjs
+DC.rules.layouts=[[5,9,10,14],[6,9,10,13],[4,6,13,15],[5,7,12,14]]; DC.classes.wizard.slots.start=2;
 const WANT={
   'duel fighter-wizard normal':'178dbd923fe4a442f9899a97',
   'duel fighter-wizard random':'253e974e9d764c88cf0715c3',
