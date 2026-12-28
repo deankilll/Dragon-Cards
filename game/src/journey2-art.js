@@ -84,11 +84,12 @@ const noise=(f,seed,o,k=2.6)=>`<filter id="a" x="0" y="0" width="100%" height="1
 const tile=s=>url(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">${s}</svg>`);
 let z=11; const rnd=()=>(z=z*16807%2147483647)/2147483647;
 const straw=[...Array(150)].map(()=>{ const x=rnd()*400,y=rnd()*400,a=rnd()*6.3,l=14+rnd()*22; return `<path d="M${x} ${y}q${Math.cos(a)*l/2+4} ${Math.sin(a)*l/2-3} ${Math.cos(a)*l} ${Math.sin(a)*l}" stroke="${rnd()<.5?'#fff':'#e8d9a0'}" stroke-opacity=".8" stroke-width="2.4" fill="none"/>`; }).join('');
-const FLOOR={ pen:()=>tile(noise('.05 .02',7,3,2)+straw) }, laid=new Set();
+const veins=()=>[...Array(13)].map(()=>{ let x=rnd()*400,y=rnd()*400,d=`M${x} ${y}`; for(let i=0;i<5;i++){ x+=20+rnd()*46; y+=rnd()*50-18; d+=`L${x} ${y}`; } return `<path d="${d}" stroke="#7f88a8" stroke-opacity=".55" stroke-width="${1+rnd()*2}" fill="none"/>`; }).join('');
+const FLOOR={ pen:()=>tile(noise('.05 .02',7,3,2)+straw), temple:()=>tile('<rect width="400" height="400" fill="#f2f2f6"/>'+veins()) }, laid=new Set();
 // pr = עמוד בתוך חדר במפה
 const pr=x=>x.replace('class="pl"','class="fig pr"'), two=(x,mid)=>pr(x)+mid+pr(x);
-DC.addFigure('kobold',kobold,'0 4 200 224','22 14 150 150');
-DC.j2art={ props:{ barrel, fence:pil.pen }, floor(k){ if(laid.has(k)||!FLOOR[k]) return; laid.add(k); document.documentElement.style.setProperty('--tex-'+k,FLOOR[k]()); },
+DC.addFigure('kobold',kobold,'0 4 200 224','22 14 150 150'); DC.addFigure('armor',armor,'0 -20 240 314','70 -10 110 110'); DC.addFigure('fanatic',fanatic,'0 0 220 290','58 10 104 104');
+DC.j2art={ props:{ barrel, fence:pil.pen, column:pil.temple }, floor(k){ if(laid.has(k)||!FLOOR[k]) return; laid.add(k); document.documentElement.style.setProperty('--tex-'+k,FLOOR[k]()); },
   // hero = ציור הגיבור, בחדר של הקרב הבא
-  rooms:{ pen:hero=>(hero||pr(barrel()))+kobold()+camp()+pr(barrel()), wood:hero=>hero+kobold()+kobold(), temple:hero=>two(pil.temple(),armor()+fanatic()), tunnel:()=>engulf(), lair:()=>two(pil.lair(),harpy()+wyrmling()), peak:()=>two(pil.lair(),A3()) } };
+  rooms:{ pen:hero=>(hero||pr(barrel()))+kobold()+camp()+pr(barrel()), wood:hero=>hero+kobold()+kobold(), temple:hero=>two(pil.temple(),hero+armor()+fanatic()), tunnel:()=>engulf(), lair:()=>two(pil.lair(),harpy()+wyrmling()), peak:()=>two(pil.lair(),A3()) } };
 })();

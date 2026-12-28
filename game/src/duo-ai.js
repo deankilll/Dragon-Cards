@@ -23,7 +23,7 @@ function cure(S,w,i,def,op){ const P=S.p[i], all=avg(op.d)+E.healPlus(S.p[w],def
 function aidWorth(S,w,i,def){ let v=0; for(const op of def.ops) v+=op.op==='heal'?cure(S,w,i,def,op):op.op==='st'||op.op==='conc'?buff(S,i,op.id,op.op==='conc'):0; return v; }
 const raiseWorth=P=>10+P.max*D.rules.raise*.55+1.5*P.lvl;
 // ---------- התור ----------
-function plan(S,w){ const P=S.p[w], Q=targets(S,w), { F, W, M, weak }=Q; if(!F.length) return null; const mates=S.p.flatMap((R,i)=>i!==w&&R.side===P.side?[i]:[]), pals=mates.reduce((m,i)=>S.p[i].hp>0?m|1<<S.p[i].pos:m,0), foes=F.reduce((m,i)=>m|1<<S.p[i].pos,0), occ=S.wall|foes, stop=~S.p.reduce((m,R,i)=>i===w?m:m|1<<R.pos,0);
+function plan(S,w){ const P=S.p[w], Q=targets(S,w), { F, W, M, weak }=Q; if(!F.length) return null; const mates=S.p.flatMap((R,i)=>i!==w&&R.side===P.side?[i]:[]), pals=mates.reduce((m,i)=>S.p[i].hp>0?m|1<<S.p[i].pos:m,0), foes=F.reduce((m,i)=>m|1<<S.p[i].pos,0), occ=S.wall|foes, stop=~S.p.reduce((m,R,i)=>i===w||!E.holds(R)?m:m|1<<R.pos,0);
   const U=K.usable(S,w).map(({a,d})=>({ a, d, price:(d.s?K.slotCost(P,d):0)+(d.conc&&P.conc?Math.max(...F.map(t=>K.concNow(S,P,S.p[t])))+3:0) }));
   const down=mates.find(i=>S.p[i].hp<=0&&!S.p[i].raised), left=E.moveBlocked(S,w)?0:E.left(P), alone=!M.length;
   // ---------- סכנה ----------

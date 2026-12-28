@@ -47,6 +47,8 @@ const SHAPE={
 function draw(p,k){ g.save(); g.translate(p.x,p.y); g.rotate(p.rot); g.globalAlpha=Math.min(1,(1-k)*(p.fade||2)); if(p.glow) g.globalCompositeOperation='lighter'; g.fillStyle=g.strokeStyle=p.c; g.lineCap='round'; SHAPE[p.s](p,Math.max(0,p.r*(1+p.gr*ease(k))),k); g.restore(); }
 // ראש ושובל של כל סוג, כשהוא באוויר
 function trail(p){ const c=C[p.kind], u=p.u, a=Math.atan2(p.y1-p.y0,p.x1-p.x0), k=p.kind; g.rotate(a);
+  // פגיון שנזרק: להב, מגן יד וידית, עם הקצה קדימה
+  if(p.shot==='dagger'){ const z=u*.3, part=(c,l)=>{ g.fillStyle=c; g.beginPath(); for(const [x,y] of l) g.lineTo(x*z,y*z); g.closePath(); g.fill(); g.stroke(); }; g.lineWidth=2.5; g.lineJoin='round'; g.strokeStyle='#0b0c14'; part('#8a5c34',[[-1.15,-.13],[-.45,-.13],[-.45,.13],[-1.15,.13]]); part('#e2b04f',[[-.5,-.4],[-.32,-.4],[-.32,.4],[-.5,.4]]); part('#dfe6ee',[[-.32,-.22],[.7,-.18],[1.2,0],[.7,.18],[-.32,.22]]); return; }
   if(k==='slashing'||k==='bludgeoning'){ g.rotate(p.t*26); g.fillStyle=c[1]; SHAPE.shard(p,u*.15); }
   else if(k==='piercing'){ g.strokeStyle='#0b0c14'; g.lineWidth=6; SHAPE.streak({w:7},u*.2); g.strokeStyle=c[1]; SHAPE.streak({w:3.5},u*.2); }
   else if(k==='cold'){ g.fillStyle=c[0]; SHAPE.shard(p,u*.14); } else { g.fillStyle=c[1]; SHAPE.dot(p,u*.13); g.fillStyle=c[0]; SHAPE.dot(p,u*.075); }
@@ -108,10 +110,10 @@ const ON={
   // התקפה או לחש בדרך. צמוד: הסתערות קצרה. אחרת משהו עף. miss עובר ליד היריב
   async fly(e,v){ const A=v.at(v.pos(e.w)), B=v.at(e.to), u=A.u, a=ang(A,B), c=C[e.kind]||C.force;
     if(e.melee){ const d=Math.min(u*.45,Math.hypot(B.x-A.x,B.y-A.y)*.4); body(v,e.w,[{translate:'0 0'},{translate:`${Math.cos(a)*d}px ${Math.sin(a)*d}px`,offset:.5},{translate:'0 0'}],{duration:340*Math.max(.1,DC.speed)}); return; }
-    if(calm) return; const x1=e.miss?B.x+Math.cos(a+.35)*u*1.1:B.x, y1=e.miss?B.y+Math.sin(a+.35)*u*1.1:B.y, ms=e.kind==='lightning'?90:220, n=e.n||1;
+    if(calm) return; const x1=e.miss?B.x+Math.cos(a+.35)*u*1.1:B.x, y1=e.miss?B.y+Math.sin(a+.35)*u*1.1:B.y, ms=e.kind==='lightning'?90:e.shot?360:220, n=e.n||1; if(e.shot) shown['shot-'+e.shot]=1;
     if(e.kind==='lightning') add({ s:'bolt',x:A.x,y:A.y,pts:zig(A.x,A.y,x1,y1,u*.16),w:3.5,life:.24 });
     else if(e.kind==='thunder') many(3,i=>({ s:'ring',x:A.x,y:A.y,r:u*.2,gr:6,life:.42,at:i*.06,c:c[i],w:7 }));
-    else for(let i=0;i<n;i++) add({ s:'fly',kind:e.kind,u:n>1?u*.75:u,x:A.x,y:A.y,x0:A.x,y0:A.y,x1,y1,arc:n>1?(i-(n-1)/2)*u*.9:0,at:i*.07,life:ms/1000,drag:0,fade:9 });
+    else for(let i=0;i<n;i++) add({ s:'fly',kind:e.kind,shot:e.shot,u:n>1?u*.75:u,x:A.x,y:A.y,x0:A.x,y0:A.y,x1,y1,arc:n>1?(i-(n-1)/2)*u*.9:0,at:i*.07,life:ms/1000,drag:0,fade:9 });
     if(!e.miss) await v.wait(ms+(n-1)*70); },
   // לפי הדרגה (DC.impact). מוחצת: האפקט קופא לרגע, ואז גל הדף, הדיפה ורעידה
   async dmg(e,v){ const B=v.at(v.pos(e.w)), A=v.at(v.other(e.w)), t=e.tier||DC.impact.tiers[1], w=e.weak?DC.impact.weak.k:1, a=ang(A,B), c=C[e.type]||C.force; hit(e.type,B.x,B.y,B.u,t.k*w,a); shown['tier-'+t.id]=1; if(calm) return;

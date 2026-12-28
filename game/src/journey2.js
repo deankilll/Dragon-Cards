@@ -13,8 +13,12 @@ const FIGHTS=[
   { id:'ambush', name:'המארב', story:'צל ענק עובר מעל העצים, וה-Kobolds משתחווים לו. ואז הם רואים אותך.', room:'wood', look:'kobold', lvl:3, cap:3, after:4, heroes:['fighter','cleric'], win:'Kobolds', tips:['cleric','down'],
     arena:'pen', pillars:[1,8,14,20], props:{ 1:'fence', 8:'fence', 14:'fence', 20:'fence' },
     units:[{ cls:'fighter', at:17, deck:times(5,SMALL), keep:['handaxe'] },{ cls:'kobold2', at:[2,5,6,9] },{ cls:'kobold2', at:[2,5,6,9] }],
-    join:[{ round:3, units:[{ cls:'cleric', at:25, deck:times(2,['gbolt','healword','faithcard','cure']), say:'הפיח על המקדש שלי לא יירד לבד. אני איתך.' },{ cls:'kobold2', at:12 },{ cls:'kobold2', at:22 }] }] },
-  { id:'temple', name:'המקדש', room:'temple', soon:1 },
+    // rev = גרסת הקרב. שמירה באמצע קרב עם rev אחר מתחילה אותו מחדש
+    rev:2, join:[{ round:2, fill:3, units:[{ cls:'cleric', deck:times(2,['gbolt','healword','faithcard','cure']), say:'הפיח על המקדש שלי לא יירד לבד. אני איתך.' },...times(3,[{ cls:'kobold2' }])] }] },
+  // bye = מי נשאר אחרי הניצחון ומה הוא אומר, ו-won = הכותרת במקום "ניצחת את". heroes = מי עולה רמה
+  { id:'temple', name:'המקדש', story:'הקירות שחורים מפיח. מישהו כאן מתפלל לאש.', room:'temple', look:'fanatic', lvl:4, cap:4, after:5, heroes:['fighter'], won:'המקדש ניצל', bye:{ cls:'cleric', say:'יש לי עוד עבודה כאן. ניפגש מול הדרקון.' }, tips:['hold','mend'],
+    arena:'temple', pillars:[5,9,16,18], props:{ 5:'column', 9:'column', 16:'column', 18:'column' },
+    units:[{ cls:'fighter', at:22, deck:times(4,[...SMALL,'net','javelins']) },{ cls:'armor', at:12 },{ cls:'cleric', at:26, deck:times(2,['gbolt','healword','faithcard','cure','command','rebuke','inflict','spiritcard']) },{ cls:'fanatic', at:[1,2,3] }] },
   { id:'tunnels', name:'המנהרות', room:'tunnel', mini:1, soon:1 },
   { id:'lair', name:'הקן', room:'lair', soon:1 },
   { id:'cinderwing', name:'Cinderwing', room:'peak', soon:1 },
@@ -23,7 +27,7 @@ const J={ FIGHTS, get LEVELS(){ return FIGHTS.map(f=>f.lvl); }, HERO:J1.HERO, wo
   newRun:()=>({ ...J1.newRun(), id:'j2' }) };
 J.create=(run,fi,seed,o)=>J1.make(J,run,fi,seed,o);
 // האם ההתקפה ש-w יכול לעשות מהמקום שלו עכשיו נגד t תהיה באמת ב-Advantage (אחרי ביטול מול Disadvantage). הכלל עצמו רק ב-edgeWhy
-J.adv=(S,E,w,t)=>{ const P=S.p[w], T=S.p[t], K=DC.classes[P.cls]; if(P.hp<=0||T.hp<=0) return false; const d=E.dist(P.pos,T.pos), a=K.actions.find(x=>x.attack&&x.lvl<=P.lvl&&x.range>=d&&(d===1||!x.melee)); if(!a||d>1&&E.cover(S,P.pos,T.pos)===2) return false;
+J.adv=(S,E,w,t)=>{ const P=S.p[w], T=S.p[t], K=DC.classes[P.cls]; if(P.hp<=0||T.hp<=0) return false; const d=E.dist(P.pos,T.pos), a=K.actions.find(x=>x.attack&&x.lvl<=P.lvl&&x.range>=d&&(d===1||!x.melee)); if(!a||d>1&&E.aim(S,w,a,t)) return false;
   const op=a.ops.find(o=>o.op==='strike'||o.op==='atk'); return E.edge(S,w,t,op.op==='strike'?E.strikeOp(P):op)>0; };
 DC.journey2=J;
 })();

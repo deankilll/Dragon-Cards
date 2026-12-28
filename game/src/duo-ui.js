@@ -35,11 +35,11 @@ const stIcons=P=>{ const l=P.st.map(s=>K.statusOf(s.id)).filter(Boolean).sort((a
 // הלוחיות של הדמויות: בטלפון שורה למעלה (רק 2 נגד 2), ובמחשב הפינות, בכל המצבים
 function panels(){ const { V,$,ME,FOE,sel,E,team }=K, box=$('.strip'), nm=c=>K.classOf(c).name; if(!box||!V.p.length) return; if(look!==null&&V.p[look].hp<=0) look=null;
   // מישהו נכנס לקרב: השורה נבנית מחדש
-  if(box.firstChild&&box.querySelectorAll('.tile').length!==V.p.length) box.innerHTML=''; K.$('.game').classList.toggle('six',team&&V.p.length>5);
-  if(!box.firstChild){ box.innerHTML=V.p.map((P,w)=>`<button class="tile ${K.ours(w)?'m':'f'}" data-u="${w}"><em></em>${bust(w)}<span class="nm">${team?nm(P.cls):K.nameOf(w)}</span><span class="ac"></span><span class="hp"><u></u><i></i><b></b></span><span class="ts"></span><span class="hc"></span></button>`).join('')+(team?`<button class="mini" hidden></button>${K.tools()}`:'');
+  const here=V.p.map((P,w)=>w).filter(w=>!V.p[w].gone); if(box.firstChild&&box.querySelectorAll('.tile').length!==here.length) box.innerHTML=''; K.$('.game').classList.toggle('six',team&&here.length>5);
+  if(!box.firstChild){ box.innerHTML=here.map(w=>[V.p[w],w]).map(([P,w])=>`<button class="tile ${K.ours(w)?'m':'f'}" data-u="${w}"><em></em>${bust(w)}<span class="nm">${team?nm(P.cls):K.nameOf(w)}</span><span class="ac"></span><span class="hp"><u></u><i></i><b></b></span><span class="ts"></span><span class="hc"></span></button>`).join('')+(team?`<button class="mini" hidden></button>${K.tools()}`:'');
     box.querySelectorAll('.tile').forEach(b=>b.onclick=()=>unit(+b.dataset.u,1)); if(team) K.bindTools(box);
     // במחשב: לכל דמות פינה קבועה. data-row 1 = הראשונה של הצוות בסדר התורות
-    for(const s of [0,1]) V.p.map((P,w)=>w).filter(w=>(K.ours(w)?0:1)===s).forEach((w,i)=>box.querySelector(`.tile[data-u="${w}"]`).dataset.row=team||!s?i+1:2+i); if(!team) box.style.setProperty('--foes',V.p.length-1); }
+    for(const s of [0,1]) here.filter(w=>(K.ours(w)?0:1)===s).forEach((w,i)=>box.querySelector(`.tile[data-u="${w}"]`).dataset.row=team||!s?i+1:2+i); if(!team) box.style.setProperty('--foes',V.p.length-1); }
   const nx=nextUp(V); for(const b of box.querySelectorAll('.tile')){ const w=+b.dataset.u, P=V.p[w], dn=P.hp<=0, hp=Math.max(0,P.hp/P.max*100), h=b.querySelector('.hp'), now=V.turn===w&&!dn, em=b.querySelector('em');
     b.classList.toggle('late',K.late.has(w)); b.classList.toggle('now',now); b.classList.toggle('dn',dn); b.classList.toggle('look',look===w); b.classList.toggle('aim',!!sel&&(sel.kind==='target'&&sel.ok&&w===FOE||sel.kind==='ally'&&sel.ok&&w===sel.t)); b.classList.toggle('hurt',team&&!!sel&&sel.ok&&K.ours(w)&&hits(sel).some(x=>x.w===w));
     { const next=team&&w===nx; em.textContent=now?D.now:next?D.next:''; em.className=now?'':'nx'; em.hidden=!now&&!next; } b.querySelector('.ac').innerHTML=`${icon('shield')}<bdi>${E.AC(P)}</bdi>`; h.classList.toggle('low',hp<30); h.querySelector('i').style.width=h.querySelector('u').style.width=hp+'%'; h.querySelector('b').textContent=dn?T.fallen:`${P.hp}${P.tmp?`+${P.tmp}`:''}/${P.max}`; b.querySelector('.ts').innerHTML=dn?'':stIcons(P);
@@ -101,8 +101,10 @@ function tags(sel){ const { $,V,ME }=K, B=$('.board'); if(!B) return; let L=B.qu
   B.querySelectorAll('.tok').forEach(t=>t.classList.remove('nudge','tagd')); L.innerHTML=l.map(([w,h,c])=>{ const p=V.p[w].pos, y=p/E.W|0, side=!y||V.p.some(Q=>Q.pos===p-E.W); $(`.tok[data-u="${w}"]`).classList.add(side?'nudge':'tagd'); const r=K.rowOf(p), X=DK.on(); return `<div class="tag ${c}${y?'':' lo'}${side?' tin':''}" style="--rr:${X?DK.box(p).r:(p%E.W+1)*20}%;--tt:${r.t}%;left:${K.cx(p)}%;top:${y?r.t:r.b}%">${h}</div>`; }).join(''); 
   // תגית רחבה שנוגעת במספר של דמות בשורה שמעליה: נכנסת לתוך המשבצת, כמו כשיש שם דמות
   const no=[...B.querySelectorAll('.plt:not([hidden]) :is(.hpb,.acb)')].map(e=>e.getBoundingClientRect()); [...L.children].forEach((t,i)=>{ if(t.classList.contains('tin')) return; const a=t.getBoundingClientRect(); if(no.some(b=>a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2)){ t.classList.add('tin'); $(`.tok[data-u="${l[i][0]}"]`).classList.add('nudge'); } }); }
+// מי עומד במשבצת. מי שחי קודם, אחר כך גיבור ששוכב. גופה של מפלצת לא נחשבת
+const whoAt=p=>{ const L=K.V.p, i=L.findIndex(P=>P.pos===p&&P.hp>0); return i>=0?i:L.findIndex(P=>P.pos===p&&!K.classOf(P.cls).monster); };
 // נגיעה בלוח. true = טופל כאן
-function tap(p,sel){ if(look!==null&&DK.on()&&!sel){ const w=K.V.p.findIndex(P=>P.pos===p); if(w!==look){ peek(null); return true; } } const { V,ME }=K, w=V.p.findIndex(P=>P.pos===p); if(sel){ if(sel.kind!=='ally'||!sel.ok) return false; if(!sel.al.includes(w)){ K.closePop(); return true; } if(w!==sel.t){ unit(w); return true; } return false; }
+function tap(p,sel){ if(look!==null&&DK.on()&&!sel){ const w=whoAt(p); if(w!==look){ peek(null); return true; } } const { V,ME }=K, w=whoAt(p); if(sel){ if(sel.kind!=='ally'||!sel.ok) return false; if(!sel.al.includes(w)){ K.closePop(); return true; } if(w!==sel.t){ unit(w); return true; } return false; }
   if(w>=0&&w!==ME){ unit(w); return true; } return false; }
 // ההרמה מופיעה רק כשיש את מי להרים, וראשונה
 const order=l=>{ const { V,ME }=K, can=mates(V,ME).some(m=>V.p[m].hp<=0&&!V.p[m].raised), r=l.filter(a=>a.lift); return can?[...r,...l.filter(a=>!a.lift)]:l.filter(a=>!a.lift); };

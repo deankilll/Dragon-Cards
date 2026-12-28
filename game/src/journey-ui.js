@@ -39,16 +39,17 @@ const fresh=()=>{ data.run=J.newRun(); data.tips.seen={}; data.tips.glow=[]; dat
 function restart(){ const r=data.run; if(r.over||(!r.next&&!r.snap&&r.pick===null)) return fresh(); const m=DC.ui.modal(L.restart,`<p>${L.sure}</p><div class="row"><button class="btn alt" id="yes">${L.yes}</button></div>`); m.querySelector('#yes').onclick=()=>{ m.remove(); fresh(); }; }
 // כל מה שעליית הרמה נותנת, מהנתונים של הדמות. כל שורה נפתחת להסבר
 // cls ו-D: לקרב צוות של מסע 2 (המספרים והקלפים של 2 נגד 2)
-function gains(a,b,cls=J.HERO,D=DC){ const { classes, cards }=D, K=classes[cls], F=K.features.filter(f=>f.lvl>a&&f.lvl<=b), sum=k=>F.reduce((n,f)=>n+(f[k]||0),0), res=T.res[K.slots?.kind||'slot'], P={ cls, lvl:b, st:[] };
+function gains(a,b,cls=J.HERO,D=DC,fresh){ const { classes, cards }=D, K=classes[cls], F=K.features.filter(f=>f.lvl>a&&f.lvl<=b), sum=k=>F.reduce((n,f)=>n+(f[k]||0),0), res=T.res[K.slots?.kind||'slot'], P={ cls, lvl:b, st:[] };
   const rows=F.filter(f=>f.name&&!f.mod?.hidden).map(f=>[f.icon,f.name,f.text]);
   rows.push(['heal',L.moreHp(K.hpUp*(b-a)+sum('hp')),L.hpText]); if(K.slots&&sum('slots')) rows.push([K.slots.kind||'slot',L.more(sum('slots'),res.name),res.tip]);
-  for(const id of [...new Set(D.decks[cls])]) if(cards[id].level>a&&cards[id].level<=b) rows.push([cards[id].icon,cards[id].name,DC.ui.describe(P,cards[id])]);
+  for(const id of fresh||new Set(D.decks[cls])) if(fresh||cards[id].level>a&&cards[id].level<=b) rows.push([cards[id].icon,cards[id].name,DC.ui.describe(P,cards[id])]);
   return rows; }
 function victory(fi){ const F=J.FIGHTS[fi]; winScreen({ name:F.win||F.name, a:J.LEVELS[fi], b:J.LEVELS[fi+1], warm:fi===1&&!data.tips.off, go:map }); }
 // המסך של ניצחון, גם במסע 2. a, b = הרמה לפני ואחרי. בלי עליית רמה: הגיבור ומשפט אחד (next)
 // team = כמה דמויות עלו יחד: רשימה לכל אחת
-function winScreen({ name, a, b, warm, next, go, team }){ const up=b>a, list=l=>`<ul class="jgains">${l.map(([i,n,t])=>`<li><button aria-expanded="false">${icon(i)}<bdi>${n}</bdi></button><p hidden>${t}</p></li>`).join('')}</ul>`;
-  screen('jwin',!up?`<h2>${L.won(name)}</h2>${fig(J.HERO)}<p class="jh">${next||''}</p><button class="btn" id="tonext">${L.toMap}</button>`:`<h2>${L.won(name)}</h2><div class="jup"><div class="jlv big"><b>${b}</b></div></div><p class="jh">${team?L.upAll(b):L.up(b)}</p>${team?`<div class="jteam">${team.map(c=>`<section>${fig(c)}<h3>${DC.duo.classes[c].name}</h3>${list(gains(a,b,c,DC.duo))}</section>`).join('')}</div>`:list(gains(a,b))}${warm?`<p class="jwarm">${L.warm}</p>`:''}<button class="btn" id="tonext">${L.toMap}</button>`);
+// title = כותרת אחרת, bye = דמות שנשארת ומה שהיא אומרת, fresh(cls) = הקלפים החדשים בחפיסה של הקרב הבא. דמות אחת שעלתה: רשימה אחת בלי כותרת
+function winScreen({ name, a, b, warm, next, go, team, title, bye, fresh }){ const one=team?.length===1, D2=DC.duo, rows=c=>list(gains(a,b,c,D2,fresh?.(c))); const up=b>a, head=`<h2>${title||L.won(name)}</h2>${bye?`<section class="bye">${fig(bye.cls)}<div class="spk in"><p>${bye.say}</p></div></section>`:''}`, list=l=>`<ul class="jgains">${l.map(([i,n,t])=>`<li><button aria-expanded="false">${icon(i)}<bdi>${n}</bdi></button><p hidden>${t}</p></li>`).join('')}</ul>`;
+  screen('jwin'+(bye?' wbye':''),!up?`${head}${fig(J.HERO)}<p class="jh">${next||''}</p><button class="btn" id="tonext">${L.toMap}</button>`:`${head}<div class="jup"><div class="jlv big"><b>${b}</b></div></div><p class="jh">${team&&!one?L.upAll(b):L.up(b)}</p>${one?rows(team[0]):team?`<div class="jteam">${team.map(c=>`<section>${fig(c)}<h3>${DC.duo.classes[c].name}</h3>${rows(c)}</section>`).join('')}</div>`:list(gains(a,b))}${warm?`<p class="jwarm">${L.warm}</p>`:''}<button class="btn" id="tonext">${L.toMap}</button>`);
   app.querySelectorAll('.jgains button').forEach(x=>x.onclick=()=>{ const p=x.nextElementSibling; const open=p.hidden; app.querySelectorAll('.jgains p').forEach(q=>{ q.hidden=true; q.previousElementSibling.setAttribute('aria-expanded',false); }); p.hidden=!open; x.setAttribute('aria-expanded',open); });
   on('#tonext',go); }
 // אחרי הקרב האחרון. ההתקדמות נשארת, ו'מסע חדש' מוחק אותה כמו במסך המסע

@@ -38,7 +38,7 @@ goblin('goblin',0); goblin('archer',1);
 // Kobold: ‏Pack Tactics (המפתח pack ב-engine.js). מחפש משבצת שממנה תהיה לו Advantage: צמוד יחד עם חבר, או זריקה כשחבר כבר צמוד. נזהר מ-Opportunity Attack
 // כמה גיבורים: כל משבצת נבדקת מול כולם, ועדיף מי שקרוב ליפול ומי שחבר כבר צמוד אליו. עם גיבור אחד זו אותה החלטה בדיוק כמו קודם
 function* packBrain(S,E){ const w=S.turn, P=S.p[w], F=E.foesOf(S,w), many=F.length>1, near=t=>S.p.filter((Q,i)=>i!==w&&Q.side===P.side&&Q.hp>0&&E.dist(Q.pos,S.p[t].pos)===1).length, by=F.map(near), like=F.map(t=>many?8*(1-S.p[t].hp/S.p[t].max)+(S.p[t].hp<=14?6:0)+(20-E.AC(S.p[t]))*.5:0);
-  const one=(p,k)=>{ const T=S.p[F[k]], d=E.dist(p,T.pos), v=d===1?(by[k]?30:20):d===2&&E.cover(S,p,T.pos)<2?(by[k]?24:12):0; return v&&v+like[k]; }, val=p=>Math.max(...F.map((_,k)=>one(p,k)));
+  const one=(p,k)=>{ const T=S.p[F[k]], d=E.dist(p,T.pos), v=d===1?(by[k]?30:20):d===2&&E.cover(S,p,T.pos)<2&&E.inLine(S,w,p,T.pos)<0?(by[k]?24:12):0; return v&&v+like[k]; }, val=p=>Math.max(...F.map((_,k)=>one(p,k)));
   let b=null, bv=val(P.pos)+.5; for(const m of E.moves(S,w)){ const v=val(m.to)-(m.oa?15:0)-m.n*.01; if(v>bv){ bv=v; b=m.to; } }
   // אין מאיפה לתקוף: מתקרב
   if(b===null&&!val(P.pos)) b=approach(S,E,w,E.foe(S,w)); if(b!==null) yield { k:'m', to:b };
@@ -47,12 +47,35 @@ function* packBrain(S,E){ const w=S.turn, P=S.p[w], F=E.foesOf(S,w), many=F.leng
 DC.addClass({ ...base, id:'kobold', name:'Kobold', look:'kobold', main:'dex', speed:2, hp:12, ac:13, mods:{ str:-2, dex:2, con:-1, int:-1, wis:-2, cha:-1 }, weapon:{ name:'Dagger', d:[1,4], plus:7, type:'piercing' }, opp:[{ lvl:1, use:'dagger' }],
   features:[{ lvl:1, id:'pack', name:'Pack Tactics', icon:'swords', text:'Advantage בהתקפה כש-Kobold אחר צמוד למטרה.', mod:{ pack:1 } }],
   actions:[ { id:'dagger', lvl:1, basic:1, attack:1, name:'Dagger', icon:'dagger', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] },
-    { id:'toss', lvl:1, basic:1, attack:1, name:'Dagger', icon:'dagger', cost:'a', range:2, ops:[{ op:'atk', kind:'ranged', by:'weapon', d:[1,4], mod:1, plus:7, type:'piercing' }] } ],
+    { id:'toss', lvl:1, basic:1, attack:1, clear:1, shot:'dagger', name:'Dagger (זריקה)', icon:'dagger', cost:'a', range:2, ops:[{ op:'atk', kind:'ranged', by:'weapon', d:[1,4], mod:1, plus:7, type:'piercing' }] } ],
   brain:packBrain });
 // ה-Kobolds של המארב (מסע 2, קרב 2): אותו Kobold עם מספרים משלו, כדי שכוונון שם לא ישנה את קרב 1
-{ const K=classes.kobold, plus=11; DC.addClass({ ...K, id:'kobold2', hp:17, weapon:{ ...K.weapon, plus }, actions:K.actions.map(a=>a.id==='toss'?{ ...a, ops:[{ ...a.ops[0], plus }] }:a) }); }
+{ const K=classes.kobold, plus=15; DC.addClass({ ...K, id:'kobold2', hp:20, weapon:{ ...K.weapon, plus }, actions:K.actions.map(a=>a.id==='toss'?{ ...a, ops:[{ ...a.ops[0], plus }] }:a) }); }
+// ---------- המקדש (מסע 2, קרב 3). המספרים כוונו ב-journeysim.mjs j2 fights=3 ----------
+// Animated Armor: עומד בין ה-Fanatic לגיבורים, לכל היותר 2 משבצות ממנו, ותוקף מי שצמוד. קודם מי שהגיע ל-Fanatic. בלי Fanatic הוא רודף
+const allyOf=(S,w,cls)=>S.p.findIndex((Q,i)=>i!==w&&Q.cls===cls&&Q.hp>0), foesNear=(S,E,w,p)=>E.foesOf(S,w).filter(t=>E.dist(p,S.p[t].pos)===1);
+function* armorBrain(S,E){ const w=S.turn, P=S.p[w], G=allyOf(S,w,'fanatic'), F=E.foesOf(S,w), prey=t=>(G>=0&&E.dist(S.p[t].pos,S.p[G].pos)===1?6:0)+4*(1-S.p[t].hp/S.p[t].max);
+  const val=p=>{ const l=foesNear(S,E,w,p); let v=l.length?20+Math.max(...l.map(prey)):0; const f=Math.min(...F.map(t=>E.dist(p,S.p[t].pos))); if(G<0) return v-f*2; const g=S.p[G].pos, d=E.dist(p,g); return v-(d>2?(d-2)*30:0)-f*.6+(F.some(t=>E.inLine(S,G,g,S.p[t].pos)===w)&&p===P.pos?1:0); };
+  let b=null, bv=val(P.pos)+.1; for(const m of E.moves(S,w)){ const v=val(m.to)-(m.oa?4:0); if(v>bv){ bv=v; b=m.to; } } if(b===null&&G<0) b=approach(S,E,w,E.foe(S,w)); if(b!==null) yield { k:'m', to:b };
+  if(S.over!==null||P.hp<=0) return; const t=foesNear(S,E,w,P.pos).sort((x,y)=>prey(y)-prey(x))[0]; if(t!==undefined&&can(S,E,w,'slam',t)) yield { k:'x', id:'slam', t }; }
+// Cultist Fanatic: נשאר מאחורי ה-Armor ורחוק מהגיבורים, מתקן את ה-Armor ב-Bonus Action, ומטיל Hold Person על גיבור אחד כשהוא לא מרוכז (לכל היותר פעם בשני סבבים). mends = כמה תיקונים בקרב. used.hold = הסבב של ההטלה האחרונה
+function* fanBrain(S,E){ const w=S.turn, P=S.p[w], A=allyOf(S,w,'armor'), F=E.foesOf(S,w), hurt=A>=0&&S.p[A].max-S.p[A].hp>=8;
+  const val=p=>{ let v=0, best=0; for(const t of F){ const q=S.p[t].pos, d=E.dist(p,q); if(d===1) v-=12; else if(d===2) v-=1.5; if(d<=3&&E.cover(S,p,q)<2) best=8; if(A>=0&&E.inLine(S,w,p,q)===A) v+=3; } if(A>=0){ const d=E.dist(p,S.p[A].pos); v+=d<=3&&E.cover(S,p,S.p[A].pos)<2?(hurt?6:2):0; if(d>2) v-=d-2; } return v+best; };
+  let b=null, bv=val(P.pos)+.5; for(const m of E.moves(S,w)){ const v=val(m.to)-(m.oa?9:0)-m.n*.05; if(v>bv){ bv=v; b=m.to; } } if(b!==null) yield { k:'m', to:b };
+  if(S.over!==null||P.hp<=0) return; if(hurt&&(P.used.mended||0)<classes.fanatic.mends&&can(S,E,w,'mend',A)){ P.used.mended=(P.used.mended||0)+1; yield { k:'x', id:'mend', t:A }; if(S.over!==null) return; }
+  const last=P.used.hold; if(!P.conc&&(last===undefined||S.round-last>=2)){ const t=F.filter(t=>E.dist(P.pos,S.p[t].pos)>1&&can(S,E,w,'hold',t)).sort((x,y)=>E.saveBonus(S.p[x],'wis')-E.saveBonus(S.p[y],'wis'))[0]; if(t!==undefined){ P.used.hold=S.round; yield { k:'x', id:'hold', t }; return; } }
+  const weak=l=>l.sort((x,y)=>S.p[x].hp/S.p[x].max-S.p[y].hp/S.p[y].max)[0], t=weak(foesNear(S,E,w,P.pos))??weak(F.filter(t=>can(S,E,w,'flame',t))); if(t===undefined) return; const id=E.dist(P.pos,S.p[t].pos)===1?'fang':'flame'; if(can(S,E,w,id,t)) yield { k:'x', id, t }; }
+DC.addClass({ ...base, id:'armor', name:'Animated Armor', look:'armor', main:'str', metal:1, speed:1, hp:40, ac:17, mods:{ str:4, dex:-1, con:1, int:-5, wis:-4, cha:-5 }, weapon:{ name:'Slam', d:[2,6], plus:12, type:'bludgeoning' }, opp:[{ lvl:1, use:'slam' }],
+  actions:[{ id:'slam', lvl:1, basic:1, attack:1, name:'Slam', icon:'fist', cost:'a', melee:1, range:1, ops:[{ op:'strike', count:2 }] }], brain:armorBrain });
+DC.addClass({ ...base, id:'fanatic', name:'Cultist Fanatic', look:'fanatic', main:'wis', speed:2, mends:3, hp:36, ac:13, mods:{ str:0, dex:2, con:1, int:0, wis:3, cha:2 }, weapon:{ name:'Dagger', d:[1,4], plus:16, type:'piercing' }, opp:[{ lvl:1, use:'fang' }],
+  actions:[ { id:'fang', lvl:1, basic:1, attack:1, name:'Dagger', icon:'dagger', cost:'a', melee:1, range:1, ops:[{ op:'strike', count:2 }] },
+    { id:'flame', lvl:1, basic:1, name:'Sacred Flame', icon:'sun', cost:'a', range:3, ops:[{ op:'save', stat:'dex', d:[2,8], plus:16, type:'radiant', summon:1 }] },
+    { id:'hold', lvl:1, conc:1, name:'Hold Person', icon:'conc', cost:'a', range:3, ops:[{ op:'save', stat:'wis', fail:[{ op:'conc', id:'held', who:'foe' }] }] },
+    { id:'mend', lvl:1, aid:1, name:'Mending', icon:'heal', cost:'b', range:3, ops:[{ op:'heal', d:[2,8], plus:1, who:'target' }] } ], brain:fanBrain });
+const held={ name:'Hold Person', icon:'conc', bad:1, noMove:1, endSave:'wis', look:'web', worth:7, text:'בלי Move. ‏WIS Save מוצלח בסוף התור משחרר, וגם נזק ששובר את הריכוז של ה-Fanatic.' };
+DC.statuses.held=held; if(DC.duo) DC.duo.statuses.held=held;
 // קרבות צוות של מסע רצים עם סט הנתונים של 2 נגד 2, שהועתק לפני הקובץ הזה
-if(DC.duo) for(const id of ['kobold','kobold2']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; }
+if(DC.duo) for(const id of ['kobold','kobold2','armor','fanatic']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; }
 // ---------- בוסים ----------
 const X=p=>p%4, Y=p=>p>>2, at=(x,y)=>x>=0&&x<4&&y>=0&&y<5?y*4+x:-1, mine=(S,w,id)=>S.zones.find(z=>z.src===w&&z.id===id);
 // אפשר לצאת מהסימון m ב-Move אחד? מהלך שאין איך להתחמק ממנו לא מסומן
