@@ -51,7 +51,7 @@ DC.addClass({ ...base, id:'kobold', name:'Kobold', look:'kobold', main:'dex', sp
   brain:packBrain });
 // ה-Kobolds של המארב (מסע 2, קרב 2): אותו Kobold עם מספרים משלו, כדי שכוונון שם לא ישנה את קרב 1
 { const K=classes.kobold, plus=15; DC.addClass({ ...K, id:'kobold2', hp:20, weapon:{ ...K.weapon, plus }, actions:K.actions.map(a=>a.id==='toss'?{ ...a, ops:[{ ...a.ops[0], plus }] }:a) }); }
-// ---------- המקדש (מסע 2, קרב 3). המספרים כוונו ב-journeysim.mjs j2 fights=3 ----------
+// ---------- המקדש (מסע 2, קרב 3). המספרים כוונו ב-journeysim.mjs j2 fights=3. תור של אויב אחד, גם כשהכול פוגע, מוריד בממוצע עד שליש מ-75 HP (נבדק ב-partytest.mjs) ----------
 // Animated Armor: עומד בין ה-Fanatic לגיבורים, לכל היותר 2 משבצות ממנו, ותוקף מי שצמוד. קודם מי שהגיע ל-Fanatic. בלי Fanatic הוא רודף
 const allyOf=(S,w,cls)=>S.p.findIndex((Q,i)=>i!==w&&Q.cls===cls&&Q.hp>0), foesNear=(S,E,w,p)=>E.foesOf(S,w).filter(t=>E.dist(p,S.p[t].pos)===1);
 function* armorBrain(S,E){ const w=S.turn, P=S.p[w], G=allyOf(S,w,'fanatic'), F=E.foesOf(S,w), prey=t=>(G>=0&&E.dist(S.p[t].pos,S.p[G].pos)===1?6:0)+4*(1-S.p[t].hp/S.p[t].max);
@@ -65,14 +65,14 @@ function* fanBrain(S,E){ const w=S.turn, P=S.p[w], A=allyOf(S,w,'armor'), F=E.fo
   if(S.over!==null||P.hp<=0) return; if(hurt&&(P.used.mended||0)<classes.fanatic.mends&&can(S,E,w,'mend',A)){ P.used.mended=(P.used.mended||0)+1; yield { k:'x', id:'mend', t:A }; if(S.over!==null) return; }
   const last=P.used.hold; if(!P.conc&&(last===undefined||S.round-last>=2)){ const t=F.filter(t=>E.dist(P.pos,S.p[t].pos)>1&&can(S,E,w,'hold',t)).sort((x,y)=>E.saveBonus(S.p[x],'wis')-E.saveBonus(S.p[y],'wis'))[0]; if(t!==undefined){ P.used.hold=S.round; yield { k:'x', id:'hold', t }; return; } }
   const weak=l=>l.sort((x,y)=>S.p[x].hp/S.p[x].max-S.p[y].hp/S.p[y].max)[0], t=weak(foesNear(S,E,w,P.pos))??weak(F.filter(t=>can(S,E,w,'flame',t))); if(t===undefined) return; const id=E.dist(P.pos,S.p[t].pos)===1?'fang':'flame'; if(can(S,E,w,id,t)) yield { k:'x', id, t }; }
-DC.addClass({ ...base, id:'armor', name:'Animated Armor', look:'armor', main:'str', metal:1, speed:1, hp:40, ac:17, mods:{ str:4, dex:-1, con:1, int:-5, wis:-4, cha:-5 }, weapon:{ name:'Slam', d:[2,6], plus:12, type:'bludgeoning' }, opp:[{ lvl:1, use:'slam' }],
+DC.addClass({ ...base, id:'armor', name:'Animated Armor', look:'armor', main:'str', metal:1, speed:1, hp:44, ac:17, mods:{ str:4, dex:-1, con:1, int:-5, wis:-4, cha:-5 }, weapon:{ name:'Slam', d:[2,6], plus:5, type:'bludgeoning' }, opp:[{ lvl:1, use:'slam' }],
   actions:[{ id:'slam', lvl:1, basic:1, attack:1, name:'Slam', icon:'fist', cost:'a', melee:1, range:1, ops:[{ op:'strike', count:2 }] }], brain:armorBrain });
-DC.addClass({ ...base, id:'fanatic', name:'Cultist Fanatic', look:'fanatic', main:'wis', speed:2, mends:3, hp:36, ac:13, mods:{ str:0, dex:2, con:1, int:0, wis:3, cha:2 }, weapon:{ name:'Dagger', d:[1,4], plus:16, type:'piercing' }, opp:[{ lvl:1, use:'fang' }],
+DC.addClass({ ...base, id:'fanatic', name:'Cultist Fanatic', look:'fanatic', main:'wis', speed:2, mends:4, hp:42, ac:13, mods:{ str:0, dex:2, con:1, int:0, wis:3, cha:2 }, weapon:{ name:'Dagger', d:[1,4], plus:10, type:'piercing' }, opp:[{ lvl:1, use:'fang' }],
   actions:[ { id:'fang', lvl:1, basic:1, attack:1, name:'Dagger', icon:'dagger', cost:'a', melee:1, range:1, ops:[{ op:'strike', count:2 }] },
     { id:'flame', lvl:1, basic:1, name:'Sacred Flame', icon:'sun', cost:'a', range:3, ops:[{ op:'save', stat:'dex', d:[2,8], plus:16, type:'radiant', summon:1 }] },
     { id:'hold', lvl:1, conc:1, name:'Hold Person', icon:'conc', cost:'a', range:3, ops:[{ op:'save', stat:'wis', fail:[{ op:'conc', id:'held', who:'foe' }] }] },
-    { id:'mend', lvl:1, aid:1, name:'Mending', icon:'heal', cost:'b', range:3, ops:[{ op:'heal', d:[2,8], plus:1, who:'target' }] } ], brain:fanBrain });
-const held={ name:'Hold Person', icon:'conc', bad:1, noMove:1, endSave:'wis', look:'web', worth:7, text:'בלי Move. ‏WIS Save מוצלח בסוף התור משחרר, וגם נזק ששובר את הריכוז של ה-Fanatic.' };
+    { id:'mend', lvl:1, aid:1, name:'Mending', icon:'heal', cost:'b', range:3, ops:[{ op:'heal', d:[2,8], plus:4, who:'target' }] } ], brain:fanBrain });
+const held={ name:'Hold Person', icon:'conc', bad:1, noMove:1, endSave:'wis', look:'bind', worth:7, text:'בלי Move. ‏WIS Save מוצלח בסוף התור משחרר, וגם נזק ששובר את הריכוז של ה-Fanatic.' };
 DC.statuses.held=held; if(DC.duo) DC.duo.statuses.held=held;
 // קרבות צוות של מסע רצים עם סט הנתונים של 2 נגד 2, שהועתק לפני הקובץ הזה
 if(DC.duo) for(const id of ['kobold','kobold2','armor','fanatic']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; }

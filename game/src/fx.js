@@ -10,7 +10,7 @@ const C={ fire:['#ffe08a','#ff8a2a','#d8431f'], cold:['#effcff','#8fdcff','#3a9b
   steal:['#fff3c4','#ffcf4a','#a8741e'], dash:['#ffffff','#ff8ad8','#8a2f7a'], shade:['#b9a8ff','#4a3a86','#120c22'],
   hide:['#d9c6ff','#7a63b8','#2a2140'], sneak:['#ffffff','#ff5b8a','#7a1038'],
   psychic:['#f6ffd0','#b8f03c','#4e7a1e'], quake:['#fff0cf','#c9a06a','#6b4a2a'], mark:['#ffd7c2','#ff5a3c','#8a1f14'],
-  web:['#ffffff','#e8ecf5','#b9c2d6'], buff:['#fff3c4','#ffd267','#e2b04f'], debuff:['#d8c8f0','#9a7fc4','#5b4680'], slot:['#ead6ff','#b06bff','#7a3fd0'], stamina:['#ffd9e2','#ff7f9d','#d04a6c'] };
+  web:['#ffffff','#e8ecf5','#b9c2d6'], bind:['#ead6ff','#b06bff','#7a3fd0'], buff:['#fff3c4','#ffd267','#e2b04f'], debuff:['#d8c8f0','#9a7fc4','#5b4680'], slot:['#ead6ff','#b06bff','#7a3fd0'], stamina:['#ffd9e2','#ff7f9d','#d04a6c'] };
 let cv,g,parts=[],hold=0,raf=0,last=0,slow=0,q=1,W=0,H=0;
 // ---------- מנוע חלקיקים ----------
 function wake(){ if(!cv){ cv=document.createElement('canvas'); cv.className='fx'; cv.setAttribute('aria-hidden','true'); document.body.append(cv); g=cv.getContext('2d'); }
@@ -48,7 +48,7 @@ function draw(p,k){ g.save(); g.translate(p.x,p.y); g.rotate(p.rot); g.globalAlp
 // ראש ושובל של כל סוג, כשהוא באוויר
 function trail(p){ const c=C[p.kind], u=p.u, a=Math.atan2(p.y1-p.y0,p.x1-p.x0), k=p.kind; g.rotate(a);
   // פגיון שנזרק: להב, מגן יד וידית, עם הקצה קדימה
-  if(p.shot==='dagger'){ const z=u*.3, part=(c,l)=>{ g.fillStyle=c; g.beginPath(); for(const [x,y] of l) g.lineTo(x*z,y*z); g.closePath(); g.fill(); g.stroke(); }; g.lineWidth=2.5; g.lineJoin='round'; g.strokeStyle='#0b0c14'; part('#8a5c34',[[-1.15,-.13],[-.45,-.13],[-.45,.13],[-1.15,.13]]); part('#e2b04f',[[-.5,-.4],[-.32,-.4],[-.32,.4],[-.5,.4]]); part('#dfe6ee',[[-.32,-.22],[.7,-.18],[1.2,0],[.7,.18],[-.32,.22]]); return; }
+  if(p.shot==='dagger'){ const z=u*.17, part=(c,l)=>{ g.fillStyle=c; g.beginPath(); for(const [x,y] of l) g.lineTo(x*z,y*z); g.closePath(); g.fill(); g.stroke(); }; g.lineWidth=1.8; g.lineJoin='round'; g.strokeStyle='#0b0c14'; part('#8a5c34',[[-1.15,-.13],[-.45,-.13],[-.45,.13],[-1.15,.13]]); part('#e2b04f',[[-.5,-.4],[-.32,-.4],[-.32,.4],[-.5,.4]]); part('#dfe6ee',[[-.32,-.24],[.5,-.2],[.95,0],[.5,.2],[-.32,.24]]); return; }
   if(k==='slashing'||k==='bludgeoning'){ g.rotate(p.t*26); g.fillStyle=c[1]; SHAPE.shard(p,u*.15); }
   else if(k==='piercing'){ g.strokeStyle='#0b0c14'; g.lineWidth=6; SHAPE.streak({w:7},u*.2); g.strokeStyle=c[1]; SHAPE.streak({w:3.5},u*.2); }
   else if(k==='cold'){ g.fillStyle=c[0]; SHAPE.shard(p,u*.14); } else { g.fillStyle=c[1]; SHAPE.dot(p,u*.13); g.fillStyle=c[0]; SHAPE.dot(p,u*.075); }
@@ -94,6 +94,7 @@ const HIT={
   // הרצפה נשברת
   quake(c,x,y,u,m){ add({ s:'star',x,y:y+u*.25,r:u*.4*m,gr:.4,life:.24,c:c[0],rot:R(0,1),fade:3 }); chips([c[1],c[2],'#a79dbd'],x,y+u*.25,u,12*m,1.1); many(7,()=>({ s:'puff',x:x+R(-.3,.3)*u,y:y+u*.35,a:R(-3.14,0),v:u*1.8,r:u*.13,gr:1,life:.5,c:c[1] })); },
   mark(c,x,y,u){ add({ s:'ring',x,y,r:u*.62,gr:-.7,life:.5,c:c[1],w:5 }); add({ s:'glow',x,y,r:u*.5,life:.4,c:c[2] }); },
+  bind(c,x,y,u,m){ for(let i=0;i<3;i++) add({ s:'ring',x,y:y-u*(.3-.3*i),r:u*.75*m,gr:-.45,life:.6,at:i*.09,c:c[1],w:5,glow:1,fade:3 }); },
   web(c,x,y,u,m){ add({ s:'net',x,y,r:u*.55*m,life:.55,c:c[0],w:2,rot:R(0,1) }); },
   buff(c,x,y,u){ many(14,i=>({ s:'star',n:8,x:x+R(-.42,.42)*u,y:y+R(-.1,.5)*u,a:-Math.PI/2,v:u*R(.5,1.3),drag:.8,r:u*R(.07,.13),life:.6,at:i*.012,c:any(c),glow:1 })); },
   debuff(c,x,y,u){ many(9,i=>({ s:'puff',x:x+R(-.35,.35)*u,y:y-u*.4,a:Math.PI/2,v:u*R(.5,1.1),drag:.7,r:u*R(.05,.1),life:.55,at:i*.025,c:any(c) })); add({ s:'ring',x,y,r:u*.6,gr:-.6,life:.4,c:c[1],w:4 }); } };

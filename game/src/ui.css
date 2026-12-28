@@ -352,7 +352,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
    הלוח הוא שכבה סגורה (isolation): שום דבר שעליו לא יכול לעלות מעל הקובייה, קוביות הנזק או ההודעות */
 .board{--u:min(25cqw,20cqh);--w1:25%;isolation:isolate}.duo .board{--u:min(20cqw,16.6cqh);--w1:20%}
 .board>*{--bh:clamp(11px,calc(var(--u)*.125),14px);--sw:clamp(17px,calc(var(--u)*.24),23px);--bb:max(3px,calc(var(--sw)*.58 - var(--bh)/2 - 1px));--bz:calc(var(--bh) + var(--bb) + 1px);--o:max(calc(var(--u)*.5),27px)}
-.tok.snug .in{height:calc(100% - var(--bz))}/* Goblin נמוך משאר הדמויות, ונכנס במשבצת גם עם שכן מעליו */.tok:not(.boss):has(.mon) .in,.tok:not(.boss).snug:has(.mon) .in{height:70%}
+.tok.snug .in{height:calc(100% - var(--bz))}/* Goblin נמוך משאר הדמויות, ונכנס במשבצת גם עם שכן מעליו */.tok:not(.boss):has(.mon:not(.tall)) .in,.tok:not(.boss).snug:has(.mon:not(.tall)) .in{height:70%}
 .plates{position:absolute;inset:0;z-index:11;pointer-events:none}.plt{--half:calc(var(--w1)*.46);position:absolute;left:var(--x);width:calc(var(--half)*2);height:0;transform:translateX(-50%);transition:left .24s ease-out,top .24s ease-out;color:#fff;direction:ltr}.plt[hidden]{display:none}
 .plt.boss:not(.nar){--half:calc(var(--w1)*.74);left:clamp(var(--half),var(--x),calc(100% - var(--half)))}
 .hpb{position:absolute;left:0;right:0;bottom:var(--bb);height:var(--bh);border-radius:99px;background:#0b0912;box-shadow:0 0 0 1px #05040a,0 1px 3px #000c}
@@ -447,3 +447,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 @keyframes spent{0%,30%,60%{opacity:1}15%,45%{opacity:.35}100%{opacity:0}}
 @media (min-width:900px){.spent b{font-size:19px}}
 @media (prefers-reduced-motion:reduce){.spent{animation:none!important}}
+/* Hold Person: טבעות קסם סביב הדמות, בלי רשת. bind = מצב שכובל בקסם (look:'bind') */
+.tok.held.bind .in::after{content:none}.bnd{position:absolute;top:0;bottom:var(--bz);width:calc(var(--u)*.8);left:0;translate:-50% 0;pointer-events:none;display:none;z-index:1}.tok.bind .bnd{display:block}.bnd i{position:absolute;left:0;right:0;height:26%;border-radius:50%;border:3px solid var(--slot);box-shadow:0 0 7px 1px var(--slot),inset 0 0 6px var(--slot);clip-path:inset(38% -12px -12px -12px);animation:bnd 1.8s ease-in-out infinite alternate}.bnd i:nth-child(1){top:14%}.bnd i:nth-child(2){top:40%;animation-delay:-.6s}.bnd i:nth-child(3){top:66%;animation-delay:-1.2s}
+@keyframes bnd{to{transform:translateY(9%) scaleX(1.05);filter:brightness(1.4)}}
+@media (prefers-reduced-motion:reduce){.bnd i{animation:none}}

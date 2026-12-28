@@ -400,7 +400,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
    הלוח הוא שכבה סגורה (isolation): שום דבר שעליו לא יכול לעלות מעל הקובייה, קוביות הנזק או ההודעות */
 .board{--u:min(25cqw,20cqh);--w1:25%;isolation:isolate}.duo .board{--u:min(20cqw,16.6cqh);--w1:20%}
 .board>*{--bh:clamp(11px,calc(var(--u)*.125),14px);--sw:clamp(17px,calc(var(--u)*.24),23px);--bb:max(3px,calc(var(--sw)*.58 - var(--bh)/2 - 1px));--bz:calc(var(--bh) + var(--bb) + 1px);--o:max(calc(var(--u)*.5),27px)}
-.tok.snug .in{height:calc(100% - var(--bz))}/* Goblin נמוך משאר הדמויות, ונכנס במשבצת גם עם שכן מעליו */.tok:not(.boss):has(.mon) .in,.tok:not(.boss).snug:has(.mon) .in{height:70%}
+.tok.snug .in{height:calc(100% - var(--bz))}/* Goblin נמוך משאר הדמויות, ונכנס במשבצת גם עם שכן מעליו */.tok:not(.boss):has(.mon:not(.tall)) .in,.tok:not(.boss).snug:has(.mon:not(.tall)) .in{height:70%}
 .plates{position:absolute;inset:0;z-index:11;pointer-events:none}.plt{--half:calc(var(--w1)*.46);position:absolute;left:var(--x);width:calc(var(--half)*2);height:0;transform:translateX(-50%);transition:left .24s ease-out,top .24s ease-out;color:#fff;direction:ltr}.plt[hidden]{display:none}
 .plt.boss:not(.nar){--half:calc(var(--w1)*.74);left:clamp(var(--half),var(--x),calc(100% - var(--half)))}
 .hpb{position:absolute;left:0;right:0;bottom:var(--bb);height:var(--bh);border-radius:99px;background:#0b0912;box-shadow:0 0 0 1px #05040a,0 1px 3px #000c}
@@ -495,6 +495,10 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 @keyframes spent{0%,30%,60%{opacity:1}15%,45%{opacity:.35}100%{opacity:0}}
 @media (min-width:900px){.spent b{font-size:19px}}
 @media (prefers-reduced-motion:reduce){.spent{animation:none!important}}
+/* Hold Person: טבעות קסם סביב הדמות, בלי רשת. bind = מצב שכובל בקסם (look:'bind') */
+.tok.held.bind .in::after{content:none}.bnd{position:absolute;top:0;bottom:var(--bz);width:calc(var(--u)*.8);left:0;translate:-50% 0;pointer-events:none;display:none;z-index:1}.tok.bind .bnd{display:block}.bnd i{position:absolute;left:0;right:0;height:26%;border-radius:50%;border:3px solid var(--slot);box-shadow:0 0 7px 1px var(--slot),inset 0 0 6px var(--slot);clip-path:inset(38% -12px -12px -12px);animation:bnd 1.8s ease-in-out infinite alternate}.bnd i:nth-child(1){top:14%}.bnd i:nth-child(2){top:40%;animation-delay:-.6s}.bnd i:nth-child(3){top:66%;animation-delay:-1.2s}
+@keyframes bnd{to{transform:translateY(9%) scaleX(1.05);filter:brightness(1.4)}}
+@media (prefers-reduced-motion:reduce){.bnd i{animation:none}}
 /* ---------- 2 נגד 2. רק מה ששונה מ-ui.css, והכול תחת .duo או .teamsc ----------
    אותו HTML בטלפון ובמחשב. כל הסידור של המחשב ב-desk.css.
    צבעי מסגרת: ירוק = שלי, אדום = יריב. זהב רק לתג "עכשיו" ולזוהר של מי שבתור. */
@@ -751,6 +755,8 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* מסך ניצחון עם מישהו שנשאר (המקדש) */
 .bye{display:flex;align-items:center;justify-content:center;gap:20px;direction:ltr;min-height:0}.bye .fig{height:clamp(96px,20dvh,230px);width:auto;flex:none;overflow:visible}.spk.in{position:relative;z-index:1;padding:14px 18px;max-width:min(60vw,420px);animation:none}.spk.in p{font-size:19px;direction:rtl}.spk.in::before{content:'';position:absolute;left:-13px;top:50%;width:18px;height:18px;margin-top:-10px;background:var(--say);border:solid var(--say-edge);border-width:0 0 3px 3px;rotate:45deg}
 .guide p :is(bdi,.nw){white-space:nowrap}
+/* המקדש במפה: אותם גבהים כמו על הלוח */
+.w-temple .in2>svg:not(.pr){flex:none;max-width:none;height:85%;margin-inline:-7px}.w-temple .in2>svg:nth-last-child(2){height:78%}.w-temple .in2>.pr{max-width:15%;height:60%;align-self:flex-end}.w-temple .in2 .party .fig{height:80%}
 </style>
 </head>
 <body>
@@ -2035,7 +2041,7 @@ DC.addClass({ ...base, id:'kobold', name:'Kobold', look:'kobold', main:'dex', sp
   brain:packBrain });
 // ה-Kobolds של המארב (מסע 2, קרב 2): אותו Kobold עם מספרים משלו, כדי שכוונון שם לא ישנה את קרב 1
 { const K=classes.kobold, plus=15; DC.addClass({ ...K, id:'kobold2', hp:20, weapon:{ ...K.weapon, plus }, actions:K.actions.map(a=>a.id==='toss'?{ ...a, ops:[{ ...a.ops[0], plus }] }:a) }); }
-// ---------- המקדש (מסע 2, קרב 3). המספרים כוונו ב-journeysim.mjs j2 fights=3 ----------
+// ---------- המקדש (מסע 2, קרב 3). המספרים כוונו ב-journeysim.mjs j2 fights=3. תור של אויב אחד, גם כשהכול פוגע, מוריד בממוצע עד שליש מ-75 HP (נבדק ב-partytest.mjs) ----------
 // Animated Armor: עומד בין ה-Fanatic לגיבורים, לכל היותר 2 משבצות ממנו, ותוקף מי שצמוד. קודם מי שהגיע ל-Fanatic. בלי Fanatic הוא רודף
 const allyOf=(S,w,cls)=>S.p.findIndex((Q,i)=>i!==w&&Q.cls===cls&&Q.hp>0), foesNear=(S,E,w,p)=>E.foesOf(S,w).filter(t=>E.dist(p,S.p[t].pos)===1);
 function* armorBrain(S,E){ const w=S.turn, P=S.p[w], G=allyOf(S,w,'fanatic'), F=E.foesOf(S,w), prey=t=>(G>=0&&E.dist(S.p[t].pos,S.p[G].pos)===1?6:0)+4*(1-S.p[t].hp/S.p[t].max);
@@ -2049,14 +2055,14 @@ function* fanBrain(S,E){ const w=S.turn, P=S.p[w], A=allyOf(S,w,'armor'), F=E.fo
   if(S.over!==null||P.hp<=0) return; if(hurt&&(P.used.mended||0)<classes.fanatic.mends&&can(S,E,w,'mend',A)){ P.used.mended=(P.used.mended||0)+1; yield { k:'x', id:'mend', t:A }; if(S.over!==null) return; }
   const last=P.used.hold; if(!P.conc&&(last===undefined||S.round-last>=2)){ const t=F.filter(t=>E.dist(P.pos,S.p[t].pos)>1&&can(S,E,w,'hold',t)).sort((x,y)=>E.saveBonus(S.p[x],'wis')-E.saveBonus(S.p[y],'wis'))[0]; if(t!==undefined){ P.used.hold=S.round; yield { k:'x', id:'hold', t }; return; } }
   const weak=l=>l.sort((x,y)=>S.p[x].hp/S.p[x].max-S.p[y].hp/S.p[y].max)[0], t=weak(foesNear(S,E,w,P.pos))??weak(F.filter(t=>can(S,E,w,'flame',t))); if(t===undefined) return; const id=E.dist(P.pos,S.p[t].pos)===1?'fang':'flame'; if(can(S,E,w,id,t)) yield { k:'x', id, t }; }
-DC.addClass({ ...base, id:'armor', name:'Animated Armor', look:'armor', main:'str', metal:1, speed:1, hp:40, ac:17, mods:{ str:4, dex:-1, con:1, int:-5, wis:-4, cha:-5 }, weapon:{ name:'Slam', d:[2,6], plus:12, type:'bludgeoning' }, opp:[{ lvl:1, use:'slam' }],
+DC.addClass({ ...base, id:'armor', name:'Animated Armor', look:'armor', main:'str', metal:1, speed:1, hp:44, ac:17, mods:{ str:4, dex:-1, con:1, int:-5, wis:-4, cha:-5 }, weapon:{ name:'Slam', d:[2,6], plus:5, type:'bludgeoning' }, opp:[{ lvl:1, use:'slam' }],
   actions:[{ id:'slam', lvl:1, basic:1, attack:1, name:'Slam', icon:'fist', cost:'a', melee:1, range:1, ops:[{ op:'strike', count:2 }] }], brain:armorBrain });
-DC.addClass({ ...base, id:'fanatic', name:'Cultist Fanatic', look:'fanatic', main:'wis', speed:2, mends:3, hp:36, ac:13, mods:{ str:0, dex:2, con:1, int:0, wis:3, cha:2 }, weapon:{ name:'Dagger', d:[1,4], plus:16, type:'piercing' }, opp:[{ lvl:1, use:'fang' }],
+DC.addClass({ ...base, id:'fanatic', name:'Cultist Fanatic', look:'fanatic', main:'wis', speed:2, mends:4, hp:42, ac:13, mods:{ str:0, dex:2, con:1, int:0, wis:3, cha:2 }, weapon:{ name:'Dagger', d:[1,4], plus:10, type:'piercing' }, opp:[{ lvl:1, use:'fang' }],
   actions:[ { id:'fang', lvl:1, basic:1, attack:1, name:'Dagger', icon:'dagger', cost:'a', melee:1, range:1, ops:[{ op:'strike', count:2 }] },
     { id:'flame', lvl:1, basic:1, name:'Sacred Flame', icon:'sun', cost:'a', range:3, ops:[{ op:'save', stat:'dex', d:[2,8], plus:16, type:'radiant', summon:1 }] },
     { id:'hold', lvl:1, conc:1, name:'Hold Person', icon:'conc', cost:'a', range:3, ops:[{ op:'save', stat:'wis', fail:[{ op:'conc', id:'held', who:'foe' }] }] },
-    { id:'mend', lvl:1, aid:1, name:'Mending', icon:'heal', cost:'b', range:3, ops:[{ op:'heal', d:[2,8], plus:1, who:'target' }] } ], brain:fanBrain });
-const held={ name:'Hold Person', icon:'conc', bad:1, noMove:1, endSave:'wis', look:'web', worth:7, text:'בלי Move. ‏WIS Save מוצלח בסוף התור משחרר, וגם נזק ששובר את הריכוז של ה-Fanatic.' };
+    { id:'mend', lvl:1, aid:1, name:'Mending', icon:'heal', cost:'b', range:3, ops:[{ op:'heal', d:[2,8], plus:4, who:'target' }] } ], brain:fanBrain });
+const held={ name:'Hold Person', icon:'conc', bad:1, noMove:1, endSave:'wis', look:'bind', worth:7, text:'בלי Move. ‏WIS Save מוצלח בסוף התור משחרר, וגם נזק ששובר את הריכוז של ה-Fanatic.' };
 DC.statuses.held=held; if(DC.duo) DC.duo.statuses.held=held;
 // קרבות צוות של מסע רצים עם סט הנתונים של 2 נגד 2, שהועתק לפני הקובץ הזה
 if(DC.duo) for(const id of ['kobold','kobold2','armor','fanatic']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; }
@@ -2234,7 +2240,7 @@ const FIGHTS=[
     // rev = גרסת הקרב. שמירה באמצע קרב עם rev אחר מתחילה אותו מחדש
     rev:3, join:[{ round:2, fill:3, units:[{ cls:'cleric', deck:times(2,['gbolt','healword','faithcard','cure']), say:'הפיח על המקדש שלי לא יירד לבד. אני איתך.' },...times(3,[{ cls:'kobold2' }])] }] },
   // bye = מי נשאר אחרי הניצחון ומה הוא אומר, ו-won = הכותרת במקום "ניצחת את". heroes = מי עולה רמה
-  { id:'temple', name:'המקדש', story:'הקירות שחורים מפיח. מישהו כאן מתפלל לאש.', room:'temple', look:'fanatic', lvl:4, cap:4, after:5, heroes:['fighter'], won:'המקדש ניצל', bye:{ cls:'cleric', say:'יש לי עוד עבודה כאן. ניפגש מול הדרקון.' }, tips:['hold','mend','cover'],
+  { id:'temple', name:'המקדש', story:'הקירות שחורים מפיח. מישהו כאן מתפלל לאש.', room:'temple', look:'fanatic', lvl:4, cap:4, after:5, heroes:['fighter'], won:'המקדש ניצל', bye:{ cls:'cleric', say:'יש לי עוד עבודה כאן.' }, tips:['hold','mend','cover'],
     arena:'temple', pillars:[5,9,16,18], props:{ 5:'column', 9:'column', 16:'column', 18:'column' },
     units:[{ cls:'fighter', at:22, deck:times(4,[...SMALL,'net','javelins']) },{ cls:'armor', at:12 },{ cls:'cleric', at:26, deck:times(2,['gbolt','healword','faithcard','cure','command','rebuke','inflict','spiritcard']) },{ cls:'fanatic', at:[1,2,3] }] },
   { id:'tunnels', name:'המנהרות', room:'tunnel', mini:1, soon:1 },
@@ -2475,8 +2481,8 @@ const GOB=[['#5a3d28','M66 150L92 150L90 212L58 212Z'],['#5a3d28','M106 150L134 
 const BOW=[['#b07a3c','M22 92C-4 120 -4 176 24 204L30 198C10 172 10 126 30 98Z'],['#eadfc4','M26 96L29 200L26 200L23 96Z']];
 const LEAD='#0c0d14';
 // על הלוח (DC.token) בלי האוויר שמעל הראש, כדי שגודל הציור יהיה גודל הדמות
-const TOK={};
-DC.token=id=>{ const v=TOK[DC.classes[id]?.look||id]; return v?DC.figure(id).replace(/viewBox="[^"]*"/,`viewBox="${v}"`):DC.figure(id).replace('viewBox="0 -82 200 300"','viewBox="0 12 200 204"'); };
+const TOK={}, TALL={}; // tall = מפלצת בגובה של אדם, ולא נמוכה כמו Goblin
+DC.token=id=>{ const v=TOK[DC.classes[id]?.look||id]; return v?DC.figure(id).replace(/viewBox="[^"]*"/,`viewBox="${v}"`).replace('fig mon',TALL[id]?'fig mon tall':'fig mon'):DC.figure(id).replace('viewBox="0 -82 200 300"','viewBox="0 12 200 204"'); };
 const goblin=bow=>`<svg class="fig mon" viewBox="0 -82 200 300" aria-hidden="true">${(bow?GOB.concat(BOW):GOB).map(([c,d])=>`<path d="${d}" fill="${c}" stroke="${LEAD}" stroke-width="3.4" stroke-linejoin="round"/>`).join('')}</svg>`;
 // Basilisk ו-Ogre: ציור מקורי. ‏.wp = הנשק, ‏.eyes = העיניים. ‏ui.css מזיז אותם לפי התנוחה (pose)
 const P=l=>l.map(([c,d])=>`<path d="${d}" fill="${c}" stroke="${LEAD}" stroke-width="3.6" stroke-linejoin="round"/>`).join('');
@@ -2502,7 +2508,7 @@ const HEAD={ wizard:[97.6,56,70.7,['hat','hatband']], fighter:[75.9,54.2,57.2,['
 // מפלצות: אותו ציור, והחלון על הראש
 const FACE={ goblin:'22 6 156 156', archer:'22 6 156 156', ogre:'50 -8 170 170', basilisk:'0 0 136 136' };
 // דמות מקובץ אחר (journey2-art.js): הציור, החלון על הלוח והחלון של הפרצוף
-DC.addFigure=(id,art,tok,face)=>{ MON[id]=art; if(tok) TOK[id]=tok; if(face) FACE[id]=face; };
+DC.addFigure=(id,art,tok,face,tall)=>{ TALL[id]=tall; MON[id]=art; if(tok) TOK[id]=tok; if(face) FACE[id]=face; };
 DC.bust=id=>{ const l=DC.classes[id]?.look||id, h=HEAD[l]; if(FACE[l]) return DC.figure(id).replace(/viewBox="[^"]*"/,`viewBox="${FACE[l]}"`); if(!h) return DC.figure(id); const r=h[2]*1.07; return draw(DC.classes[id]?.look||id,`${h[0]-r} ${h[1]-r} ${2*r} ${2*r}`,h[3]); };
 const draw=(cls,box='0 0 200 300',hd)=>`<svg class="fig" viewBox="${box}" aria-hidden="true">${FIG[cls].map(([k,d])=>`<path ${hd?.includes(k)?'class="hd" ':''}fill-rule="evenodd" d="${d}" fill="hsl(${HUE[k][0]} ${HUE[k][1]}% ${HUE[k][2]}%)" stroke="${LEAD}" stroke-width="3" stroke-linejoin="round"/>`).join('')}</svg>`;
 // עמוד אבן שטוח
@@ -2565,12 +2571,14 @@ const harpy=()=>svg('0 0 300 300',P([
  ['#2f2440','M108 80C100 36 130 18 154 22C190 22 204 52 192 86C204 112 196 134 180 140L174 110L126 110L120 140C104 130 96 108 108 80Z'],
  ['#e0a989','M128 56C136 40 166 40 172 56L170 86C160 104 140 104 130 86Z'],['#7a1f30','M142 86C148 82 154 82 160 86C158 96 144 96 142 86Z'],['#ffd83a','M134 66l12 4-6 6zM166 66l-12 4 6 6z'],
 ])+`<g stroke="#ff9ad8" stroke-width="5" fill="none" stroke-linecap="round"><path d="M212 52c10 6 10 20 0 26M226 42c18 12 18 34 0 46M88 52c-10 6-10 20 0 26M74 42c-18 12-18 34 0 46"/></g>`);
-const fanatic=()=>svg('0 0 220 300',P([
- ['#3a1f3f','M78 96C58 130 48 220 36 286L178 286C168 214 160 130 140 96Z'],['#5b2a58','M94 110L124 110L140 286L80 286Z'],['#e2b04f','M94 120L124 120L126 134L93 134Z'],['#e2b04f','M84 250L134 250L136 262L82 262Z'],
- ['#3a1f3f','M84 112L40 162L58 178L96 142Z'],['#e0a989','M36 162a12 12 0 1 0 18 14Z'],['#8c96aa','M40 170L6 120L16 112L52 158Z'],
- ['#3a1f3f','M134 112L170 140L158 164L124 140Z'],['#e0a989','M160 138a12 12 0 1 0 10 20Z'],
- ['#2b1630','M108 18C68 20 62 62 68 100C86 116 134 116 150 100C156 62 148 20 108 18Z'],['#120a16','M108 40C90 40 84 58 86 78C92 100 126 100 132 78C134 58 126 40 108 40Z'],
-])+`<g class="eyes"><path d="M95 68l10 3M123 68l-10 3" stroke="#ff5b7a" stroke-width="5" stroke-linecap="round"/></g>`+P([['#c23a80','M176 66C196 84 194 114 176 124C158 114 156 84 176 66Z'],['#ff9ad8','M176 84L184 100L176 112L168 100Z']]));
+const fanaticBody=[
+ ['#6b3d8f','M78 96C58 130 48 220 36 286L178 286C168 214 160 130 140 96Z'],['#94478c','M94 110L124 110L140 286L80 286Z'],['#e2b04f','M94 120L124 120L126 134L93 134Z'],['#e2b04f','M84 250L134 250L136 262L82 262Z'],
+ ['#6b3d8f','M84 112L40 162L58 178L96 142Z'],['#e0a989','M36 162a12 12 0 1 0 18 14Z'],['#8c96aa','M40 170L6 120L16 112L52 158Z'],
+ ['#6b3d8f','M134 112L170 140L158 164L124 140Z'],['#e0a989','M160 138a12 12 0 1 0 10 20Z'],
+ ['#55307a','M108 18C68 20 62 62 68 100C86 116 134 116 150 100C156 62 148 20 108 18Z'],['#120a16','M108 40C90 40 84 58 86 78C92 100 126 100 132 78C134 58 126 40 108 40Z'],
+];
+// קו בהיר מסביב לגלימה, כדי שהדמות תבלוט על הרצפה הבהירה והכהה
+const fanatic=()=>svg('0 0 220 300',P(fanaticBody.map(([,d])=>['#f0c9ff',d]),11).replaceAll(`stroke="${L}"`,'stroke="#f0c9ff"')+P(fanaticBody)+`<g class="eyes"><path d="M95 68l10 3M123 68l-10 3" stroke="#ff5b7a" stroke-width="5" stroke-linecap="round"/></g>`+P([['#c23a80','M176 66C196 84 194 114 176 124C158 114 156 84 176 66Z'],['#ff9ad8','M176 84L184 100L176 112L168 100Z']]));
 const wyrmling=()=>svg('0 0 280 260',P([
  ['#8e1f27','M112 132C92 92 60 76 20 74C36 90 38 106 34 118C50 114 60 122 62 134C78 130 92 140 100 156Z'],['#8e1f27','M168 132C188 92 220 76 260 74C244 90 242 106 246 118C230 114 220 122 218 134C202 130 188 140 180 156Z'],
  ['#9c2730','M172 210C210 214 240 196 246 168L262 172L250 150L232 166L242 168C234 190 206 194 180 188Z'],
@@ -2599,7 +2607,7 @@ const veins=()=>[...Array(13)].map(()=>{ let x=rnd()*400,y=rnd()*400,d=`M${x} ${
 const FLOOR={ pen:()=>tile(noise('.05 .02',7,3,2)+straw), temple:()=>tile('<rect width="400" height="400" fill="#f2f2f6"/>'+veins()) }, laid=new Set();
 // pr = עמוד בתוך חדר במפה
 const pr=x=>x.replace('class="pl"','class="fig pr"'), two=(x,mid)=>pr(x)+mid+pr(x);
-DC.addFigure('kobold',kobold,'0 4 200 224','22 14 150 150'); DC.addFigure('armor',armor,'0 -20 240 314','70 -10 110 110'); DC.addFigure('fanatic',fanatic,'0 0 220 290','58 10 104 104');
+DC.addFigure('kobold',kobold,'0 4 200 224','22 14 150 150'); DC.addFigure('armor',armor,'0 6 240 288','70 -10 110 110',1); DC.addFigure('fanatic',fanatic,'0 10 220 281','58 10 104 104',1);
 DC.j2art={ props:{ barrel, fence:pil.pen, column:pil.temple }, floor(k){ if(laid.has(k)||!FLOOR[k]) return; laid.add(k); document.documentElement.style.setProperty('--tex-'+k,FLOOR[k]()); },
   // hero = ציור הגיבור, בחדר של הקרב הבא
   rooms:{ pen:hero=>(hero||pr(barrel()))+kobold()+camp()+pr(barrel()), wood:hero=>hero+kobold()+kobold(), temple:hero=>two(pil.temple(),hero+armor()+fanatic()), tunnel:()=>engulf(), lair:()=>two(pil.lair(),harpy()+wyrmling()), peak:()=>two(pil.lair(),A3()) } };
@@ -2655,7 +2663,7 @@ const C={ fire:['#ffe08a','#ff8a2a','#d8431f'], cold:['#effcff','#8fdcff','#3a9b
   steal:['#fff3c4','#ffcf4a','#a8741e'], dash:['#ffffff','#ff8ad8','#8a2f7a'], shade:['#b9a8ff','#4a3a86','#120c22'],
   hide:['#d9c6ff','#7a63b8','#2a2140'], sneak:['#ffffff','#ff5b8a','#7a1038'],
   psychic:['#f6ffd0','#b8f03c','#4e7a1e'], quake:['#fff0cf','#c9a06a','#6b4a2a'], mark:['#ffd7c2','#ff5a3c','#8a1f14'],
-  web:['#ffffff','#e8ecf5','#b9c2d6'], buff:['#fff3c4','#ffd267','#e2b04f'], debuff:['#d8c8f0','#9a7fc4','#5b4680'], slot:['#ead6ff','#b06bff','#7a3fd0'], stamina:['#ffd9e2','#ff7f9d','#d04a6c'] };
+  web:['#ffffff','#e8ecf5','#b9c2d6'], bind:['#ead6ff','#b06bff','#7a3fd0'], buff:['#fff3c4','#ffd267','#e2b04f'], debuff:['#d8c8f0','#9a7fc4','#5b4680'], slot:['#ead6ff','#b06bff','#7a3fd0'], stamina:['#ffd9e2','#ff7f9d','#d04a6c'] };
 let cv,g,parts=[],hold=0,raf=0,last=0,slow=0,q=1,W=0,H=0;
 // ---------- מנוע חלקיקים ----------
 function wake(){ if(!cv){ cv=document.createElement('canvas'); cv.className='fx'; cv.setAttribute('aria-hidden','true'); document.body.append(cv); g=cv.getContext('2d'); }
@@ -2693,7 +2701,7 @@ function draw(p,k){ g.save(); g.translate(p.x,p.y); g.rotate(p.rot); g.globalAlp
 // ראש ושובל של כל סוג, כשהוא באוויר
 function trail(p){ const c=C[p.kind], u=p.u, a=Math.atan2(p.y1-p.y0,p.x1-p.x0), k=p.kind; g.rotate(a);
   // פגיון שנזרק: להב, מגן יד וידית, עם הקצה קדימה
-  if(p.shot==='dagger'){ const z=u*.3, part=(c,l)=>{ g.fillStyle=c; g.beginPath(); for(const [x,y] of l) g.lineTo(x*z,y*z); g.closePath(); g.fill(); g.stroke(); }; g.lineWidth=2.5; g.lineJoin='round'; g.strokeStyle='#0b0c14'; part('#8a5c34',[[-1.15,-.13],[-.45,-.13],[-.45,.13],[-1.15,.13]]); part('#e2b04f',[[-.5,-.4],[-.32,-.4],[-.32,.4],[-.5,.4]]); part('#dfe6ee',[[-.32,-.22],[.7,-.18],[1.2,0],[.7,.18],[-.32,.22]]); return; }
+  if(p.shot==='dagger'){ const z=u*.17, part=(c,l)=>{ g.fillStyle=c; g.beginPath(); for(const [x,y] of l) g.lineTo(x*z,y*z); g.closePath(); g.fill(); g.stroke(); }; g.lineWidth=1.8; g.lineJoin='round'; g.strokeStyle='#0b0c14'; part('#8a5c34',[[-1.15,-.13],[-.45,-.13],[-.45,.13],[-1.15,.13]]); part('#e2b04f',[[-.5,-.4],[-.32,-.4],[-.32,.4],[-.5,.4]]); part('#dfe6ee',[[-.32,-.24],[.5,-.2],[.95,0],[.5,.2],[-.32,.24]]); return; }
   if(k==='slashing'||k==='bludgeoning'){ g.rotate(p.t*26); g.fillStyle=c[1]; SHAPE.shard(p,u*.15); }
   else if(k==='piercing'){ g.strokeStyle='#0b0c14'; g.lineWidth=6; SHAPE.streak({w:7},u*.2); g.strokeStyle=c[1]; SHAPE.streak({w:3.5},u*.2); }
   else if(k==='cold'){ g.fillStyle=c[0]; SHAPE.shard(p,u*.14); } else { g.fillStyle=c[1]; SHAPE.dot(p,u*.13); g.fillStyle=c[0]; SHAPE.dot(p,u*.075); }
@@ -2739,6 +2747,7 @@ const HIT={
   // הרצפה נשברת
   quake(c,x,y,u,m){ add({ s:'star',x,y:y+u*.25,r:u*.4*m,gr:.4,life:.24,c:c[0],rot:R(0,1),fade:3 }); chips([c[1],c[2],'#a79dbd'],x,y+u*.25,u,12*m,1.1); many(7,()=>({ s:'puff',x:x+R(-.3,.3)*u,y:y+u*.35,a:R(-3.14,0),v:u*1.8,r:u*.13,gr:1,life:.5,c:c[1] })); },
   mark(c,x,y,u){ add({ s:'ring',x,y,r:u*.62,gr:-.7,life:.5,c:c[1],w:5 }); add({ s:'glow',x,y,r:u*.5,life:.4,c:c[2] }); },
+  bind(c,x,y,u,m){ for(let i=0;i<3;i++) add({ s:'ring',x,y:y-u*(.3-.3*i),r:u*.75*m,gr:-.45,life:.6,at:i*.09,c:c[1],w:5,glow:1,fade:3 }); },
   web(c,x,y,u,m){ add({ s:'net',x,y,r:u*.55*m,life:.55,c:c[0],w:2,rot:R(0,1) }); },
   buff(c,x,y,u){ many(14,i=>({ s:'star',n:8,x:x+R(-.42,.42)*u,y:y+R(-.1,.5)*u,a:-Math.PI/2,v:u*R(.5,1.3),drag:.8,r:u*R(.07,.13),life:.6,at:i*.012,c:any(c),glow:1 })); },
   debuff(c,x,y,u){ many(9,i=>({ s:'puff',x:x+R(-.35,.35)*u,y:y-u*.4,a:Math.PI/2,v:u*R(.5,1.1),drag:.7,r:u*R(.05,.1),life:.55,at:i*.025,c:any(c) })); add({ s:'ring',x,y,r:u*.6,gr:-.6,life:.4,c:c[1],w:4 }); } };
@@ -2828,6 +2837,7 @@ const KIT={
   tele:{ hit:[t('sine',320,1400,.24,.14,0,.04),n('bandpass',900,4200,1.4,.28,.16,0,.08),t('sine',1500,620,.2,.1,.2)] }, move:{ hit:[n('lowpass',620,260,.8,.07,.26),n('lowpass',520,240,.8,.06,.16,.1)] },
   psychic:{ fly:[t('sine',240,620,.24,.14,0,.08)], hit:[t('sawtooth',74,58,.6,.12,0,.05),t('sine',466,110,.55,.24,0,.03),t('sine',494,117,.55,.2,.02,.03),n('highpass',3000,1500,.8,.2,.14,.28)] },
   quake:{ hit:[t('sine',96,30,.62,.6),n('lowpass',1100,90,.7,.6,.62),n('bandpass',2200,500,.8,.22,.22,.05),n('lowpass',420,110,.7,.45,.26,.2)] }, mark:{ hit:[t('triangle',98,147,.5,.26,0,.12),t('sine',196,294,.5,.12,.04,.14),n('lowpass',300,900,.8,.45,.16,0,.2)] },
+  bind:{ fly:[t('sine',300,620,.2,.12)], hit:[t('sine',620,300,.3,.16),t('triangle',930,450,.32,.08,.06)] },
   web:{ fly:[n('bandpass',1800,900,1.4,.18,.18,0,.05)], hit:[n('bandpass',2800,800,1.6,.18,.28),t('triangle',480,180,.12,.12)] },
   steal:{ hit:[n('highpass',4200,2400,.8,.07,.28),t('triangle',2350,2300,.12,.12,.07),t('triangle',2960,2900,.12,.1,.13),t('triangle',2637,2600,.2,.1,.2),n('bandpass',1500,3600,.9,.12,.16,.26,.03)] }, dash:{ hit:[n('bandpass',700,3400,1.1,.16,.34,0,.04),n('lowpass',700,240,.8,.07,.3,.13)] }, shade:{ hit:[t('sine',420,70,.3,.24,0,.03),n('lowpass',1400,180,1.2,.3,.34,0,.05),t('sine',90,240,.26,.2,.24,.05)] },
   hide:{ hit:[n('bandpass',2400,500,.9,.42,.3,0,.1),t('sine',330,196,.36,.1,.04,.08)] }, sneak:{ hit:[n('highpass',5200,2600,.8,.07,.3),n('highpass',5600,3000,.8,.07,.26,.08),t('triangle',1320,440,.16,.2,.08),t('sine',170,70,.2,.34,.08)] },
@@ -3527,7 +3537,7 @@ const cell=p=>$(`.cell[data-p="${p}"]`);
 // בזירה של מסע יש דברים אחרים במקום עמודים (חבית, גדר), עם אותם חוקים. ‏cls של ההווים = מראה הזירה
 const propName=p=>J?.propName?.(p)||T.pillar;
 // דמות על הלוח והמד שלה
-const tokHTML=w=>`<div class="tok${classes[S.p[w].cls].boss?' boss':''}" data-w="${ours(w)?'me':'foe'}" data-u="${w}" data-c="${S.p[w].cls}"><div class="in">${DC.token(S.p[w].cls)}</div>${!ours(w)&&multi()&&!TM?`<span class="tn">${unitNo(w)}</span>`:''}<span class="cv"></span><button class="cn" hidden></button></div>`;
+const tokHTML=w=>`<div class="tok${classes[S.p[w].cls].boss?' boss':''}" data-w="${ours(w)?'me':'foe'}" data-u="${w}" data-c="${S.p[w].cls}"><div class="in">${DC.token(S.p[w].cls)}</div>${!ours(w)&&multi()&&!TM?`<span class="tn">${unitNo(w)}</span>`:''}<span class="bnd"><i></i><i></i><i></i></span><span class="cv"></span><button class="cn" hidden></button></div>`;
 const pltHTML=w=>`<span class="plt ${ours(w)?'m':'f'}${classes[S.p[w].cls].boss?' boss':''}" data-u="${w}"><span class="hpb"><i></i><b></b></span><span class="acb">${SHIELD}<em></em></span><s hidden></s></span>`;
 // late = מי שכבר ב-V ועוד לא נכנס למסך. told = הסבב שכבר נכתב ביומן
 const late=new Set(); let told=0, arrived=null; // arrived = גיבור שסיים להיכנס ועוד לא אמר את המשפט שלו
@@ -3617,7 +3627,7 @@ function flushEnds(){ const zs=ends.filter(x=>x.z), l=ends.filter(x=>!quiet.has(
   const items=[...by].map(([n,who])=>who.length?T.endedOn(`<bdi>${n}</bdi>`,[...new Set(who)].map(x=>`<bdi>${x}</bdi>`).join(' ו-')):`<bdi>${n}</bdi>`); const told=items.filter((_,i)=>!l.some(x=>x.spent&&zones[x.id].name===[...by.keys()][i])); if(told.length) log('n',T.ended(told));
   const old=endBox?.isConnected?endBox:null, all=[...(old?.items||[]),...items]; old?.remove(); const n=endBox=el(`<div class="ended" role="status" data-want="0">${icon('hourglass')}<span>${T.ended(all)}</span></div>`,$('.arena')); n.items=all; place(n,0); const at=++endAt; setTimeout(()=>{ if(at===endAt) n.remove(); },2400*Math.max(.2,DC.speed)); }
 function render(){ if(phase!=='main'||!$('.game')) return; if(V.p[FOE].hp<=0&&living().length) FOE=living()[0]; if(TM){ if(V.p[ME].hp<=0&&V.turn!==ME) ME=[...V.p.keys()].find(w=>ours(w)&&V.p[w].hp>0)??ME; if(!asking) BIG=ME; } else { BIG=ME; if(multi()) foesPanel(); else panel(FOE); } if(desk()) DK.size(); if(TM||desk()) DC.duoUI.panels(); const ask0=ME; if(desk()) ME=BIG; panel(ME); const P=V.p[ME], ready=canAct();
-  for(const w of V.p.keys()){ const t=tok(w), Q=V.p[w]; t.classList.toggle('late',late.has(w)); { const dn=Q.hp<=0&&multi(), rest=TM&&!classes[Q.cls].monster; t.classList.toggle('fell',dn&&rest); t.classList.toggle('down',dn&&!rest); } t.classList.toggle('now',V.turn===w&&Q.hp>0); t.style.left=cx(Q.pos)+'%'; { const r=rowOf(Q.pos); t.style.top=r.t+'%'; t.style.height=desk()?r.b-r.t+'%':''; } t.style.zIndex=4+(vis(Q.pos)/E.W|0); t.classList.toggle('prone',Q.st.some(s=>statuses[s.id].stand)); t.classList.toggle('hush',Q.st.some(s=>statuses[s.id].hush)); t.classList.toggle('held',E.has(Q,'noMove')); t.dataset.pose=Q.st.map(s=>statuses[s.id].pose).filter(Boolean).at(-1)||''; const cv=w===ME?coverNow():Q.hp>0?E.soft(V,ME,V.p[ME].pos,Q.pos):0; t.querySelector('.cv').innerHTML=cv?cvIc(cv):''; const cn=t.querySelector('.cn'), cc=Q.conc&&concCard(Q.conc.id); cn.hidden=!cc; if(cc&&cn.dataset.id!==cc.id){ cn.dataset.id=cc.id; cn.innerHTML=icon(cc.icon); cn.setAttribute('aria-label',`${nameOf(w)}, ${T.concOn(cc.name)}`); } cn.onclick=()=>concInfo(w); t.classList.toggle('edge',vis(Q.pos)%E.W===E.W-1); t.classList.toggle('edgel',vis(Q.pos)%E.W===0); plate(w); }
+  for(const w of V.p.keys()){ const t=tok(w), Q=V.p[w]; t.classList.toggle('late',late.has(w)); { const dn=Q.hp<=0&&multi(), rest=TM&&!classes[Q.cls].monster; t.classList.toggle('fell',dn&&rest); t.classList.toggle('down',dn&&!rest); } t.classList.toggle('now',V.turn===w&&Q.hp>0); t.style.left=cx(Q.pos)+'%'; { const r=rowOf(Q.pos); t.style.top=r.t+'%'; t.style.height=desk()?r.b-r.t+'%':''; } t.style.zIndex=4+(vis(Q.pos)/E.W|0); t.classList.toggle('prone',Q.st.some(s=>statuses[s.id].stand)); t.classList.toggle('hush',Q.st.some(s=>statuses[s.id].hush)); t.classList.toggle('held',E.has(Q,'noMove')); t.classList.toggle('bind',Q.st.some(s=>statuses[s.id].look==='bind')); t.dataset.pose=Q.st.map(s=>statuses[s.id].pose).filter(Boolean).at(-1)||''; const cv=w===ME?coverNow():Q.hp>0?E.soft(V,ME,V.p[ME].pos,Q.pos):0; t.querySelector('.cv').innerHTML=cv?cvIc(cv):''; const cn=t.querySelector('.cn'), cc=Q.conc&&concCard(Q.conc.id); cn.hidden=!cc; if(cc&&cn.dataset.id!==cc.id){ cn.dataset.id=cc.id; cn.innerHTML=icon(cc.icon); cn.setAttribute('aria-label',`${nameOf(w)}, ${T.concOn(cc.name)}`); } cn.onclick=()=>concInfo(w); t.classList.toggle('edge',vis(Q.pos)%E.W===E.W-1); t.classList.toggle('edgel',vis(Q.pos)%E.W===0); plate(w); }
   document.querySelectorAll('.cell').forEach(c=>{ const p=+c.dataset.p; for(const z in zones) c.classList.toggle('z-'+z,V.zones.some(q=>q.id===z&&q.cells>>p&1)); });
   warns(); replace();
   // כמה נזק נשאר לשטח עם תקרה: מספר על משבצת אחת שלו, רצוי בלי דמות ובלי עמוד

@@ -75,8 +75,8 @@ const GOB=[['#5a3d28','M66 150L92 150L90 212L58 212Z'],['#5a3d28','M106 150L134 
 const BOW=[['#b07a3c','M22 92C-4 120 -4 176 24 204L30 198C10 172 10 126 30 98Z'],['#eadfc4','M26 96L29 200L26 200L23 96Z']];
 const LEAD='#0c0d14';
 // על הלוח (DC.token) בלי האוויר שמעל הראש, כדי שגודל הציור יהיה גודל הדמות
-const TOK={};
-DC.token=id=>{ const v=TOK[DC.classes[id]?.look||id]; return v?DC.figure(id).replace(/viewBox="[^"]*"/,`viewBox="${v}"`):DC.figure(id).replace('viewBox="0 -82 200 300"','viewBox="0 12 200 204"'); };
+const TOK={}, TALL={}; // tall = מפלצת בגובה של אדם, ולא נמוכה כמו Goblin
+DC.token=id=>{ const v=TOK[DC.classes[id]?.look||id]; return v?DC.figure(id).replace(/viewBox="[^"]*"/,`viewBox="${v}"`).replace('fig mon',TALL[id]?'fig mon tall':'fig mon'):DC.figure(id).replace('viewBox="0 -82 200 300"','viewBox="0 12 200 204"'); };
 const goblin=bow=>`<svg class="fig mon" viewBox="0 -82 200 300" aria-hidden="true">${(bow?GOB.concat(BOW):GOB).map(([c,d])=>`<path d="${d}" fill="${c}" stroke="${LEAD}" stroke-width="3.4" stroke-linejoin="round"/>`).join('')}</svg>`;
 // Basilisk ו-Ogre: ציור מקורי. ‏.wp = הנשק, ‏.eyes = העיניים. ‏ui.css מזיז אותם לפי התנוחה (pose)
 const P=l=>l.map(([c,d])=>`<path d="${d}" fill="${c}" stroke="${LEAD}" stroke-width="3.6" stroke-linejoin="round"/>`).join('');
@@ -102,7 +102,7 @@ const HEAD={ wizard:[97.6,56,70.7,['hat','hatband']], fighter:[75.9,54.2,57.2,['
 // מפלצות: אותו ציור, והחלון על הראש
 const FACE={ goblin:'22 6 156 156', archer:'22 6 156 156', ogre:'50 -8 170 170', basilisk:'0 0 136 136' };
 // דמות מקובץ אחר (journey2-art.js): הציור, החלון על הלוח והחלון של הפרצוף
-DC.addFigure=(id,art,tok,face)=>{ MON[id]=art; if(tok) TOK[id]=tok; if(face) FACE[id]=face; };
+DC.addFigure=(id,art,tok,face,tall)=>{ TALL[id]=tall; MON[id]=art; if(tok) TOK[id]=tok; if(face) FACE[id]=face; };
 DC.bust=id=>{ const l=DC.classes[id]?.look||id, h=HEAD[l]; if(FACE[l]) return DC.figure(id).replace(/viewBox="[^"]*"/,`viewBox="${FACE[l]}"`); if(!h) return DC.figure(id); const r=h[2]*1.07; return draw(DC.classes[id]?.look||id,`${h[0]-r} ${h[1]-r} ${2*r} ${2*r}`,h[3]); };
 const draw=(cls,box='0 0 200 300',hd)=>`<svg class="fig" viewBox="${box}" aria-hidden="true">${FIG[cls].map(([k,d])=>`<path ${hd?.includes(k)?'class="hd" ':''}fill-rule="evenodd" d="${d}" fill="hsl(${HUE[k][0]} ${HUE[k][1]}% ${HUE[k][2]}%)" stroke="${LEAD}" stroke-width="3" stroke-linejoin="round"/>`).join('')}</svg>`;
 // עמוד אבן שטוח

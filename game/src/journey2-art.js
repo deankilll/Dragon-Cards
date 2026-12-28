@@ -54,12 +54,14 @@ const harpy=()=>svg('0 0 300 300',P([
  ['#2f2440','M108 80C100 36 130 18 154 22C190 22 204 52 192 86C204 112 196 134 180 140L174 110L126 110L120 140C104 130 96 108 108 80Z'],
  ['#e0a989','M128 56C136 40 166 40 172 56L170 86C160 104 140 104 130 86Z'],['#7a1f30','M142 86C148 82 154 82 160 86C158 96 144 96 142 86Z'],['#ffd83a','M134 66l12 4-6 6zM166 66l-12 4 6 6z'],
 ])+`<g stroke="#ff9ad8" stroke-width="5" fill="none" stroke-linecap="round"><path d="M212 52c10 6 10 20 0 26M226 42c18 12 18 34 0 46M88 52c-10 6-10 20 0 26M74 42c-18 12-18 34 0 46"/></g>`);
-const fanatic=()=>svg('0 0 220 300',P([
- ['#3a1f3f','M78 96C58 130 48 220 36 286L178 286C168 214 160 130 140 96Z'],['#5b2a58','M94 110L124 110L140 286L80 286Z'],['#e2b04f','M94 120L124 120L126 134L93 134Z'],['#e2b04f','M84 250L134 250L136 262L82 262Z'],
- ['#3a1f3f','M84 112L40 162L58 178L96 142Z'],['#e0a989','M36 162a12 12 0 1 0 18 14Z'],['#8c96aa','M40 170L6 120L16 112L52 158Z'],
- ['#3a1f3f','M134 112L170 140L158 164L124 140Z'],['#e0a989','M160 138a12 12 0 1 0 10 20Z'],
- ['#2b1630','M108 18C68 20 62 62 68 100C86 116 134 116 150 100C156 62 148 20 108 18Z'],['#120a16','M108 40C90 40 84 58 86 78C92 100 126 100 132 78C134 58 126 40 108 40Z'],
-])+`<g class="eyes"><path d="M95 68l10 3M123 68l-10 3" stroke="#ff5b7a" stroke-width="5" stroke-linecap="round"/></g>`+P([['#c23a80','M176 66C196 84 194 114 176 124C158 114 156 84 176 66Z'],['#ff9ad8','M176 84L184 100L176 112L168 100Z']]));
+const fanaticBody=[
+ ['#6b3d8f','M78 96C58 130 48 220 36 286L178 286C168 214 160 130 140 96Z'],['#94478c','M94 110L124 110L140 286L80 286Z'],['#e2b04f','M94 120L124 120L126 134L93 134Z'],['#e2b04f','M84 250L134 250L136 262L82 262Z'],
+ ['#6b3d8f','M84 112L40 162L58 178L96 142Z'],['#e0a989','M36 162a12 12 0 1 0 18 14Z'],['#8c96aa','M40 170L6 120L16 112L52 158Z'],
+ ['#6b3d8f','M134 112L170 140L158 164L124 140Z'],['#e0a989','M160 138a12 12 0 1 0 10 20Z'],
+ ['#55307a','M108 18C68 20 62 62 68 100C86 116 134 116 150 100C156 62 148 20 108 18Z'],['#120a16','M108 40C90 40 84 58 86 78C92 100 126 100 132 78C134 58 126 40 108 40Z'],
+];
+// קו בהיר מסביב לגלימה, כדי שהדמות תבלוט על הרצפה הבהירה והכהה
+const fanatic=()=>svg('0 0 220 300',P(fanaticBody.map(([,d])=>['#f0c9ff',d]),11).replaceAll(`stroke="${L}"`,'stroke="#f0c9ff"')+P(fanaticBody)+`<g class="eyes"><path d="M95 68l10 3M123 68l-10 3" stroke="#ff5b7a" stroke-width="5" stroke-linecap="round"/></g>`+P([['#c23a80','M176 66C196 84 194 114 176 124C158 114 156 84 176 66Z'],['#ff9ad8','M176 84L184 100L176 112L168 100Z']]));
 const wyrmling=()=>svg('0 0 280 260',P([
  ['#8e1f27','M112 132C92 92 60 76 20 74C36 90 38 106 34 118C50 114 60 122 62 134C78 130 92 140 100 156Z'],['#8e1f27','M168 132C188 92 220 76 260 74C244 90 242 106 246 118C230 114 220 122 218 134C202 130 188 140 180 156Z'],
  ['#9c2730','M172 210C210 214 240 196 246 168L262 172L250 150L232 166L242 168C234 190 206 194 180 188Z'],
@@ -88,7 +90,7 @@ const veins=()=>[...Array(13)].map(()=>{ let x=rnd()*400,y=rnd()*400,d=`M${x} ${
 const FLOOR={ pen:()=>tile(noise('.05 .02',7,3,2)+straw), temple:()=>tile('<rect width="400" height="400" fill="#f2f2f6"/>'+veins()) }, laid=new Set();
 // pr = עמוד בתוך חדר במפה
 const pr=x=>x.replace('class="pl"','class="fig pr"'), two=(x,mid)=>pr(x)+mid+pr(x);
-DC.addFigure('kobold',kobold,'0 4 200 224','22 14 150 150'); DC.addFigure('armor',armor,'0 -20 240 314','70 -10 110 110'); DC.addFigure('fanatic',fanatic,'0 0 220 290','58 10 104 104');
+DC.addFigure('kobold',kobold,'0 4 200 224','22 14 150 150'); DC.addFigure('armor',armor,'0 6 240 288','70 -10 110 110',1); DC.addFigure('fanatic',fanatic,'0 10 220 281','58 10 104 104',1);
 DC.j2art={ props:{ barrel, fence:pil.pen, column:pil.temple }, floor(k){ if(laid.has(k)||!FLOOR[k]) return; laid.add(k); document.documentElement.style.setProperty('--tex-'+k,FLOOR[k]()); },
   // hero = ציור הגיבור, בחדר של הקרב הבא
   rooms:{ pen:hero=>(hero||pr(barrel()))+kobold()+camp()+pr(barrel()), wood:hero=>hero+kobold()+kobold(), temple:hero=>two(pil.temple(),hero+armor()+fanatic()), tunnel:()=>engulf(), lair:()=>two(pil.lair(),harpy()+wyrmling()), peak:()=>two(pil.lair(),A3()) } };
