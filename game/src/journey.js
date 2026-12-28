@@ -31,7 +31,15 @@ const gear=run=>(DC.journey.PICK?run.got:[]).map(reward).filter(Boolean).reduce(
 // קרב fi: ‏HP מלא, רמת הפתיחה, והשיפורים. השחקן תמיד מתחיל. keep = כמה קלפים ביד הפתיחה אי אפשר להחליף
 const create=(run,fi,seed,o)=>make(DC.journey,run,fi,seed,o);
 // J = המסע (הקרבות, הרמות והסידורים שלו). גם מסע 2 נבנה מכאן. pillars, at על קרב = לוח קבוע והמקום של הגיבור
-function make(J,run,fi,seed,o={}){ const E=DC.engine, R=DC.rules, F=J.FIGHTS[fi], g=gear(run), keep=F.keep||[];
+// קרב לצוות (F.units): הלוח, החוקים והנתונים של 2 נגד 2. דמות = { cls, at, lvl, cap, deck, keep }. ‏at מערך = אחת המשבצות, באקראי. מפלצת (monster) = צד 1.
+// join = [{ round, units }] = מי שנכנס באמצע. deck = כל החפיסה, בדיוק כמו שהיא כתובה, ומתערבבת מחדש כשנגמרת
+function makeTeam(J,run,fi,seed,o){ const D=DC.duo, E=D.engine, R=D.rules, F=J.FIGHTS[fi], T={ rng:seed|0 }, used=new Set();
+  const unit=u=>{ const K=D.classes[u.cls], pos=Array.isArray(u.at)?E.shuffle(T,u.at.slice()).find(p=>!used.has(p)):u.at, P=E.blank(u.cls,K.monster?1:0,pos); used.add(pos); if(K.monster){ P.cap=1; return P; }
+    const l=u.lvl??F.lvl, keep=u.keep||[], deck=(u.deck||D.decks[u.cls]).slice(), n=R.handFirst-keep.length; P.lvl=l; P.cap=u.cap??F.cap; P.max=P.hp=K.hp+K.hpUp*(l-1)+K.features.reduce((h,x)=>h+(x.lvl<=l&&x.hp||0),0); P.slots=E.slotMax(P);
+    for(const id of keep) deck.splice(deck.indexOf(id),1); do E.shuffle(T,deck); while(!E.okHand(keep.concat(deck.slice(-n)))); P.hand=keep.concat(deck.splice(-n)); P.deck=deck; return P; };
+  const units=F.units.map(unit), join=(F.join||[]).map(j=>({ round:j.round, units:j.units.map(unit) }));
+  return E.create({ seed:T.rng, units, join, pillars:F.pillars, stat:o.stat, log:o.log }); }
+function make(J,run,fi,seed,o={}){ if(J.FIGHTS[fi].units) return makeTeam(J,run,fi,seed,o); const E=DC.engine, R=DC.rules, F=J.FIGHTS[fi], g=gear(run), keep=F.keep||[];
   const S=E.create({ seed, first:0, layouts:J.LAYOUTS, cls:F.foe?[HERO,F.foe.cls]:[HERO], stat:o.stat, log:o.log, ...(o.lesson?{ pillars:LESSON.pillars }:F.pillars?{ pillars:F.pillars.slice() }:{}) }), P=S.p[0]; if(F.at!==undefined) P.pos=F.at;
   const lift=(Q,l)=>{ const C=DC.classes[Q.cls]; Q.lvl=l; let h=C.hp+C.hpUp*(l-1); for(const x of C.features) if(x.lvl<=l) h+=x.hp||0; Q.max=Q.hp=h; Q.slots=E.slotMax(Q); };
   for(const id of g.sts) P.st.push({ id, n:999, left:0, src:0, dc:0 });

@@ -6,25 +6,25 @@ const ART=`<svg class="gf" viewBox="0 0 120 120" aria-hidden="true">${part('#5d6
 let box=null, arrow=null, cur=null;
 const PAD=6, GAP=20, app=()=>document.querySelector('#app');
 function hide(){ box?.remove(); arrow?.remove(); box=arrow=cur=null; document.querySelectorAll('.gside').forEach(x=>x.remove()); }
-// o: key, text, at = על מה מצביעים, keep = מה אסור להסתיר, btn:[טקסט, פעולה], side:[טקסט, פעולה], quiet = בלי חץ, clean = חץ רק כשהוא לא עובר על שום דבר מ-keep
+// o: key, text, at = על מה מצביעים, keep = מה אסור להסתיר, btn:[טקסט, פעולה], side:[טקסט, פעולה], quiet = בלי חץ, clean = חץ רק כשהוא לא עובר על שום דבר מ-keep, wide = טקסט ארוך: בטלפון בועה רחבה ונמוכה, שמעדיפה לכסות קלפים (גם את הקלף שמצביעים עליו) ולא את מה שב-keep
 function say(o){ if(!box?.isConnected||cur.key!==o.key){ const calm=!!box?.isConnected; hide(); arrow=document.createElementNS('http://www.w3.org/2000/svg','svg'); arrow.setAttribute('class','garr'); arrow.setAttribute('aria-hidden','true');
-    box=document.createElement('div'); box.className='guide'+(calm?' next':''); box.setAttribute('role','status'); box.innerHTML=`${ART}<p>${o.text}</p>${o.btn?`<button class="nx">${o.btn[0]}</button>`:''}`;
+    box=document.createElement('div'); box.className='guide'+(calm?' next':'')+(o.wide?' wide':''); box.setAttribute('role','status'); box.innerHTML=`${ART}<p>${o.text}</p>${o.btn?`<button class="nx">${o.btn[0]}</button>`:''}`;
     if(o.btn) box.querySelector('.nx').onclick=e=>{ e.stopPropagation(); o.btn[1](); }; app().append(arrow,box); }
   cur=o; side(o.side); place(); const n=box; for(const t of [80,280,520]) setTimeout(()=>box===n&&place(),t); }
 // הדילוג: קטן, מחוץ לבועה. בטלפון ליד התפריט, ובמחשב בתחתית היומן
-function side(s){ const to=document.querySelector(innerWidth<900?'.pan.foe .tools':'.jrn'), old=document.querySelector('.gside'); if(!s||!to) return old?.remove(); if(old?.parentNode===to) return; old?.remove(); const b=document.createElement('button'); b.className='gside'; b.textContent=s[0]; b.onclick=e=>{ e.stopPropagation(); s[1](); }; innerWidth<900?to.prepend(b):to.append(b); }
+function side(s){ const to=document.querySelector(innerWidth<900?'.pan.foe .tools,.duo .strip .tools':'.jrn,.duo .strip .tools'), old=document.querySelector('.gside'); if(!s||!to) return old?.remove(); if(old?.parentNode===to) return; old?.remove(); const b=document.createElement('button'); b.className='gside'; b.textContent=s[0]; b.onclick=e=>{ e.stopPropagation(); s[1](); }; innerWidth<900&&!to.closest('.strip')?to.prepend(b):to.append(b); }
 const over=(a,b)=>Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l))*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));
 const R=(e,up=0,m=0)=>{ const r=e.getBoundingClientRect(); return { l:r.left-m, r:r.right+m, t:r.top-r.height*up-m, b:r.bottom+m }; };
 const apart=(a,b)=>Math.hypot(Math.max(0,a.l-b.r,b.l-a.r),Math.max(0,a.t-b.b,b.t-a.b));
 // עוברים על כל המקומות במסך: קודם לא להסתיר כלום, אחר כך הכי קרוב למטרה
 function place(){ if(!box?.isConnected) return hide(); const at=cur.at.filter(x=>x?.isConnected), W=innerWidth, H=innerHeight; if(!at.length){ box.style.visibility='hidden'; arrow.innerHTML=''; return; } box.style.visibility='';
-  const T=at.map(e=>R(e)), hard=[...[...document.querySelectorAll('.gside')].map(e=>R(e)),...at.map(e=>R(e,0,2)),...cur.keep().filter(Boolean).map(e=>R(e,e.matches('.cell')?.36:0,2))], soft=[...document.querySelectorAll('.game .hand .card,.game .ab,.game .hp,.game .sheet .tx,.game .eco,.game .tools')].filter(e=>e.offsetWidth).map(e=>R(e));
+  const T=at.map(e=>R(e)), hard=[...[...document.querySelectorAll('.gside')].map(e=>R(e)),...(cur.wide?[]:at.map(e=>R(e,0,2))),...cur.keep().filter(Boolean).map(e=>R(e,e.matches('.cell')?.36:0,2))], soft=[...document.querySelectorAll('.game .hand .card,.game .ab,.game .hp,.game .sheet .tx,.game .eco,.game .tools')].filter(e=>e.offsetWidth).map(e=>R(e));
   // כפתורים שאפשר ללחוץ עכשיו: עדיף לכסות משבצות ריקות
   const use=[...document.querySelectorAll('.game .ab.ok,.game .endb')].map(e=>R(e));
   const figs=cur.keep().filter(Boolean).map(e=>R(e,0,-4)), bars=[...document.querySelectorAll('.game .hp,.game .endb')].map(e=>R(e)), w=box.offsetWidth, h=box.offsetHeight; let best=null, low=Infinity;
-  for(let y=PAD;y<=H-h-PAD;y+=6) for(let x=PAD;x<=W-w-PAD;x+=6){ const B={ l:x, r:x+w, t:y, b:y+h }; let s=0; for(const k of T) s+=Math.abs(apart(B,k)-GAP)*(T.length>1?.5:1); if(s>=low) continue; for(const k of hard) s+=over(B,k)*50; if(s>=low) continue; for(const k of soft) s+=over(B,k)*.012; for(const k of use) s+=over(B,k)*.02; s+=Math.abs(x+w/2-(T[0].l+T[0].r)/2)*.05; if(s>=low) continue; for(const k of T) s+=crosses(line(B,k),k,figs)*400+crosses(line(B,k),k,bars)*60; if(s<low){ low=s; best=B; } }
+  for(let y=PAD;y<=H-h-PAD;y+=6) for(let x=PAD;x<=W-w-PAD;x+=6){ const B={ l:x, r:x+w, t:y, b:y+h }; let s=0; for(const k of T) s+=Math.abs(apart(B,k)-GAP)*(T.length>1?.5:1); if(s>=low) continue; for(const k of hard) s+=over(B,k)*50; if(s>=low) continue; for(const k of soft) s+=over(B,k)*.012; if(cur.wide) for(const k of T) s+=over(B,k)*.1; for(const k of use) s+=over(B,k)*.02; s+=Math.abs(x+w/2-(T[0].l+T[0].r)/2)*.05; if(s>=low) continue; for(const k of T) s+=crosses(line(B,k),k,figs)*400+crosses(line(B,k),k,bars)*60; if(s<low){ low=s; best=B; } }
   if(!best) best={ l:PAD, r:PAD+w, t:PAD, b:PAD+h }; box.style.left=best.l+'px'; box.style.top=best.t+'px';
-  arrow.setAttribute('viewBox',`0 0 ${W} ${H}`); arrow.innerHTML=cur.quiet?'':T.filter(k=>!cur.clean||!crosses(line(best,k),k,cur.keep().filter(Boolean).map(e=>R(e,0,9)))).map(k=>tail(best,k)).join(''); }
+  arrow.setAttribute('viewBox',`0 0 ${W} ${H}`); arrow.innerHTML=cur.quiet?'':T.filter(k=>!(cur.wide&&over(best,k))).filter(k=>!cur.clean||!crosses(line(best,k),k,cur.keep().filter(Boolean).map(e=>R(e,0,9)))).map(k=>tail(best,k)).join(''); }
 // החץ: מהצד של הבועה שפונה למטרה, עד שפת המטרה. גם הוא לא עובר על דמויות
 function line(B,k){ const cl=(v,a,b)=>Math.max(a,Math.min(b,v)), kx=(k.l+k.r)/2, ky=(k.t+k.b)/2, dx=Math.max(k.l-B.r,B.l-k.r), dy=Math.max(k.t-B.b,B.t-k.b), flat=dy>=dx;
   const bx=flat?cl(kx,B.l+26,B.r-26):kx>B.r?B.r-3:B.l+3, by=flat?(ky>B.b?B.b-3:B.t+3):cl(ky,B.t+20,B.b-20), ex=flat?cl(bx,k.l+8,k.r-8):kx>B.r?k.l+2:k.r-2, ey=flat?(ky>B.b?k.t+2:k.b-2):cl(by,k.t+8,k.b-8); return [bx,by,ex,ey]; }

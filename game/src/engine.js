@@ -255,7 +255,7 @@ function* hurt(S,w,n,type,o){ const P=S.p[w]; if(S.over!==null||n<=0||P.hp<=0) r
   // Reaction שספגה את כל הנזק = blocked, בלי מספר
   // deathWard: פעם אחת, במקום 0 נשארים עם 1
   P.hp=Math.max(0,P.hp-n); const dw=!P.hp&&P.st.find(s=>statuses[s.id].deathWard); if(dw) P.hp=1; if(S.stat) S.stat.dmg(o.src,n,o.name); if(n||!soak) emit(S,n?{t:'dmg',w,n,type,hp:P.hp}:{t:'blocked',w,all:1}); n+=soak; if(dw){ emit(S,{t:'ward',w,id:dw.id}); rmSt(S,w,dw.id); }
-  if(P.hp<=0){ endConc(S,w); if(TEAM){ P.tmp=0; for(const s of P.st.slice()) rmSt(S,w,s.id); } if(S.p.every(Q=>Q.side!==P.side||Q.hp<=0)){ S.over=1-P.side; emit(S,{t:'over',w:S.over}); } else emit(S,{t:'down',w}); return n; }
+  if(P.hp<=0){ endConc(S,w); if(TEAM){ P.tmp=0; for(const s of P.st.slice()) rmSt(S,w,s.id); } if(S.p.every(Q=>Q.side!==P.side||Q.hp<=0)&&!(P.side&&coming(S,P.side))){ S.over=1-P.side; emit(S,{t:'over',w:S.over}); } else emit(S,{t:'down',w}); return n; }
   if(P.conc&&n>0){ if(!save(S,w,'con',Math.max(10,n>>1),1).ok) { emit(S,{t:'lost',w,id:P.conc.id}); endConc(S,w); } }
   if(after) yield* runOps(S,w,o.src,after,after.react.after,{});
   return n; }
@@ -468,7 +468,14 @@ function draw(S,w,n=1){ const P=S.p[w]; for(let i=0;i<n;i++){ if(!P.deck.length)
 function* foeTicks(S,w,when){ for(const f of foesOf(S,w)) for(const s of S.p[f].st.slice()){ const tk=statuses[s.id].foeTick; if(!tk||tk.at!==when||S.over!==null||tk.r&&dist(S.p[w].pos,S.p[f].pos)>tk.r) continue; const q=pool(S), all=roll(S,tk.d,1,q); let n=all; emit(S,{t:'tick',w,id:s.id}); const e=save(S,w,tk.save,DCof(S.p[f]),0,0,{name:statuses[s.id].name}); n=halved(S.p[w],e,n,tk.half); e.dmg=n; cutTo(q,all,n,e.ev); yield* hurt(S,w,n,tk.type,{src:f,name:statuses[s.id].name,parts:q}); } }
 // עליית רמה אחת. מחזיר מה התווסף, לאירוע
 function levelUp(P){ const K=classes[P.cls]; P.lvl++; let up=K.hpUp, sl=0; const nf=K.features.filter(f=>f.lvl===P.lvl); for(const f of nf){ up+=f.hp||0; sl+=f.slots||0; } P.max+=up; P.hp+=up; if(K.slots) P.slots=Math.min(slotMax(P),P.slots+sl); return { lvl:P.lvl, up, sl, hp:P.hp, max:P.max, slots:P.slots, f:nf.map(f=>f.id) }; }
-function* begin(S){ const w=S.turn, P=S.p[w]; S.n++; const nr=S.n===1||S.wrap; if(nr) S.round++; S.wrap=0;
+// מי שעוד לא נכנס לקרב (S.join). יריבים שבדרך: הקרב לא נגמר לפניהם. גיבור שבדרך לא מציל מהפסד
+const coming=(S,side)=>!!S.join&&S.join.some(j=>j.units.some(u=>u.side===side));
+// כניסה באמצע קרב, בתחילת הסבב שנקבע ולפני התור הראשון בו. מתווספים לסוף S.p, אז המספרים של כולם נשארים, והסדר של units הוא סדר התורות. האירועים: קודם היריבים ואז הגיבורים. משבצת תפוסה = הפנויה הקרובה
+function reinforce(S){ const now=S.join.filter(j=>j.round<=S.round); if(!now.length) return; S.join=S.join.filter(j=>j.round>S.round); let round=S.round; const L=[];
+  for(const j of now) for(const u of j.units){ const P=copyUnit(u); if(!free(S,P.pos)){ let b=-1; for(let p=0;p<N;p++) if(free(S,p)&&(b<0||gap(P.pos,p)<gap(P.pos,b))) b=p; if(b<0) continue; P.pos=b; } L.push(S.p.push(P)-1); }
+  for(const w of L.sort((a,b)=>S.p[b].side-S.p[a].side||a-b)){ emit(S,{t:'join',w,round}); round=0; } }
+const gap=(a,b)=>dist(a,b)*10+Math.abs(X(a)-X(b))+Math.abs(Y(a)-Y(b));
+function* begin(S){ const w=S.turn, P=S.p[w]; S.n++; const nr=S.n===1||S.wrap; if(nr) S.round++; S.wrap=0; if(nr&&S.join) reinforce(S);
   emit(S,{t:'turn',w,round:nr?S.round:0}); if(nr&&S.round===DC.rules.clear) clearBoard(S);
   P.a=P.b=P.m=P.r=1; P.sp=P.mu=P.root=0; P.tused={}; S.dec=[]; for(const z of S.zones){ z.hit=0; if(z.left!==undefined&&z.src===w) z.left--; } dropTrap(S,z=>z.left<=0); if(TEAM) srcTick(S,w);
   P.st=P.st.filter(s=>{ if(statuses[s.id].at==='start'){ emit(S,{t:'unst',w,id:s.id}); return false; } return true; });
@@ -507,7 +514,7 @@ function create(o){ if(TEAM) return createTeam(o); const S={ rng:o.seed|0, n:0, 
   return S; }
 // 2 נגד 2: ‏o.teams = [[מקצוע,מקצוע],[מקצוע,מקצוע]], הצוות הראשון הוא צד 0.
 // Initiative: כל דמות מגלגלת d20 + DEX, ו-S.p מסודר לפי סדר התורות לכל הקרב. אותו צד לא פותח פעמיים ברצף: השנייה מחכה לתור אחד של היריב (held)
-function createTeam(o){ const R=DC.rules, Ls=R.layouts; for(const T of o.teams) if(T.length!==2||T[0]===T[1]) throw Error('צוות: שתי דמויות שונות');
+function createTeam(o){ if(o.units) return createParty(o); const R=DC.rules, Ls=R.layouts; for(const T of o.teams) if(T.length!==2||T[0]===T[1]) throw Error('צוות: שתי דמויות שונות');
   const S={ rng:o.seed|0, n:0, round:0, wrap:0, turn:0, first:0, over:null, dec:[], ev:o.log?[]:null, stat:o.stat||null, board:W+'x'+H, wall:0, pillars:[], zones:[], p:[] };
   S.pillars=(o.pillars||Ls[Math.floor(rnd(S)*Ls.length)]).slice(); for(const p of S.pillars) S.wall|=1<<p;
   const home=[at(1,H-1),at(W-2,H-1)], L=[]; o.teams.forEach((T,side)=>{ const at=shuffle(S,side?home.map(p=>N-1-p):home.slice()); T.forEach((cls,k)=>{ const d=die(S,20), dex=classes[cls].mods.dex; L.push({ cls, side, pos:at[k], d, dex, tie:rnd(S) }); }); });
@@ -516,6 +523,10 @@ function createTeam(o){ const R=DC.rules, Ls=R.layouts; for(const T of o.teams) 
   emit(S,{t:'init',order:L.map((u,w)=>({ w, side:u.side, d:u.d, dex:u.dex, ...(u.held?{held:1}:{}) }))});
   for(const P of S.p) deal(S,P,R.handFirst);
   return S; }
+// קרב של מסע לצוות: 1-3 גיבורים (צד 0) מול 1-4 מפלצות (צד 1), גם כמה מאותו סוג. בלי Initiative: סדר התורות הוא הסדר של units.
+// o.units ו-o.join=[{round,units}] = דמויות מוכנות (blank ואז רמה, יד וחפיסה, ב-journey.js). join נכנסות בתחילת הסבב שלהן
+function createParty(o){ const S={ rng:o.seed|0, n:0, round:0, wrap:0, turn:0, first:0, over:null, dec:[], ev:o.log?[]:null, stat:o.stat||null, board:W+'x'+H, wall:0, pillars:o.pillars.slice(), zones:[], p:o.units.map(copyUnit), join:(o.join||[]).map(j=>({ round:j.round, units:j.units.map(copyUnit) })) }; for(const p of S.pillars) S.wall|=1<<p; return S; }
+const blank=(cls,side,pos)=>{ const K=classes[cls]; return { cls, side, pos, sp:0, mu:0, root:0, lvl:1, hp:K.hp, max:K.hp, deck:[], hand:[], disc:[], a:1,b:1,m:1,r:1, slots:K.slots?K.slots.start:0, used:{}, tused:{}, st:[], conc:null, started:1, init:0, tmp:0, raised:0 }; };
 // יד פתיחה: מגרילים שוב עד שהיד עומדת בכללים, אז כל יד חוקית נשארת סבירה באותה מידה
 const okHand=h=>{ const r=DC.rules.open; let lo=0,hi=0; for(const id of h){ const l=cards[id].level; if(l<=r.low) lo++; if(l>r.high) hi++; } return lo>=r.minLow&&hi<=r.maxHigh; };
 function deal(S,P,n){ const keep=P.hand; for(let i=0;i<4000;i++){ shuffle(S,P.deck); const h=keep.concat(P.deck.slice(-n)); if(okHand(h)){ P.hand=h; P.deck.length-=n; return true; } } return false; }
@@ -524,8 +535,9 @@ function mulligan(S,w,picks){ const P=S.p[w], ix=new Set(); if(!picks.length) re
   const ids=P.hand.filter((_,k)=>ix.has(k)); P.hand=P.hand.filter((_,k)=>!ix.has(k));
   // הקלפים שהוחזרו לא נשלפים שוב, אלא אם בלעדיהם אין יד חוקית
   if(deal(S,P,ids.length)) P.deck.push(...ids); else { P.deck.push(...ids); deal(S,P,ids.length); } shuffle(S,P.deck); }
-function clone(S){ return { ...(TEAM?{board:S.board}:{}),...(S.fix?{fix:S.fix.slice()}:{}), rng:S.rng,n:S.n,round:S.round,wrap:S.wrap,turn:S.turn,first:S.first,over:S.over,dec:S.dec.slice(),ev:null,stat:null,wall:S.wall,pillars:S.pillars,zones:S.zones.map(z=>({...z})),p:S.p.map(P=>({ ...(TEAM?{init:P.init,tmp:P.tmp,raised:P.raised}:{}), cap:P.cap, cls:P.cls,side:P.side,pos:P.pos,sp:P.sp,mu:P.mu,root:P.root,lvl:P.lvl,hp:P.hp,max:P.max,deck:P.deck.slice(),hand:P.hand.slice(),disc:P.disc.slice(),a:P.a,b:P.b,m:P.m,r:P.r,slots:P.slots,used:{...P.used},tused:{...P.tused},st:P.st.map(s=>({...s})),conc:P.conc?{...P.conc}:null,started:P.started })) }; }
-return { NB, flank, isPlaced:def=>def.pick==='blast'&&!!SHAPES[def.shape], matesOf, targetsOf, cured, realOp, bless, helped, burst, inside, pal, closeBy, spent,odds,holyDice,chance,take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,screen,soft,softBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
+const copyUnit=P=>({ ...(TEAM?{init:P.init,tmp:P.tmp,raised:P.raised}:{}), cap:P.cap, cls:P.cls,side:P.side,pos:P.pos,sp:P.sp,mu:P.mu,root:P.root,lvl:P.lvl,hp:P.hp,max:P.max,deck:P.deck.slice(),hand:P.hand.slice(),disc:P.disc.slice(),a:P.a,b:P.b,m:P.m,r:P.r,slots:P.slots,used:{...P.used},tused:{...P.tused},st:P.st.map(s=>({...s})),conc:P.conc?{...P.conc}:null,started:P.started });
+function clone(S){ return { ...(TEAM?{board:S.board}:{}),...(S.join?{join:S.join}:{}),...(S.fix?{fix:S.fix.slice()}:{}), rng:S.rng,n:S.n,round:S.round,wrap:S.wrap,turn:S.turn,first:S.first,over:S.over,dec:S.dec.slice(),ev:null,stat:null,wall:S.wall,pillars:S.pillars,zones:S.zones.map(z=>({...z})),p:S.p.map(copyUnit) }; }
+return { NB, flank, blank, coming, isPlaced:def=>def.pick==='blast'&&!!SHAPES[def.shape], matesOf, targetsOf, cured, realOp, bless, helped, burst, inside, pal, closeBy, spent,odds,holyDice,chance,take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,screen,soft,softBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
 }
 // speed: משבצות ב-Move, למקצוע שלא קבע אחרת. root: 1 = לחש על היריב שעולה Spell Slot מסיים את ה-Move (כבוי מ-0.7.4). cover: תוספת של Half Cover ל-AC ול-DEX Save. open: לפחות minLow קלפים עד רמה low, ולכל היותר maxHigh קלפים מעל רמה high. draw/pick: שליפה בתור (pick=2: שולפים 2 ובוחרים אחד). clear: הסבב שבו העמודים יורדים מהלוח. critFull: מאיזה סבב Critical Hit מוסיף את המקסימום המלא, ולפניו חצי
 // layouts: סידורי העמודים האפשריים, לפי מספר משבצת. בלי שניים שהם תמונת מראה (נבדק ב-test.mjs). o.layouts ב-create מחליף אותם (המסע)

@@ -3,12 +3,17 @@
 // name ו-story מוצגים במפה. room = החדר במפה (journey2-ui.js). arena = מראה הלוח (journey2.css). mini = "מיני בוס"
 (function(){
 const J1=DC.journey;
+const SMALL=['heavy','handaxe','brace','potion'], times=(n,l)=>[...Array(n)].flatMap(()=>l);
 const FIGHTS=[
   // cap = הרמה לא עולה בקרב הזה. deck = כל החפיסה. keep = תמיד ביד הפתיחה
-  { id:'camp', name:'מחנה ה-Kobolds', story:'בלילה Kobolds חטפו את האבן החמה שלקחת מה-Ogre. העקבות נגמרים במחנה שלהם.', room:'pen', look:'kobold', lvl:3, cap:3, deck:['heavy','handaxe','brace','potion'], keep:['handaxe'], win:'Kobolds', tips:['adv','axe'],
+  { id:'camp', name:'מחנה ה-Kobolds', story:'בלילה Kobolds חטפו את האבן החמה שלקחת מה-Ogre. העקבות נגמרים במחנה שלהם.', room:'pen', look:'kobold', lvl:3, cap:3, deck:SMALL, keep:['handaxe'], win:'Kobolds', tips:['adv','axe'],
     arena:'pen', pillars:[0,1,3,8,11], props:{ 0:'barrel', 1:'barrel', 3:'barrel', 8:'fence', 11:'fence' }, at:13,
     foes:(S,E,add)=>E.shuffle(S,[2,4,5,6,7]).slice(0,3).forEach(p=>add('kobold',p)) },
-  { id:'ambush', name:'המארב', room:'wood', soon:1 },
+  // קרב לצוות: units ו-join במקום at ו-foes (makeTeam ב-journey.js). after = הרמה של שתי הדמויות אחרי הניצחון. say = מה אומר מי שנכנס
+  { id:'ambush', name:'המארב', story:'צל ענק עובר מעל העצים, וה-Kobolds משתחווים לו. ואז הם רואים אותך.', room:'wood', look:'kobold', lvl:3, cap:3, after:4, heroes:['fighter','cleric'], win:'Kobolds', tips:['cleric','down'],
+    arena:'pen', pillars:[1,8,14,20], props:{ 1:'fence', 8:'fence', 14:'fence', 20:'fence' },
+    units:[{ cls:'fighter', at:17, deck:times(5,SMALL), keep:['handaxe'] },{ cls:'kobold2', at:[2,5,6,9] },{ cls:'kobold2', at:[2,5,6,9] }],
+    join:[{ round:3, units:[{ cls:'cleric', at:25, deck:times(2,['gbolt','healword','faithcard','cure']), say:'הפיח על המקדש שלי לא יירד לבד. אני איתך.' },{ cls:'kobold2', at:12 },{ cls:'kobold2', at:22 }] }] },
   { id:'temple', name:'המקדש', room:'temple', soon:1 },
   { id:'tunnels', name:'המנהרות', room:'tunnel', mini:1, soon:1 },
   { id:'lair', name:'הקן', room:'lair', soon:1 },

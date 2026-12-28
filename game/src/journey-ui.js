@@ -38,15 +38,17 @@ function map(){ const run=data.run, lvl=J.LEVELS[Math.min(run.next,J.LEVELS.leng
 const fresh=()=>{ data.run=J.newRun(); data.tips.seen={}; data.tips.glow=[]; data.replay=null; data.note=null; save(); map(); };
 function restart(){ const r=data.run; if(r.over||(!r.next&&!r.snap&&r.pick===null)) return fresh(); const m=DC.ui.modal(L.restart,`<p>${L.sure}</p><div class="row"><button class="btn alt" id="yes">${L.yes}</button></div>`); m.querySelector('#yes').onclick=()=>{ m.remove(); fresh(); }; }
 // כל מה שעליית הרמה נותנת, מהנתונים של הדמות. כל שורה נפתחת להסבר
-function gains(a,b){ const K=classes[J.HERO], F=K.features.filter(f=>f.lvl>a&&f.lvl<=b), sum=k=>F.reduce((n,f)=>n+(f[k]||0),0), res=T.res[K.slots?.kind||'slot'], P={ cls:J.HERO, lvl:b, st:[] };
+// cls ו-D: לקרב צוות של מסע 2 (המספרים והקלפים של 2 נגד 2)
+function gains(a,b,cls=J.HERO,D=DC){ const { classes, cards }=D, K=classes[cls], F=K.features.filter(f=>f.lvl>a&&f.lvl<=b), sum=k=>F.reduce((n,f)=>n+(f[k]||0),0), res=T.res[K.slots?.kind||'slot'], P={ cls, lvl:b, st:[] };
   const rows=F.filter(f=>f.name&&!f.mod?.hidden).map(f=>[f.icon,f.name,f.text]);
   rows.push(['heal',L.moreHp(K.hpUp*(b-a)+sum('hp')),L.hpText]); if(K.slots&&sum('slots')) rows.push([K.slots.kind||'slot',L.more(sum('slots'),res.name),res.tip]);
-  for(const id of [...new Set(DC.decks[J.HERO])]) if(cards[id].level>a&&cards[id].level<=b) rows.push([cards[id].icon,cards[id].name,DC.ui.describe(P,cards[id])]);
+  for(const id of [...new Set(D.decks[cls])]) if(cards[id].level>a&&cards[id].level<=b) rows.push([cards[id].icon,cards[id].name,DC.ui.describe(P,cards[id])]);
   return rows; }
 function victory(fi){ const F=J.FIGHTS[fi]; winScreen({ name:F.win||F.name, a:J.LEVELS[fi], b:J.LEVELS[fi+1], warm:fi===1&&!data.tips.off, go:map }); }
 // המסך של ניצחון, גם במסע 2. a, b = הרמה לפני ואחרי. בלי עליית רמה: הגיבור ומשפט אחד (next)
-function winScreen({ name, a, b, warm, next, go }){ const up=b>a;
-  screen('jwin',!up?`<h2>${L.won(name)}</h2>${fig(J.HERO)}<p class="jh">${next||''}</p><button class="btn" id="tonext">${L.toMap}</button>`:`<h2>${L.won(name)}</h2><div class="jup"><div class="jlv big"><b>${b}</b></div></div><p class="jh">${L.up(b)}</p><ul class="jgains">${gains(a,b).map(([i,n,t])=>`<li><button aria-expanded="false">${icon(i)}<bdi>${n}</bdi></button><p hidden>${t}</p></li>`).join('')}</ul>${warm?`<p class="jwarm">${L.warm}</p>`:''}<button class="btn" id="tonext">${L.toMap}</button>`);
+// team = כמה דמויות עלו יחד: רשימה לכל אחת
+function winScreen({ name, a, b, warm, next, go, team }){ const up=b>a, list=l=>`<ul class="jgains">${l.map(([i,n,t])=>`<li><button aria-expanded="false">${icon(i)}<bdi>${n}</bdi></button><p hidden>${t}</p></li>`).join('')}</ul>`;
+  screen('jwin',!up?`<h2>${L.won(name)}</h2>${fig(J.HERO)}<p class="jh">${next||''}</p><button class="btn" id="tonext">${L.toMap}</button>`:`<h2>${L.won(name)}</h2><div class="jup"><div class="jlv big"><b>${b}</b></div></div><p class="jh">${team?L.upAll(b):L.up(b)}</p>${team?`<div class="jteam">${team.map(c=>`<section>${fig(c)}<h3>${DC.duo.classes[c].name}</h3>${list(gains(a,b,c,DC.duo))}</section>`).join('')}</div>`:list(gains(a,b))}${warm?`<p class="jwarm">${L.warm}</p>`:''}<button class="btn" id="tonext">${L.toMap}</button>`);
   app.querySelectorAll('.jgains button').forEach(x=>x.onclick=()=>{ const p=x.nextElementSibling; const open=p.hidden; app.querySelectorAll('.jgains p').forEach(q=>{ q.hidden=true; q.previousElementSibling.setAttribute('aria-expanded',false); }); p.hidden=!open; x.setAttribute('aria-expanded',open); });
   on('#tonext',go); }
 // אחרי הקרב האחרון. ההתקדמות נשארת, ו'מסע חדש' מוחק אותה כמו במסך המסע

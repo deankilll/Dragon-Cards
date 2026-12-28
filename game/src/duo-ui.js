@@ -3,7 +3,7 @@
 (function(){
 let K=null, look=null; const DK=DC.desk; const T=DC.str, D=T.duo, icon=DC.icon, DS=DC.duo, E=DS.engine, KEY='dragon-cards-duo', TKEY=KEY+'-teams', NOTE=KEY+'-note';
 const HEROES=()=>Object.keys(DS.classes).filter(c=>!DS.classes[c].monster), nm=c=>DS.classes[c].name, pct=p=>Math.min(99,Math.max(1,Math.round(p*100)))+'%', whole=p=>p<=0?'0%':p>=1?'100%':pct(p);
-const bust=(w,P=K.V.p[w])=>`<span class="bust">${DC.bust(P.cls)}</span>`, mate=(V,w)=>[...V.p.keys()].find(i=>i!==w&&V.p[i].side===V.p[w].side);
+const bust=(w,P=K.V.p[w])=>`<span class="bust">${DC.bust(P.cls)}</span>`, mates=(V,w)=>[...V.p.keys()].filter(i=>i!==w&&V.p[i].side===V.p[w].side&&!K.late.has(i)), mate=(V,w)=>mates(V,w)[0];
 // ---------- שמירה ----------
 let kept=null;
 const store=x=>{ kept=x; try{ x?localStorage.setItem(KEY,JSON.stringify(x)):localStorage.removeItem(KEY); }catch(e){} };
@@ -34,19 +34,21 @@ const before=(V,w)=>{ const n=V.p.length; for(let q=(w+n-1)%n;q!==w;q=(q+n-1)%n)
 const stIcons=P=>{ const l=P.st.map(s=>K.statusOf(s.id)).filter(Boolean).sort((a,b)=>(b.bad||0)-(a.bad||0)), c=P.conc&&K.concCard(P.conc.id); return (c?`<i class="cc">${icon('conc')}</i>`:'')+l.slice(0,c?3:4).map(d=>`<i class="${d.bad?'bad':''}">${icon(d.icon)}</i>`).join(''); };
 // הלוחיות של הדמויות: בטלפון שורה למעלה (רק 2 נגד 2), ובמחשב הפינות, בכל המצבים
 function panels(){ const { V,$,ME,FOE,sel,E,team }=K, box=$('.strip'), nm=c=>K.classOf(c).name; if(!box||!V.p.length) return; if(look!==null&&V.p[look].hp<=0) look=null;
+  // מישהו נכנס לקרב: השורה נבנית מחדש
+  if(box.firstChild&&box.querySelectorAll('.tile').length!==V.p.length) box.innerHTML=''; K.$('.game').classList.toggle('six',team&&V.p.length>5);
   if(!box.firstChild){ box.innerHTML=V.p.map((P,w)=>`<button class="tile ${K.ours(w)?'m':'f'}" data-u="${w}"><em></em>${bust(w)}<span class="nm">${team?nm(P.cls):K.nameOf(w)}</span><span class="ac"></span><span class="hp"><u></u><i></i><b></b></span><span class="ts"></span><span class="hc"></span></button>`).join('')+(team?`<button class="mini" hidden></button>${K.tools()}`:'');
     box.querySelectorAll('.tile').forEach(b=>b.onclick=()=>unit(+b.dataset.u,1)); if(team) K.bindTools(box);
     // במחשב: לכל דמות פינה קבועה. data-row 1 = הראשונה של הצוות בסדר התורות
     for(const s of [0,1]) V.p.map((P,w)=>w).filter(w=>(K.ours(w)?0:1)===s).forEach((w,i)=>box.querySelector(`.tile[data-u="${w}"]`).dataset.row=team||!s?i+1:2+i); if(!team) box.style.setProperty('--foes',V.p.length-1); }
   const nx=nextUp(V); for(const b of box.querySelectorAll('.tile')){ const w=+b.dataset.u, P=V.p[w], dn=P.hp<=0, hp=Math.max(0,P.hp/P.max*100), h=b.querySelector('.hp'), now=V.turn===w&&!dn, em=b.querySelector('em');
-    b.classList.toggle('now',now); b.classList.toggle('dn',dn); b.classList.toggle('look',look===w); b.classList.toggle('aim',!!sel&&(sel.kind==='target'&&sel.ok&&w===FOE||sel.kind==='ally'&&sel.ok&&w===sel.t)); b.classList.toggle('hurt',team&&!!sel&&sel.ok&&K.ours(w)&&hits(sel).some(x=>x.w===w));
+    b.classList.toggle('late',K.late.has(w)); b.classList.toggle('now',now); b.classList.toggle('dn',dn); b.classList.toggle('look',look===w); b.classList.toggle('aim',!!sel&&(sel.kind==='target'&&sel.ok&&w===FOE||sel.kind==='ally'&&sel.ok&&w===sel.t)); b.classList.toggle('hurt',team&&!!sel&&sel.ok&&K.ours(w)&&hits(sel).some(x=>x.w===w));
     { const next=team&&w===nx; em.textContent=now?D.now:next?D.next:''; em.className=now?'':'nx'; em.hidden=!now&&!next; } b.querySelector('.ac').innerHTML=`${icon('shield')}<bdi>${E.AC(P)}</bdi>`; h.classList.toggle('low',hp<30); h.querySelector('i').style.width=h.querySelector('u').style.width=hp+'%'; h.querySelector('b').textContent=dn?T.fallen:`${P.hp}${P.tmp?`+${P.tmp}`:''}/${P.max}`; b.querySelector('.ts').innerHTML=dn?'':stIcons(P);
-    b.classList.toggle('big',K.ours(w)&&w===K.BIG); b.classList.toggle('mate',K.ours(w)&&w!==K.BIG); b.classList.toggle('ask',!!K.$('.game.asks')&&w===ME); b.querySelector('.hc').innerHTML=K.ours(w)||dn||!K.classOf(P.cls).features.length?'':`${icon('cards')}<bdi>${P.hand.length}</bdi>`;
+    b.classList.toggle('big',K.ours(w)&&w===K.BIG); b.classList.toggle('mate',K.ours(w)&&w!==K.BIG); b.classList.toggle('ask',!!K.$('.game.asks')&&w===ME); b.querySelector('.hc').innerHTML=K.ours(w)||dn||team&&K.classOf(P.cls).monster||!K.classOf(P.cls).features.length?'':`${icon('cards')}<bdi>${P.hand.length}</bdi>`;
     b.setAttribute('aria-label',`${K.nameOf(w)}, ${dn?T.fallen:`${P.hp} HP, AC ${E.AC(P)}`}${now?', '+D.now:''}`); }
   if(team) bar(); }
 // היד של החבר. בטלפון: פס במקום הפאנל שלי והיכולות, והיד עצמה במקום היד שלי. במחשב: שורה קטנה מתחת לחבר, ולוח עם הקלפים כשלוחצים עליה
 function bar(){ const { V,$,ME,BIG }=K, g=$('.game'), b=$('.peek'), on=look!==null, X=DK.on(), pal=mate(V,BIG), m=$('.mini'); g.classList.toggle('see',on); b.hidden=!on; g.dataset.big=$(`.tile[data-u="${BIG}"]`).dataset.row;
-  m.hidden=!X; if(X){ m.innerHTML=DK.mini(pal); m.disabled=V.p[pal].hp<=0; m.dataset.u=pal; m.setAttribute('aria-label',D.handOf(nm(V.p[pal].cls))); m.setAttribute('aria-expanded',look===pal); m.onclick=()=>peek(look===pal?null:pal); }
+  m.hidden=!X||pal===undefined; if(!m.hidden){ m.innerHTML=DK.mini(pal); m.disabled=V.p[pal].hp<=0; m.dataset.u=pal; m.setAttribute('aria-label',D.handOf(nm(V.p[pal].cls))); m.setAttribute('aria-expanded',look===pal); m.onclick=()=>peek(look===pal?null:pal); }
   if(on){ const mineNow=K.ours(V.turn)&&V.turn!==look; b.innerHTML=X?`<header><b>${D.handOf(nm(V.p[look].cls))}</b><button class="bk" aria-label="${T.close}">✕</button></header><div class="pkc" style="--n:${V.p[look].hand.length}">${DK.big(look)}</div>`:`${bust(look)}<div><b>${D.handOf(nm(V.p[look].cls))}</b><small>${D.watch(nm(V.p[before(V,look)].cls))}</small><span class="sts">${chips(look)}</span></div><button class="btn alt bk">${mineNow||V.turn!==look?D.back(nm(V.p[ME].cls)):T.close}</button>`; b.querySelector('.bk').onclick=()=>peek(null); if(!X) bind(b); } }
 const chips=w=>K.V.p[w].st.map(s=>{ const d=DS.statuses[s.id]; return K.chip('st:'+s.id+':'+w,icon(d.icon)+(s.left||(d.n&&d.n<50?s.n:'')),'st '+(d.bad?'bad':'')); }).join('');
 const bind=box=>box.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>{ const [,id,w]=b.dataset.tip.split(':'), d=DS.statuses[id]; K.info(d.name,K.num(T.whose(d.text+(d.more?' '+d.more:''),!K.ours(+w)))); });
@@ -56,7 +58,7 @@ function unit(w,all){ const { V,ME,sel }=K, P=V.p[w]; if(!K.team){ if(sel&&sel.k
   // בשורה למעלה: כל הפירוט, גם של חבר. על הלוח: היד של החבר
   if(!all&&P.hp>0&&K.ours(w)&&w!==ME) return peek(look===w?null:w); K.closePop(); if(look!==null) peek(null); if(!K.ours(w)&&P.hp>0) K.FOE=w; card(w); }
 // כל מה שידוע על דמות: בשורה אין מקום לזה
-function card(w){ const P=K.V.p[w], C=K.classOf(P.cls), E=K.E, cc=P.conc&&K.concCard(P.conc.id), res=C.slots?`<span class="k-${K.kindOf(P.cls)}">${K.resOf(P.cls).name} <bdi>${P.slots}/${E.slotMax(P)}</bdi></span>`:'';
+function card(w){ const P=K.V.p[w], C0=K.classOf(P.cls), C=K.team&&C0.monster?{...C0,features:[]}:C0, E=K.E, cc=P.conc&&K.concCard(P.conc.id), res=C.slots?`<span class="k-${K.kindOf(P.cls)}">${K.resOf(P.cls).name} <bdi>${P.slots}/${E.slotMax(P)}</bdi></span>`:'';
   const m=K.modal(K.nameOf(w),`<div class="uc ${K.ours(w)?'m':'f'}">${DC.figure(P.cls)}<div class="uf">${C.features.length?`<span>${T.lvl(P.lvl)}</span>`:''}<span>${icon('heal')}<bdi>${Math.max(0,P.hp)}/${P.max}</bdi> HP</span><span>${icon('shield')}AC <bdi>${E.AC(P)}</bdi></span>${C.features.length?`<span>${icon('cards')}${D.cards(P.hand.length)}</span>`:''}${res}</div></div>${P.hp<=0?`<p>${P.raised?D.gone:D.fell}</p>`:''}${P.tmp?`<p>${D.tmp(P.tmp)}</p>`:''}<div class="ul">${cc?`<div><b>${icon('conc')}${T.concOn(cc.name)}</b></div>`:''}${P.st.map(s=>{ const d=K.statusOf(s.id), n=s.left||(d.n&&d.n<50?s.n:''); return `<div class="${d.bad?'bad':''}"><b>${icon(d.icon)}${d.name}${n?` <bdi>${n}</bdi>`:''}</b><span>${K.num(T.whose(d.text+(d.more?' '+d.more:''),!K.ours(w)))}</span></div>`; }).join('')}</div>`); m.classList.add('ucm');
   if(K.team&&K.ours(w)&&P.hp>0&&w!==K.ME&&K.phase==='main'){ const b=K.el(`<button class="btn alt hnd">${D.handOf(nm(P.cls))}</button>`); m.querySelector('.bx>.btn').before(b); b.onclick=()=>{ m.remove(); peek(w); }; } }
 // קלף ביד של החבר: רק לקרוא
@@ -103,7 +105,7 @@ function tags(sel){ const { $,V,ME }=K, B=$('.board'); if(!B) return; let L=B.qu
 function tap(p,sel){ if(look!==null&&DK.on()&&!sel){ const w=K.V.p.findIndex(P=>P.pos===p); if(w!==look){ peek(null); return true; } } const { V,ME }=K, w=V.p.findIndex(P=>P.pos===p); if(sel){ if(sel.kind!=='ally'||!sel.ok) return false; if(!sel.al.includes(w)){ K.closePop(); return true; } if(w!==sel.t){ unit(w); return true; } return false; }
   if(w>=0&&w!==ME){ unit(w); return true; } return false; }
 // ההרמה מופיעה רק כשיש את מי להרים, וראשונה
-const order=l=>{ const { V,ME }=K, m=mate(V,ME), can=V.p[m].hp<=0&&!V.p[m].raised, r=l.filter(a=>a.lift); return can?[...r,...l.filter(a=>!a.lift)]:l.filter(a=>!a.lift); };
+const order=l=>{ const { V,ME }=K, can=mates(V,ME).some(m=>V.p[m].hp<=0&&!V.p[m].raised), r=l.filter(a=>a.lift); return can?[...r,...l.filter(a=>!a.lift)]:l.filter(a=>!a.lift); };
 // ---------- אירועים שיש רק בצוות ----------
 // אחרי כל ציור: במחשב הכפתור הגדול אומר של מי התור, והחלונית יודעת כמה מקום יש לה
 function after(){ const e=K.$('.endb'); if(!e) return; const X=DK.on(), foe=X&&!K.ours(K.V.turn), t=foe?D.foeEnd:T.end; if(e.textContent!==t) e.textContent=t; e.classList.toggle('wait',foe); DK.fit(); DK.rezoom(); }
@@ -119,5 +121,5 @@ function quit(){ look=null; DC.ui.leave(); open(); }
 const hooks={ blast:0, flanks, lines, save:store, panels, look:()=>look, peek, show, order, picked, spotAt, hits, hurts, on, notes, tags, tap, end, quit,
   // מי הטיל את הלחש ש-w עושה נגדו Save: מי שבתור, או מי שהגיב
   source:(w,re)=>[K.V.turn!==w?K.V.turn:re??w,w], face:w=>`${bust(w)}<b>${nm(K.V.p[w].cls)}</b>` };
-DC.duoUI={ hooks, panels, card, after, resumable, button, open, events, start, fits, kept:()=>kept, init:k=>{ K=k; DK.init(k); }, boot(x){ if(x) kept=x; shelve(); }, get look(){ return look; } };
+DC.duoUI={ hooks, panels, card, after, resumable, button, open, events, start, fits, kept:()=>kept, init:k=>{ K=k; DK.init(k); }, boot(x){ if(x) kept=x; shelve(); }, get look(){ return look; }, unlook(){ look=null; } };
 })();

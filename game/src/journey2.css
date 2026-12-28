@@ -43,3 +43,19 @@
 @media (max-width:899px) and (max-height:760px){.th .tok .tn{left:-38px;min-width:18px;height:18px;font-size:11px}.fadv{left:9px;transform:none;font-size:11px;padding:1px 4px 2px;border-width:1.5px;border-radius:7px}}
 @media (min-width:900px){.m2row .chip{font-size:18px}}
 .jwin>.fig{height:auto;max-height:42dvh}
+/* ---------- קרב לצוות: מי שנכנס באמצע, ומה הוא אומר. המידות מהמוקאפ המאושר (design/mockups-journey2-0.3, ambush) ---------- */
+.late{visibility:hidden!important}.late *{visibility:hidden!important}
+.spk{position:absolute;z-index:60;padding:9px 12px;border-radius:14px;background:var(--say);border:3px solid var(--say-edge);box-shadow:0 4px 10px #000a;color:var(--say-ink);box-sizing:border-box;text-align:center;animation:pop .25s}.spk p{margin:0;font:700 17px/1.28 var(--f);text-wrap:balance}
+.spt{position:absolute;inset:0;width:100%;height:100%;z-index:61;pointer-events:none}.spt path{fill:var(--say);stroke:var(--say-edge);stroke-width:3;stroke-linejoin:round}
+.cell.ent{background-color:var(--enter)!important;box-shadow:inset 0 0 0 3px var(--enter-edge),0 0 26px 8px var(--enter-glow)!important;z-index:2}.tok[data-w=foe].enter{animation:pop .3s}.tok.enter .fig{filter:drop-shadow(0 0 7px var(--enter-edge))}
+.game.duo.th .cell .pl{height:17.5cqh}
+/* ADV בפינה של המשבצת, כי מעל הראש אין מקום בלוח של 6 שורות */
+.duo .fadv{transform:translate(1px,1px);top:0;font-size:12px;padding:1px 5px 2px;border-width:1.5px}
+.jteam{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:8px;width:100%;max-width:420px}.jteam section{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}.jteam .fig{height:44px;width:auto}.jteam h3{margin:0;font:800 19px/1 var(--h);text-align:start}.jteam .jgains{grid-column:1/-1}.jteam .jgains button{padding:4px 8px;gap:7px;font-size:15px}
+@media (max-width:899px) and (max-height:700px){.duo .fadv{right:auto;left:0;transform:translate(-3px,-2px);font-size:11px;padding:1px 4px}}
+@media (max-width:899px){.guide.wide{grid-template-columns:auto minmax(0,1fr) auto;max-width:min(354px,calc(100vw - 12px));padding:5px 7px 5px 5px}.guide.wide .gf{width:36px;height:36px;grid-row:1}.guide.wide p{max-width:none;font-size:15px;line-height:1.2}.guide.wide button{grid-column:3;grid-row:1;min-width:64px;padding:0 9px;font-size:15px}}
+@media (max-width:899px){.six .strip{gap:3px}.duo .strip .tools .gside{height:47px}}
+@media (min-width:900px){.spk{padding:calc(14*var(--z)) calc(20*var(--z))}.spk p{font-size:calc(25*var(--z))}
+.duo .fadv{transform:translate(calc(14*var(--z)),calc(4*var(--z)));font-size:calc(16*var(--z))}.game.duo.th .cell .pl{height:84%}
+.game.duo .tile.f[data-row="3"]{grid-area:1/1;margin-top:calc(118*var(--z))}.game.duo .tile.f[data-row="4"]{grid-area:1/3;margin-top:calc(118*var(--z))}.six .strip .tools{margin-top:calc(110*var(--z))}.game.six .toast{top:calc(418*var(--z))}
+.strip .tools:has(.gside) .lg{display:none!important}.game.duo .strip .tools .gside{width:calc(120*var(--z));max-width:none;border-radius:12px;font-size:max(13px,calc(16*var(--z)))}.jteam{max-width:760px;gap:24px}}

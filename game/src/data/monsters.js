@@ -36,18 +36,23 @@ const goblin=(id,bow)=>DC.addClass({ ...base, id, name:'Goblin', main:'dex', spe
 goblin('goblin',0); goblin('archer',1);
 // ---------- מסע 2 ----------
 // Kobold: ‏Pack Tactics (המפתח pack ב-engine.js). מחפש משבצת שממנה תהיה לו Advantage: צמוד יחד עם חבר, או זריקה כשחבר כבר צמוד. נזהר מ-Opportunity Attack
-function* packBrain(S,E){ const w=S.turn, t=E.foe(S,w), P=S.p[w], T=S.p[t], mates=()=>S.p.filter((Q,i)=>i!==w&&Q.side===P.side&&Q.hp>0), by=mates().filter(Q=>E.dist(Q.pos,T.pos)===1).length;
-  const val=p=>{ const d=E.dist(p,T.pos); return d===1?(by?30:20):d===2&&E.cover(S,p,T.pos)<2?(by?24:12):0; };
+// כמה גיבורים: כל משבצת נבדקת מול כולם, ועדיף מי שקרוב ליפול ומי שחבר כבר צמוד אליו. עם גיבור אחד זו אותה החלטה בדיוק כמו קודם
+function* packBrain(S,E){ const w=S.turn, P=S.p[w], F=E.foesOf(S,w), many=F.length>1, near=t=>S.p.filter((Q,i)=>i!==w&&Q.side===P.side&&Q.hp>0&&E.dist(Q.pos,S.p[t].pos)===1).length, by=F.map(near), like=F.map(t=>many?8*(1-S.p[t].hp/S.p[t].max)+(S.p[t].hp<=14?6:0)+(20-E.AC(S.p[t]))*.5:0);
+  const one=(p,k)=>{ const T=S.p[F[k]], d=E.dist(p,T.pos), v=d===1?(by[k]?30:20):d===2&&E.cover(S,p,T.pos)<2?(by[k]?24:12):0; return v&&v+like[k]; }, val=p=>Math.max(...F.map((_,k)=>one(p,k)));
   let b=null, bv=val(P.pos)+.5; for(const m of E.moves(S,w)){ const v=val(m.to)-(m.oa?15:0)-m.n*.01; if(v>bv){ bv=v; b=m.to; } }
   // אין מאיפה לתקוף: מתקרב
-  if(b===null&&!val(P.pos)) b=approach(S,E,w,t); if(b!==null) yield { k:'m', to:b };
-  if(S.over!==null||P.hp<=0) return; const id=E.dist(P.pos,T.pos)===1?'dagger':'toss'; if(can(S,E,w,id,t)) yield { k:'x', id, t }; }
+  if(b===null&&!val(P.pos)) b=approach(S,E,w,E.foe(S,w)); if(b!==null) yield { k:'m', to:b };
+  if(S.over!==null||P.hp<=0) return; const at=F.map((t,k)=>({ t, v:one(P.pos,k) })).filter(x=>S.p[x.t].hp>0).sort((x,y)=>y.v-x.v)[0]; if(!at) return; const t=at.t, id=E.dist(P.pos,S.p[t].pos)===1?'dagger':'toss'; if(can(S,E,w,id,t)) yield { k:'x', id, t }; }
 // plus:7 = הנזק כוון ב-journeysim.mjs j2 (עם 1d4+2 בלבד השחקן מנצח ב-100%)
 DC.addClass({ ...base, id:'kobold', name:'Kobold', look:'kobold', main:'dex', speed:2, hp:12, ac:13, mods:{ str:-2, dex:2, con:-1, int:-1, wis:-2, cha:-1 }, weapon:{ name:'Dagger', d:[1,4], plus:7, type:'piercing' }, opp:[{ lvl:1, use:'dagger' }],
   features:[{ lvl:1, id:'pack', name:'Pack Tactics', icon:'swords', text:'Advantage בהתקפה כש-Kobold אחר צמוד למטרה.', mod:{ pack:1 } }],
   actions:[ { id:'dagger', lvl:1, basic:1, attack:1, name:'Dagger', icon:'dagger', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] },
     { id:'toss', lvl:1, basic:1, attack:1, name:'Dagger', icon:'dagger', cost:'a', range:2, ops:[{ op:'atk', kind:'ranged', by:'weapon', d:[1,4], mod:1, plus:7, type:'piercing' }] } ],
   brain:packBrain });
+// ה-Kobolds של המארב (מסע 2, קרב 2): אותו Kobold עם מספרים משלו, כדי שכוונון שם לא ישנה את קרב 1
+{ const K=classes.kobold, plus=11; DC.addClass({ ...K, id:'kobold2', hp:17, weapon:{ ...K.weapon, plus }, actions:K.actions.map(a=>a.id==='toss'?{ ...a, ops:[{ ...a.ops[0], plus }] }:a) }); }
+// קרבות צוות של מסע רצים עם סט הנתונים של 2 נגד 2, שהועתק לפני הקובץ הזה
+if(DC.duo) for(const id of ['kobold','kobold2']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; }
 // ---------- בוסים ----------
 const X=p=>p%4, Y=p=>p>>2, at=(x,y)=>x>=0&&x<4&&y>=0&&y<5?y*4+x:-1, mine=(S,w,id)=>S.zones.find(z=>z.src===w&&z.id===id);
 // אפשר לצאת מהסימון m ב-Move אחד? מהלך שאין איך להתחמק ממנו לא מסומן
