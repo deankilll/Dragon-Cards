@@ -1,0 +1,16 @@
+/* נוסף מעל mock.css של 0.2 */
+/* הדרקון והקן */
+.lair3{position:absolute;inset:0;z-index:0;pointer-events:none}.lair3 svg{display:block;width:100%;height:100%}.game.cw{background:#160c0e}.game.cw>:not(.lair3,.drg3){z-index:1}
+.drg3{position:absolute;transform:translateX(-50%);z-index:0;pointer-events:none}.drg3 svg{display:block;width:100%;height:auto;overflow:visible}.board .drg3{z-index:2;filter:drop-shadow(0 5px 4px #0008)}
+.game.th .cell.his{background-color:#5a2a2c;box-shadow:inset 0 0 0 2.5px #e2453f}
+.psh{position:absolute;inset:4% 2%;z-index:3}.psh svg{width:100%;height:100%;overflow:visible}
+.cw .bhp{top:4px;z-index:9}.pre :is(.acts,.hand,.pan.me .endb,.pan.me .eco){opacity:.45;filter:saturate(.5)}
+/* מסך הניצחון של קרב 3 */
+.win3{gap:12px;justify-content:center;overflow:hidden}.bye{display:flex;align-items:center;gap:20px;direction:ltr}.bye .fig{height:170px;width:auto;flex:none;overflow:visible}.spk.in{position:relative;z-index:1;padding:14px 18px}.spk.in p{font-size:19px;direction:rtl}.spk.in::before{content:'';position:absolute;left:-13px;top:50%;width:18px;height:18px;margin-top:-10px;background:#fff8e6;border:solid #3a200e;border-width:0 0 3px 3px;rotate:45deg}
+@media (min-width:900px){.win3{gap:16px}.bye .fig{height:230px}.spk.in p{font-size:24px}.spk.in{padding:18px 26px}}
+/* Rogue בטלפון: כל הפעולות בשורה אחת, אז המשחק לא מקטין את הקלפים */
+@media (max-width:899px){.duo .acts:has([data-x=fasthands]) .ab{flex:1 1 min-content!important;min-width:44px!important;padding:2px!important;font-size:11.5px!important;letter-spacing:-.15px}.duo .acts:has([data-x=fasthands]) .ab[data-x=move]{flex:1.3 1 58px!important;font-size:13px!important}.duo .acts:has([data-x=fasthands]){gap:3px!important}
+.cw .arena{overflow:visible!important}
+.game.cw>.strip{z-index:4!important}.guide.short{position:absolute}}
+.hintc{outline:4px solid #ffe08a;outline-offset:1px;box-shadow:0 0 18px 6px #ffd45acc!important}.ab.hintc{border-radius:12px}
+.win3 h2{font-size:38px;color:var(--gold);margin:0}@media (min-width:900px){.win3 h2{font-size:50px}}
