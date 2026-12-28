@@ -3,7 +3,8 @@
 משחק קלפים לדפדפן, שחקן נגד המחשב. קצב של משחק קלפים מהיר, קרב לפי כללי 5e. ממשק RTL.
 
 ## מצב
-- גרסה 0.16.7, שלב 2 (אב טיפוס). 1 נגד 1 על לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), מסע 1 שלם (4 קרבות), ו-2 נגד 2 על 5×6 עם מסך לטלפון ומסך למחשב. 0.16.7 ב-main (מוזג ב-28.12.2026, כולל 0.16.5 ו-0.16.6) ובקישור הקבוע. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
+- גרסה 0.17 בענף `claude/magical-feynman-fi3sb9` (מסע 2, חלק ראשון), עוד לא מוזגה. קישור לבדיקה: עוד לא פורסם.
+- ב-main: ‏0.16.7, שלב 2 (אב טיפוס). 1 נגד 1 על לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), מסע 1 שלם (4 קרבות), ו-2 נגד 2 על 5×6 עם מסך לטלפון ומסך למחשב. 0.16.7 ב-main (מוזג ב-28.12.2026, כולל 0.16.5 ו-0.16.6) ובקישור הקבוע. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
 - קישורי בדיקה ישנים (לא מעדכנים): 0.14.2 ‏https://claude.ai/artifact/XteWuhuo3UBH58zs2ut69h, ‏0.16 ו-0.16.1 ‏https://claude.ai/artifact/1NmLPbnXoAbzscisEV8FQu, ‏0.16.2 ‏https://claude.ai/artifact/XrtSiqwu2qMY5cg3bimRia, ‏0.16.3 ‏https://claude.ai/artifact/MXnN6ErSUT2mVUaxSAFAqf, ‏0.16.4 ‏https://claude.ai/artifact/JiKGYmKwhmRwU2SCzA17Yz, ‏0.16.5 ‏https://claude.ai/artifact/QWzosRbwudXJ9VVuGM66FD. ‏0.16.6 ‏https://claude.ai/artifact/6Hb3XkWBTNLTG9BHRvEE9D. בדיקה של 0.16.7: ‏https://claude.ai/artifact/AaMFWPLmxLVw7fxMpeNrus.
 - לא ממזגים ל-main בלי "תמזג" מדין.
 - עיצוב שנבחר לשלב 3: כיוון ד (מיניאטורות במבוך) עם קלפי ויטראז' של כיוון ו. מקור: `design/mockups-3d-0.2/` (`worlds.js` dungeon, `cards.js` STY.f).
@@ -52,6 +53,29 @@
 - Critical Hit: ‏`critRoll` ב-`engine.js`, לקוביות של נשק, קלף, מצב ו-Blessed Strikes. מטיל פעם אחת ומוסיף ל-`parts` חלק `{k:'max',of,d,n}`. ‏Sneak Attack (מ-0.16): פי שניים קוביות, בלי `max`. ‏`critDice` (Vorpal, ‏Mace of Smiting) נשאר הטלה נוספת. ה-AI לא סופר קריטי בנזק הצפוי, אז אין שם מה לעדכן. בדיקה מול גרסה קודמת מ-git: `node critsame.mjs [ref] [duel|journey|duo]` (כדקה, משווה עד הקריטי הראשון).
 - מסך הרמות (`levels` ב-`ui.js`) נבנה מ-`features`, ‏`hp`, ‏`hpUp` ו-`slots` של המקצוע. בלי טקסט משלו.
 - כל שינוי מספרים בקלף: להריץ שוב את `sim.mjs` ולעדכן את הדוח.
+
+## מסע 2 (מ-0.17): "קן הדרקון"
+- `src/journey2.js` (`DC.journey2`, בלי DOM): רשימת `FIGHTS`. קרב חדש = למלא את השורה שלו ולהוריד `soon`: ‏`lvl`, ‏`pillars` ו-`at` (הלוח והגיבור), `foes`, ולפי הצורך `deck`, ‏`cap`, ‏`keep`, ‏`tips`, ‏`arena`, ‏`props`. ההכנה של קרב משותפת: `DC.journey.make(J,...)`.
+- `src/journey2-ui.js`: מפה, שמירה (`dragon-cards-j2`, הקרב שבאמצע לפי `id` ולא לפי מספר), הסברים (`TIP`, נחשב כהוצג רק כשנסגר). מסכי ניצחון והפסד: `winScreen` ו-`loseScreen` של `journey-ui.js`.
+- `src/journey2-art.js`: ציורים מהמוקאפים (`design/mockups-journey2-0.2` ו-`0.3` בענף `claude/laughing-edison-fh28pj`), `rooms`, ‏`props`, ‏`floor`. דמות על הלוח: `DC.addFigure(id,ציור,חלון,פרצוף)`. `src/journey2.css`: זירה `.th-<arena>` ומפה, הצבעים ב-`look.css`.
+- דבר אחר במקום עמוד: `prop` ו-`propName` בהווים. אותם חוקים כמו עמוד.
+- ‏Pack Tactics: ‏`pack` ב-features, הכלל ב-`edgeWhy`. התג האדום: `J.adv` ב-`journey2.js` (נבדק מול הטלות אמיתיות ב-`j2test.mjs`).
+- `keep` של הבועה כולל דמויות, HP, ‏AC ו-ADV. ‏`clean:1` ב-`DC.guide.say` = חץ רק כשהוא לא עובר עליהם.
+- אין כלובים ואין בחירת חבר: הדמויות מצטרפות באמצע קרב (עוד לא נבנה, וגם לא קרבות 2-6, הקובייה והדרקון).
+- בדיקות: `node j2test.mjs`, ‏`node j2ui.mjs [390x844,360x640,1280x800] [תיקייה|-]` (כ-25 שניות), ‏`node journeysim.mjs 3000 j2 [normal|novice]` (יעד 95%).
+
+### החלטות של דין ל-0.17
+- שני הסברים בלבד בקרב 1, הניסוח שלו מילה במילה. המפה לא מגלה מי מצטרף.
+- ‏Shocking Grasp ברמה 6, ‏Arcane Recovery ברמה 7. מעל 56% ל-Wizard מול Fighter: מדווחים ולא מתקנים.
+
+### החלטות שהתקבלו לבד ב-0.17 (דין עוד לא אישר)
+- ‏Dagger של Kobold עושה 1d4+9 במקום 1d4+2: עם 1d4+2 הניצחונות היו 100%.
+- קרב 1: ה-Fighter נשאר ברמה 3, עם חפיסה קטנה (Heavy Strike, ‏Handaxe, ‏Brace, ‏Potion), ‏Handaxe תמיד ביד הפתיחה, בלי החלפת קלפים.
+- ה-Kobolds מתחילים במקומות אקראיים. במפה ה-Fighter עומד בחדר של הקרב הבא.
+- בהסבר על ADV אין חץ: התגים מודגשים. במסך נמוך שלושת המצבים בתפריט בשורה אחת, רק עם שם.
+
+### פתוח אחרי 0.17 (דין עוד לא החליט)
+- ‏Wizard מול Fighter: ‏55.2-56.0% ברגיל, 58.0% בקשה (`reports/wizard-0.17.md`).
 
 ## 2 נגד 2 (מ-0.16 במשחק)
 - המסך: `src/duo-ui.js` (`DC.duoUI`, בחירת צוות, אריחים, הצצה, סוף, שמירה ב-`dragon-cards-duo`) ו-`src/duo.css`. הלוח, היד והחלונית נשארים ב-`ui.js`: `use(D)` מחליף סט נתונים, ו-`TM` = ההווים של 2 נגד 2 (כמו `J` במסע). הטלפון לפי מוקאפ א ב-`duo.css`.
@@ -143,7 +167,7 @@
 
 ### החלטות של דין ל-0.7.2: תנועה בלי אלכסון
 - Move ו-Charge: רק 4 כיוונים (`STEP` ב-`engine.js`). כל השאר כולל אלכסון: טווח, צמידות, תקיפה, שטחים, דחיפה ומשיכה, Misty Step, Battle Leap.
-- Ray of Frost ברמה 3, Shocking Grasp ברמה 7. ה-Spell Slots של הרמות לא זזו.
+- Ray of Frost ברמה 3, Shocking Grasp ברמה 7 (מ-0.17: ‏6). ה-Spell Slots של הרמות לא זזו.
 
 ### החלטות של דין ל-0.7.3
 - בלי הסידור של 6 העמודים: הוא חצה את הלוח לשניים כשאין אלכסון. סידור חדש חייב מעבר ב-4 כיוונים (נבדק ב-`test.mjs`).
@@ -380,7 +404,7 @@
 - בוסים: Basilisk רגיל 90-93%, ‏Ogre רגיל 85-88%, מתחיל 65% לפחות בשניהם. מי שנשאר בסימון נפגע חזק. דמות שנייה שמורה למסע 2.
 
 ### החלטות שהתקבלו לבד ב-0.14.2 (דין עוד לא אישר)
-- ה-Wizard נסוג לכל היותר בתור אחד מתוך שניים, אחרת קרב 2 יוצא מהיעד. מ-Level 7 הוא מקדים Shocking Grasp (לא בפעם הראשונה). ‏HP ‏80% במקום 76%.
+- ה-Wizard נסוג לכל היותר בתור אחד מתוך שניים, אחרת קרב 2 יוצא מהיעד. מ-Level 6 (מ-0.17) הוא מקדים Shocking Grasp (לא בפעם הראשונה). ‏HP ‏80% במקום 76%.
 - בערך 9% מהקרבות בלי שאלת Opportunity Attack: הוא דחוק, תפוס או שלא היו צמודים.
 - בוסים: בונוס ההתקפה ירד מ-‎+12 ל-‎+8 והנזק עלה, ‏AC של Basilisk ‏12, ‏HP של Ogre ‏182 (`reports/journey-0.14.2.md`).
 - בגלל התקרה של 3, ההסברים על Level, ‏Action Surge, ‏Brace ו-Prone עברו לקרבות 3 ו-4, ויכול להיות שחלקם לא יופיעו.
@@ -574,7 +598,7 @@
 ### החלטות שהתקבלו לבד ב-0.5 (דין עוד לא אישר)
 - טווחים מ-SRD: ‏30ft = 2, ‏60ft = 3, ‏90ft ומעלה = 4 (כל הלוח).
 - שטח פוגע בכל דמות פעם אחת בתור, לכל היותר, וגם במי שהטיל אותו. Wall of Fire הוא 3 ברוחב, Web ‏2×2, Cloudkill ‏3×3.
-- Opportunity Attack קורה לבד. השחקן נשאל רק אם יש לו ביד קלף Reaction פתוח. ה-Wizard תוקף עם Quarterstaff, ומ-Level 7 עם Shocking Grasp.
+- Opportunity Attack קורה לבד. השחקן נשאל רק אם יש לו ביד קלף Reaction פתוח. ה-Wizard תוקף עם Quarterstaff, ומ-Level 6 (מ-0.17) עם Shocking Grasp.
 - קימה מ-Prone, Slow, Ray of Frost ו-Ice Storm מורידים משבצת מה-Move. Potion of Speed: ‏2 משבצות נוספות (‏5 מ-0.7.3).
 - המסלול של Move נבחר לבד: הכי פחות נזק.
 - איזון: ל-Wizard ‏DEX 18 (AC 14), 47 HP (מ-0.7.6, ו-11 בכל עליית רמה, מ-0.7.3), ונזק גבוה מה-SRD ב-Thunderwave (3d8), Burning Hands (5d6), Vampiric Touch (4d6), Wall of Fire (6d8) ו-Cloudkill (8d8). Potion of Speed קוצר ל-2 תורות. מי שמתחיל שני: 16 HP.

@@ -7,14 +7,16 @@ const game=(h,cls,seed,mode)=>{ const S=E.create({seed:seed*7919+17,first:seed%2
   while(S.over===null&&k++<120){ const w=S.turn; DC.ai.drive(E.begin(S),S); for(let i=0;i<14&&S.over===null;i++){ const a=mode==='normal'?DC.ai.normal(S,w):DC.ai.choose(S,{samples:4,depth:1,seed:seed*31+k*7+i}); if(!a||a.k==='e') break; h.update(JSON.stringify(a)); DC.ai.drive(E.act(S,a),S); } if(S.over===null) DC.ai.drive(E.finish(S),S); flush(); } h.update(JSON.stringify([S.over,S.round,S.rng,S.p.map(p=>[p.hp,p.pos,p.hand])])); };
 // נרשם מהקוד שלפני הטלות הנזק. הזוגות של Rogue עודכנו ב-0.9.2 (40 HP). עודכנו גם ב-0.9.3 (Prone). ‏Fighter מול Wizard עודכן ב-0.9.4 (סבב 16). כולם עודכנו ב-0.11.2 (בסבב 16 נופלים רק העמודים), וב-0.14.1 (Prone לפי מרחק), וב-0.15 (Critical Hit), וב-0.16.7 (3 Spell Slots ל-Wizard וזירות חדשות). שינוי בחוקים, במספרים או ביריב משנה אותם בכוונה: SHOW=1 מדפיס את החדשים
 const WANT={
-  'fighter-wizard normal':'a424faf45306af47407aef98', 'fighter-wizard hard':'4ff71af4cf299a0779e8746a',
+  'fighter-wizard normal':'3482eac077fe75dd31ea84c3', 'fighter-wizard hard':'7d32e242d14abdec51af911e',
   'rogue-fighter normal':'6b989ba32b4dc7f655ce1459', 'rogue-fighter hard':'58d77dd30814a92c0febaf97',
-  'rogue-wizard normal':'5dccb521a68ebc18d533d838', 'rogue-wizard hard':'900c0bfb97824e4b542a00cb',
+  'rogue-wizard normal':'7330827340796e8375a016cd', 'rogue-wizard hard':'3324b715d69ac5035844dfb0',
   // Cleric עודכן ב-0.10.1 (8 HP לרמה) וב-0.10.2 (שטח פוגע ברגע ההנחה). כל הזוגות עודכנו ב-0.10.3 (Arcane Hand, ‏Slow, ‏Reaction, והיריב הרגיל)
   'cleric-fighter normal':'88be657b3a6f96542077d2be', 'cleric-fighter hard':'45cdb29056118cfc593c5b32',
-  'cleric-wizard normal':'ca891c88575f87a54aded200', 'cleric-wizard hard':'b9f93391af7ba96833a71daf',
+  'cleric-wizard normal':'de34c3e506c7397707adcc72', 'cleric-wizard hard':'ed56e66f1147366948a0d051',
   'cleric-rogue normal':'4c7394dee42ebea86e58c966', 'cleric-rogue hard':'fb5d564add7a5a105e8abb88' };
 for(const cls of [['fighter','wizard'],['rogue','fighter'],['rogue','wizard'],['cleric','fighter'],['cleric','wizard'],['cleric','rogue']]) for(const [mode,N] of [['normal',80],['hard',8]]) t(`${cls.join('-')} ${mode}: אותו משחק`,()=>{ const h=crypto.createHash('sha256'); for(let s=0;s<N;s++) game(h,cls,s,mode); const x=h.digest('hex').slice(0,24), k=cls.join('-')+' '+mode; if(process.env.SHOW) console.log(`  '${k}':'${x}',`); assert.equal(x,WANT[k],k); });
+// הזוגות עם Wizard עודכנו ב-0.17 (Shocking Grasp ברמה 6). עוד משחקים של Cleric בלי חתימה, כדי שיהיו מספיק קריטיים עם Blessed Strikes
+for(let g=100;g<220;g++) game({ update(){} },['cleric','wizard'],g,'normal');
 // סכום החלקים = הנזק. half ו-evasion מחליפים את הסכום
 const total=ps=>ps.reduce((a,p)=>p.k==='half'||p.k==='evasion'||p.k==='cap'?p.n:a+(p.r?p.r.reduce((x,y)=>x+y,0):p.n),0);
 t('כל הטלה: הקוביות בטווח, הסכום הוא הנזק, וכל נזק מגיע עם הטלה',()=>{ let c=0,crit=0,half=0,cut=0; const kinds=new Set(); for(const L of POOL){ let p=null,left=0; for(const e of L){ if(e.t==='pool'){ assert.equal(p,null); p=e; left=e.n; c++; crit+=e.crit; assert.equal(total(e.parts),e.n,JSON.stringify(e)); for(const x of e.parts){ kinds.add(x.k); if(x.r){ assert.equal(x.r.length,x.d[0]); assert.ok(x.r.every(v=>v>=1&&v<=x.d[1])); } } half+=e.parts.some(x=>x.k==='half'||x.k==='evasion'); }

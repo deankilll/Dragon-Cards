@@ -310,7 +310,10 @@ function edgeWhy(S,w,t,op,opp){ const A=S.p[w], T=S.p[t], melee=op.kind==='melee
   if(op.by==='spell') dis.push(...whence(T,'spellFoeDis','foe'));
   if(op.advMetal&&classes[T.cls].metal) adv.push({k:'metal'});
   const h=!op.summon&&helped(S,w,t); if(h) adv.push({name:statuses[h.id].name,on:'foe'});
+  // Pack Tactics (מפתח pack ביכולת): חבר שעומד צמוד למטרה
+  if(!op.summon&&packed(S,w,t)) adv.push(...whence(A,'pack','me'));
   return { adv, dis }; }
+const packed=(S,w,t)=>!!features(S.p[w].cls,S.p[w].lvl).pack&&S.p.some((Q,i)=>i!==w&&Q.side===S.p[w].side&&Q.hp>0&&dist(Q.pos,S.p[t].pos)===1);
 // אותו דבר ל-Save
 function saveWhy(S,w,stat){ const P=S.p[w], adv=whence(P,'saveAdv','me'), dis=[]; if(stat==='dex'){ adv.push(...whence(P,'dexAdv','me')); dis.push(...whence(P,'dexDis','me')); } if(TEAM&&stat==='str') adv.push(...whence(P,'strAdv','me')); return { adv, dis }; }
 // אחרי שהם מבטלים זה את זה: 1, 0, 1-

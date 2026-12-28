@@ -1,0 +1,45 @@
+/* מסע 2: זירת המחנה, ADV של יריב, והמפה. הצבעים ב-look.css. המידות מהמוקאפ המאושר (design/mockups-journey2-0.2) */
+.game.th .cell{background-image:var(--j-tx)!important}.game.th .cell::after{content:none!important}
+.th .cell .pl{height:19cqh}
+@media (max-width:899px){.game.th .arena{background:var(--j-fr);background-size:var(--j-fs,auto);box-shadow:0 0 0 2px var(--j-rim),0 0 0 4px #1a0e0a,0 0 16px 3px var(--j-glow)}.game.th .arena .board{inset:8px}.game.th .board::before{content:'';position:absolute;inset:-2px;background:#120c0c;border-radius:6px;z-index:-1}}
+@media (min-width:900px){.game.th .floor{background:#120c0c;box-shadow:0 0 0 calc(2*var(--z)) #1a0e0a}.game.th .floor::before{content:'';position:absolute;inset:calc(-5*var(--z));padding:calc(5*var(--z));z-index:-1;border-radius:calc(8*var(--z));background:linear-gradient(#120c0c,#120c0c) content-box,var(--j-fr);background-size:auto,var(--j-fs,auto),var(--j-fs,auto),auto;box-shadow:0 0 0 calc(1.5*var(--z)) var(--j-rim),0 0 calc(30*var(--z)) calc(6*var(--z)) var(--j-glow)}.game.th .floor{transform-style:flat}.game.th .cell .pl{height:84%}}
+/* ADV: בתוך המשבצת, מעל הראש, כדי לא לעלות על המד של מי שבשורה שמעל */
+.fadv{position:absolute;z-index:9;left:50%;top:1px;transform:translateX(-50%);padding:2px 7px 3px;border-radius:8px;background:var(--adv-foe);color:#fff;border:2px solid var(--adv-foe-edge);font:800 13px/1 var(--f);letter-spacing:.3px;box-shadow:0 2px 5px #000a}
+@media (min-width:900px){.fadv{font-size:calc(18*var(--z));padding:calc(3*var(--z)) calc(11*var(--z)) calc(4*var(--z))}}
+/* ---------- המפה ---------- */
+.modes:has(#j2) #duo{grid-column:1/-1}
+/* אין גובה לשורה נוספת בתפריט: שלושה מצבים בשורה, רק השם */
+@media (max-width:899px) and (max-height:760px){.modes:has(#j2){grid-template-columns:repeat(3,1fr)}.modes:has(#j2) #duo{grid-column:auto}.modes:has(#j2) .jbtn{gap:4px;padding-inline:4px}.modes:has(#j2) .jbtn small{display:none}}
+@media (min-width:900px){.modes:has(#j2){grid-template-columns:repeat(3,1fr)}.modes:has(#j2) #duo{grid-column:auto}}
+@media (max-height:620px){.m2:has(.jnote) h1{display:none}}
+.story{flex:none;width:100%;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--panel);border:2px solid var(--gold)}.story div{flex:1;text-align:center}.story h2{font-size:22px;margin:0 0 4px}.story p{margin:0;font-size:16.5px;line-height:1.32;text-wrap:balance}.story .btn{flex:none;padding:0 18px;min-height:62px;font-size:19px}
+.rnb{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;font:800 15px/1 var(--f);background:#4a3020;color:#f4ecdb;border:2px solid #1a0e0a}.done .rnb{background:var(--good);color:#0b2a24}.cur .rnb{background:var(--gold);color:#241804}.rnb .ic{font-size:13px}
+.cut{position:relative;flex:1;width:100%;min-height:0;display:grid;gap:12px;grid-template:"f f" 1.35fr "e e" 1fr "d c" 1fr "a b" 1fr/1fr 1fr;direction:ltr;padding:12px;border-radius:18px 18px 10px 10px;background:var(--stone-t),#3b302b;background-blend-mode:multiply;background-color:#4c3f38;box-shadow:0 0 0 2px var(--brass),0 0 0 4px #2a1712,inset 0 0 26px #000c}
+.rm{position:relative;border-radius:14px 14px 6px 6px;overflow:hidden;box-shadow:0 0 0 3px #1a0e0a,inset 0 0 22px #000b;background:linear-gradient(#0000 76%,var(--fl) 76%),var(--wl)}.rm1{grid-area:b}.rm2{grid-area:a}.rm3{grid-area:d}.rm4{grid-area:c}.rm5{grid-area:e}.rm6{grid-area:f}
+.in2{position:absolute;inset:26px 6px 8%;display:flex;justify-content:center;align-items:flex-end;gap:2px}.in2>svg{height:100%;width:auto;max-width:44%;min-width:0;flex:0 1 auto}.in2 .pr{max-width:24%}.in2 .party{height:100%;display:flex;flex:none}.in2 .party .fig{height:112%;margin-top:-12%;width:auto;margin-inline:-9px}.w-wood .in2>svg{height:82%;margin-inline:-7px}
+.rm .nl{position:absolute;top:0;left:0;right:0;text-align:center;font:800 17px/26px var(--h);background:#1a1420e8;color:var(--ink)}.rm .rnb{position:absolute;top:0;right:0;border:0;border-radius:0 0 0 10px;width:28px;z-index:1}.rm.cur{box-shadow:0 0 0 4px var(--gold),0 0 22px 5px #e2b04fcc;z-index:2}.rm.cur .nl{background:var(--gold);color:#241804}.rm.cur .rnb{background:#1a1420;color:var(--gold)}.rm.shut .in2{filter:brightness(.42) saturate(.6)}.rm.shut{filter:brightness(.8)}.rm.rm6{filter:none}.rm.rm6 .in2{filter:brightness(.5)}.rm6 .in2>.fig{max-width:62%}
+.dr{position:absolute;z-index:3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#2a1812;border:2px solid var(--brass);color:#8b7c74;translate:-50% -50%;font-size:15px}.dr.on{background:var(--gold);color:#241804;border-color:#fff1c4}.dr .ic{display:none}.dr::before{content:'';width:9px;height:9px;border:solid;border-width:3.4px 3.4px 0 0;rotate:-45deg;translate:0 2px}.d1::before,.d3::before{rotate:-135deg;translate:2px 0}.d3::before{rotate:45deg;translate:-2px 0}
+.d1{left:50%;top:88%}.d2{left:26%;top:75.500%}.d3{left:50%;top:63.500%}.d4{left:74%;top:51.500%}.d5{left:50%;top:28.500%;margin-top:0}
+@media (min-width:900px){.m2{padding:20px 24px;gap:14px}.m2 h1{font-size:50px}.story{width:auto;max-width:1040px;padding:14px 22px;gap:28px}.story h2{font-size:30px}.story p{font-size:21px}.story .btn{font-size:23px;min-height:68px;padding:0 38px}
+ .cut{width:1240px;gap:20px;padding:20px;grid-template:"e f f f" 1.35fr "d c b a" 1fr/1fr 1fr 1fr 1fr}.rm1{grid-area:a}.rm2{grid-area:b}.rm3{grid-area:c}.rm4{grid-area:d}.rm .nl{font-size:24px;line-height:38px}.rm .rnb{width:42px;height:38px;font-size:20px}.in2{inset:46px 10px 8%;gap:6px}.in2 .party .fig{margin-inline:-14px}.in2>svg{max-width:36%}.w-wood .in2>svg{max-width:46%;margin-inline:-14px}.rm6 .in2 .fig{max-width:60%}.rm6 .in2{gap:50px}
+ .dr{width:44px;height:44px}.dr::before{width:13px;height:13px;border-width:5px 5px 0 0}.d1,.d2,.d3{top:80%}.d1{left:74.600%}.d2{left:50%}.d3{left:25.400%}.d1::before,.d2::before,.d3::before{rotate:-135deg;translate:3px 0}.d4{left:13.500%;top:57.500%}.d5{left:25.400%;top:33%}.d5::before{rotate:45deg;translate:-3px 0}
+}
+.rm .nl{padding:0 26px 0 2px;font-size:15.5px;white-space:nowrap}.rm.shut .nl,.rm.cur .nl{padding:0;font-size:17px}
+.in2 .party{align-items:flex-end}.in2 .party .fig{height:80%;margin-top:0}.w-wood .in2>svg{min-width:27%;height:46%}
+@media (min-width:900px){.rm .nl,.rm.shut .nl,.rm.cur .nl{font-size:24px}.in2 .party .fig{height:74%}.w-wood .in2>svg{height:44%}.d4{left:4%}
+.w-lair .in2>.pr{display:none}.w-lair .in2>svg{max-width:49%}}
+.rm .mini-b{position:absolute;left:50%;bottom:5px;translate:-50% 0;z-index:2;padding:2px 12px 3px;border-radius:99px;background:#a3222e;border:2px solid #ff9a8f;color:#fff;font:800 13.5px/1.1 var(--f);white-space:nowrap}
+.rm.w-tunnel.shut{filter:none;box-shadow:0 0 0 3px #c23a44,0 0 16px 2px #c23a4488}.rm.w-tunnel.shut .in2{filter:brightness(.72)}.rm.w-tunnel .in2>svg{max-width:80%;height:100%}.rm.w-tunnel .in2{bottom:18px}
+@media (min-width:900px){.rm .mini-b{font-size:18px;bottom:10px;padding:4px 18px 5px}.rm.w-tunnel .in2{bottom:26px}}
+.screen.m2{overflow:hidden;background:var(--wood);gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))}
+.screen.m2 h1{font-size:clamp(24px,3.8dvh,32px);line-height:1.1;margin:0;text-align:center;color:var(--gold)}.m2 .fig{overflow:visible}
+.rm{padding:0;color:inherit}.rm[aria-pressed=true]:not(.cur){outline:3px solid var(--gold);outline-offset:2px}
+.m2 .story{min-height:92px;box-sizing:border-box}.story .ok2{flex:none;color:var(--good);font-size:17px}
+.m2row{flex:none;width:100%;justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:8px}.m2row .chip{min-height:44px;flex:none}.sec2{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--ink);text-align:center;line-height:1.15}.sec2 .ic{color:var(--bad);flex:none}.sec2.no{opacity:.6}
+@media (min-width:900px){.screen.m2{padding:16px 24px;gap:12px}.screen.m2 h1{font-size:clamp(34px,5.4dvh,50px)}.m2row{width:1240px;max-width:100%}.sec2{font-size:18px}.m2 .cut{max-width:100%}.m2 .story{min-height:104px}}
+@media (max-width:899px){.rm.cur .nl{padding:0 30px 0 4px;font-size:15.5px}}.rm.w-pen .in2 .party .fig{margin-inline:-2px -14px}
+.fadv.hint{outline:3px solid var(--gold);outline-offset:1px}
+/* משבצות נמוכות: התג והמספר בצדדים, כדי לא לכסות את הראש */
+@media (max-width:899px) and (max-height:760px){.th .tok .tn{left:-38px;min-width:18px;height:18px;font-size:11px}.fadv{left:9px;transform:none;font-size:11px;padding:1px 4px 2px;border-width:1.5px;border-radius:7px}}
+@media (min-width:900px){.m2row .chip{font-size:18px}}
+.jwin>.fig{height:auto;max-height:42dvh}

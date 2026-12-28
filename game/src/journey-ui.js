@@ -43,16 +43,19 @@ function gains(a,b){ const K=classes[J.HERO], F=K.features.filter(f=>f.lvl>a&&f.
   rows.push(['heal',L.moreHp(K.hpUp*(b-a)+sum('hp')),L.hpText]); if(K.slots&&sum('slots')) rows.push([K.slots.kind||'slot',L.more(sum('slots'),res.name),res.tip]);
   for(const id of [...new Set(DC.decks[J.HERO])]) if(cards[id].level>a&&cards[id].level<=b) rows.push([cards[id].icon,cards[id].name,DC.ui.describe(P,cards[id])]);
   return rows; }
-function victory(fi){ const F=J.FIGHTS[fi], a=J.LEVELS[fi], b=J.LEVELS[fi+1];
-  screen('jwin',`<h2>${L.won(F.win||F.name)}</h2><div class="jup"><div class="jlv big"><b>${b}</b></div></div><p class="jh">${L.up(b)}</p><ul class="jgains">${gains(a,b).map(([i,n,t])=>`<li><button aria-expanded="false">${icon(i)}<bdi>${n}</bdi></button><p hidden>${t}</p></li>`).join('')}</ul>${fi===1&&!data.tips.off?`<p class="jwarm">${L.warm}</p>`:''}<button class="btn" id="tonext">${L.toMap}</button>`);
+function victory(fi){ const F=J.FIGHTS[fi]; winScreen({ name:F.win||F.name, a:J.LEVELS[fi], b:J.LEVELS[fi+1], warm:fi===1&&!data.tips.off, go:map }); }
+// המסך של ניצחון, גם במסע 2. a, b = הרמה לפני ואחרי. בלי עליית רמה: הגיבור ומשפט אחד (next)
+function winScreen({ name, a, b, warm, next, go }){ const up=b>a;
+  screen('jwin',!up?`<h2>${L.won(name)}</h2>${fig(J.HERO)}<p class="jh">${next||''}</p><button class="btn" id="tonext">${L.toMap}</button>`:`<h2>${L.won(name)}</h2><div class="jup"><div class="jlv big"><b>${b}</b></div></div><p class="jh">${L.up(b)}</p><ul class="jgains">${gains(a,b).map(([i,n,t])=>`<li><button aria-expanded="false">${icon(i)}<bdi>${n}</bdi></button><p hidden>${t}</p></li>`).join('')}</ul>${warm?`<p class="jwarm">${L.warm}</p>`:''}<button class="btn" id="tonext">${L.toMap}</button>`);
   app.querySelectorAll('.jgains button').forEach(x=>x.onclick=()=>{ const p=x.nextElementSibling; const open=p.hidden; app.querySelectorAll('.jgains p').forEach(q=>{ q.hidden=true; q.previousElementSibling.setAttribute('aria-expanded',false); }); p.hidden=!open; x.setAttribute('aria-expanded',open); });
-  on('#tonext',map); }
+  on('#tonext',go); }
 // אחרי הקרב האחרון. ההתקדמות נשארת, ו'מסע חדש' מוחק אותה כמו במסך המסע
 function ending(){ screen('jend',`<h2>${L.end.title}</h2>${fig(J.HERO)}<p class="jh">${L.end.text}<br>${L.end.lvl(E.MAXLVL)}</p><ul class="jfoes">${J.FIGHTS.map(f=>`<li>${fig(f.look)}<bdi>${f.name}</bdi><b>✓</b></li>`).join('')}</ul><div class="row"><button class="btn" id="tomap">${L.toMap}</button></div>`);
   on('#tomap',map); }
-function defeat(fi){ const run=data.run, F=J.FIGHTS[fi];
-  screen('jlose',`<h2>${run.over?L.over:L.lose}</h2>${fig(F.look)}<p class="jh">${run.over?L.overText:L.again}</p><div class="row">${run.over?`<button class="btn alt" id="retry">${L.newRun}</button>`:''}<button class="btn" id="tomap">${L.toMap}</button></div>`);
-  on('#retry',fresh); on('#tomap',map); }
+const defeat=fi=>loseScreen({ run:data.run, look:J.FIGHTS[fi].look, fresh, go:map });
+function loseScreen({ run, look, fresh, go }){
+  screen('jlose',`<h2>${run.over?L.over:L.lose}</h2>${fig(look)}<p class="jh">${run.over?L.overText:L.again}</p><div class="row">${run.over?`<button class="btn alt" id="retry">${L.newRun}</button>`:''}<button class="btn" id="tomap">${L.toMap}</button></div>`);
+  on('#retry',fresh); on('#tomap',go); }
 // ---------- קרב ----------
 // השיעור: רק בקרב 1, לפני שניצחו אותו, וכשההסברים דלוקים
 function play(fi){ const run=data.run, F=J.FIGHTS[fi], old=run.snap?.fi===fi?copy(run.snap):null; mark(); start(); data.note=null; if(!old) data.tips.n=0;
@@ -182,5 +185,5 @@ function ask(F,m,q){ const id=q.k==='opp'?'opp':q.on==='damage'&&q.opts?.include
 // בתפריט ☰: להדליק ולכבות. הדלקה מחזירה גם את מה שכבר הוצג
 const rows=()=>`${DC.ui.S?.les?`<button class="chip sk">${L.les.skip}</button>`:''}<div class="rset tset" role="group" aria-label="${L.tips}"><h3>${L.tips}</h3>${['on','off'].map(k=>`<button data-k="${k}" aria-pressed="${!data.tips.off===(k==='on')}">${L[k]}</button>`).join('')}</div>`;
 const bind=m=>{ const sk=m.querySelector('.sk'); if(sk) sk.onclick=()=>{ m.remove(); skip(); }; m.querySelectorAll('.tset button').forEach(b=>b.onclick=()=>{ if(b.dataset.k==='on'){ if(data.tips.off){ data.tips.off=0; data.tips.seen={}; save(); } } else off(); b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); }); };
-DC.journeyUI={ unlock, button, open, boot, mark, kept:()=>data, get run(){ return data.run; }, get tips(){ return data.tips; } };
+DC.journeyUI={ screen, winScreen, loseScreen, unlock, button, open, boot, mark, kept:()=>data, get run(){ return data.run; }, get tips(){ return data.tips; } };
 })();

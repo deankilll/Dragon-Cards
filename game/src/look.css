@@ -27,3 +27,7 @@
 /* ---- פס הנייר על קלף: רמה של קלף נעול, או מה חסר לקלף פתוח ---- */
 .need{position:absolute;z-index:2;left:0;right:0;bottom:calc(var(--w)*.36);height:max(19px,calc(26*var(--z)));display:flex;align-items:center;justify-content:center;gap:calc(4*var(--z));background:var(--paper);color:var(--paper-ink);direction:rtl}.need b{font:800 max(12.5px,calc(15*var(--z)))/1 var(--f);white-space:nowrap}.need .ic{font-size:max(13px,calc(17*var(--z)))}.need~.rg,.card:has(.need) .rg{display:none!important}.card.l3:not(.big) .need{bottom:calc(var(--w)*.47)}
 .need.y-a{color:#0b5a48}.need.y-b{color:#8a4705}.need.y-m{color:#174b8c}.need.y-stamina{color:#96163a}.need.y-slot{color:#6322ab}
+/* ---- מסע 2: צבעי הזירה, החדרים במפה, ו-ADV אדום של יריב נגדי ---- */
+:root{--adv-foe:#d92f38;--adv-foe-edge:#ffd0c8}
+.th-pen{--j-tx:var(--tex-pen);--cell:#80714c;--cell2:#8f7f57;--cell-pil:#55492f;--j-fr:repeating-linear-gradient(90deg,#8c96aa 0 6px,#4c5468 6px 10px,#20232e 10px 22px);--j-rim:#8c96aa;--j-glow:#0009}
+.w-pen{--wl:radial-gradient(ellipse at 50% 40%,#8a7a52,#4a3f28);--fl:#7a6a44}.w-wood{--wl:radial-gradient(circle at 78% 22%,#f6e6b0 0 13px,#0000 14px),linear-gradient(#34506e,#6f8f8a 76%);--fl:#5d7a40}.w-temple{--wl:radial-gradient(ellipse at 50% 40%,#b9bccf,#6c6f86);--fl:#dcdce6}.w-tunnel{--wl:radial-gradient(ellipse at 50% 40%,#5f8782,#2c4240);--fl:#3f5e4a}.w-lair{--wl:radial-gradient(ellipse at 50% 60%,#9a5a3c,#40282c);--fl:#5a4048}.w-peak{--wl:radial-gradient(ellipse at 50% 70%,#e8743a,#6a2a24 55%,#2c1418);--fl:#4a2a28}

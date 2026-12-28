@@ -29,11 +29,13 @@ const newRun=()=>({ v:DC.version, id:'j1', next:0, got:[], second:1, pick:null, 
 // מה שהשיפורים נותנים ביחד. כשהבחירה כבויה, גם מה שנבחר בעבר לא נחשב
 const gear=run=>(DC.journey.PICK?run.got:[]).map(reward).filter(Boolean).reduce((g,r)=>{ g.hp+=r.hp||0; g.hand+=r.hand||0; if(r.st) g.sts.push(r.st); return g; },{ hp:0, hand:0, sts:[] });
 // קרב fi: ‏HP מלא, רמת הפתיחה, והשיפורים. השחקן תמיד מתחיל. keep = כמה קלפים ביד הפתיחה אי אפשר להחליף
-function create(run,fi,seed,o={}){ const E=DC.engine, R=DC.rules, F=FIGHTS[fi], g=gear(run), keep=F.keep||[];
-  const S=E.create({ seed, first:0, layouts:LAYOUTS, cls:F.foe?[HERO,F.foe.cls]:[HERO], stat:o.stat, log:o.log, ...(o.lesson?{ pillars:LESSON.pillars }:{}) }), P=S.p[0];
+const create=(run,fi,seed,o)=>make(DC.journey,run,fi,seed,o);
+// J = המסע (הקרבות, הרמות והסידורים שלו). גם מסע 2 נבנה מכאן. pillars, at על קרב = לוח קבוע והמקום של הגיבור
+function make(J,run,fi,seed,o={}){ const E=DC.engine, R=DC.rules, F=J.FIGHTS[fi], g=gear(run), keep=F.keep||[];
+  const S=E.create({ seed, first:0, layouts:J.LAYOUTS, cls:F.foe?[HERO,F.foe.cls]:[HERO], stat:o.stat, log:o.log, ...(o.lesson?{ pillars:LESSON.pillars }:F.pillars?{ pillars:F.pillars.slice() }:{}) }), P=S.p[0]; if(F.at!==undefined) P.pos=F.at;
   const lift=(Q,l)=>{ const C=DC.classes[Q.cls]; Q.lvl=l; let h=C.hp+C.hpUp*(l-1); for(const x of C.features) if(x.lvl<=l) h+=x.hp||0; Q.max=Q.hp=h; Q.slots=E.slotMax(Q); };
   for(const id of g.sts) P.st.push({ id, n:999, left:0, src:0, dc:0 });
-  lift(P,LEVELS[fi]); P.max+=g.hp; P.hp=P.max; if(F.cap) P.cap=F.cap;
+  lift(P,J.LEVELS[fi]); P.max+=g.hp; P.hp=P.max; if(F.cap) P.cap=F.cap;
   const n=R.handFirst+g.hand, deck=F.deck?[...Array(20)].map((_,i)=>F.deck[i%F.deck.length]):DC.decks[HERO].slice();
   for(const id of keep) deck.splice(deck.indexOf(id),1);
   do E.shuffle(S,deck); while(!E.okHand(keep.concat(deck.slice(-(n-keep.length)))));
@@ -83,5 +85,5 @@ function won(run){ run.snap=null; if(DC.journey.PICK) run.pick=run.next; else ru
 function take(run,id){ if(run.pick===null||!REWARDS[run.pick].some(r=>r.id===id)) return false; run.got.push(id); run.next=run.pick+1; run.pick=null; return true; }
 // הפסד: פעם אחת במסע מקבלים הזדמנות שנייה באותו קרב
 function lost(run){ run.snap=null; if(run.second>0) run.second--; else run.over=1; }
-DC.journey={ FIGHTS, LAYOUTS, LEVELS, REWARDS, HERO, reward, newRun, gear, create, won, take, lost, LESSON, scripted, goblinScript, PICK:0 };
+DC.journey={ FIGHTS, LAYOUTS, LEVELS, REWARDS, HERO, reward, newRun, gear, create, make, won, take, lost, LESSON, scripted, goblinScript, PICK:0 };
 })();
