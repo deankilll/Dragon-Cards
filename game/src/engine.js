@@ -117,6 +117,7 @@ function scaled(P,c,op){ let d=op.d?op.d.slice():null, count=op.count||1, plus=o
   if(TEAM&&op.by==='weapon'&&!op.summon&&op.type!=='none') plus+=sum(P,'sharp');
   return { d, count, plus }; }
 // ריפוי. cap = חלק מה-HP המקסימלי שמעליו הריפוי לא מעלה. lvl = כמה לכל רמה. healer = לחש ריפוי מוסיף 2 + רמת הלחש
+const healParts=(P,c,op)=>{ const o=[], a=op.mod?mod(P,classes[P.cls].main):0, f=healPlus(P,c,op)-a; if(a) o.push({k:'stat',stat:classes[P.cls].main,n:a}); if(f) o.push({k:'flat',n:f}); return o; }; // הרכב הריפוי, לתצוגה בלבד
 const healRoom=(P,op)=>Math.max(0,(op.cap?Math.floor(P.max*op.cap):P.max)-P.hp), healPlus=(P,c,op)=>(op.plus||0)+(op.lvl||0)*P.lvl+(op.mod?mod(P,classes[P.cls].main):0)+(op.cap&&c&&c.s&&has(P,'healer')?2+c.s:0);
 function strikeOp(P){ const w=classes[P.cls].weapon; return { op:'atk', kind:'melee', by:'weapon', d:w.d, mod:1, plus:w.plus, type:w.type, count:1 }; }
 // מכת נשק אחת שמצב נותן (swing). מקצוע בלי weapon מכה בנשק של ה-Opportunity Attack הראשון שלו
@@ -247,7 +248,8 @@ function noReact(S,w,crit,total,ac){ const P=S.p[w], id=P.hand.find(id=>{ const 
 // i = המקום ביד, כשיש שני עותקים ונבחר אחד מהם. burn = הקלף יוצא מהמשחק ולא חוזר לחפיסה
 const take=(h,id,i)=>h.splice(h[i]===id?i:h.indexOf(id),1);
 function payCard(S,w,id,i){ const P=S.p[w], c=cards[id]; take(P.hand,id,i); if(!c.burn) P.disc.push(id); if(c.s) P.slots--; if(S.stat) S.stat.play(w,id); }
-function heal(S,w,n){ const P=S.p[w], v=Math.min(n,P.max-P.hp); P.hp+=v; if(S.stat&&S.stat.heal) S.stat.heal(w,v); emit(S,{t:'heal',w,n:v,hp:P.hp}); }
+// by = מי ריפא, q = הקוביות והתוספות, name = במה. lim = למה נכנס פחות ממה שיצא: half (תקרה של חצי HP) או full
+function heal(S,w,n,by=w,q,name,op={}){ const P=S.p[w], v=Math.min(n,healRoom(P,op)); P.hp+=v; if(S.stat&&S.stat.heal) S.stat.heal(w,v); emit(S,{t:'heal',w,n:v,hp:P.hp,by,name,all:n,...(q?{parts:q}:{}),...(v<n?{lim:op.cap?'half':'full'}:{})}); }
 // dec = הנזק הגדול ביותר שכבר ויתרו עליו בתור הזה. לא שואלים שוב על פחות מזה, חוץ מנזק שמוריד ל-0
 // נזק. o = {src: מי, name: ממה, opp: בזמן Opportunity Attack}. מחזיר כמה נכנס בפועל
 function* hurt(S,w,n,type,o){ const P=S.p[w]; if(S.over!==null||n<=0||P.hp<=0) return 0; let after=null; if(o.parts) emit(S,{t:'pool',w,by:o.src,n,type,crit:!!o.crit,name:o.name,parts:o.parts});
@@ -264,7 +266,8 @@ function* hurt(S,w,n,type,o){ const P=S.p[w]; if(S.over!==null||n<=0||P.hp<=0) r
   // מי שמתפצל (split): ה-HP לא יורד מתחת לחצי, ומה שעבר אותו לא נספר. לפני הבליעה (engulf) הוא נעצר אחד מעל החצי
   const sp=TEAM&&classes[P.cls].split, half=sp?P.max>>1:0, floor=sp?half+(classes[P.cls].engulf&&!P.used.engulf?1:0):0; P.hp=Math.max(floor,P.hp-n); const dw=!P.hp&&P.st.find(s=>statuses[s.id].deathWard); if(dw) P.hp=1; if(S.stat) S.stat.dmg(o.src,n,o.name); if(n||!soak) emit(S,n?{t:'dmg',w,n,type,hp:P.hp}:{t:'blocked',w,all:1}); n+=soak; if(dw){ emit(S,{t:'ward',w,id:dw.id}); rmSt(S,w,dw.id); }
   if(sp&&P.hp<=half){ divide(S,w,sp); return n; }
-  if(P.hp<=0){ const q=host(S,w); endConc(S,w); if(TEAM){ P.tmp=0; for(const s of P.st.slice()) rmSt(S,w,s.id); } if(q>=0) letGo(S,w,q); if(S.p.every(Q=>Q.side!==P.side||Q.hp<=0)&&!(P.side&&coming(S,P.side))){ S.over=1-P.side; emit(S,{t:'over',w:S.over}); } else emit(S,{t:'down',w}); return n; }
+  if(P.hp<=0){ const q=host(S,w); endConc(S,w); if(TEAM) for(const z of S.zones.filter(z=>z.src===w&&zones[z.id].warn)){ S.zones=S.zones.filter(q=>q!==z); emit(S,{t:'unzone',w,id:z.id}); } // מי שסימן מהלך ונפל: הסימון נעלם
+    if(TEAM){ P.tmp=0; for(const s of P.st.slice()) rmSt(S,w,s.id); } if(q>=0) letGo(S,w,q); if(S.p.every(Q=>Q.side!==P.side||Q.hp<=0)&&!(P.side&&coming(S,P.side))){ S.over=1-P.side; emit(S,{t:'over',w:S.over}); } else emit(S,{t:'down',w}); return n; }
   if(P.conc&&n>0){ if(!save(S,w,'con',Math.max(10,n>>1),1).ok) { emit(S,{t:'lost',w,id:P.conc.id}); endConc(S,w); } }
   if(after) yield* runOps(S,w,o.src,after,after.react.after,{});
   return n; }
@@ -319,6 +322,8 @@ function shovePath(S,w,t,n,pull){ const a=S.p[w].pos, o=[]; let p=S.p[t].pos; co
 function noSneak(S,w,t,op,m){ const A=S.p[w]; if(!sum(A,'sneak')||op.by!=='weapon'||op.summon||op.type==='none'||w!==S.turn) return 'none'; if(A.tused.sneak) return 'used'; if(m<0) return 'dis'; return m>0||op.kind==='melee'&&dist(A.pos,S.p[t].pos)===1||pal(S,w,t)?null:'adv'; }
 // בצוות, לפי 5e: חבר שעומד צמוד למטרה מספיק ל-Sneak Attack, גם מרחוק
 const pal=(S,w,t)=>TEAM&&matesOf(S,w).some(i=>dist(S.p[i].pos,S.p[t].pos)<=1);
+// למה Sneak Attack יחול על t: near צמוד, pal חבר צמוד, adv ‏Advantage. null = לא יחול. לתצוגה בלבד
+const sneakWhy=(S,w,t,op)=>{ const m=edge(S,w,t,op); return noSneak(S,w,t,op,m)?null:op.kind==='melee'&&dist(S.p[w].pos,S.p[t].pos)===1?'near':pal(S,w,t)?'pal':'adv'; };
 // מאיפה בא מפתח אצל דמות: מצבים ויכולות. on: me = התוקף, foe = המטרה. bad = מצב רע, לטקסט
 function whence(P,k,on){ const o=[]; if(features(P.cls,P.lvl)[k]) for(const f of classes[P.cls].features) if(f.lvl<=P.lvl&&f.mod&&f.mod[k]) o.push({name:f.name,on}); for(const s of P.st){ const d=statuses[s.id]; if(d[k]) o.push({name:d.name,on,...(d.bad?{bad:1}:{})}); } return o; }
 // Prone (closeFoeAdv, farFoeDis): קובע המרחק ולא סוג ההתקפה. משהו ששלחת (summon) ומכה ב-Melee עומד ליד המטרה. גם ai.js קורא מכאן
@@ -391,7 +396,7 @@ function* attack(S,w,t,c,op,V,sc){ const A=S.p[w], T=S.p[t], was=T.cls, melee=op
     if(sneak){ const v=roll(S,[sum(A,'sneak'),6],crit?2:1,q,'sneak'); A.tused.sneak=1; n+=v; if(S.stat&&S.stat.sneak) S.stat.sneak(w,melee,v); emit(S,{t:'sneak',w,on:t,n:v,d:sum(A,'sneak')}); }
     if(!V.evo&&c&&c.school==='evo'&&has(A,'evo')){ V.evo=1; n+=mod(A,'int'); if(q) q.push({k:'stat',stat:'int',n:mod(A,'int')}); }
     const got=yield* hurt(S,t,n,op.type,{src:w,name:c&&c.name,opp:V.opp,atk:1,parts:q,crit}); if(S.over!==null||T.cls!==was) return; // התפצל מהמכה הזאת: שאר האפקטים לא חלים על הקטנה
-    if(op.drain&&got) heal(S,w,got>>1); }
+    if(op.drain&&got) heal(S,w,got>>1,w,undefined,c&&c.name); }
   if(op.on&&T.hp>0) yield* runOps(S,w,t,c,op.on,V); if(S.over!==null) return;
   if(melee&&!op.summon&&sc.d&&dist(A.pos,T.pos)===1) for(const s of T.st.slice()){ const th=statuses[s.id].thorns; if(th){ const q=pool(S); yield* hurt(S,w,roll(S,th.d,1,q),th.type,{src:t,name:statuses[s.id].name,parts:q}); if(S.over!==null) return; } } }
 const dropTrap=(S,f,spent)=>{ for(const z of S.zones.slice()) if(z.left!==undefined&&f(z)){ S.zones=S.zones.filter(q=>q!==z); emit(S,{t:'unzone',w:z.src,id:z.id,...(spent?{spent}:{})}); S.p.forEach((P,i)=>{ for(const s of P.st.slice()) if(s.zone===z.id&&s.src===z.src) rmSt(S,i,s.id); }); } };
@@ -427,11 +432,11 @@ function* runOps(S,w,t,c,ops,V){ const A=S.p[w], T=S.p[t];
       case 'dash': yield* walk(S,w,V.path,'dash'); break;
       // מהלך מסומן: mark מסמן משבצות (op.cells מחזיר אותן), ו-fall מוריד את הסימון ומפעיל op.on על מי שעומד בהן
       case 'mark': { const m=op.cells(S,w,DC.engine)&~S.wall; S.zones=S.zones.filter(z=>!(z.id===op.id&&z.src===w)); S.zones.push({ id:op.id, src:w, cells:m, hit:0 }); emit(S,{t:'newzone',w,id:op.id,cells:m}); break; }
-      case 'fall': { const z=S.zones.find(z=>z.id===op.id&&z.src===w); if(!z) break; S.zones=S.zones.filter(q=>q!==z); emit(S,{t:'fall',w,id:op.id,cells:z.cells}); for(const i of foesOf(S,w)) if(z.cells>>S.p[i].pos&1){ yield* runOps(S,w,i,c,op.on,{}); if(S.over!==null) return; } break; }
+      case 'fall': { const z=S.zones.find(z=>z.id===op.id&&z.src===w); if(!z) break; S.zones=S.zones.filter(q=>q!==z); emit(S,{t:'fall',w,id:op.id,cells:z.cells}); const once=op.all?{once:new Map()}:null; /* all = כל מי שנשאר בסימון, גם מהצד שלי, עם אותה הטלת נזק */ for(const i of once?inside(S,w,z.cells).filter(i=>i!==w):foesOf(S,w)) if(z.cells>>S.p[i].pos&1){ yield* runOps(S,w,i,c,op.on,once||{}); if(S.over!==null||once&&A.hp<=0) return; } break; }
       // חבר שנפל קם עם חלק מה-HP המלא (rules.raise). הרמות שהפסיד כששכב חוזרות, כדי שלא יישאר מאחור עד הסוף
       case 'raise': { T.raised=1; const due=S.round-(t>w?1:0); while(T.lvl<Math.min(due,T.cap||MAXLVL)) levelUp(T); if(due>0) T.started=1; T.hp=Math.max(1,Math.floor(T.max*DC.rules.raise)); emit(S,{t:'raise',w:t,by:w,hp:T.hp,max:T.max,lvl:T.lvl,slots:T.slots}); break; }
       // בצוות: who:'target' = על מי שנבחר, all = כל מי שלידי שיש לו מקום
-      case 'heal': if(TEAM&&(op.all||op.who==='target')){ const L=op.all?cured(S,w,op):[t]; for(const i of L) heal(S,i,Math.min(roll(S,op.d)+healPlus(A,c,op),healRoom(S.p[i],op))); break; } heal(S,w,Math.min(roll(S,op.d)+healPlus(A,c,op),healRoom(A,op))); break;
+      case 'heal': for(const i of TEAM&&op.all?cured(S,w,op):[TEAM&&op.who==='target'?t:w]){ const q=pool(S), n=roll(S,op.d,1,q)+healPlus(A,c,op); if(q) q.push(...healParts(A,c,op)); heal(S,i,n,w,q,c&&c.name,op); } break;
       case 'gain': if(op.a) A.a+=op.a; if(op.b) A.b+=op.b; if(op.sneak) delete A.tused.sneak; if(op.slots) A.slots=Math.min(slotMax(A),A.slots+op.slots); emit(S,{t:'gain',w,a:op.a,slots:op.slots,...(op.b?{b:op.b}:{}),...(op.sneak?{sneak:1}:{})}); break;
     } } }
 // ---------- פעולה של שחקן: {k:'m',to} | {k:'c'|'x', id, t?, to?} ----------
@@ -584,7 +589,7 @@ function mulligan(S,w,picks){ const P=S.p[w], ix=new Set(); if(!picks.length) re
   if(deal(S,P,ids.length)) P.deck.push(...ids); else { P.deck.push(...ids); deal(S,P,ids.length); } shuffle(S,P.deck); }
 const copyUnit=P=>({ ...(TEAM?{init:P.init,tmp:P.tmp,raised:P.raised}:{}),...(P.gone?{gone:1}:{}), cap:P.cap, cls:P.cls,side:P.side,pos:P.pos,sp:P.sp,mu:P.mu,root:P.root,lvl:P.lvl,hp:P.hp,max:P.max,deck:P.deck.slice(),hand:P.hand.slice(),disc:P.disc.slice(),a:P.a,b:P.b,m:P.m,r:P.r,slots:P.slots,used:{...P.used},tused:{...P.tused},st:P.st.map(s=>({...s})),conc:P.conc?{...P.conc}:null,started:P.started });
 function clone(S){ return { ...(TEAM?{board:S.board}:{}),...(S.join?{join:S.join}:{}),...(S.goo!==undefined?{goo:S.goo}:{}),...(S.fix?{fix:S.fix.slice()}:{}), rng:S.rng,n:S.n,round:S.round,wrap:S.wrap,turn:S.turn,first:S.first,over:S.over,dec:S.dec.slice(),ev:null,stat:null,wall:S.wall,pillars:S.pillars,zones:S.zones.map(z=>({...z})),p:S.p.map(copyUnit) }; }
-return { NB, flank, blank, coming, isPlaced:def=>def.pick==='blast'&&!!SHAPES[def.shape], matesOf, targetsOf, cured, within, host, realOp, bless, helped, burst, inside, pal, closeBy, spent,odds,holyDice,chance,take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,screen,inLine,holds,soft,softBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
+return { NB, flank, blank, coming, isPlaced:def=>def.pick==='blast'&&!!SHAPES[def.shape], matesOf, targetsOf, cured, within, host, realOp, bless, helped, burst, inside, pal, closeBy, spent,odds,holyDice,chance,take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,sneakWhy,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,screen,inLine,holds,soft,softBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
 }
 // speed: משבצות ב-Move, למקצוע שלא קבע אחרת. root: 1 = לחש על היריב שעולה Spell Slot מסיים את ה-Move (כבוי מ-0.7.4). cover: תוספת של Half Cover ל-AC ול-DEX Save. open: לפחות minLow קלפים עד רמה low, ולכל היותר maxHigh קלפים מעל רמה high. draw/pick: שליפה בתור (pick=2: שולפים 2 ובוחרים אחד). clear: הסבב שבו העמודים יורדים מהלוח. critFull: מאיזה סבב Critical Hit מוסיף את המקסימום המלא, ולפניו חצי
 // layouts: סידורי העמודים האפשריים, לפי מספר משבצת. בלי שניים שהם תמונת מראה (נבדק ב-test.mjs). o.layouts ב-create מחליף אותם (המסע)

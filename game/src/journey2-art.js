@@ -94,12 +94,15 @@ let z=11; const rnd=()=>(z=z*16807%2147483647)/2147483647;
 const straw=[...Array(150)].map(()=>{ const x=rnd()*400,y=rnd()*400,a=rnd()*6.3,l=14+rnd()*22; return `<path d="M${x} ${y}q${Math.cos(a)*l/2+4} ${Math.sin(a)*l/2-3} ${Math.cos(a)*l} ${Math.sin(a)*l}" stroke="${rnd()<.5?'#fff':'#e8d9a0'}" stroke-opacity=".8" stroke-width="2.4" fill="none"/>`; }).join('');
 const veins=()=>[...Array(13)].map(()=>{ let x=rnd()*400,y=rnd()*400,d=`M${x} ${y}`; for(let i=0;i<5;i++){ x+=20+rnd()*46; y+=rnd()*50-18; d+=`L${x} ${y}`; } return `<path d="${d}" stroke="#7f88a8" stroke-opacity=".55" stroke-width="${1+rnd()*2}" fill="none"/>`; }).join('');
 const moss=()=>[...Array(22)].map(()=>`<ellipse cx="${rnd()*400}" cy="${rnd()*400}" rx="${14+rnd()*30}" ry="${8+rnd()*16}" fill="#9ad06a" opacity="${.25+rnd()*.3}"/>`).join('');
-const FLOOR={ pen:()=>tile(noise('.05 .02',7,3,2)+straw), tunnel:()=>tile(noise('.03 .035',21,5,5)+moss()), temple:()=>tile('<rect width="400" height="400" fill="#f2f2f6"/>'+veins()) }, laid=new Set();
+const cracks=()=>[...Array(16)].map(()=>{ let x=rnd()*400,y=rnd()*400,d=`M${x} ${y}`; for(let i=0;i<4;i++){ x+=rnd()*60-24; y+=12+rnd()*26; d+=`L${x} ${y}`; } return `<path d="${d}" stroke="#a3481f" stroke-opacity=".6" stroke-width="2.2" fill="none"/>`; }).join('');
+const rock=()=>`<svg class="pl" viewBox="0 0 60 80" aria-hidden="true"><ellipse cx="30" cy="72" rx="25" ry="7" fill="#0b0a12"/>${Q([['#6a5862','M5 70C4 50 12 30 24 20L38 16C50 28 57 50 55 70C40 76 18 76 5 70Z'],['#8b7682','M10 66C10 48 18 32 26 24L36 20C32 38 24 50 24 70C18 70 13 69 10 66Z']])}<path d="M38 32l6 12-5 8 7 12" fill="none" stroke="#e8743a" stroke-width="2.6"/></svg>`;
+const FLOOR={ lair:()=>tile(noise('.022 .02',33,5,6)+cracks()), pen:()=>tile(noise('.05 .02',7,3,2)+straw), tunnel:()=>tile(noise('.03 .035',21,5,5)+moss()), temple:()=>tile('<rect width="400" height="400" fill="#f2f2f6"/>'+veins()) }, laid=new Set();
 // pr = עמוד בתוך חדר במפה
 const pr=x=>x.replace('class="pl"','class="fig pr"'), two=(x,mid)=>pr(x)+mid+pr(x);
 DC.addFigure('kobold',kobold,'0 4 200 224','22 14 150 150'); DC.addFigure('armor',armor,'0 6 240 288','70 -10 110 110',1); DC.addFigure('fanatic',fanatic,'0 10 220 281','58 10 104 104',1);
+DC.addFigure('harpy',harpy,'0 0 300 300','82 12 136 136'); DC.addFigure('wyrmling',wyrmling,'0 0 280 260','70 5 140 140');
 DC.addFigure('cube',()=>engulf(),'10 26 236 246','20 34 220 220'); DC.addFigure('cubelet',cubelet,'10 26 236 246','20 34 220 220');
-DC.j2art={ dragon:A3, props:{ barrel, fence:pil.pen, column:pil.temple, spike:pil.tunnel }, engulf, goo, floor(k){ if(laid.has(k)||!FLOOR[k]) return; laid.add(k); document.documentElement.style.setProperty('--tex-'+k,FLOOR[k]()); },
+DC.j2art={ dragon:A3, props:{ barrel, fence:pil.pen, column:pil.temple, spike:pil.tunnel, egg:pil.lair, rock }, engulf, goo, floor(k){ if(laid.has(k)||!FLOOR[k]) return; laid.add(k); document.documentElement.style.setProperty('--tex-'+k,FLOOR[k]()); },
   // hero = ציור הגיבור, בחדר של הקרב הבא
-  rooms:{ pen:hero=>(hero||pr(barrel()))+kobold()+camp()+pr(barrel()), wood:hero=>hero+kobold()+kobold(), temple:hero=>two(pil.temple(),hero+armor()+fanatic()), tunnel:hero=>engulf()+hero, lair:()=>two(pil.lair(),harpy()+wyrmling()), peak:()=>two(pil.lair(),A3()) } };
+  rooms:{ pen:hero=>(hero||pr(barrel()))+kobold()+camp()+pr(barrel()), wood:hero=>hero+kobold()+kobold(), temple:hero=>two(pil.temple(),hero+armor()+fanatic()), tunnel:hero=>engulf()+hero, lair:hero=>hero?hero+harpy()+wyrmling():two(pil.lair(),harpy()+wyrmling()), peak:hero=>hero?hero+A3():two(pil.lair(),A3()) } };
 })();

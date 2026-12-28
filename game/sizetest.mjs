@@ -1,0 +1,7 @@
+// גודל הדמות אחרי תזוזה, דחיפה, משיכה, Misty Step ו-Kindred Step (tele), ‏Shadow Step (shade), בליעה, שחרור ופיצול (sizecase.js). Chromium. ב-WebKit: ‏reports/journey2-0.21.md
+// node sizetest.mjs [390x844,1280x800,...] [קובץ html]
+import { createRequire } from 'module'; import fs from 'node:fs';
+const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), [,,sz='390x844,1280x800',file]=process.argv, ver=/version:'([^']+)'/.exec(fs.readFileSync('src/registry.js','utf8'))[1], url='file://'+(file?fs.realpathSync(file):process.cwd()+`/dragon-cards-${ver}.html`), code=fs.readFileSync('sizecase.js','utf8');
+const b=await chromium.launch(); let bad=0, n=0; const jobs=sz.split(',').flatMap(s=>[['tele'],['shade','push'],['pull','slip'],['cube']].map(h=>[s,h]));
+const one=async([s,h])=>{ const [w,H]=s.split('x').map(Number), c=await b.newContext({ viewport:{ width:w, height:H }, isMobile:w<900, hasTouch:w<900 }), p=await c.newPage(); p.on('pageerror',e=>{ bad++; console.log('✗',s,h.join(),e.message); }); await p.goto(url); await p.addStyleTag({ content:'.tok,.tok *,.plt,.plt *{transition-duration:.03s!important;animation-duration:.03s!important}' }); await p.evaluate(code); const r=await p.evaluate(h=>sizecase(window,h,55),h); n+=r.n; bad+=r.bad; for(const x of r.first) console.log('✗',s,x); await c.close(); };
+let i=0; await Promise.all([0,1,2,3].map(async()=>{ while(i<jobs.length) await one(jobs[i++]); })); await b.close(); console.log(bad?bad+' נכשלו':n+' מדידות עברו'); process.exit(bad?1:0);

@@ -3,7 +3,7 @@
 import { createRequire } from 'module'; import fs from 'node:fs';
 const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
 const [,,sz='390x844,360x640,1280x800',dir='-',seed='5']=process.argv, ver=/version:'([^']+)'/.exec(fs.readFileSync('src/registry.js','utf8'))[1], url='file://'+process.cwd()+`/dragon-cards-${ver}.html`; if(dir!=='-') fs.mkdirSync(dir,{recursive:true});
-const SAY='הפיח על המקדש שלי לא יירד לבד. אני איתך.', CL='עכשיו תור Cleric. הוא מרפא, מגן ותוקף מרחוק.', SLOT='לחש עם ◆ עולה Spell Slot. Sacred Flame חינם.', COVER='מישהו עומד בדרך, אז ליעד יש Half Cover: +2 ל-AC. זוז הצידה.', DOWN=/^(Fighter|Cleric) נפל\. עמוד לידו ולחץ להרים\. זה עולה Bonus Action\.$/;
+const SAY='הפיח על המקדש שלי לא יירד לבד. אני איתך.', CL='עכשיו תור Cleric. הוא מרפא, מגן ותוקף מרחוק.', SLOT='לחש עם ◆ עולה Spell Slot. כשהם נגמרים, נשארים Sacred Flame ו-Mace.', COVER='מישהו עומד בדרך, אז ליעד יש Half Cover: +2 ל-AC. זוז הצידה.', DOWN=/^(Fighter|Cleric) נפל\. עמוד לידו ולחץ להרים\. זה עולה Bonus Action\.$/;
 const b=await chromium.launch(); let fails=0, n=0;
 const look=()=>{ const o=[], S=DC.ui.S, V=DC.ui.V, E=DC.duo.engine, r=e=>e.getBoundingClientRect(), hit=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2, shown=x=>r(x).width&&getComputedStyle(x).visibility!=='hidden', all=q=>[...document.querySelectorAll(q)].filter(shown);
   if(document.querySelectorAll('.tok').length!==S.p.length||document.querySelectorAll('.tile').length!==S.p.filter(P=>!P.gone).length) o.push('מספר הדמויות');

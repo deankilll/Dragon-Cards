@@ -5,13 +5,13 @@ const mk=(seed,log=1)=>J.create(J.newRun(),fi,seed,{log}), run=(g,S)=>A.drive(g,
 // עד התור של w בסבב r, כשהגיבורים לא עושים כלום
 const until=(S,f)=>{ for(let i=0;i<60&&S.over===null;i++){ run(E.begin(S),S); if(f(S)) return true; if(D.classes[S.p[S.turn].cls].brain) brain(S); if(S.over===null) run(E.finish(S),S); } return false; };
 const inn=S=>E.within(S.p[0]), rogue=S=>S.p.findIndex(P=>P.cls==='rogue'), cubes=S=>S.p.filter(P=>P.side===1&&P.hp>0);
-const F=J.FIGHTS[fi]; ok(!F.soon&&F.lvl===5&&F.after===6,'רמות'); ok(J.FIGHTS[fi+1].soon,'קרב 5 בקרוב');
+const F=J.FIGHTS[fi]; ok(!F.soon&&F.lvl===5&&F.after===6,'רמות'); ok(!J.FIGHTS[fi+1].soon&&J.FIGHTS[fi+2].soon&&!F.bye&&F.heroes.join()==='fighter,rogue','קרב 5 פתוח, ו-Rogue לא עוזב');
 { const S=mk(1); ok(S.p.length===3&&S.p[0].cls==='fighter'&&S.p[0].lvl===5&&S.p[0].hp===S.p[0].max,'מתחיל לבד ברמה 5'); ok(E.AC(S.p[1])===6,'AC 6'); const deck=[...S.p[0].hand,...S.p[0].deck], c=k=>deck.filter(x=>x===k).length; ok(c('flametongue')===2&&c('heroism')===2&&c('net')===4&&c('handaxe')===4,'החפיסה של Fighter'); }
 for(let s=1;s<=G;s++){ const S=mk(s*31); let hp=0;
   // הבליעה: בסוף סבב 1, תמיד, בלי Save ובלי נזק
   run(E.begin(S),S); run(E.finish(S),S); run(E.begin(S),S); brain(S); hp=S.p[0].hp; S.ev.length=0; run(E.finish(S),S); if(S.over!==null) continue; ok(inn(S)&&S.p[0].pos===S.p[1].pos&&S.p[0].hp===hp,'בסוף סבב 1 נבלע בלי נזק'); ok(!S.ev.some(e=>['save','dmg','roll'].includes(e.t)),'בלי Save'); ok(E.unitAt(S,S.p[1].pos)===1,'המשבצת של הקובייה');
   // Rogue
-  run(E.begin(S),S); const r=rogue(S); ok(S.turn===r&&S.round===2,'Rogue משחק ראשון בסבב 2'); ok(S.p[r].hp===S.p[r].max&&S.p[r].lvl===5&&E.sum(S.p[r],'sneak')===4,'Rogue ברמה 5, HP מלא, 4d6'); ok(E.dist(S.p[r].pos,S.p[1].pos)>1,'Rogue לא צמוד לקובייה'); const rd=[...S.p[r].hand,...S.p[r].deck]; ok(rd.length===8+0&&['bolt','cutpurse','hitrun','shadowstep'].every(c=>rd.filter(x=>x===c).length===2),'8 קלפים');
+  run(E.begin(S),S); const r=rogue(S); ok(S.turn===r&&S.round===2,'Rogue משחק ראשון בסבב 2'); ok(S.p[r].hp===S.p[r].max&&S.p[r].lvl===5&&E.sum(S.p[r],'sneak')===4,'Rogue ברמה 5, HP מלא, 4d6'); ok(E.dist(S.p[r].pos,S.p[1].pos)>1,'Rogue לא צמוד לקובייה'); const rd=[...S.p[r].hand,...S.p[r].deck]; ok(rd.length===8+0&&['bolt','trip','hitrun','shadowstep'].every(c=>rd.filter(x=>x===c).length===2),'8 קלפים');
   run(E.finish(S),S); ok(S.turn===0,'אחריו Fighter'); hp=S.p[0].hp; const st=D.statuses.engulfed.startHurt; run(E.begin(S),S); const took=hp-S.p[0].hp; ok(took>=st.d[0]+st.plus&&took<=st.d[0]*st.d[1]+st.plus,'חומצה בתחילת התור'); if(S.p[0].hp<=0) continue;
   // בלוע
   ok(E.moves(S,0).length===0&&E.moveBlocked(S,0)==='inside','בלי Move'); S.p[0].hand=['heavy','handaxe','net','potion','javelins','flametongue']; S.p[0].slots=5; const why=id=>E.blocked(S,0,D.cards[id],1), L=E.legal(S,0); ok(!why('heavy')&&!why('handaxe')&&!why('javelins'),'תוקף מבפנים'); ok(why('net')==='inside','Net חסום'); ok(E.blocked(S,0,D.classes.fighter.actions.find(a=>a.id==='charge'))==='inside','Charge חסום'); ok(L.some(a=>a.id==='potion'),'ריפוי מותר'); ok(!L.some(a=>a.k==='m'||a.id==='net'||a.id==='charge'),'legal');

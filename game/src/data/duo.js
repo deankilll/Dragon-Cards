@@ -14,6 +14,8 @@ const raise={ id:'raise', lvl:1, lift:1, range:1, name:'להרים חבר', cost
 for(const id in D.classes) D.classes[id]={ ...D.classes[id], actions:[...D.classes[id].actions,raise] };
 // איזון של 2 נגד 2 בלבד: HP לכל רמה. Wizard ‏8 ו-Rogue ‏9 אושרו על ידי דין. ‏Cleric ‏9 הוחלט לבד ב-0.16.1, ודין עוד לא אישר. ב-1 נגד 1 ובמסע: Wizard ‏11, Rogue ‏8
 D.classes.wizard.hpUp=8; D.classes.rogue.hpUp=9; D.classes.cleric.hpUp=9;
+// Sneak Attack: בצוות גם חבר שצמוד למטרה מספיק (pal ב-engine.js)
+D.classes.rogue={ ...D.classes.rogue, features:D.classes.rogue.features.map(f=>f.id==='sneak1'?{ ...f, text:'פגיעה מוסיפה 2d6 נזק, פעם בתור שלך. צריך לעמוד צמוד ב-Melee, או שחבר צמוד למטרה, או Advantage. לא עם Disadvantage. ב-Critical Hit: פי שניים קוביות.' }:f) };
 // ---------- שטחים ----------
 // לכל קלף שטח צורה אמיתית, והוא פוגע בכל מי שבתוכה, גם בחבר וגם במי שהטיל. ב-1 נגד 1 אותם קלפים מכוונים על היריב, כמו תמיד.
 // 5ft של ה-SRD לא נכנסים ללוח, אז הצורות לפי הרדיוס: ‏20ft = ‏3×3 (כמו Cloudkill), ‏10ft = ‏2×2. חרוט: ‏15ft = שתי שורות, ‏60ft = שלוש.
