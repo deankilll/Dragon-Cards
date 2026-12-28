@@ -25,7 +25,7 @@
 /* ה-HP שלי כבר על הלוח ובשורה למעלה */
 .duo .pan.me .r1 .hp{display:none}
 .duo .sheet{border-color:#a67c3d}.sheet .nt .risk{color:#ffe0c2;background:#7a2f12;border-radius:8px;padding:3px 9px;font-size:15px}.sheet .nt .vic{display:flex;flex-wrap:wrap;gap:4px}.nt .vic b{padding:2px 8px;border-radius:7px;background:#5c2450;color:#fff}.nt .vic b.m{background:#8a2c0a}.sheet .nt .alt{color:#e6d8c2;font-weight:600}
-.duo .ab[data-x=raise]{color:#fff;border-color:#6ff0cb;background:#14594b;flex-grow:1.6}
+.duo .ab[data-x=raise]{color:#fff;border-color:#6ff0cb;background:#14594b;flex-grow:1.6}@media (max-width:899px){.duo .acts.packed:not(.over) .ab[data-x=raise]{flex-grow:.6}.duo .acts.over .ab[data-x=move]{flex:2.2 0 96px}.duo.hascan .acts:not(.tight) .ab{padding-block:1px;gap:1px;line-height:1.02}.duo.hascan .acts:not(.tight) .ab .tp{line-height:1}}
 /* ---- הצצה ביד של החבר ---- */
 .peek{display:flex;align-items:center;gap:9px;background:#22304d;border:2px solid #8fb8ff;border-radius:12px;padding:8px 10px;min-height:0;overflow:hidden}.peek[hidden]{display:none}.peek>div{flex:1;min-width:0;display:grid;gap:2px}.peek b{font:800 18px/1.1 var(--h)}.peek small{font-size:14px;line-height:1.2}.peek .sts{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.peek .btn{padding:0 12px;font-size:16px;white-space:nowrap}
 .duo.see>:is(.pan.me,.acts){visibility:hidden}.hand .in.see:not(.fan) .card{border-color:#8fb8ff;filter:none}.mini,.hc{display:none}.floor{display:contents}
