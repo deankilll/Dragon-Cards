@@ -3,7 +3,7 @@
 משחק קלפים לדפדפן, שחקן נגד המחשב. קצב של משחק קלפים מהיר, קרב לפי כללי 5e. ממשק RTL.
 
 ## מצב
-- גרסה 0.20 בענף `claude/upbeat-brahmagupta-r7yccz` (כולל 0.18 ו-0.19), מחכה ל"תמזג": קרבות 2-4 של ההרפתקה, מסך ראשי חדש, שידור חוזר. ב-main ובקישור הקבוע: 0.17.1.
+- גרסה 0.20 ב-main ובקישור הקבוע (28.12.2026): קרבות 1-4 של ההרפתקה, מסך ראשי חדש, שידור חוזר.
 - שלב 2 (אב טיפוס). ב-main מ-28.12.2026, כולל מסע 2 חלק ראשון (מפה, סיפור, קרב 1, שמירה). 1 נגד 1 על לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), מסע 1 שלם (4 קרבות), ו-2 נגד 2 על 5×6 עם מסך לטלפון ומסך למחשב. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
 - קישורי בדיקה ישנים (לא מעדכנים): 0.14.2 ‏https://claude.ai/artifact/XteWuhuo3UBH58zs2ut69h, ‏0.16 ו-0.16.1 ‏https://claude.ai/artifact/1NmLPbnXoAbzscisEV8FQu, ‏0.16.2 ‏https://claude.ai/artifact/XrtSiqwu2qMY5cg3bimRia, ‏0.16.3 ‏https://claude.ai/artifact/MXnN6ErSUT2mVUaxSAFAqf, ‏0.16.4 ‏https://claude.ai/artifact/JiKGYmKwhmRwU2SCzA17Yz, ‏0.16.5 ‏https://claude.ai/artifact/QWzosRbwudXJ9VVuGM66FD. ‏0.16.6 ‏https://claude.ai/artifact/6Hb3XkWBTNLTG9BHRvEE9D. בדיקה של 0.16.7: ‏https://claude.ai/artifact/AaMFWPLmxLVw7fxMpeNrus. בדיקה של 0.17: ‏https://claude.ai/artifact/EneoSo27KGRkhjpZGLyf1q. בדיקה של 0.18: ‏https://claude.ai/artifact/DZLgGdf2DTzbL23y53kPT5. בדיקה של 0.19: ‏https://claude.ai/artifact/M5K9tzWuyFtuXxtSR8Lm59. בדיקה של 0.20: ‏https://claude.ai/artifact/B3UaU2iRM1EbDX4DMP5QQt.
 - לא ממזגים ל-main בלי "תמזג" מדין.
