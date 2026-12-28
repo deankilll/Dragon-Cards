@@ -74,8 +74,17 @@ DC.addClass({ ...base, id:'fanatic', name:'Cultist Fanatic', look:'fanatic', mai
     { id:'mend', lvl:1, aid:1, name:'Mending', icon:'heal', cost:'b', range:3, ops:[{ op:'heal', d:[2,8], plus:4, who:'target' }] } ], brain:fanBrain });
 const held={ name:'Hold Person', icon:'conc', bad:1, noMove:1, endSave:'wis', look:'bind', worth:7, text:'בלי Move. ‏WIS Save מוצלח בסוף התור משחרר, וגם נזק ששובר את הריכוז של ה-Fanatic.' };
 DC.statuses.held=held; if(DC.duo) DC.duo.statuses.held=held;
+// ---------- המנהרות (מסע 2, קרב 4) ----------
+// Gelatinous Cube: זוחלת אל הקרוב ומכה מקרוב. ‏engulf = בסוף הסבב הזה בולעת את הקרוב, תמיד (המצב st). ‏split = בחצי HP הופכת לשתיים מסוג into. הכללים ב-engine.js. מי שבלוע לא מטרה שלה. המספרים כוונו ב-journeysim.mjs j2 fights=4
+function* cubeBrain(S,E){ const w=S.turn, F=()=>E.foesOf(S,w).filter(t=>!E.within(S.p[t])), one=()=>F().sort((x,y)=>E.dist(S.p[w].pos,S.p[x].pos)-E.dist(S.p[w].pos,S.p[y].pos)||S.p[x].hp-S.p[y].hp)[0]; let t=one(); if(t===undefined) return;
+  const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; t=one(); if(t!==undefined&&can(S,E,w,'pseudo',t)) yield { k:'x', id:'pseudo', t }; }
+const cube=(id,o)=>DC.addClass({ ...base, id, name:'Gelatinous Cube', main:'str', ac:6, mods:{ str:5, dex:-4, con:5, int:-5, wis:-2, cha:-5 }, opp:[{ lvl:1, use:'pseudo' }], actions:[{ id:'pseudo', lvl:1, basic:1, attack:1, name:'Pseudopod', icon:'fist', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] }], brain:cubeBrain, ...o });
+cube('cube',{ short:'Cube', boss:1, look:'cube', speed:2, hp:240, weapon:{ name:'Pseudopod', d:[3,6], plus:12, type:'acid' }, engulf:{ round:1, st:'engulfed' }, split:{ into:'cubelet' } });
+cube('cubelet',{ name:'Cube', look:'cubelet', speed:2, hp:80, weapon:{ name:'Pseudopod', d:[2,6], plus:15, type:'acid' } });
+const engulfed={ name:'בלוע', icon:'cube', bad:1, inside:1, noMove:1, startHurt:{ d:[1,6], plus:4, type:'acid' }, worth:0, text:'בתוך הקובייה. בלי Move, ו-1d6+4 נזק acid בתחילת כל תור שלך. אפשר לתקוף אותה מבפנים.', more:'בחצי HP היא מתפצלת ומשחררת אותך.' };
+DC.statuses.engulfed=engulfed; if(DC.duo) DC.duo.statuses.engulfed=engulfed;
 // קרבות צוות של מסע רצים עם סט הנתונים של 2 נגד 2, שהועתק לפני הקובץ הזה
-if(DC.duo) for(const id of ['kobold','kobold2','armor','fanatic']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; }
+if(DC.duo) for(const id of ['kobold','kobold2','armor','fanatic','cube','cubelet']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; }
 // ---------- בוסים ----------
 const X=p=>p%4, Y=p=>p>>2, at=(x,y)=>x>=0&&x<4&&y>=0&&y<5?y*4+x:-1, mine=(S,w,id)=>S.zones.find(z=>z.src===w&&z.id===id);
 // אפשר לצאת מהסימון m ב-Move אחד? מהלך שאין איך להתחמק ממנו לא מסומן

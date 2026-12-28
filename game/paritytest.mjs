@@ -3,7 +3,7 @@
 import { createRequire } from 'module'; import { readFileSync } from 'fs';
 const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), v=readFileSync(new URL('./src/registry.js',import.meta.url),'utf8').match(/version:'([^']+)'/)[1], url=new URL(`./dragon-cards-${v}.html`,import.meta.url).href, N=+process.argv[2]||2;
 const JOBS=[];
-for(let s=1;s<=N;s++) for(const m of [['duel','fighter','wizard'],['duel','wizard','rogue'],['duel','rogue','cleric'],['duel','cleric','fighter'],['duo',['fighter','wizard'],['rogue','cleric']],['duo',['rogue','cleric'],['fighter','wizard']],['j2',1],['j2',2]]) JOBS.push([m,s*97+m[0].length]);
+for(let s=1;s<=N;s++) for(const m of [['duel','fighter','wizard'],['duel','wizard','rogue'],['duel','rogue','cleric'],['duel','cleric','fighter'],['duo',['fighter','wizard'],['rogue','cleric']],['duo',['rogue','cleric'],['fighter','wizard']],['j2',1],['j2',2],['j2',3]]) JOBS.push([m,s*97+m[0].length]);
 
 async function play([m,seed]){
   const T=[], $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], nap=t=>new Promise(r=>setTimeout(r,t));

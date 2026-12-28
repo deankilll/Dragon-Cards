@@ -20,7 +20,11 @@ const FIGHTS=[
   { id:'temple', name:'המקדש', story:'הקירות שחורים מפיח. מישהו כאן מתפלל לאש.', room:'temple', look:'fanatic', lvl:4, cap:4, after:5, heroes:['fighter'], won:'המקדש ניצל', bye:{ cls:'cleric', say:'יש לי עוד עבודה כאן.' }, tips:['hold','mend','cover'],
     arena:'temple', pillars:[5,9,16,18], props:{ 5:'column', 9:'column', 16:'column', 18:'column' },
     units:[{ cls:'fighter', at:22, deck:times(4,[...SMALL,'net','javelins']) },{ cls:'armor', at:12 },{ cls:'cleric', at:26, deck:times(2,['gbolt','healword','faithcard','cure','command','rebuke','inflict','spiritcard']) },{ cls:'fanatic', at:[1,2,3] }] },
-  { id:'tunnels', name:'המנהרות', room:'tunnel', mini:1, soon:1 },
+  // המיני בוס. wait = הקובייה השנייה, שמופיעה רק כשהראשונה מתפצלת
+  { id:'tunnels', name:'המנהרות', story:'הדרך להר עוברת מתחתיו. משהו נקי מדי מחכה בחושך.', room:'tunnel', mini:1, look:'cube', lvl:5, cap:5, after:6, heroes:['fighter'], won:'הדרך להר פתוחה', bye:{ cls:'rogue', say:'מצאתי את הזהב. מכאן אתה לבד.' }, tips:['inside','sneak'],
+    arena:'tunnel', pillars:[5,8,14,20], props:{ 5:'spike', 8:'spike', 14:'spike', 20:'spike' },
+    units:[{ cls:'fighter', at:22, deck:[...times(4,[...SMALL,'net','javelins']),...times(2,['flametongue','heroism'])] },{ cls:'cube', at:7 },{ cls:'cubelet', wait:1 }],
+    join:[{ round:2, units:[{ cls:'rogue', deck:times(2,['bolt','cutpurse','hitrun','shadowstep']), say:'באתי רק בשביל הזהב. טוב, כמעט רק.' }] }] },
   { id:'lair', name:'הקן', room:'lair', soon:1 },
   { id:'cinderwing', name:'Cinderwing', room:'peak', soon:1 },
 ];

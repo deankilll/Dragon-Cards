@@ -10,7 +10,7 @@ export function sets(DC,l){ for(const s of l){ const i=s.indexOf('='), k=s.slice
 const SEES=['normal','hard','novice+'];
 // השחקן רואה סימון: ה-AI קורא E.harms, והמנוע עצמו לא משתמש בעותק הזה
 function see(DC,on){ const E=DC.engine, real=E.realHarms??=E.harms; E.harms=on?(S,z,w)=>DC.zones[z.id].warn?S.p[z.src].side!==S.p[w].side:real(S,z,w):real; }
-export const TARGET=[97,[92,95],[90,93],[85,88]], TARGET2=[93,[93,96],[90,93]];
+export const TARGET=[97,[92,95],[90,93],[85,88]], TARGET2=[93,[93,96],[90,93],[87,90]];
 // מה שעובר לקרב 2. בלי בחירת שיפורים (PICK=0) יש רק עליית רמה
 export const runFor=(DC,fi,seed,J=DC.journey)=>{ const run=J.newRun(); for(let f=0;f<fi;f++){ J.won(run); if(run.pick!==null) J.take(run,J.REWARDS[f][(Math.imul(seed,2654435761)>>>8)%3].id); } return run; };
 export function fight(DC,fi,seed,who,samples=20,J=DC.journey){ see(DC,SEES.includes(who)); const E=DC.engine, A=DC.ai, st={ src:{}, marks:0, marked:0, over:0, foeTurns:0 }; let plain=0; const stat={ play(){}, use(){}, draw(){}, dmg:(w,n,o)=>{ if(w!==0){ st.src[o]=(st.src[o]||0)+n; if(o!=='Smash'&&o!=='Petrifying Gaze') plain+=n; } } }, S=J.create(runFor(DC,fi,seed,J),fi,seed,{ stat });
@@ -31,7 +31,7 @@ export function teamFight(DC,fi,seed,who,J){ const D=DC.duo, E=D.engine, A=D.ai,
   const H=S.p.filter(P=>P.side===0); return { win:S.over===0, open:S.over===null, round:S.round, hp:H.reduce((n,P)=>n+P.hp,0)/H.reduce((n,P)=>n+P.max,0), lvl:H[0].lvl, mine, noAtk, src:{}, over:0, foeTurns:0, team:1, fell, downs, raises, down1, solo:H.filter(P=>P.hp<=0).length }; }
 const sum=(l,f)=>l.reduce((s,x)=>s+f(x),0), pc=(a,b)=>b?+(100*a/b).toFixed(1):0;
 if(!isMainThread){ const j=workerData, DC=load(j.files); sets(DC,j.sets); const out=[]; for(let g=j.from;g<j.to;g++) out.push((DC[j.j].FIGHTS[j.f].units?teamFight(DC,j.f,g*7919+17,j.who,DC[j.j]):fight(DC,j.f,g*7919+17,j.who,j.samples,DC[j.j]))); parentPort.postMessage(out); }
-else if(process.argv[1]===fileURLToPath(import.meta.url)){ const a=process.argv.slice(2), j2=a.includes('j2'), n=+(a.find(x=>/^\d{2,}$/.test(x))||1000), who=a.filter(x=>/^(normal|novice\+?|blind|hard)$/.test(x)), fights=(a.find(x=>x.startsWith('fights='))||(j2?'fights=1,2,3':'fights=1,2,3,4')).slice(7).split(',').map(x=>x-1), samples=+(a.find(x=>/^s\d+$/.test(x))||'s20').slice(1);
+else if(process.argv[1]===fileURLToPath(import.meta.url)){ const a=process.argv.slice(2), j2=a.includes('j2'), n=+(a.find(x=>/^\d{2,}$/.test(x))||1000), who=a.filter(x=>/^(normal|novice\+?|blind|hard)$/.test(x)), fights=(a.find(x=>x.startsWith('fights='))||(j2?'fights=1,2,3,4':'fights=1,2,3,4')).slice(7).split(',').map(x=>x-1), samples=+(a.find(x=>/^s\d+$/.test(x))||'s20').slice(1);
   const list=await files(), set=a.filter(x=>/^\w+\.[\w.]+=/.test(x));
   for(const f of fights) for(const w of who.length?who:['normal','novice']){ const W=Math.min(os.cpus().length,n), G=(await Promise.all([...Array(W)].map((_,i)=>new Promise((r,j)=>{ const k=new Worker(fileURLToPath(import.meta.url),{ workerData:{ j:j2?'journey2':'journey', sets:set, files:list, f, who:w, samples, from:Math.floor(n*i/W), to:Math.floor(n*(i+1)/W) } }); k.on('message',r); k.on('error',j); })))).flat(), win=G.filter(g=>g.win);
     const r=G.map(g=>g.round).sort((x,y)=>x-y), src={}; for(const g of G) for(const k in g.src) src[k]=(src[k]||0)+g.src[k]/n; for(const k in src) src[k]=Math.round(src[k]);

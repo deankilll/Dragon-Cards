@@ -4,7 +4,7 @@
 const dat=()=>DC.now||DC;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches, TAU=Math.PI*2, R=(a,b)=>a+Math.random()*(b-a), any=a=>a[Math.random()*a.length|0];
 // צבעים לכל סוג: בהיר, עיקרי, כהה
-const C={ fire:['#ffe08a','#ff8a2a','#d8431f'], cold:['#effcff','#8fdcff','#3a9be0'], lightning:['#fffbd0','#ffe14a','#7db4ff'], thunder:['#f0e8ff','#a99bff','#5b6bd8'], force:['#ffe0f8','#ff86e4','#b04bff'], necrotic:['#e6b8f7','#a655c0','#5a2470'], poison:['#e2ff94','#96d63c','#4c8a22'],
+const C={ fire:['#ffe08a','#ff8a2a','#d8431f'], cold:['#effcff','#8fdcff','#3a9be0'], lightning:['#fffbd0','#ffe14a','#7db4ff'], thunder:['#f0e8ff','#a99bff','#5b6bd8'], force:['#ffe0f8','#ff86e4','#b04bff'], necrotic:['#e6b8f7','#a655c0','#5a2470'], poison:['#e2ff94','#96d63c','#4c8a22'], acid:['#e6fff6','#7ae0bd','#2f8a72'],
   radiant:['#ffffff','#fff0a8','#ffc93c'], swarm:['#d8e08a','#7a8a2c','#2c3210'], ward:['#ffffff','#ffe9a0','#8cc8ff'],
   slashing:['#ffffff','#dfe9ff','#ff5b5b'], piercing:['#ffffff','#ffd9a0','#ff5b5b'], bludgeoning:['#fff0cf','#e0b277','#8a5a2a'], heal:['#e0fff0','#74efc9','#3ecfae'], shield:['#e6f5ff','#8cc8ff','#3f7fd0'], tele:['#eaffff','#8ef0e0','#4aa8a0'], move:['#a99dbd','#8d829f','#5c5470'],
   steal:['#fff3c4','#ffcf4a','#a8741e'], dash:['#ffffff','#ff8ad8','#8a2f7a'], shade:['#b9a8ff','#4a3a86','#120c22'],
@@ -65,6 +65,7 @@ const HIT={
   thunder(c,x,y,u,m){ many(3,i=>({ s:'ring',x,y,r:u*.15,gr:5*m,life:.5,at:i*.08,c:c[i],w:8 })); many(10,()=>({ s:'puff',x,y:y+u*.3,a:R(0,TAU),v:u*2.4,r:u*.12,life:.4,c:c[1] })); },
   force(c,x,y,u,m){ many(14,(i,n)=>{ const a=i/n*TAU; return { x:x+Math.cos(a)*u*.6,y:y+Math.sin(a)*u*.6,a:a+Math.PI,v:u*2.4,drag:.5,r:u*.05,life:.22,c:c[1],glow:1 }; }); add({ s:'star',n:8,x,y,r:u*.4*m,gr:.6,life:.3,at:.14,c:c[0],glow:1 }); ring(c[2],x,y,u,{at:.14}); },
   necrotic(c,x,y,u,m){ many(14*m,(i,n)=>{ const a=i/n*TAU+R(0,.4); return { s:'puff',x:x+Math.cos(a)*u*.55,y:y+Math.sin(a)*u*.55,a:a+2.2,v:u*1.8,drag:1,r:u*R(.1,.2),gr:-.7,life:R(.4,.65),c:any(c) }; }); add({ s:'ring',x,y,r:u*.6,gr:-.8,life:.45,c:c[0],w:5 }); },
+  acid(c,x,y,u,m){ many(14*m,()=>({ s:'dot',x:x+R(-.25,.25)*u,y:y+R(-.2,.2)*u,a:R(0,TAU),v:u*R(.6,2),g:u*3,r:u*R(.03,.08),life:R(.35,.65),c:any(c) })); ring(c[1],x,y,u,{gr:1.4}); },
   poison(c,x,y,u,m){ many(16*m,()=>({ s:Math.random()<.4?'ring':'puff',x:x+R(-.4,.4)*u,y:y+R(-.1,.4)*u,a:-Math.PI/2+R(-.5,.5),v:u*R(.3,1),up:u*1.2,r:u*R(.06,.15),gr:.5,w:2.5,life:R(.45,.8),at:R(0,.15),c:any(c) })); },
   // עמוד אור שיורד מלמעלה, וקרניים מהמקום שנפגע
   radiant(c,x,y,u,m){ many(7,(i,n)=>({ s:'streak',x:x+((i+.5)/n-.5)*u*.5,y:y-u*.35,rot:Math.PI/2,a:Math.PI/2,v:u*R(.6,1.4),r:u*R(.55,.95)*m,life:R(.26,.42),at:i%3*.02,c:i%2?c[1]:c[0],w:R(4,9),glow:1 })); many(8,(i,n)=>({ s:'streak',x:x+Math.cos(i/n*TAU)*u*.34,y:y+Math.sin(i/n*TAU)*u*.34,rot:i/n*TAU,a:i/n*TAU,v:u*1.1,r:u*.17*m,life:.36,at:.08,c:c[2],w:4,glow:1 })); add({ s:'glow',x,y,r:u*.55*m,life:.34,c:c[1] }); many(8*m,()=>({ s:'star',x:x+R(-.35,.35)*u,y:y+R(-.3,.4)*u,a:-Math.PI/2,v:u*R(.3,.9),drag:.6,r:u*R(.04,.08),life:R(.45,.75),at:R(.08,.2),c:any(c),glow:1 })); },

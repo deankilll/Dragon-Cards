@@ -1,0 +1,33 @@
+// קרב 4 של ההרפתקה: בליעה, כניסה, פיצול ונפילה בפנים, במנוע בלבד. ‏node cubetest.mjs [400]
+import { load, files } from './journeysim.mjs';
+const DC=load(await files()), D=DC.duo, E=D.engine, A=D.ai, J=DC.journey2, fi=J.FIGHTS.findIndex(f=>f.id==='tunnels'), G=+process.argv[2]||400; let n=0,bad=0; const seen={}; const ok=(x,t)=>{ n++; if(!x){ bad++; if(!seen[t]) console.log('✕',t); seen[t]=1; } };
+const mk=(seed,log=1)=>J.create(J.newRun(),fi,seed,{log}), run=(g,S)=>A.drive(g,S), brain=(S)=>{ for(const a of D.classes[S.p[S.turn].cls].brain(S,E)){ run(E.act(S,a),S); if(S.over!==null||S.p[S.turn].hp<=0) break; } };
+// עד התור של w בסבב r, כשהגיבורים לא עושים כלום
+const until=(S,f)=>{ for(let i=0;i<60&&S.over===null;i++){ run(E.begin(S),S); if(f(S)) return true; if(D.classes[S.p[S.turn].cls].brain) brain(S); if(S.over===null) run(E.finish(S),S); } return false; };
+const inn=S=>E.within(S.p[0]), rogue=S=>S.p.findIndex(P=>P.cls==='rogue'), cubes=S=>S.p.filter(P=>P.side===1&&P.hp>0);
+const F=J.FIGHTS[fi]; ok(!F.soon&&F.lvl===5&&F.after===6,'רמות'); ok(J.FIGHTS[fi+1].soon,'קרב 5 בקרוב');
+{ const S=mk(1); ok(S.p.length===3&&S.p[0].cls==='fighter'&&S.p[0].lvl===5&&S.p[0].hp===S.p[0].max,'מתחיל לבד ברמה 5'); ok(E.AC(S.p[1])===6,'AC 6'); const deck=[...S.p[0].hand,...S.p[0].deck], c=k=>deck.filter(x=>x===k).length; ok(c('flametongue')===2&&c('heroism')===2&&c('net')===4&&c('handaxe')===4,'החפיסה של Fighter'); }
+for(let s=1;s<=G;s++){ const S=mk(s*31); let hp=0;
+  // הבליעה: בסוף סבב 1, תמיד, בלי Save ובלי נזק
+  run(E.begin(S),S); run(E.finish(S),S); run(E.begin(S),S); brain(S); hp=S.p[0].hp; S.ev.length=0; run(E.finish(S),S); if(S.over!==null) continue; ok(inn(S)&&S.p[0].pos===S.p[1].pos&&S.p[0].hp===hp,'בסוף סבב 1 נבלע בלי נזק'); ok(!S.ev.some(e=>['save','dmg','roll'].includes(e.t)),'בלי Save'); ok(E.unitAt(S,S.p[1].pos)===1,'המשבצת של הקובייה');
+  // Rogue
+  run(E.begin(S),S); const r=rogue(S); ok(S.turn===r&&S.round===2,'Rogue משחק ראשון בסבב 2'); ok(S.p[r].hp===S.p[r].max&&S.p[r].lvl===5&&E.sum(S.p[r],'sneak')===4,'Rogue ברמה 5, HP מלא, 4d6'); ok(E.dist(S.p[r].pos,S.p[1].pos)>1,'Rogue לא צמוד לקובייה'); const rd=[...S.p[r].hand,...S.p[r].deck]; ok(rd.length===8+0&&['bolt','cutpurse','hitrun','shadowstep'].every(c=>rd.filter(x=>x===c).length===2),'8 קלפים');
+  run(E.finish(S),S); ok(S.turn===0,'אחריו Fighter'); hp=S.p[0].hp; const st=D.statuses.engulfed.startHurt; run(E.begin(S),S); const took=hp-S.p[0].hp; ok(took>=st.d[0]+st.plus&&took<=st.d[0]*st.d[1]+st.plus,'חומצה בתחילת התור'); if(S.p[0].hp<=0) continue;
+  // בלוע
+  ok(E.moves(S,0).length===0&&E.moveBlocked(S,0)==='inside','בלי Move'); S.p[0].hand=['heavy','handaxe','net','potion','javelins','flametongue']; S.p[0].slots=5; const why=id=>E.blocked(S,0,D.cards[id],1), L=E.legal(S,0); ok(!why('heavy')&&!why('handaxe')&&!why('javelins'),'תוקף מבפנים'); ok(why('net')==='inside','Net חסום'); ok(E.blocked(S,0,D.classes.fighter.actions.find(a=>a.id==='charge'))==='inside','Charge חסום'); ok(L.some(a=>a.id==='potion'),'ריפוי מותר'); ok(!L.some(a=>a.k==='m'||a.id==='net'||a.id==='charge'),'legal');
+  for(const id of ['handaxe','heavy']) ok(E.edge(S,0,1,D.cards[id].ops[0])===0&&E.odds(S,0,D.cards[id],{t:1}).atks[0].m===0,'בלי Disadvantage');
+  // הקובייה זזה: הוא איתה, ולא מותקף
+  run(E.finish(S),S); ok(S.turn===1,'ואז הקובייה'); run(E.begin(S),S); S.ev.length=0; brain(S); ok(S.p[0].pos===S.p[1].pos,'זז איתה'); ok(!S.ev.some(e=>e.t==='roll'&&e.on===0),'לא תוקפת את מי שבפנים'); if(S.over!==null) continue; run(E.finish(S),S); ok(S.p.filter(P=>E.within(P)).length===1,'בולעת רק פעם אחת'); if(S.over!==null||S.p[0].hp<=0) continue;
+  // פיצול מהתקפה: מה שעבר את החצי לא נספר
+  const C=S.p[1], at=C.pos, half=C.max>>1; C.hp=half+3; C.st.push({id:'restrained',n:0,left:0,src:0,dc:10}); S.turn=0; Object.assign(S.p[0],{a:1,b:1,r:1,hand:['heavy'],hp:Math.max(20,S.p[0].hp)}); S.ev.length=0; let sp=0; for(let k=0;k<40&&!sp;k++){ S.p[0].a=1; S.p[0].hand=['heavy']; S.p[0].hp=60; run(E.act(S,{k:'c',id:'heavy',t:1}),S); sp=S.ev.findIndex(e=>e.t==='split')+1; } ok(sp>0,'התפצלה'); const l=cubes(S), hpc=D.classes.cubelet.hp;
+  const ev=S.ev[sp-1], late=S.ev.slice(sp).some(e=>e.t==='dmg'); ok(l.length===2&&l.every(P=>P.cls==='cubelet'&&P.pos>=0&&E.dist(P.pos,at)<=1)&&l[0].pos!==l[1].pos&&(late||l.every(P=>P.hp===hpc)),'שתי קטנות ב-HP מלא'); ok(ev.at.length===2,'אירוע'); ok(!E.within(S.p[0])&&E.dist(S.p[0].pos,at)<=1&&!l.some(P=>P.pos===S.p[0].pos)&&!(S.wall>>S.p[0].pos&1)&&S.p[rogue(S)].pos!==S.p[0].pos,'Fighter משתחרר למשבצת פנויה'); ok(l.every(P=>!P.st.length),'הקטנות בלי מצבים'); ok(S.p.length===4,'בלי דמות מיותרת'); ok(E.moves(S,0).length>0,'שוב אפשר לזוז');
+  run(E.finish(S),S); ok(S.turn===1,'אחריו הקטנה הראשונה'); run(E.begin(S),S); run(E.finish(S),S); ok(S.over!==null||S.turn===2,'ואז השנייה'); ok(!E.within(S.p[0]),'הקטנות לא בולעות'); }
+// לא מתפצלת לפני הבליעה, גם אם מכים חזק
+{ const S=mk(7); run(E.begin(S),S); S.p[1].hp=(S.p[1].max>>1)+2; S.p[1].pos=17; for(let k=0;k<20;k++){ S.p[0].a=1; S.p[0].hand=['heavy']; run(E.act(S,{k:'c',id:'heavy',t:1}),S); } ok(S.p[1].cls==='cube'&&S.p[1].hp===(S.p[1].max>>1)+1,'לא מתפצלת לפני הבליעה'); }
+// נפילה בפנים: משתחרר ליד, אפשר להרים, והקרב לא נתקע
+let fell=0; for(let s=1;s<=60;s++){ const S=mk(s*17); if(!until(S,S=>S.turn===0&&S.round===2)) continue; run(E.finish(S),S); S.p[0].hp=1; if(!until(S,S=>S.turn!==0&&S.p[0].hp<=0||S.turn===0&&S.p[0].hp<=0)) continue; fell++; const c=S.p[1].pos; ok(!E.within(S.p[0])&&S.p[0].pos!==c&&E.dist(S.p[0].pos,c)===1&&!(S.wall>>S.p[0].pos&1),'נפל בפנים ויצא ליד הקובייה'); if(S.over!==null) continue; const r=rogue(S), lift=D.classes.rogue.actions.find(a=>a.lift); S.turn=r; Object.assign(S.p[r],{a:1,b:1,m:1}); S.p[r].pos=E.NB[S.p[0].pos].find(p=>E.free(S,p)); ok(!E.blocked(S,r,lift,0),'אפשר להרים'); run(E.act(S,{k:'x',id:lift.id,t:0}),S); ok(S.p[0].hp>0&&!E.within(S.p[0]),'קם'); }
+ok(fell>20,'נבדקו נפילות: '+fell);
+// Rogue נופל ו-Fighter בלוע: ממשיכים עד הסוף
+let ends=0; for(let s=1;s<=60;s++){ const S=mk(s*13,0); if(!until(S,S=>S.round===2&&S.turn===rogue(S))) continue; const r=rogue(S); S.p[r].hp=0; S.p[r].raised=1; let t=0; run(E.finish(S),S); while(S.over===null&&t++<200){ run(E.begin(S),S); const w=S.turn; if(S.over===null&&S.p[w].hp>0){ if(D.classes[S.p[w].cls].brain) brain(S); else for(let i=0;i<14&&S.over===null;i++){ const a=A.normal(S,w); if(!a||a.k==='e') break; run(E.act(S,a),S); } } if(S.over===null) run(E.finish(S),S); } if(S.over!==null) ends++; }
+ok(ends===60,'Fighter לבד בפנים: הקרב נגמר '+ends+'/60');
+console.log(bad?bad+' נכשלו מתוך '+n:n+' בדיקות של הקובייה עברו'); process.exit(bad?1:0);
