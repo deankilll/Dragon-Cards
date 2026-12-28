@@ -25,8 +25,8 @@ t('שיפורים (תשתית)', withPick(()=>{ const at=(got,fi=1)=>J.create(ru
   const sw=at(['sword']); const odds=S=>{ S.p[1].pos=S.p[0].pos-4; S.wall&=~(1<<S.p[1].pos); return E.odds(S,0,DC.classes.fighter.actions.find(a=>a.id==='sword'),{t:1}).atks[0]; }; assert.equal(odds(sw).b,odds(base).b+1); }));
 t('Second Wind פעמיים (תשתית)', withPick(()=>{ for(const [got,uses] of [[[],1],[['wind'],2]]){ const S=J.create(run(got),1,3), P=S.p[0], a=DC.classes.fighter.actions.find(x=>x.id==='wind'); P.hp=5;
   for(let i=0;i<uses;i++){ assert.ok(!E.spent(P,a)); A.drive(E.act(S,{k:'x',id:'wind'}),S); P.b=1; } assert.ok(E.spent(P,a)); } }));
-t('ניצחון, פרס, הפסד והזדמנות שנייה', withPick(()=>{ const r=J.newRun(); J.won(r); assert.equal(r.pick,0); assert.equal(r.next,0); assert.ok(!J.take(r,'boots')); assert.ok(J.take(r,'sword')); assert.equal(r.next,1); assert.equal(J.LEVELS[r.next],3);
-  J.lost(r); assert.equal(r.second,0); assert.ok(!r.over); J.lost(r); assert.ok(r.over); }));
+t('ניצחון, פרס והפסד בלי הגבלה', withPick(()=>{ const r=J.newRun(); J.won(r); assert.equal(r.pick,0); assert.equal(r.next,0); assert.ok(!J.take(r,'boots')); assert.ok(J.take(r,'sword')); assert.equal(r.next,1); assert.equal(J.LEVELS[r.next],3);
+  for(let i=0;i<5;i++) J.lost(r); assert.equal(r.next,1); assert.equal(r.over,undefined); }));
 t('שמירה: משחק שעבר JSON ממשיך אותו דבר', ()=>{ const S=J.create(run(),0,11), T=JSON.parse(JSON.stringify(S)); for(const X of [S,T]) for(let i=0;i<8&&X.over===null&&X.turn===0;i++){ const a=A.normal(X,0); if(!a||a.k==='e') break; A.drive(E.act(X,a),X); } assert.deepEqual(T.p,S.p); });
 t('מהלך מסומן: mark לא פוגע, fall פוגע רק במי שנשאר', ()=>{ DC.zones.tz={ name:'tz', icon:'rock', warn:1, turns:9, text:'' };
   for(const stay of [true,false]){ const S=J.create(run(),0,5), G=S.p[1]; DC.classes.goblin.actions.push({ id:'tmark', name:'m', cost:['a'], ops:[{op:'mark',id:'tz',cells:S=>1<<S.p[0].pos}] },{ id:'tfall', name:'f', cost:['a'], ops:[{op:'fall',id:'tz',on:[{op:'auto',count:1,d:[1,1],plus:6,type:'bludgeoning'}]}] });

@@ -4,45 +4,48 @@ const J=DC.journey2, T=DC.str, L=T.j, N=T.j2, U=DC.journeyUI, { icon }=DC, $=s=>
 const KEY='dragon-cards-j2', copy=x=>JSON.parse(JSON.stringify(x));
 // rev של קרב ב-journey2.js עולה כשמשנים את מהלך הקרב: שמירה מאמצע קרב עם rev אחר מתחילה אותו מחדש, עם משפט אחד
 // run = ההתקדמות. ‏run.snap = הקרב שבאמצע, ו-f שלו = ה-id של הקרב, אז קרבות חדשים לא מבלבלים אותו. tips: off = בלי הסברים, seen = מה כבר הוצג, גם בין ניסיונות
-const data={ run:null, tips:{ off:0, seen:{} }, note:null };
+// replay = קרב באמצע של "לשחק שוב", בלי לגעת בהתקדמות
+const data={ run:null, tips:{ off:0, seen:{} }, note:null, replay:null };
 const save=()=>{ if(data.run) data.run.v=DC.version; try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} };
 // שמירה שלא מתאימה לא נמחקת: עותק שלה נשאר בצד
 const shelve=(v,raw)=>{ try{ localStorage.setItem(`${KEY}-old-${v||'x'}-${Date.now()}`,raw); }catch(e){} };
 const fits=r=>r.id==='j2'&&DC.saves.includes(r.v)&&Number.isInteger(r.next)&&r.next>=0&&r.next<=J.FIGHTS.length;
 const at=id=>J.FIGHTS.findIndex(f=>f.id===id);
 const fitsSnap=s=>{ try{ const F=J.FIGHTS[at(s.f)]; if(!F||F.soon||(F.rev||0)!==(s.rev||0)) return false; const D=F.units?DC.duo:DC, all=[...s.S.p,...(s.S.join||[]).flatMap(j=>j.units)]; return DC.saves.includes(s.v)&&(!F.units||s.S.board===D.engine.W+'x'+D.engine.H)&&all.every(P=>D.classes[P.cls]&&P.st.every(x=>D.statuses[x.id])&&[...P.hand,...P.deck,...P.disc].every(id=>D.cards[id]))&&s.S.zones.every(z=>D.zones[z.id]); }catch(e){ return false; } };
-function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{} }; data.note=x?.note||null; const r=x?.run;
-  if(r&&fits(r)){ data.run=r; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } }
+function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{} }; data.note=x?.note||null; data.replay=x?.replay&&fitsSnap(x.replay)?x.replay:null; const r=x?.run; if(x?.replay&&!data.replay){ shelve(x.replay.v,raw??JSON.stringify(x)); data.note={ k:'fight' }; }
+  if(r&&fits(r)){ data.run=r; delete r.over; delete r.second; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } }
   else if(r||broken){ shelve(r?.v,raw??JSON.stringify(x)); data.note={ k:'run', v:r?.v||'' }; save(); } }
 const going=()=>!!(data.run?.snap||data.replay);
 // ---------- מפה: חתך בתוך ההר. נגיעה בחדר מחליפה את הפס שלמטה ----------
 let sel=0;
 function open(){ data.run??=J.newRun(); save(); map(); }
-function map(){ start(); const run=data.run, cur=Math.min(run.next,J.FIGHTS.length-1); sel=cur; const st=i=>i<run.next?'done':i===run.next&&!run.over?'cur':'shut', hero=`<span class="party">${DC.figure(J.HERO)}</span>`, n=data.note;
+function map(){ start(); const run=data.run, cur=Math.min(run.next,J.FIGHTS.length-1); sel=cur; const st=i=>i<run.next?'done':i===run.next?'cur':'shut', hero=`<span class="party">${DC.figure(J.HERO)}</span>`, n=data.note;
   const room=(F,i)=>{ const s=st(i); return `<button class="rm rm${i+1} ${s} w-${F.room}" data-i="${i}" aria-label="${F.name}${s==='shut'?', '+N.lock:s==='done'?', '+L.done:''}"><span class="in2">${DC.j2art.rooms[F.room](s==='cur'?hero:'')}</span><b class="rnb">${s==='done'?'✓':s==='cur'?i+1:icon('lock')}</b><b class="nl"><span dir="rtl">${F.name}</span></b>${F.mini?`<b class="mini-b">${N.mini}</b>`:''}</button>`; };
-  U.screen('m2',`<h1>${N.title}</h1>${n?`<div class="jnote" role="status"><span>${n.k==='run'?L.oldRun(n.v):L.oldFight}</span><button id="jnok">${L.gotIt}</button></div>`:''}<div class="cut">${J.FIGHTS.map(room).join('')}${[1,2,3,4,5].map(i=>`<i class="dr d${i} ${i<=run.next?'on':''}"></i>`).join('')}</div><section class="story" aria-live="polite"></section><div class="row m2row"><button class="chip" id="back">${L.back}</button><span class="sec2 ${run.second?'':'no'}">${icon('heal')}${L.second}: ${run.second?L.has:L.used}</span><button class="chip" id="restart">${run.over?L.newRun:L.restart}</button></div>`);
+  U.screen('m2',`<h1>${N.title}</h1>${n?`<div class="jnote" role="status"><span>${n.k==='run'?L.oldRun(n.v):L.oldFight}</span><button id="jnok">${L.gotIt}</button></div>`:''}<div class="cut">${J.FIGHTS.map(room).join('')}${[1,2,3,4,5].map(i=>`<i class="dr d${i} ${i<=run.next?'on':''}"></i>`).join('')}</div><section class="story" aria-live="polite"></section><div class="row m2row"><button class="chip" id="back">${L.back}</button><button class="chip" id="restart">${L.restart}</button></div>`);
   $$('.in2 svg').forEach(s=>s.setAttribute('preserveAspectRatio','xMidYMax meet'));
   $$('.rm').forEach(b=>b.onclick=()=>{ sel=+b.dataset.i; story(); }); story();
   $('#back').onclick=()=>DC.ui.menu(); $('#restart').onclick=restart; if($('#jnok')) $('#jnok').onclick=()=>{ data.note=null; save(); $('.jnote').remove(); }; }
 // השם, המשפט והכפתור של החדר שנבחר. קרב נעול: רק השם, בלי לגלות מה קורה בו
-function story(){ const run=data.run, F=J.FIGHTS[sel], done=sel<run.next, now=sel===run.next&&!run.over; $$('.rm').forEach((b,i)=>b.setAttribute('aria-pressed',i===sel));
-  $('.story').innerHTML=`<div><h2>${F.name}</h2><p>${run.over&&!done?L.over:done?F.story:now?F.soon?L.soon:F.story:N.lock}</p></div>${now&&!F.soon?`<button class="btn fight">${run.snap?L.resume:L.fight}</button>`:done?`<b class="ok2">✓ ${L.done}</b>`:''}`;
-  const b=$('.story .fight'); if(b) b.onclick=()=>play(sel); }
-const fresh=()=>{ data.run=J.newRun(); data.tips.seen={}; data.note=null; save(); map(); };
-function restart(){ const r=data.run; if(r.over||!r.next&&!r.snap&&r.second) return fresh(); const m=DC.ui.modal(L.restart,`<p>${L.sure}</p><div class="row"><button class="btn alt" id="yes">${L.yes}</button></div>`); m.querySelector('#yes').onclick=()=>{ m.remove(); fresh(); }; }
+function story(){ const run=data.run, F=J.FIGHTS[sel], done=sel<run.next, now=sel===run.next, mid=data.replay?.f===F.id; $$('.rm').forEach((b,i)=>b.setAttribute('aria-pressed',i===sel));
+  $('.story').innerHTML=`<div><h2>${F.name}</h2><p>${done?F.story:now?F.soon?L.soon:F.story:N.lock}</p></div>${now&&!F.soon?`<button class="btn fight">${run.snap?L.resume:L.fight}</button>`:done?`<div class="dn2"><b class="ok2">✓ ${L.done}</b><button class="btn alt re">${mid?L.resume:L.re}</button></div>`:''}`;
+  const b=$('.story .fight'); if(b) b.onclick=()=>play(sel); const re=$('.story .re'); if(re) re.onclick=()=>replay(F); }
+const fresh=()=>{ data.run=J.newRun(); data.tips.seen={}; data.note=null; data.replay=null; save(); map(); };
+function restart(){ const r=data.run; if(!r.next&&!r.snap) return fresh(); const m=DC.ui.modal(L.restart,`<p>${L.sure}</p><div class="row"><button class="btn alt" id="yes">${L.yes}</button></div>`); m.querySelector('#yes').onclick=()=>{ m.remove(); fresh(); }; }
 // ---------- קרב ----------
 // קרב לצוות (units) רץ על הלוח והנתונים של 2 נגד 2
 const setOf=F=>F?.units?DC.duo:DC, E=()=>setOf(fight).engine;
 let cur=null, fight=null;
 const start=()=>{ cur=null; fight=null; DC.guide.hide(); };
-function play(fi){ const run=data.run, F=J.FIGHTS[fi], old=run.snap?.f===F.id?copy(run.snap):null; U.mark(); start(); data.note=null; DC.j2art.floor(F.arena);
-  const S=old?old.S:J.create(run,fi,Math.random()*2**31|0,{ log:1 }), h=hooks(fi,F); if(!F.units) return DC.ui.fight(S,h,old);
+const replay=F=>U.held(data.replay&&J.FIGHTS[at(data.replay.f)],F,f=>play(at(f.id),1),()=>{ data.replay=null; });
+// re = שוב קרב שכבר ניצחתי בו: ברמה, ב-HP ובחפיסה שלו, ושמור בנפרד מההתקדמות
+function play(fi,re){ const run=re?J.newRun():data.run, F=J.FIGHTS[fi], snap=re?data.replay:run.snap, old=snap?.f===F.id?copy(snap):null; U.mark(); start(); data.note=null; DC.j2art.floor(F.arena);
+  const S=old?old.S:J.create(run,fi,Math.random()*2**31|0,{ log:1 }), h=hooks(fi,F,re); if(!F.units) return DC.ui.fight(S,h,old);
   const base=DC.duoUI.hooks; DC.ui.team(S,{ ...base, ...h, journey:1, joined, get blast(){ return base.blast; }, set blast(v){ base.blast=v; } },old); }
-function hooks(fi,F){ fight=F; const thing=p=>DC.ui.S?.pillars.includes(p)&&F.props?.[p]; return { open:F.lvl, keep:F.keep?.length||0, mull:!F.deck, cls:F.arena?'th th-'+F.arena:'',
+function hooks(fi,F,re){ fight=F; const thing=p=>DC.ui.S?.pillars.includes(p)&&F.props?.[p]; return { open:F.lvl, keep:F.keep?.length||0, mull:!F.deck, cls:F.arena?'th th-'+F.arena:'',
   prop:p=>thing(p)?DC.j2art.props[F.props[p]]():'', propName:p=>thing(p)?N.props[F.props[p]]:'',
-  save:x=>{ data.run.snap=x?{ ...copy(x), f:F.id, rev:F.rev||0 }:null; save(); },
+  save:x=>{ const y=x?{ ...copy(x), f:F.id, rev:F.rev||0 }:null; if(re) data.replay=y; else data.run.snap=y; save(); },
   // התוצאה נשמרת מיד, והמסך מתחלף אחרי רגע כדי שרואים את הסוף
-  end:win=>{ const run=data.run; done(); start(); if(win) J.won(run); else J.lost(run); save(); const now=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===now) win?victory(fi):U.loseScreen({ run, look:F.look, fresh, go:map }); },1100*DC.speed); },
+  end:win=>{ const run=data.run; done(); start(); if(re) data.replay=null; else if(win) J.won(run); else J.lost(run); save(); const now=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===now) !win?U.loseScreen({ look:F.look, again:()=>play(fi,re), go:map }):re?U.rewon(F,F.lvl,map,{ title:F.won, bye:F.bye }):victory(fi); },1100*DC.speed); },
   quit:()=>{ start(); map(); }, rows, bind, render, ask(){}, acted(){ if(cur) close(); }, before(){}, after(){}, brain:()=>null }; }
 // מי שמצטרף אומר את המשפט שלו (say). הבועה לידו, החץ אליו, ונגיעה מקצרת. המקום לפי המוקאפ: שלוש המשבצות שלידו, באותה שורה
 async function joined(w){ const P=DC.ui.V.p[w], u=fight?.join?.flatMap(j=>j.units).find(u=>u.cls===P.cls&&u.say); if(!u) return; const rect=p=>DC.ui.cell(p).getBoundingClientRect(), W=E().W, x=P.pos%W, y0=P.pos-x, right=x<W/2, a=rect(y0+(right?Math.min(x+1,W-1):Math.max(x-3,0))), z=rect(y0+(right?Math.min(x+3,W-1):Math.max(x-1,0))), b=document.createElement('div');

@@ -313,7 +313,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .jr .chip{min-height:44px}
 .screen.jr{gap:12px}.screen.jr h1{font-size:40px}
 .jbox{width:100%;max-width:560px;background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:10px 12px;display:grid;gap:4px;justify-items:center;text-align:center;flex:none}.jbox p{margin:0}.jbox small{color:var(--dim);font-size:14px}
-.jhero{grid-template-columns:auto auto minmax(0,1fr);gap:12px;align-items:center}.jhero>.fig{height:92px;width:auto}
+.jhero{grid-template-columns:auto auto;justify-content:center;gap:12px;align-items:center}.jhero>.fig{height:92px;width:auto}
 .jlv{display:grid;justify-items:center;gap:2px}.jlv b{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#241804;font:800 30px/1 var(--f);border:3px solid #ffe3a1}.jlv small{font-size:13px;color:var(--dim);white-space:nowrap}
 .jgear{display:grid;gap:6px;justify-items:center;min-width:0}.jchips{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}.jchips:empty{display:none}.jchip{display:inline-flex;gap:5px;align-items:center;background:var(--btn2);border-radius:99px;padding:3px 10px;font-size:13.5px;font-weight:700}
 .jsec{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:700;color:#74efc9}.jsec.no{color:var(--dim)}
@@ -499,6 +499,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .duelsc .pk{width:100%;height:100%;align-content:center}.duelsc .sd{gap:4px;grid-template-rows:minmax(0,1fr) auto}.duelsc .pks.three{grid-template-columns:repeat(3,1fr)}
 @media (min-width:900px){.screen.hm{padding:clamp(16px,4dvh,44px) 32px clamp(12px,2.4dvh,24px);gap:clamp(14px,3.4dvh,36px)}.hm h1{font-size:clamp(44px,8dvh,80px)}.md4{max-width:1240px;max-height:560px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:22px}.mode{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;padding:26px 14px 24px;gap:18px}.mode b{font-size:clamp(30px,5dvh,42px)}.mode .fg .fig{max-height:300px}.mode em{font-size:17px;top:14px;left:14px;padding:4px 16px 6px}.mode:hover{border-color:var(--gold)}.hmr .chip{font-size:17px}
 .teamsc{padding-block:clamp(8px,2dvh,20px)!important;gap:clamp(6px,1.4dvh,14px)!important}.teamsc h1{font-size:clamp(34px,6.4dvh,64px)!important}.screen.teamsc .cols{grid-template-columns:1fr;max-width:940px;gap:clamp(10px,2.6dvh,28px)}.screen.teamsc .pks,.screen.teamsc .pks.f{grid-template-columns:repeat(4,1fr);gap:14px}.screen.teamsc .pks.three{grid-template-columns:repeat(3,1fr);max-width:702px}.teamsc .pk.m .fig{height:min(17dvh,170px)}.screen.teamsc .pk.f .fig{height:min(12.5dvh,120px)}.teamsc .pk.f b{font-size:20px}.screen.fieldsc .arenas{max-width:1040px}.fieldsc .arenas>div{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}.fieldsc .arenas button,.fieldsc .arenas button:first-child{grid-column:auto;grid-template-columns:auto;justify-items:center;padding:18px 8px;gap:12px}.fieldsc .arenas button b{font-size:23px}.fieldsc .amap{--s:clamp(18px,3.6dvh,34px);padding:6px;gap:3px}.fieldsc .amap>b{font-size:60px!important}.versus{height:clamp(80px,17dvh,170px);gap:44px}.versus b{font-size:34px}.fieldsc .lvls{max-width:560px}.fieldsc .lvls h2{font-size:22px}}
+.jfights .re{min-height:44px;color:var(--gold);font-weight:800;border:1px solid var(--edge);border-radius:12px}
 /* ---------- 2 נגד 2. רק מה ששונה מ-ui.css, והכול תחת .duo או .teamsc ----------
    אותו HTML בטלפון ובמחשב. כל הסידור של המחשב ב-desk.css.
    צבעי מסגרת: ירוק = שלי, אדום = יריב. זהב רק לתג "עכשיו" ולזוהר של מי שבתור. */
@@ -725,9 +726,9 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .screen.m2{overflow:hidden;background:var(--wood);gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))}
 .screen.m2 h1{font-size:clamp(24px,3.8dvh,32px);line-height:1.1;margin:0;text-align:center;color:var(--gold)}.m2 .fig{overflow:visible}
 .rm{padding:0;color:inherit}.rm[aria-pressed=true]:not(.cur){outline:3px solid var(--gold);outline-offset:2px}
-.m2 .story{min-height:92px;box-sizing:border-box}.story .ok2{flex:none;color:var(--good);font-size:17px}
-.m2row{flex:none;width:100%;justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:8px}.m2row .chip{min-height:44px;flex:none}.sec2{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--ink);text-align:center;line-height:1.15}.sec2 .ic{color:var(--bad);flex:none}.sec2.no{opacity:.6}
-@media (min-width:900px){.screen.m2{padding:16px 24px;gap:12px}.screen.m2 h1{font-size:clamp(34px,5.4dvh,50px)}.m2row{width:1240px;max-width:100%}.sec2{font-size:18px}.m2 .cut{max-width:100%}.m2 .story{min-height:104px}}
+.m2 .story{min-height:92px;box-sizing:border-box}.story .dn2{flex:none;display:grid;gap:4px;justify-items:center}.story .dn2 .btn{min-height:46px;font-size:17px}.story .ok2{flex:none;color:var(--good);font-size:17px}
+.m2row{flex:none;width:100%;justify-content:space-between;align-items:center;flex-wrap:nowrap;gap:8px}.m2row .chip{min-height:44px;flex:none}
+@media (min-width:900px){.screen.m2{padding:16px 24px;gap:12px}.screen.m2 h1{font-size:clamp(34px,5.4dvh,50px)}.m2row{width:1240px;max-width:100%}.m2 .cut{max-width:100%}.m2 .story{min-height:104px}}
 @media (max-width:899px){.rm.cur .nl{padding:0 30px 0 4px;font-size:15.5px}}.rm.w-pen .in2 .party .fig{margin-inline:-2px -14px}
 .fadv.hint{outline:3px solid var(--gold);outline-offset:1px}
 /* משבצות נמוכות: התג והמספר בצדדים, כדי לא לכסות את הראש */
@@ -2149,7 +2150,7 @@ const REWARDS=[
 ];
 const HERO='fighter';
 const reward=id=>REWARDS.flat().find(r=>r.id===id);
-const newRun=()=>({ v:DC.version, id:'j1', next:0, got:[], second:1, pick:null, over:0, snap:null });
+const newRun=()=>({ v:DC.version, id:'j1', next:0, got:[], pick:null, snap:null });
 // מה שהשיפורים נותנים ביחד. כשהבחירה כבויה, גם מה שנבחר בעבר לא נחשב
 const gear=run=>(DC.journey.PICK?run.got:[]).map(reward).filter(Boolean).reduce((g,r)=>{ g.hp+=r.hp||0; g.hand+=r.hand||0; if(r.st) g.sts.push(r.st); return g; },{ hp:0, hand:0, sts:[] });
 // קרב fi: ‏HP מלא, רמת הפתיחה, והשיפורים. השחקן תמיד מתחיל. keep = כמה קלפים ביד הפתיחה אי אפשר להחליף
@@ -2215,8 +2216,8 @@ function* goblinScript(S,E){ const w=S.turn, t=E.foe(S,w), to=LESSON.go[S.round]
 // ניצחון בקרב. כשיש בחירת פרס (PICK) קודם בוחרים (pick), ורק אז עוברים לקרב הבא
 function won(run){ run.snap=null; if(DC.journey.PICK) run.pick=run.next; else run.next++; }
 function take(run,id){ if(run.pick===null||!REWARDS[run.pick].some(r=>r.id===id)) return false; run.got.push(id); run.next=run.pick+1; run.pick=null; return true; }
-// הפסד: פעם אחת במסע מקבלים הזדמנות שנייה באותו קרב
-function lost(run){ run.snap=null; if(run.second>0) run.second--; else run.over=1; }
+// הפסד: אותו קרב מתחיל מחדש, כמה פעמים שרוצים
+function lost(run){ run.snap=null; }
 DC.journey={ FIGHTS, LAYOUTS, LEVELS, REWARDS, HERO, reward, newRun, gear, create, make, won, take, lost, LESSON, scripted, goblinScript, PICK:0 };
 })();
 
@@ -2303,10 +2304,10 @@ DC.str = {
     held:'אותו צד לא משחק פעמיים ברצף בהתחלה',
     free:'חופשי', flanked:n=>`גם חבר צמוד ל-${n}: יציאה בלי Opportunity Attack`, flankGo:'כשגם חבר צמוד ליריב: יציאה בלי Opportunity Attack', locked:'רמה', sum:(h,n)=>n===1?(h?'פגע':'החטיא'):`${h===1?'פגעה':'פגעו'} ${h} מתוך ${n}`, sumCrit:n=>n===1?'Critical Hit':`${n} ‏Critical Hits`, sumLog:(a,n,h,c,t)=>`סיכום ${n} (${a}): ${[h,c,t].filter(Boolean).map(x=>`<bdi dir="rtl">${x}</bdi>`).join(', ')}`, soak:n=>`HP זמניים −${n}`, soakLog:(n,x)=>`${n}: ירדו ${x} HP זמניים`, vs:(a,b)=>`${a} על ${b}`, guard:(a,b)=>`${a} תוקף את ${b}. לשמור עליו?`, other:'צוות אחר' },
   // מסע 1
-  j:{ title:'טוטוריאל', open:'רמת פתיחה', second:'הזדמנות שנייה', has:'נשארה', used:'נוצלה',
-    fight:'להילחם', resume:'להמשיך', skip:'לדלג', soon:'בקרוב', done:'ניצחון', back:'למסך הראשי', replay:'לשחק שוב את ההדרכה', restart:'להתחיל מחדש', sure:'כל ההתקדמות תימחק.', yes:'להתחיל מחדש', quit:'יציאה למפה', toMap:'למפה',
+  j:{ title:'טוטוריאל', open:'רמת פתיחה', 
+    fight:'להילחם', resume:'להמשיך', skip:'לדלג', soon:'בקרוב', done:'ניצחון', back:'למסך הראשי', replay:'לשחק שוב את ההדרכה', re:'לשחק שוב', retry:'לנסות שוב', other:n=>`הקרב ${n} נשמר באמצע.`, startNew:n=>`להתחיל את ${n}`, reWon:'ניצחת שוב. ההתקדמות לא השתנתה.', restart:'להתחיל מחדש', sure:'כל ההתקדמות תימחק.', yes:'להתחיל מחדש', quit:'יציאה למפה', toMap:'למפה',
     won:n=>`ניצחת את ה-${n}`, up:n=>`עלית לרמה ${n}`, upAll:n=>`שתי הדמויות עלו לרמה ${n}`, nextFight:'הקרב הבא', moreHp:n=>`עוד ${n} HP`, hpText:'אפשר לספוג יותר נזק לפני שנופלים.', more:(n,r)=>`עוד ${n} ${r}`, warm:'בכל קרב מתחממים מחדש. רמת הפתיחה נשארת איתך.',
-    lose:'הפסד', again:'יש לך הזדמנות שנייה. הקרב מתחיל מחדש עם HP מלא.', over:'המסע נגמר', overText:'ההזדמנות השנייה כבר נוצלה.',
+    lose:'הפסד', again:'הקרב מתחיל מחדש עם HP מלא.',
     gotIt:'הבנתי', oldRun:v=>`ההתקדמות ${v?'מגרסה '+v:'מהשמירה הקודמת'} לא מתאימה לגרסה הזאת, אז מתחילים מההתחלה (היא לא נמחקה).`, oldFight:'הקרב שנשמר באמצע לא מתאים לגרסה הזאת, אז הוא מתחיל מחדש וההתקדמות נשארת.',
     tips:'הסברים', on:'דלוק', off:'כבוי', noTips:'בלי הסברים',
 les:{ next:'המשך', skip:'לדלג על ההדרכה',
@@ -2926,7 +2927,7 @@ const J=DC.journey, T=DC.str, L=T.j, { classes, cards, icon }=DC, $=s=>document.
 const KEY='dragon-cards-journey', MARK='dragon-cards-before-lock';
 // run = ההתקדמות (journey.js). tips: off = בלי הסברים, seen = כמה פעמים כל הסבר הוצג. מי שעשה את הפעולה לא רואה אותו שוב
 // note = שמירה מגרסה קודמת שלא התאימה: מה לא התאים, עד שמאשרים
-// replay = שמירה של "לשחק שוב את ההדרכה", בלי לגעת בהתקדמות. tips.glow = מה שנפתח ועוד לא השתמשו בו
+// replay = קרב באמצע של "לשחק שוב" (fi = איזה קרב), בלי לגעת בהתקדמות. tips.glow = מה שנפתח ועוד לא השתמשו בו
 const data={ run:null, tips:{ off:0, seen:{}, glow:[], n:0 }, note:null, replay:null };
 // v של המסע = הגרסה שכתבה אותו אחרונה. לפיה (DC.saves) יודעים אם הוא עדיין מתאים
 const save=()=>{ if(data.run) data.run.v=DC.version; try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} };
@@ -2940,7 +2941,7 @@ const fitsSnap=s=>{ try{ if(oldLesson(s)){ if(s.S.round<=3) return false; delete
 const mark=()=>{ try{ if(!localStorage.getItem(MARK)) localStorage.setItem(MARK,DC.version); }catch(e){} };
 function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{}, glow:x.tips.glow||[], n:x.tips.n||0 }; data.note=x?.note||null; data.replay=x?.replay&&fitsSnap(x.replay)?x.replay:null; const lost=!!x?.replay&&!data.replay; if(lost) shelve(x.replay.v,raw??JSON.stringify(x));
   const r=x?.run;
-  if(r&&fitsRun(r)){ data.run=r; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } else if(lost){ data.note={ k:'fight' }; save(); } }
+  if(r&&fitsRun(r)){ data.run=r; delete r.over; delete r.second; /* עד 0.19: מי שהמסע שלו נגמר חוזר לקרב שבו הפסיד */ if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } else if(lost){ data.note={ k:'fight' }; save(); } }
   else if(r||broken){ shelve(r?.v,raw??JSON.stringify(x)); data.note={ k:'run', v:r?.v||'' }; save(); }
   try{ const r2=JSON.parse(localStorage.getItem('dragon-cards-j2')||'null')?.run; if(data.run?.next||data.run?.snap||r2?.next||r2?.snap||localStorage.getItem('dragon-cards-save')||localStorage.getItem('dragon-cards-duo')) mark(); }catch(e){} }
 const copy=x=>JSON.parse(JSON.stringify(x)), fig=f=>DC.ui.figure(f);
@@ -2954,13 +2955,13 @@ const playable=i=>!!J.FIGHTS[i]&&!J.FIGHTS[i].soon;
 // שמירה ממסך בחירת השיפור של 0.11.2: ממשיכים ישר לקרב הבא
 function open(){ const run=data.run??=J.newRun(); save(); if(run.pick!==null&&!J.PICK){ run.next=run.pick+1; run.pick=null; save(); } map(); }
 function map(){ const run=data.run, lvl=J.LEVELS[Math.min(run.next,J.LEVELS.length-1)];
-  const row=(f,i)=>{ const done=i<run.next, cur=!run.over&&i===run.next&&!f.soon, going=run.snap?.fi===i;
-    return `<li class="${done?'done':cur?'cur':f.soon?'soon':'wait'}" data-f="${f.id}"><b class="n">${done?'✓':i+1}</b>${f.look?fig(f.look):'<span class="jq" aria-hidden="true">?</span>'}<div class="jt">${cur?`<em>${L.nextFight}</em>`:''}<h3><bdi>${f.name}</bdi></h3><p>${f.teach}</p></div>${cur?`<div class="act"><button class="btn fight">${going?L.resume:L.fight}</button>${i===0&&!going?`<button class="chip skip">${L.skip}</button>`:''}</div>`:`<span class="st">${f.soon?L.soon:done?L.done:''}</span>`}${i===0&&(done||run.noLesson)?`<button class="chip replay">${L.replay}</button>`:''}</li>`; };
+  const row=(f,i)=>{ const done=i<run.next, cur=i===run.next&&!f.soon, going=run.snap?.fi===i;
+    return `<li class="${done?'done':cur?'cur':f.soon?'soon':'wait'}" data-f="${f.id}"><b class="n">${done?'✓':i+1}</b>${f.look?fig(f.look):'<span class="jq" aria-hidden="true">?</span>'}<div class="jt">${cur?`<em>${L.nextFight}</em>`:''}<h3><bdi>${f.name}</bdi></h3><p>${f.teach}</p></div>${cur?`<div class="act"><button class="btn fight">${going?L.resume:L.fight}</button>${i===0&&!going?`<button class="chip skip">${L.skip}</button>`:''}</div>`:done&&!f.soon?`<button class="chip re" data-i="${i}">${data.replay?.fi===i?L.resume:L.re}</button>`:`<span class="st">${f.soon?L.soon:''}</span>`}${i===0&&!done&&run.noLesson?`<button class="chip replay">${L.replay}</button>`:''}</li>`; };
   const n=data.note, note=n?`<div class="jnote" role="status"><span>${n.k==='run'?L.oldRun(n.v):L.oldFight}</span><button id="jnok">${L.gotIt}</button></div>`:'';
-  screen('jmap',`<h1>${L.title}</h1>${note}<section class="jbox jhero">${fig(J.HERO)}<div class="jlv"><b>${lvl}</b><small>${L.open}</small></div><div class="jgear"><div class="jsec ${run.second?'':'no'}">${icon('heal')}<span>${L.second}: ${run.second?L.has:L.used}</span></div></div></section>${run.over?`<p class="jh">${L.over}</p>`:run.next>=J.FIGHTS.length?`<p class="jh">${L.end.done}</p>`:''}<ol class="jfights">${J.FIGHTS.map(row).join('')}</ol><div class="row"><button class="btn alt" id="back">${L.back}</button><button class="chip" id="restart">${run.over||run.next>=J.FIGHTS.length?L.newRun:L.restart}</button></div>`);
-  $('.jfights .cur')?.scrollIntoView({ block:'nearest' }); on('.jfights .fight',()=>play(run.next)); on('.jfights .skip',()=>{ J.won(run); save(); map(); }); on('.jfights .replay',replay); on('#back',()=>DC.ui.menu()); on('#restart',restart); on('#jnok',()=>{ data.note=null; save(); $('.jnote').remove(); }); }
+  screen('jmap',`<h1>${L.title}</h1>${note}<section class="jbox jhero">${fig(J.HERO)}<div class="jlv"><b>${lvl}</b><small>${L.open}</small></div></section>${run.next>=J.FIGHTS.length?`<p class="jh">${L.end.done}</p>`:''}<ol class="jfights">${J.FIGHTS.map(row).join('')}</ol><div class="row"><button class="btn alt" id="back">${L.back}</button><button class="chip" id="restart">${L.restart}</button></div>`);
+  $('.jfights .cur')?.scrollIntoView({ block:'nearest' }); on('.jfights .fight',()=>play(run.next)); on('.jfights .skip',()=>{ J.won(run); save(); map(); }); on('.jfights .replay',()=>replay(0)); app.querySelectorAll('.jfights .re').forEach(b=>b.onclick=()=>replay(+b.dataset.i)); on('#back',()=>DC.ui.menu()); on('#restart',restart); on('#jnok',()=>{ data.note=null; save(); $('.jnote').remove(); }); }
 const fresh=()=>{ data.run=J.newRun(); data.tips.seen={}; data.tips.glow=[]; data.replay=null; data.note=null; save(); map(); };
-function restart(){ const r=data.run; if(r.over||(!r.next&&!r.snap&&r.pick===null)) return fresh(); const m=DC.ui.modal(L.restart,`<p>${L.sure}</p><div class="row"><button class="btn alt" id="yes">${L.yes}</button></div>`); m.querySelector('#yes').onclick=()=>{ m.remove(); fresh(); }; }
+function restart(){ const r=data.run; if(!r.next&&!r.snap&&r.pick===null) return fresh(); const m=DC.ui.modal(L.restart,`<p>${L.sure}</p><div class="row"><button class="btn alt" id="yes">${L.yes}</button></div>`); m.querySelector('#yes').onclick=()=>{ m.remove(); fresh(); }; }
 // כל מה שעליית הרמה נותנת, מהנתונים של הדמות. כל שורה נפתחת להסבר
 // cls ו-D: לקרב צוות של מסע 2 (המספרים והקלפים של 2 נגד 2)
 function gains(a,b,cls=J.HERO,D=DC,fresh){ const { classes, cards }=D, K=classes[cls], F=K.features.filter(f=>f.lvl>a&&f.lvl<=b), sum=k=>F.reduce((n,f)=>n+(f[k]||0),0), res=T.res[K.slots?.kind||'slot'], P={ cls, lvl:b, st:[] };
@@ -2979,23 +2980,30 @@ function winScreen({ name, a, b, warm, next, go, team, title, bye, fresh }){ con
 // אחרי הקרב האחרון. ההתקדמות נשארת, ו'מסע חדש' מוחק אותה כמו במסך המסע
 function ending(){ screen('jend',`<h2>${L.end.title}</h2>${fig(J.HERO)}<p class="jh">${L.end.text}<br>${L.end.lvl(E.MAXLVL)}</p><ul class="jfoes">${J.FIGHTS.map(f=>`<li>${fig(f.look)}<bdi>${f.name}</bdi><b>✓</b></li>`).join('')}</ul><div class="row"><button class="btn" id="tomap">${L.toMap}</button></div>`);
   on('#tomap',map); }
-const defeat=fi=>loseScreen({ run:data.run, look:J.FIGHTS[fi].look, fresh, go:map });
-function loseScreen({ run, look, fresh, go }){
-  screen('jlose',`<h2>${run.over?L.over:L.lose}</h2>${fig(look)}<p class="jh">${run.over?L.overText:L.again}</p><div class="row">${run.over?`<button class="btn alt" id="retry">${L.newRun}</button>`:''}<button class="btn" id="tomap">${L.toMap}</button></div>`);
-  on('#retry',fresh); on('#tomap',go); }
+// ניצחון בקרב חוזר: בלי רמה ובלי קלפים, כי ההתקדמות לא השתנתה
+const rewon=(F,a,go,x)=>winScreen({ name:F.win||F.name, a, b:0, next:L.reWon, go, ...x });
+const defeat=(fi,re)=>loseScreen({ look:J.FIGHTS[fi].look, again:()=>re?replay(fi):play(fi), go:map });
+// again = אותו קרב מההתחלה
+function loseScreen({ look, again, go }){
+  screen('jlose',`<h2>${L.lose}</h2>${fig(look)}<p class="jh">${L.again}</p><div class="row"><button class="btn" id="retry">${L.retry}</button><button class="btn alt" id="tomap">${L.toMap}</button></div>`);
+  on('#retry',again); on('#tomap',go); }
 // ---------- קרב ----------
 // השיעור: רק בקרב 1, לפני שניצחו אותו, וכשההסברים דלוקים
 function play(fi){ const run=data.run, F=J.FIGHTS[fi], old=run.snap?.fi===fi?copy(run.snap):null; mark(); start(); data.note=null; if(!old) data.tips.n=0;
   const S=old?old.S:J.create(run,fi,Math.random()*2**31|0,{ log:1, lesson:fi===0&&!run.next&&!run.noLesson&&!data.tips.off }); if(F.askOpp&&S.askOpp===undefined) S.askOpp=0;
   DC.ui.fight(S,hooks(fi,F),old); }
-function replay(){ const F=J.FIGHTS[0], old=data.replay?copy(data.replay):null; if(data.tips.off){ data.tips.off=0; save(); } start();
-  DC.ui.fight(old?old.S:J.create(J.newRun(),0,Math.random()*2**31|0,{ log:1, lesson:1 }),hooks(0,F,1),old); }
+// קרב שכבר ניצחתי בו, מההתחלה ובלי לשנות את ההתקדמות. קרב 1 = ההדרכה, אז ההסברים נדלקים
+function replay(fi){ held(data.replay&&J.FIGHTS[data.replay.fi],J.FIGHTS[fi],i=>again1(J.FIGHTS.indexOf(i)),()=>{ data.replay=null; }); }
+function again1(fi){ const old=data.replay?.fi===fi?copy(data.replay):null; if(!fi&&data.tips.off) data.tips.off=0; if(!old) data.tips.n=0; save(); start();
+  DC.ui.fight(old?old.S:J.create(J.newRun(),fi,Math.random()*2**31|0,{ log:1, lesson:!fi }),hooks(fi,J.FIGHTS[fi],1),old); }
+// קרב חוזר אחר שמור באמצע (a): שואלים פעם אחת אם להמשיך אותו או להתחיל את b במקומו. גם להרפתקה
+function held(a,b,go,drop){ if(!a||a===b) return go(b); const m=DC.ui.modal(b.name,`<p>${L.other(a.name)}</p><div class="row"><button class="btn" id="hold1">${L.resume}</button><button class="btn alt" id="hnew">${L.startNew(b.name)}</button></div>`); m.classList.add('wipe'); m.querySelector('#hold1').onclick=()=>{ m.remove(); go(a); }; m.querySelector('#hnew').onclick=()=>{ m.remove(); drop(); go(b); }; }
 const start=()=>{ cur=null; allow=null; fight=null; DC.guide.hide(); };
 // replay = ההדרכה שוב: נשמרת בצד, ולא משנה את ההתקדמות
 function hooks(fi,F,replay){ fight={ fi, F, replay }; return { open:J.LEVELS[fi], keep:F.keep?.length||0, mull:!F.deck,
   save:x=>{ const y=x?{ ...copy(x), fi }:null; if(replay) data.replay=y; else data.run.snap=y; save(); },
   // התוצאה נשמרת מיד, והמסך מתחלף אחרי רגע כדי שרואים את הסוף
-  end:win=>{ const run=data.run; start(); if(replay) data.replay=null; else if(win) J.won(run); else { J.lost(run); if(!fi) run.noLesson=1; } save(); const at=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===at) replay?map():!win?defeat(fi):J.FIGHTS[fi+1]?victory(fi):ending(); },1100*DC.speed); },
+  end:win=>{ const run=data.run; start(); if(replay) data.replay=null; else if(win) J.won(run); else { J.lost(run); if(!fi) run.noLesson=1; } save(); const at=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===at) !win?defeat(fi,replay):replay?rewon(F,J.LEVELS[fi],map):J.FIGHTS[fi+1]?victory(fi):ending(); },1100*DC.speed); },
   quit:()=>{ start(); map(); }, rows, bind, render:c=>render(F,c), ask:(m,q)=>ask(F,m,q), acted, before, after,
   brain:S=>J.scripted(S)?J.goblinScript:null }; }
 // ---------- נפתח לך ----------
@@ -3112,7 +3120,7 @@ function ask(F,m,q){ const id=q.k==='opp'?'opp':q.on==='damage'&&q.opts?.include
 // בתפריט ☰: להדליק ולכבות. הדלקה מחזירה גם את מה שכבר הוצג
 const rows=()=>`${DC.ui.S?.les?`<button class="chip sk">${L.les.skip}</button>`:''}<div class="rset tset" role="group" aria-label="${L.tips}"><h3>${L.tips}</h3>${['on','off'].map(k=>`<button data-k="${k}" aria-pressed="${!data.tips.off===(k==='on')}">${L[k]}</button>`).join('')}</div>`;
 const bind=m=>{ const sk=m.querySelector('.sk'); if(sk) sk.onclick=()=>{ m.remove(); skip(); }; m.querySelectorAll('.tset button').forEach(b=>b.onclick=()=>{ if(b.dataset.k==='on'){ if(data.tips.off){ data.tips.off=0; data.tips.seen={}; save(); } } else off(); b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); }); };
-DC.journeyUI={ screen, winScreen, loseScreen, unlock, going, known, open, boot, mark, kept:()=>data, get run(){ return data.run; }, get tips(){ return data.tips; } };
+DC.journeyUI={ rewon, held, screen, winScreen, loseScreen, unlock, going, known, open, boot, mark, kept:()=>data, get run(){ return data.run; }, get tips(){ return data.tips; } };
 })();
 
 // מסע 2: המפה, השמירה (dragon-cards-j2) ושני ההסברים של קרב 1. הקרב רץ ב-ui.js, הכללים ב-journey2.js, הציורים ב-journey2-art.js, ומסכי הניצחון וההפסד של מסע 1 (journey-ui.js).
@@ -3121,45 +3129,48 @@ const J=DC.journey2, T=DC.str, L=T.j, N=T.j2, U=DC.journeyUI, { icon }=DC, $=s=>
 const KEY='dragon-cards-j2', copy=x=>JSON.parse(JSON.stringify(x));
 // rev של קרב ב-journey2.js עולה כשמשנים את מהלך הקרב: שמירה מאמצע קרב עם rev אחר מתחילה אותו מחדש, עם משפט אחד
 // run = ההתקדמות. ‏run.snap = הקרב שבאמצע, ו-f שלו = ה-id של הקרב, אז קרבות חדשים לא מבלבלים אותו. tips: off = בלי הסברים, seen = מה כבר הוצג, גם בין ניסיונות
-const data={ run:null, tips:{ off:0, seen:{} }, note:null };
+// replay = קרב באמצע של "לשחק שוב", בלי לגעת בהתקדמות
+const data={ run:null, tips:{ off:0, seen:{} }, note:null, replay:null };
 const save=()=>{ if(data.run) data.run.v=DC.version; try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} };
 // שמירה שלא מתאימה לא נמחקת: עותק שלה נשאר בצד
 const shelve=(v,raw)=>{ try{ localStorage.setItem(`${KEY}-old-${v||'x'}-${Date.now()}`,raw); }catch(e){} };
 const fits=r=>r.id==='j2'&&DC.saves.includes(r.v)&&Number.isInteger(r.next)&&r.next>=0&&r.next<=J.FIGHTS.length;
 const at=id=>J.FIGHTS.findIndex(f=>f.id===id);
 const fitsSnap=s=>{ try{ const F=J.FIGHTS[at(s.f)]; if(!F||F.soon||(F.rev||0)!==(s.rev||0)) return false; const D=F.units?DC.duo:DC, all=[...s.S.p,...(s.S.join||[]).flatMap(j=>j.units)]; return DC.saves.includes(s.v)&&(!F.units||s.S.board===D.engine.W+'x'+D.engine.H)&&all.every(P=>D.classes[P.cls]&&P.st.every(x=>D.statuses[x.id])&&[...P.hand,...P.deck,...P.disc].every(id=>D.cards[id]))&&s.S.zones.every(z=>D.zones[z.id]); }catch(e){ return false; } };
-function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{} }; data.note=x?.note||null; const r=x?.run;
-  if(r&&fits(r)){ data.run=r; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } }
+function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{} }; data.note=x?.note||null; data.replay=x?.replay&&fitsSnap(x.replay)?x.replay:null; const r=x?.run; if(x?.replay&&!data.replay){ shelve(x.replay.v,raw??JSON.stringify(x)); data.note={ k:'fight' }; }
+  if(r&&fits(r)){ data.run=r; delete r.over; delete r.second; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } }
   else if(r||broken){ shelve(r?.v,raw??JSON.stringify(x)); data.note={ k:'run', v:r?.v||'' }; save(); } }
 const going=()=>!!(data.run?.snap||data.replay);
 // ---------- מפה: חתך בתוך ההר. נגיעה בחדר מחליפה את הפס שלמטה ----------
 let sel=0;
 function open(){ data.run??=J.newRun(); save(); map(); }
-function map(){ start(); const run=data.run, cur=Math.min(run.next,J.FIGHTS.length-1); sel=cur; const st=i=>i<run.next?'done':i===run.next&&!run.over?'cur':'shut', hero=`<span class="party">${DC.figure(J.HERO)}</span>`, n=data.note;
+function map(){ start(); const run=data.run, cur=Math.min(run.next,J.FIGHTS.length-1); sel=cur; const st=i=>i<run.next?'done':i===run.next?'cur':'shut', hero=`<span class="party">${DC.figure(J.HERO)}</span>`, n=data.note;
   const room=(F,i)=>{ const s=st(i); return `<button class="rm rm${i+1} ${s} w-${F.room}" data-i="${i}" aria-label="${F.name}${s==='shut'?', '+N.lock:s==='done'?', '+L.done:''}"><span class="in2">${DC.j2art.rooms[F.room](s==='cur'?hero:'')}</span><b class="rnb">${s==='done'?'✓':s==='cur'?i+1:icon('lock')}</b><b class="nl"><span dir="rtl">${F.name}</span></b>${F.mini?`<b class="mini-b">${N.mini}</b>`:''}</button>`; };
-  U.screen('m2',`<h1>${N.title}</h1>${n?`<div class="jnote" role="status"><span>${n.k==='run'?L.oldRun(n.v):L.oldFight}</span><button id="jnok">${L.gotIt}</button></div>`:''}<div class="cut">${J.FIGHTS.map(room).join('')}${[1,2,3,4,5].map(i=>`<i class="dr d${i} ${i<=run.next?'on':''}"></i>`).join('')}</div><section class="story" aria-live="polite"></section><div class="row m2row"><button class="chip" id="back">${L.back}</button><span class="sec2 ${run.second?'':'no'}">${icon('heal')}${L.second}: ${run.second?L.has:L.used}</span><button class="chip" id="restart">${run.over?L.newRun:L.restart}</button></div>`);
+  U.screen('m2',`<h1>${N.title}</h1>${n?`<div class="jnote" role="status"><span>${n.k==='run'?L.oldRun(n.v):L.oldFight}</span><button id="jnok">${L.gotIt}</button></div>`:''}<div class="cut">${J.FIGHTS.map(room).join('')}${[1,2,3,4,5].map(i=>`<i class="dr d${i} ${i<=run.next?'on':''}"></i>`).join('')}</div><section class="story" aria-live="polite"></section><div class="row m2row"><button class="chip" id="back">${L.back}</button><button class="chip" id="restart">${L.restart}</button></div>`);
   $$('.in2 svg').forEach(s=>s.setAttribute('preserveAspectRatio','xMidYMax meet'));
   $$('.rm').forEach(b=>b.onclick=()=>{ sel=+b.dataset.i; story(); }); story();
   $('#back').onclick=()=>DC.ui.menu(); $('#restart').onclick=restart; if($('#jnok')) $('#jnok').onclick=()=>{ data.note=null; save(); $('.jnote').remove(); }; }
 // השם, המשפט והכפתור של החדר שנבחר. קרב נעול: רק השם, בלי לגלות מה קורה בו
-function story(){ const run=data.run, F=J.FIGHTS[sel], done=sel<run.next, now=sel===run.next&&!run.over; $$('.rm').forEach((b,i)=>b.setAttribute('aria-pressed',i===sel));
-  $('.story').innerHTML=`<div><h2>${F.name}</h2><p>${run.over&&!done?L.over:done?F.story:now?F.soon?L.soon:F.story:N.lock}</p></div>${now&&!F.soon?`<button class="btn fight">${run.snap?L.resume:L.fight}</button>`:done?`<b class="ok2">✓ ${L.done}</b>`:''}`;
-  const b=$('.story .fight'); if(b) b.onclick=()=>play(sel); }
-const fresh=()=>{ data.run=J.newRun(); data.tips.seen={}; data.note=null; save(); map(); };
-function restart(){ const r=data.run; if(r.over||!r.next&&!r.snap&&r.second) return fresh(); const m=DC.ui.modal(L.restart,`<p>${L.sure}</p><div class="row"><button class="btn alt" id="yes">${L.yes}</button></div>`); m.querySelector('#yes').onclick=()=>{ m.remove(); fresh(); }; }
+function story(){ const run=data.run, F=J.FIGHTS[sel], done=sel<run.next, now=sel===run.next, mid=data.replay?.f===F.id; $$('.rm').forEach((b,i)=>b.setAttribute('aria-pressed',i===sel));
+  $('.story').innerHTML=`<div><h2>${F.name}</h2><p>${done?F.story:now?F.soon?L.soon:F.story:N.lock}</p></div>${now&&!F.soon?`<button class="btn fight">${run.snap?L.resume:L.fight}</button>`:done?`<div class="dn2"><b class="ok2">✓ ${L.done}</b><button class="btn alt re">${mid?L.resume:L.re}</button></div>`:''}`;
+  const b=$('.story .fight'); if(b) b.onclick=()=>play(sel); const re=$('.story .re'); if(re) re.onclick=()=>replay(F); }
+const fresh=()=>{ data.run=J.newRun(); data.tips.seen={}; data.note=null; data.replay=null; save(); map(); };
+function restart(){ const r=data.run; if(!r.next&&!r.snap) return fresh(); const m=DC.ui.modal(L.restart,`<p>${L.sure}</p><div class="row"><button class="btn alt" id="yes">${L.yes}</button></div>`); m.querySelector('#yes').onclick=()=>{ m.remove(); fresh(); }; }
 // ---------- קרב ----------
 // קרב לצוות (units) רץ על הלוח והנתונים של 2 נגד 2
 const setOf=F=>F?.units?DC.duo:DC, E=()=>setOf(fight).engine;
 let cur=null, fight=null;
 const start=()=>{ cur=null; fight=null; DC.guide.hide(); };
-function play(fi){ const run=data.run, F=J.FIGHTS[fi], old=run.snap?.f===F.id?copy(run.snap):null; U.mark(); start(); data.note=null; DC.j2art.floor(F.arena);
-  const S=old?old.S:J.create(run,fi,Math.random()*2**31|0,{ log:1 }), h=hooks(fi,F); if(!F.units) return DC.ui.fight(S,h,old);
+const replay=F=>U.held(data.replay&&J.FIGHTS[at(data.replay.f)],F,f=>play(at(f.id),1),()=>{ data.replay=null; });
+// re = שוב קרב שכבר ניצחתי בו: ברמה, ב-HP ובחפיסה שלו, ושמור בנפרד מההתקדמות
+function play(fi,re){ const run=re?J.newRun():data.run, F=J.FIGHTS[fi], snap=re?data.replay:run.snap, old=snap?.f===F.id?copy(snap):null; U.mark(); start(); data.note=null; DC.j2art.floor(F.arena);
+  const S=old?old.S:J.create(run,fi,Math.random()*2**31|0,{ log:1 }), h=hooks(fi,F,re); if(!F.units) return DC.ui.fight(S,h,old);
   const base=DC.duoUI.hooks; DC.ui.team(S,{ ...base, ...h, journey:1, joined, get blast(){ return base.blast; }, set blast(v){ base.blast=v; } },old); }
-function hooks(fi,F){ fight=F; const thing=p=>DC.ui.S?.pillars.includes(p)&&F.props?.[p]; return { open:F.lvl, keep:F.keep?.length||0, mull:!F.deck, cls:F.arena?'th th-'+F.arena:'',
+function hooks(fi,F,re){ fight=F; const thing=p=>DC.ui.S?.pillars.includes(p)&&F.props?.[p]; return { open:F.lvl, keep:F.keep?.length||0, mull:!F.deck, cls:F.arena?'th th-'+F.arena:'',
   prop:p=>thing(p)?DC.j2art.props[F.props[p]]():'', propName:p=>thing(p)?N.props[F.props[p]]:'',
-  save:x=>{ data.run.snap=x?{ ...copy(x), f:F.id, rev:F.rev||0 }:null; save(); },
+  save:x=>{ const y=x?{ ...copy(x), f:F.id, rev:F.rev||0 }:null; if(re) data.replay=y; else data.run.snap=y; save(); },
   // התוצאה נשמרת מיד, והמסך מתחלף אחרי רגע כדי שרואים את הסוף
-  end:win=>{ const run=data.run; done(); start(); if(win) J.won(run); else J.lost(run); save(); const now=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===now) win?victory(fi):U.loseScreen({ run, look:F.look, fresh, go:map }); },1100*DC.speed); },
+  end:win=>{ const run=data.run; done(); start(); if(re) data.replay=null; else if(win) J.won(run); else J.lost(run); save(); const now=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===now) !win?U.loseScreen({ look:F.look, again:()=>play(fi,re), go:map }):re?U.rewon(F,F.lvl,map,{ title:F.won, bye:F.bye }):victory(fi); },1100*DC.speed); },
   quit:()=>{ start(); map(); }, rows, bind, render, ask(){}, acted(){ if(cur) close(); }, before(){}, after(){}, brain:()=>null }; }
 // מי שמצטרף אומר את המשפט שלו (say). הבועה לידו, החץ אליו, ונגיעה מקצרת. המקום לפי המוקאפ: שלוש המשבצות שלידו, באותה שורה
 async function joined(w){ const P=DC.ui.V.p[w], u=fight?.join?.flatMap(j=>j.units).find(u=>u.cls===P.cls&&u.say); if(!u) return; const rect=p=>DC.ui.cell(p).getBoundingClientRect(), W=E().W, x=P.pos%W, y0=P.pos-x, right=x<W/2, a=rect(y0+(right?Math.min(x+1,W-1):Math.max(x-3,0))), z=rect(y0+(right?Math.min(x+3,W-1):Math.max(x-1,0))), b=document.createElement('div');

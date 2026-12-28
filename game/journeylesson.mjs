@@ -74,13 +74,13 @@ for(let k=0;k<80;k++){ await unl(); s=await settle(); if(s.scr) break;
   await wait(250); }
 await wait(600); s=await info(); ok(s.scr.includes('jwin'),'ניצחון: '+s.scr); await shot('win');
 ok(await p.$$eval('.jgains li',x=>x.length)>=5,'שורות במסך הניצחון'); await p.click('.jgains button'); ok(await p.$eval('.jgains p',x=>!x.hidden),'הסבר בנגיעה'); await shot('win-open');
-ok((await p.textContent('#tonext'))==='למסך המסע','כפתור למפה');
+ok((await p.textContent('#tonext'))==='למפה','כפתור למפה');
 await p.click('#tonext'); await p.waitForSelector('.jfights'); ok(!await p.$('.game, #ok'),'קרב 2 לא מתחיל לבד'); await p.click('.jfights .fight'); await p.waitForSelector('#ok,.game'); if(await p.$('#ok')){ await shot('fight2-mull'); await p.click('#ok'); }
 await settle(); await shot('fight2');
 await p.click('.mn:visible'); await p.click('.modal .btn:has-text("המסע"), .modal #quit, .modal .q').catch(()=>{});
 // שוב את ההדרכה, ודילוג מכל שלב
-await p.goto(url); await speed(); await p.click('#jr'); ok(!!await p.$('.jfights .replay'),'כפתור לשחק שוב');
-const run=()=>p.evaluate(()=>JSON.stringify([DC.journeyUI.run.next,DC.journeyUI.run.second])), runBefore=await run(); await p.click('.jfights .replay'); await p.waitForSelector('.game'); await settle(); ok((await info()).les===0,'שוב: מתחילים מהשלב הראשון'); ok(!(await p.$('.unl')),'אנימציה לא חוזרת באותו מסע'); await press('.gside'); await p.waitForSelector('.screen.jr'); ok(await run()===runBefore,'שוב לא משנה התקדמות'); ok(!await p.$('.guide,.garr'),'הבועה נעלמת');
+await p.goto(url); await speed(); await p.click('#jr'); ok(!!await p.$('.jfights .re'),'כפתור לשחק שוב');
+const run=()=>p.evaluate(()=>JSON.stringify([DC.journeyUI.run.next])), runBefore=await run(); await p.click('.jfights .re'); await p.waitForSelector('.game'); await settle(); ok((await info()).les===0,'שוב: מתחילים מהשלב הראשון'); ok(!(await p.$('.unl')),'אנימציה לא חוזרת באותו מסע'); await press('.gside'); await p.waitForSelector('.screen.jr'); ok(await run()===runBefore,'שוב לא משנה התקדמות'); ok(!await p.$('.guide,.garr'),'הבועה נעלמת');
 for(let at=0;at<LAST;at++){ await p.evaluate(()=>localStorage.clear()); await p.reload(); await enter();
   await p.evaluate(at=>{ DC.ui.S.les.i=at; DC.ui.redraw(); },at); await unl(); await wait(150); await press('.gside'); await p.waitForSelector('.game'); await wait(200); const t=await settle(); ok(t.les===undefined&&!await p.$('.game.les')&&!t.tip,`דילוג משלב ${at}: ${JSON.stringify(t)}`); ok(t.ready,'אחרי דילוג התור פתוח'); }
 console.log(`${size}: ${LAST+1} שלבים, ${reloads} סגירות`); seen.forEach((t,i)=>console.log(' ',i,t));

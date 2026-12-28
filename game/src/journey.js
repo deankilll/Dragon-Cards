@@ -25,7 +25,7 @@ const REWARDS=[
 ];
 const HERO='fighter';
 const reward=id=>REWARDS.flat().find(r=>r.id===id);
-const newRun=()=>({ v:DC.version, id:'j1', next:0, got:[], second:1, pick:null, over:0, snap:null });
+const newRun=()=>({ v:DC.version, id:'j1', next:0, got:[], pick:null, snap:null });
 // מה שהשיפורים נותנים ביחד. כשהבחירה כבויה, גם מה שנבחר בעבר לא נחשב
 const gear=run=>(DC.journey.PICK?run.got:[]).map(reward).filter(Boolean).reduce((g,r)=>{ g.hp+=r.hp||0; g.hand+=r.hand||0; if(r.st) g.sts.push(r.st); return g; },{ hp:0, hand:0, sts:[] });
 // קרב fi: ‏HP מלא, רמת הפתיחה, והשיפורים. השחקן תמיד מתחיל. keep = כמה קלפים ביד הפתיחה אי אפשר להחליף
@@ -91,7 +91,7 @@ function* goblinScript(S,E){ const w=S.turn, t=E.foe(S,w), to=LESSON.go[S.round]
 // ניצחון בקרב. כשיש בחירת פרס (PICK) קודם בוחרים (pick), ורק אז עוברים לקרב הבא
 function won(run){ run.snap=null; if(DC.journey.PICK) run.pick=run.next; else run.next++; }
 function take(run,id){ if(run.pick===null||!REWARDS[run.pick].some(r=>r.id===id)) return false; run.got.push(id); run.next=run.pick+1; run.pick=null; return true; }
-// הפסד: פעם אחת במסע מקבלים הזדמנות שנייה באותו קרב
-function lost(run){ run.snap=null; if(run.second>0) run.second--; else run.over=1; }
+// הפסד: אותו קרב מתחיל מחדש, כמה פעמים שרוצים
+function lost(run){ run.snap=null; }
 DC.journey={ FIGHTS, LAYOUTS, LEVELS, REWARDS, HERO, reward, newRun, gear, create, make, won, take, lost, LESSON, scripted, goblinScript, PICK:0 };
 })();

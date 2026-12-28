@@ -23,7 +23,7 @@ await go(prev); await p.click('#jr'); await p.click('.jfights .skip'); if(picks)
 const keep=await p.evaluate(()=>JSON.stringify(localStorage));
 // בגרסה החדשה הכול ממשיך
 await go(ver); ok(!await note(),'בלי הודעה כשהכול מתאים'); ok((await p.textContent('.ver')).includes(ver),'מספר הגרסה במסך');
-ok(!!await p.$('#res')||(await p.textContent('#app')).includes('המשך משחק'),'אפשר להמשיך את ה-1 נגד 1');
+ok(!!await p.$('#duel em'),'אפשר להמשיך את ה-1 נגד 1');
 await p.click('#jr'); ok(!await note(),'בלי הודעה במסע'); ok((await p.textContent('.jhero .jlv b'))==='3'&&!await p.$('.jchips'),'הרמה נשארה, והשיפורים לא מוצגים');
 ok((await p.textContent('.jfights .fight'))==='להמשיך','אפשר להמשיך את הקרב'); await p.click('.jfights .fight'); await ready(); ok(await units()===fight,'אותו קרב, אותו מצב');
 ok((await stored(J)).run.v===ver,'השמירה מסומנת בגרסה החדשה');
@@ -36,13 +36,13 @@ for(const took of picks?[0,1]:[]){ await go(prev); await p.evaluate(()=>localSto
 // השיעור לא השתנה (מ-0.13): פשוט ממשיכים אותו, בלי הודעה
 await go(prev); const lv=await p.evaluate(()=>DC.journey.LESSON?.v); await go(ver); const same=lv===await p.evaluate(()=>DC.journey.LESSON.v);
 if(same) for(const how of ['mid','replay']){ await go(prev); await p.evaluate(()=>localStorage.clear()); await go(prev); await p.click('#jr'); if(how==='replay'){ await p.click('.jfights .skip'); await p.click('.jfights .replay'); } else await p.click('.jfights .fight'); await p.waitForSelector('.game'); await p.waitForTimeout(400); const was=await units(), tip=await p.textContent('.guide p');
-  await go(ver); await p.click('#jr'); ok(!await note(),how+': בלי הודעה'); await p.click(how==='mid'?'.jfights .fight':'.jfights .replay'); await p.waitForSelector('.guide'); ok(await units()===was&&await p.textContent('.guide p')===tip,how+': אותו שלב בהדרכה'); }
+  await go(ver); await p.click('#jr'); ok(!await note(),how+': בלי הודעה'); await p.click(how==='mid'?'.jfights .fight':'.jfights .re'); await p.waitForSelector('.guide'); ok(await units()===was&&await p.textContent('.guide p')===tip,how+': אותו שלב בהדרכה'); }
 // מי שסיים את קרב 2 כשקרב 3 עוד היה "בקרוב"
 if(prev==='0.13'){ await go(prev); await p.evaluate(()=>localStorage.clear()); await go(prev); await p.click('#jr'); await p.click('.jfights .skip'); await edit(J,x=>{ x.run.next=2; x.run.snap=null; }); await go(prev); await p.click('#jr'); ok(!await p.$('.jfights .fight'),'ב-0.13 אין קרב 3'); await go(ver); await p.click('#jr'); ok(!await note(),'סיים קרב 2: בלי הודעה'); await p.click('.jfights .fight'); await p.click('#ok'); await ready(); ok(await p.evaluate(()=>DC.ui.S.p[1].cls==='basilisk'&&DC.ui.S.p[0].lvl===5),'סיים קרב 2 ב-0.13: ממשיך ל-Basilisk'); }
 if(!picks&&!same) for(const how of ['mid','late','replay']){ await go(prev); await p.evaluate(()=>localStorage.clear()); await go(prev); await p.click('#jr'); if(how==='replay'){ await p.click('.jfights .skip'); await p.click('.jfights .replay'); } else await p.click('.jfights .fight'); await p.waitForSelector('.game'); await p.waitForTimeout(400);
   await p.evaluate(late=>{ const S=DC.ui.S; S.les.i=late?11:4; S.round=late?4:2; DC.ui.keep(); },how==='late'); const was=await units(); await go(ver); await p.click('#jr');
   if(how==='late'){ ok(!await note(),'שיעור 0.12 בתור 4: בלי הודעה'); await p.click('.jfights .fight'); await ready(); ok(await units()===was&&!await p.$('.guide'),'וממשיך מאותו מצב'); }
-  else { ok((await note()).includes('הקרב שנשמר'),how+': הודעה אחת'); ok(await olds(J)>=1,how+': עותק בצד'); await p.click(how==='mid'?'.jfights .fight':'.jfights .replay'); await p.waitForSelector('.game'); ok(await p.evaluate(()=>DC.ui.S.les?.i===0&&DC.ui.S.les.v===DC.journey.LESSON.v&&DC.ui.S.p[0].pos===DC.journey.LESSON.hero),how+': ההדרכה החדשה מההתחלה'); } }
+  else { ok((await note()).includes('הקרב שנשמר'),how+': הודעה אחת'); ok(await olds(J)>=1,how+': עותק בצד'); await p.click(how==='mid'?'.jfights .fight':'.jfights .re'); await p.waitForSelector('.game'); ok(await p.evaluate(()=>DC.ui.S.les?.i===0&&DC.ui.S.les.v===DC.journey.LESSON.v&&DC.ui.S.p[0].pos===DC.journey.LESSON.hero),how+': ההדרכה החדשה מההתחלה'); } }
 const reset=async()=>{ await go(ver); await p.evaluate(k=>{ localStorage.clear(); Object.entries(JSON.parse(k)).forEach(([a,b])=>localStorage.setItem(a,b)); },keep); };
 // קרב שמור שלא מתאים: ההתקדמות נשארת, הקרב מתחיל מחדש, ומודיעים
 await reset(); await edit(J,x=>x.run.snap.S.p[0].hand.push('nocard')); await go(ver); await p.click('#jr');
@@ -54,5 +54,5 @@ ok((await note()).includes('מגרסה 9.9'),'הודעה על המסע'); ok((aw
 // שמירה פגומה
 await reset(); await p.evaluate(k=>localStorage.setItem(k,'{oops'),J); await go(ver); await p.click('#jr'); ok((await note()).includes('השמירה הקודמת'),'הודעה על שמירה פגומה'); ok(await olds(J)===1,'עותק של השמירה הפגומה');
 // 1 נגד 1 שלא מתאים
-await reset(); await edit(G,x=>{ x.v='9.9'; }); await go(ver); ok((await note()).includes('מגרסה 9.9'),'הודעה על משחק שמור'); ok(await olds(G)===1&&!await stored(G),'המשחק הישן הוזז הצדה'); await p.click('#gnok'); await go(ver); ok(!await note(),'ולא חוזרת');
+await reset(); await edit(G,x=>{ x.v='9.9'; }); await go(ver); await p.click('#duel'); ok((await note()).includes('מגרסה 9.9'),'הודעה על משחק שמור'); ok(await olds(G)===1&&!await stored(G),'המשחק הישן הוזז הצדה'); await p.click('#gnok'); await go(ver); await p.click('#duel'); ok(!await note(),'ולא חוזרת');
 errs.forEach(e=>console.log('שגיאה: '+e)); await b.close(); console.log(bad||errs.length?`${bad} כשלים, ${errs.length} שגיאות`:`${n-bad} מתוך ${n} עברו (${prev} ← ${ver})`); process.exit(bad||errs.length?1:0);

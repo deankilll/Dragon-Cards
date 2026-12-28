@@ -4,7 +4,7 @@ const J=DC.journey, T=DC.str, L=T.j, { classes, cards, icon }=DC, $=s=>document.
 const KEY='dragon-cards-journey', MARK='dragon-cards-before-lock';
 // run = ההתקדמות (journey.js). tips: off = בלי הסברים, seen = כמה פעמים כל הסבר הוצג. מי שעשה את הפעולה לא רואה אותו שוב
 // note = שמירה מגרסה קודמת שלא התאימה: מה לא התאים, עד שמאשרים
-// replay = שמירה של "לשחק שוב את ההדרכה", בלי לגעת בהתקדמות. tips.glow = מה שנפתח ועוד לא השתמשו בו
+// replay = קרב באמצע של "לשחק שוב" (fi = איזה קרב), בלי לגעת בהתקדמות. tips.glow = מה שנפתח ועוד לא השתמשו בו
 const data={ run:null, tips:{ off:0, seen:{}, glow:[], n:0 }, note:null, replay:null };
 // v של המסע = הגרסה שכתבה אותו אחרונה. לפיה (DC.saves) יודעים אם הוא עדיין מתאים
 const save=()=>{ if(data.run) data.run.v=DC.version; try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} };
@@ -18,7 +18,7 @@ const fitsSnap=s=>{ try{ if(oldLesson(s)){ if(s.S.round<=3) return false; delete
 const mark=()=>{ try{ if(!localStorage.getItem(MARK)) localStorage.setItem(MARK,DC.version); }catch(e){} };
 function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{}, glow:x.tips.glow||[], n:x.tips.n||0 }; data.note=x?.note||null; data.replay=x?.replay&&fitsSnap(x.replay)?x.replay:null; const lost=!!x?.replay&&!data.replay; if(lost) shelve(x.replay.v,raw??JSON.stringify(x));
   const r=x?.run;
-  if(r&&fitsRun(r)){ data.run=r; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } else if(lost){ data.note={ k:'fight' }; save(); } }
+  if(r&&fitsRun(r)){ data.run=r; delete r.over; delete r.second; /* עד 0.19: מי שהמסע שלו נגמר חוזר לקרב שבו הפסיד */ if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } else if(lost){ data.note={ k:'fight' }; save(); } }
   else if(r||broken){ shelve(r?.v,raw??JSON.stringify(x)); data.note={ k:'run', v:r?.v||'' }; save(); }
   try{ const r2=JSON.parse(localStorage.getItem('dragon-cards-j2')||'null')?.run; if(data.run?.next||data.run?.snap||r2?.next||r2?.snap||localStorage.getItem('dragon-cards-save')||localStorage.getItem('dragon-cards-duo')) mark(); }catch(e){} }
 const copy=x=>JSON.parse(JSON.stringify(x)), fig=f=>DC.ui.figure(f);
@@ -32,13 +32,13 @@ const playable=i=>!!J.FIGHTS[i]&&!J.FIGHTS[i].soon;
 // שמירה ממסך בחירת השיפור של 0.11.2: ממשיכים ישר לקרב הבא
 function open(){ const run=data.run??=J.newRun(); save(); if(run.pick!==null&&!J.PICK){ run.next=run.pick+1; run.pick=null; save(); } map(); }
 function map(){ const run=data.run, lvl=J.LEVELS[Math.min(run.next,J.LEVELS.length-1)];
-  const row=(f,i)=>{ const done=i<run.next, cur=!run.over&&i===run.next&&!f.soon, going=run.snap?.fi===i;
-    return `<li class="${done?'done':cur?'cur':f.soon?'soon':'wait'}" data-f="${f.id}"><b class="n">${done?'✓':i+1}</b>${f.look?fig(f.look):'<span class="jq" aria-hidden="true">?</span>'}<div class="jt">${cur?`<em>${L.nextFight}</em>`:''}<h3><bdi>${f.name}</bdi></h3><p>${f.teach}</p></div>${cur?`<div class="act"><button class="btn fight">${going?L.resume:L.fight}</button>${i===0&&!going?`<button class="chip skip">${L.skip}</button>`:''}</div>`:`<span class="st">${f.soon?L.soon:done?L.done:''}</span>`}${i===0&&(done||run.noLesson)?`<button class="chip replay">${L.replay}</button>`:''}</li>`; };
+  const row=(f,i)=>{ const done=i<run.next, cur=i===run.next&&!f.soon, going=run.snap?.fi===i;
+    return `<li class="${done?'done':cur?'cur':f.soon?'soon':'wait'}" data-f="${f.id}"><b class="n">${done?'✓':i+1}</b>${f.look?fig(f.look):'<span class="jq" aria-hidden="true">?</span>'}<div class="jt">${cur?`<em>${L.nextFight}</em>`:''}<h3><bdi>${f.name}</bdi></h3><p>${f.teach}</p></div>${cur?`<div class="act"><button class="btn fight">${going?L.resume:L.fight}</button>${i===0&&!going?`<button class="chip skip">${L.skip}</button>`:''}</div>`:done&&!f.soon?`<button class="chip re" data-i="${i}">${data.replay?.fi===i?L.resume:L.re}</button>`:`<span class="st">${f.soon?L.soon:''}</span>`}${i===0&&!done&&run.noLesson?`<button class="chip replay">${L.replay}</button>`:''}</li>`; };
   const n=data.note, note=n?`<div class="jnote" role="status"><span>${n.k==='run'?L.oldRun(n.v):L.oldFight}</span><button id="jnok">${L.gotIt}</button></div>`:'';
-  screen('jmap',`<h1>${L.title}</h1>${note}<section class="jbox jhero">${fig(J.HERO)}<div class="jlv"><b>${lvl}</b><small>${L.open}</small></div><div class="jgear"><div class="jsec ${run.second?'':'no'}">${icon('heal')}<span>${L.second}: ${run.second?L.has:L.used}</span></div></div></section>${run.over?`<p class="jh">${L.over}</p>`:run.next>=J.FIGHTS.length?`<p class="jh">${L.end.done}</p>`:''}<ol class="jfights">${J.FIGHTS.map(row).join('')}</ol><div class="row"><button class="btn alt" id="back">${L.back}</button><button class="chip" id="restart">${run.over||run.next>=J.FIGHTS.length?L.newRun:L.restart}</button></div>`);
-  $('.jfights .cur')?.scrollIntoView({ block:'nearest' }); on('.jfights .fight',()=>play(run.next)); on('.jfights .skip',()=>{ J.won(run); save(); map(); }); on('.jfights .replay',replay); on('#back',()=>DC.ui.menu()); on('#restart',restart); on('#jnok',()=>{ data.note=null; save(); $('.jnote').remove(); }); }
+  screen('jmap',`<h1>${L.title}</h1>${note}<section class="jbox jhero">${fig(J.HERO)}<div class="jlv"><b>${lvl}</b><small>${L.open}</small></div></section>${run.next>=J.FIGHTS.length?`<p class="jh">${L.end.done}</p>`:''}<ol class="jfights">${J.FIGHTS.map(row).join('')}</ol><div class="row"><button class="btn alt" id="back">${L.back}</button><button class="chip" id="restart">${L.restart}</button></div>`);
+  $('.jfights .cur')?.scrollIntoView({ block:'nearest' }); on('.jfights .fight',()=>play(run.next)); on('.jfights .skip',()=>{ J.won(run); save(); map(); }); on('.jfights .replay',()=>replay(0)); app.querySelectorAll('.jfights .re').forEach(b=>b.onclick=()=>replay(+b.dataset.i)); on('#back',()=>DC.ui.menu()); on('#restart',restart); on('#jnok',()=>{ data.note=null; save(); $('.jnote').remove(); }); }
 const fresh=()=>{ data.run=J.newRun(); data.tips.seen={}; data.tips.glow=[]; data.replay=null; data.note=null; save(); map(); };
-function restart(){ const r=data.run; if(r.over||(!r.next&&!r.snap&&r.pick===null)) return fresh(); const m=DC.ui.modal(L.restart,`<p>${L.sure}</p><div class="row"><button class="btn alt" id="yes">${L.yes}</button></div>`); m.querySelector('#yes').onclick=()=>{ m.remove(); fresh(); }; }
+function restart(){ const r=data.run; if(!r.next&&!r.snap&&r.pick===null) return fresh(); const m=DC.ui.modal(L.restart,`<p>${L.sure}</p><div class="row"><button class="btn alt" id="yes">${L.yes}</button></div>`); m.querySelector('#yes').onclick=()=>{ m.remove(); fresh(); }; }
 // כל מה שעליית הרמה נותנת, מהנתונים של הדמות. כל שורה נפתחת להסבר
 // cls ו-D: לקרב צוות של מסע 2 (המספרים והקלפים של 2 נגד 2)
 function gains(a,b,cls=J.HERO,D=DC,fresh){ const { classes, cards }=D, K=classes[cls], F=K.features.filter(f=>f.lvl>a&&f.lvl<=b), sum=k=>F.reduce((n,f)=>n+(f[k]||0),0), res=T.res[K.slots?.kind||'slot'], P={ cls, lvl:b, st:[] };
@@ -57,23 +57,30 @@ function winScreen({ name, a, b, warm, next, go, team, title, bye, fresh }){ con
 // אחרי הקרב האחרון. ההתקדמות נשארת, ו'מסע חדש' מוחק אותה כמו במסך המסע
 function ending(){ screen('jend',`<h2>${L.end.title}</h2>${fig(J.HERO)}<p class="jh">${L.end.text}<br>${L.end.lvl(E.MAXLVL)}</p><ul class="jfoes">${J.FIGHTS.map(f=>`<li>${fig(f.look)}<bdi>${f.name}</bdi><b>✓</b></li>`).join('')}</ul><div class="row"><button class="btn" id="tomap">${L.toMap}</button></div>`);
   on('#tomap',map); }
-const defeat=fi=>loseScreen({ run:data.run, look:J.FIGHTS[fi].look, fresh, go:map });
-function loseScreen({ run, look, fresh, go }){
-  screen('jlose',`<h2>${run.over?L.over:L.lose}</h2>${fig(look)}<p class="jh">${run.over?L.overText:L.again}</p><div class="row">${run.over?`<button class="btn alt" id="retry">${L.newRun}</button>`:''}<button class="btn" id="tomap">${L.toMap}</button></div>`);
-  on('#retry',fresh); on('#tomap',go); }
+// ניצחון בקרב חוזר: בלי רמה ובלי קלפים, כי ההתקדמות לא השתנתה
+const rewon=(F,a,go,x)=>winScreen({ name:F.win||F.name, a, b:0, next:L.reWon, go, ...x });
+const defeat=(fi,re)=>loseScreen({ look:J.FIGHTS[fi].look, again:()=>re?replay(fi):play(fi), go:map });
+// again = אותו קרב מההתחלה
+function loseScreen({ look, again, go }){
+  screen('jlose',`<h2>${L.lose}</h2>${fig(look)}<p class="jh">${L.again}</p><div class="row"><button class="btn" id="retry">${L.retry}</button><button class="btn alt" id="tomap">${L.toMap}</button></div>`);
+  on('#retry',again); on('#tomap',go); }
 // ---------- קרב ----------
 // השיעור: רק בקרב 1, לפני שניצחו אותו, וכשההסברים דלוקים
 function play(fi){ const run=data.run, F=J.FIGHTS[fi], old=run.snap?.fi===fi?copy(run.snap):null; mark(); start(); data.note=null; if(!old) data.tips.n=0;
   const S=old?old.S:J.create(run,fi,Math.random()*2**31|0,{ log:1, lesson:fi===0&&!run.next&&!run.noLesson&&!data.tips.off }); if(F.askOpp&&S.askOpp===undefined) S.askOpp=0;
   DC.ui.fight(S,hooks(fi,F),old); }
-function replay(){ const F=J.FIGHTS[0], old=data.replay?copy(data.replay):null; if(data.tips.off){ data.tips.off=0; save(); } start();
-  DC.ui.fight(old?old.S:J.create(J.newRun(),0,Math.random()*2**31|0,{ log:1, lesson:1 }),hooks(0,F,1),old); }
+// קרב שכבר ניצחתי בו, מההתחלה ובלי לשנות את ההתקדמות. קרב 1 = ההדרכה, אז ההסברים נדלקים
+function replay(fi){ held(data.replay&&J.FIGHTS[data.replay.fi],J.FIGHTS[fi],i=>again1(J.FIGHTS.indexOf(i)),()=>{ data.replay=null; }); }
+function again1(fi){ const old=data.replay?.fi===fi?copy(data.replay):null; if(!fi&&data.tips.off) data.tips.off=0; if(!old) data.tips.n=0; save(); start();
+  DC.ui.fight(old?old.S:J.create(J.newRun(),fi,Math.random()*2**31|0,{ log:1, lesson:!fi }),hooks(fi,J.FIGHTS[fi],1),old); }
+// קרב חוזר אחר שמור באמצע (a): שואלים פעם אחת אם להמשיך אותו או להתחיל את b במקומו. גם להרפתקה
+function held(a,b,go,drop){ if(!a||a===b) return go(b); const m=DC.ui.modal(b.name,`<p>${L.other(a.name)}</p><div class="row"><button class="btn" id="hold1">${L.resume}</button><button class="btn alt" id="hnew">${L.startNew(b.name)}</button></div>`); m.classList.add('wipe'); m.querySelector('#hold1').onclick=()=>{ m.remove(); go(a); }; m.querySelector('#hnew').onclick=()=>{ m.remove(); drop(); go(b); }; }
 const start=()=>{ cur=null; allow=null; fight=null; DC.guide.hide(); };
 // replay = ההדרכה שוב: נשמרת בצד, ולא משנה את ההתקדמות
 function hooks(fi,F,replay){ fight={ fi, F, replay }; return { open:J.LEVELS[fi], keep:F.keep?.length||0, mull:!F.deck,
   save:x=>{ const y=x?{ ...copy(x), fi }:null; if(replay) data.replay=y; else data.run.snap=y; save(); },
   // התוצאה נשמרת מיד, והמסך מתחלף אחרי רגע כדי שרואים את הסוף
-  end:win=>{ const run=data.run; start(); if(replay) data.replay=null; else if(win) J.won(run); else { J.lost(run); if(!fi) run.noLesson=1; } save(); const at=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===at) replay?map():!win?defeat(fi):J.FIGHTS[fi+1]?victory(fi):ending(); },1100*DC.speed); },
+  end:win=>{ const run=data.run; start(); if(replay) data.replay=null; else if(win) J.won(run); else { J.lost(run); if(!fi) run.noLesson=1; } save(); const at=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===at) !win?defeat(fi,replay):replay?rewon(F,J.LEVELS[fi],map):J.FIGHTS[fi+1]?victory(fi):ending(); },1100*DC.speed); },
   quit:()=>{ start(); map(); }, rows, bind, render:c=>render(F,c), ask:(m,q)=>ask(F,m,q), acted, before, after,
   brain:S=>J.scripted(S)?J.goblinScript:null }; }
 // ---------- נפתח לך ----------
@@ -190,5 +197,5 @@ function ask(F,m,q){ const id=q.k==='opp'?'opp':q.on==='damage'&&q.opts?.include
 // בתפריט ☰: להדליק ולכבות. הדלקה מחזירה גם את מה שכבר הוצג
 const rows=()=>`${DC.ui.S?.les?`<button class="chip sk">${L.les.skip}</button>`:''}<div class="rset tset" role="group" aria-label="${L.tips}"><h3>${L.tips}</h3>${['on','off'].map(k=>`<button data-k="${k}" aria-pressed="${!data.tips.off===(k==='on')}">${L[k]}</button>`).join('')}</div>`;
 const bind=m=>{ const sk=m.querySelector('.sk'); if(sk) sk.onclick=()=>{ m.remove(); skip(); }; m.querySelectorAll('.tset button').forEach(b=>b.onclick=()=>{ if(b.dataset.k==='on'){ if(data.tips.off){ data.tips.off=0; data.tips.seen={}; save(); } } else off(); b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); }); };
-DC.journeyUI={ screen, winScreen, loseScreen, unlock, going, known, open, boot, mark, kept:()=>data, get run(){ return data.run; }, get tips(){ return data.tips; } };
+DC.journeyUI={ rewon, held, screen, winScreen, loseScreen, unlock, going, known, open, boot, mark, kept:()=>data, get run(){ return data.run; }, get tips(){ return data.tips; } };
 })();

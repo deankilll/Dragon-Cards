@@ -17,5 +17,5 @@ let adv=0, axe=0, N=400, shots=0, packs=0, over=0; for(let g=0;g<N;g++){ const S
   adv+=a; axe+=x; over+=S.over===null; ok(S.p[0].lvl===3,'הרמה נשארת 3'); }
 ok(!over,'כל קרב נגמר'); ok(shots>1000,'נבדקו הטלות: '+shots); ok(packs/shots>.5,'רוב ההתקפות יחד עם חבר: '+(packs/shots).toFixed(2)); ok(adv/N>.97&&axe/N>.97,`שני המצבים קורים: ${adv}, ${axe} מתוך ${N}`);
 // התקדמות: ניצחון, והזדמנות שנייה אחת
-let r=J.newRun(); J.won(r); ok(r.next===1&&!r.over,'ניצחון מקדם'); r=J.newRun(); J.lost(r); ok(!r.second&&!r.over,'הזדמנות שנייה'); J.lost(r); ok(r.over,'הפסד שני מסיים');
+let r=J.newRun(); J.won(r); ok(r.next===1&&!r.over,'ניצחון מקדם'); r=J.newRun(); J.won(r); for(let i=0;i<5;i++) J.lost(r); ok(r.next===1&&!r.over,'אחרי כל הפסד אותו קרב');
 console.log(bad?bad+' נכשלו':`${n} עברו (${shots} הטלות, ${Math.round(100*packs/shots)}% ב-Advantage, הסברים ${adv}/${axe} מתוך ${N})`); process.exitCode=bad?1:0;

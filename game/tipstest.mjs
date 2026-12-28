@@ -22,7 +22,7 @@ ok(await p.evaluate(()=>DC.journeyUI.tips.n===3),'3 הסברים חדשים: '+a
 for(let k=0;k<3&&!await p.$('.jlose,.jwin');k++){ await p.click('.endb'); await p.waitForTimeout(300); await ready(); ok(!(await say()).length,'הסבר רביעי: '+await say()); }
 // ---------- הפסד: חוזרים למפה ----------
 for(let k=0;k<20&&!await p.$('.jlose');k++){ await p.evaluate(()=>{ DC.ui.S.p[0].hp=1; }); const no=await p.$('.react .no'); if(no) await no.click(); else if(await p.$('.endb:not([disabled])')) await p.click('.endb'); await p.waitForTimeout(400); }
-await p.waitForSelector('.jlose'); ok(!await p.$('#retry'),'אין כפתור שמתחיל קרב'); await shot('lose'); await p.click('#tomap'); await p.waitForTimeout(400); ok(!await p.$('.game,#ok'),'קרב לא מתחיל לבד'); ok(await p.textContent('.jfights .cur em')==='הקרב הבא','הקרב הבא מסומן'); ok(await p.$$eval('.jfights .done',l=>l.length)===1,'קרב 1 מסומן'); await shot('map');
+await p.waitForSelector('.jlose'); ok(await p.textContent('#retry')==='לנסות שוב','לנסות שוב'); await shot('lose'); await p.click('#tomap'); await p.waitForTimeout(400); ok(!await p.$('.game,#ok'),'קרב לא מתחיל לבד'); ok(await p.textContent('.jfights .cur em')==='הקרב הבא','הקרב הבא מסומן'); ok(await p.$$eval('.jfights .done',l=>l.length)===1,'קרב 1 מסומן'); await shot('map');
 // ---------- Spell Slots לדמות שמטילה לחשים ----------
 // במסע 1 הגיבור תמיד Fighter, אז מחליפים לו מקצוע באמצע הקרב: ההסבר נבנה מנתוני המקצוע
 await open(1); await p.evaluate(()=>{ for(const G of [DC.ui.S,DC.ui.V]){ const P=G.p[0]; P.cls='wizard'; P.hand.unshift('missile','misty'); P.slots=2; } const t=DC.journeyUI.tips; delete t.seen.res; t.n=0; DC.ui.redraw(); }); await p.waitForTimeout(500);
