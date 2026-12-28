@@ -10,7 +10,7 @@ const FIGHTS=[
     arena:'pen', pillars:[0,1,3,8,11], props:{ 0:'barrel', 1:'barrel', 3:'barrel', 8:'fence', 11:'fence' }, at:13,
     foes:(S,E,add)=>E.shuffle(S,[2,4,5,6,7]).slice(0,3).forEach(p=>add('kobold',p)) },
   // קרב לצוות: units ו-join במקום at ו-foes (makeTeam ב-journey.js). after = הרמה של שתי הדמויות אחרי הניצחון. say = מה אומר מי שנכנס
-  { id:'ambush', name:'המארב', story:'צל ענק עובר מעל העצים, וה-Kobolds משתחווים לו. ואז הם רואים אותך.', room:'wood', look:'kobold', lvl:3, cap:3, after:4, heroes:['fighter','cleric'], win:'Kobolds', tips:['cleric','slots','cover','down'],
+  { id:'ambush', name:'המארב', story:'צל ענק עובר מעל העצים, וה-Kobolds משתחווים לו. ואז הם רואים אותך.', room:'wood', look:'kobold', lvl:3, cap:3, after:4, heroes:['fighter','cleric'], win:'Kobolds', tips:['cleric','slots','down','cover'],
     // הגדרות בצדדים: מכל מקום פתיחה כל Kobold מגיע אל ה-Fighter כבר בתור הראשון (נבדק ב-partytest.mjs)
     arena:'pen', pillars:[15,19,20,24], props:{ 15:'fence', 19:'fence', 20:'fence', 24:'fence' },
     units:[{ cls:'fighter', at:17, deck:times(5,SMALL), keep:['handaxe'] },{ cls:'kobold2', at:[6,7,8,10,14] },{ cls:'kobold2', at:[6,7,8,10,14] }],

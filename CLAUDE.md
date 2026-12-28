@@ -3,9 +3,9 @@
 משחק קלפים לדפדפן, שחקן נגד המחשב. קצב של משחק קלפים מהיר, קרב לפי כללי 5e. ממשק RTL.
 
 ## מצב
-- גרסה 0.19 בענף `claude/intelligent-carson-6zc4nx` (כולל 0.18), מחכה ל"תמזג": מסע 2 קרבות 2 ו-3. ב-main ובקישור הקבוע: 0.17.1.
+- גרסה 0.20 בענף `claude/upbeat-brahmagupta-r7yccz` (כולל 0.18 ו-0.19), מחכה ל"תמזג": קרבות 2-4 של ההרפתקה, מסך ראשי חדש, שידור חוזר. ב-main ובקישור הקבוע: 0.17.1.
 - שלב 2 (אב טיפוס). ב-main מ-28.12.2026, כולל מסע 2 חלק ראשון (מפה, סיפור, קרב 1, שמירה). 1 נגד 1 על לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), מסע 1 שלם (4 קרבות), ו-2 נגד 2 על 5×6 עם מסך לטלפון ומסך למחשב. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
-- קישורי בדיקה ישנים (לא מעדכנים): 0.14.2 ‏https://claude.ai/artifact/XteWuhuo3UBH58zs2ut69h, ‏0.16 ו-0.16.1 ‏https://claude.ai/artifact/1NmLPbnXoAbzscisEV8FQu, ‏0.16.2 ‏https://claude.ai/artifact/XrtSiqwu2qMY5cg3bimRia, ‏0.16.3 ‏https://claude.ai/artifact/MXnN6ErSUT2mVUaxSAFAqf, ‏0.16.4 ‏https://claude.ai/artifact/JiKGYmKwhmRwU2SCzA17Yz, ‏0.16.5 ‏https://claude.ai/artifact/QWzosRbwudXJ9VVuGM66FD. ‏0.16.6 ‏https://claude.ai/artifact/6Hb3XkWBTNLTG9BHRvEE9D. בדיקה של 0.16.7: ‏https://claude.ai/artifact/AaMFWPLmxLVw7fxMpeNrus. בדיקה של 0.17: ‏https://claude.ai/artifact/EneoSo27KGRkhjpZGLyf1q. בדיקה של 0.18: ‏https://claude.ai/artifact/DZLgGdf2DTzbL23y53kPT5. בדיקה של 0.19: ‏https://claude.ai/artifact/M5K9tzWuyFtuXxtSR8Lm59.
+- קישורי בדיקה ישנים (לא מעדכנים): 0.14.2 ‏https://claude.ai/artifact/XteWuhuo3UBH58zs2ut69h, ‏0.16 ו-0.16.1 ‏https://claude.ai/artifact/1NmLPbnXoAbzscisEV8FQu, ‏0.16.2 ‏https://claude.ai/artifact/XrtSiqwu2qMY5cg3bimRia, ‏0.16.3 ‏https://claude.ai/artifact/MXnN6ErSUT2mVUaxSAFAqf, ‏0.16.4 ‏https://claude.ai/artifact/JiKGYmKwhmRwU2SCzA17Yz, ‏0.16.5 ‏https://claude.ai/artifact/QWzosRbwudXJ9VVuGM66FD. ‏0.16.6 ‏https://claude.ai/artifact/6Hb3XkWBTNLTG9BHRvEE9D. בדיקה של 0.16.7: ‏https://claude.ai/artifact/AaMFWPLmxLVw7fxMpeNrus. בדיקה של 0.17: ‏https://claude.ai/artifact/EneoSo27KGRkhjpZGLyf1q. בדיקה של 0.18: ‏https://claude.ai/artifact/DZLgGdf2DTzbL23y53kPT5. בדיקה של 0.19: ‏https://claude.ai/artifact/M5K9tzWuyFtuXxtSR8Lm59. בדיקה של 0.20: ‏https://claude.ai/artifact/B3UaU2iRM1EbDX4DMP5QQt.
 - לא ממזגים ל-main בלי "תמזג" מדין.
 - עיצוב שנבחר לשלב 3: כיוון ד (מיניאטורות במבוך) עם קלפי ויטראז' של כיוון ו. מקור: `design/mockups-3d-0.2/` (`worlds.js` dungeon, `cards.js` STY.f).
 - מוקאפים ישנים: `design/mockups-0.1/`, `design/mockups-3d-0.2/`. לא קוד המשחק.
@@ -61,11 +61,34 @@
 - דבר אחר במקום עמוד: `prop` ו-`propName` בהווים. אותם חוקים כמו עמוד.
 - ‏Pack Tactics: ‏`pack` ב-features, הכלל ב-`edgeWhy`. התג האדום: `J.adv` ב-`journey2.js` (נבדק מול הטלות אמיתיות ב-`j2test.mjs`).
 - `keep` של הבועה כולל דמויות, HP, ‏AC ו-ADV. ‏`clean:1` ב-`DC.guide.say` = חץ רק כשהוא לא עובר עליהם.
-- אין כלובים ואין בחירת חבר: הדמויות מצטרפות באמצע קרב. עוד לא נבנו: קרבות 4-6, הקובייה והדרקון.
+- אין כלובים ואין בחירת חבר: הדמויות מצטרפות באמצע קרב. עוד לא נבנו: קרבות 5-6 והדרקון.
 - **קרב לצוות** (מ-0.18): שורה ב-`FIGHTS` עם `units` רצה על `DC.duo` (5×6, החוקים והמסך של 2 נגד 2). דמות = `{cls,at,lvl,cap,deck,keep,say}`, ‏`at` מספר או רשימה (אקראי), מפלצת = צד 1. ‏`join:[{round,units,fill}]` = מי שנכנס בתחילת הסבב (`fill` = עד כמה מפלצות חיות). סדר `units` = סדר התורות, בלי Initiative (מי שנכנס עם `fill`: הסדר בקרב הוא הגיבור החדש, הוותיק, ואז המפלצות). ‏`say` = הבועה בכניסה. ‏`after` = הרמה אחרי ניצחון, `heroes` = מי מופיע במסך הניצחון. ‏1-3 גיבורים, 1-4 מפלצות.
 - במנוע: `createParty`, ‏`reinforce` (מ-`begin`, אירוע `join`), ‏`coming(S,side)`. יריב שבדרך מונע סיום, גיבור שבדרך לא מציל מהפסד. ההכנה: `makeTeam` ב-`journey.js`. מפלצת חדשה לקרב צוות: גם ב-`DC.duo.classes` (סוף החלק של ה-Kobolds ב-`monsters.js`), וה-`brain` שלה בוחר מ-`E.foesOf`.
 - בממשק: `DC.ui.team(S,hooks)` עם `journey:1`, אז גם `J` וגם `TM` פעילים. ‏`late` = מי שכבר ב-`V` ועוד לא הופיע. ‏`joined` ב-`journey2-ui.js` = הבועה. ‏`.six` = יותר מ-5 דמויות. ‏`wide:1` ב-`DC.guide.say` = בועה רחבה ונמוכה בטלפון, לטקסט ארוך.
 - בדיקות: `node j2test.mjs`, ‏`node j2ui.mjs [390x844,360x640,1280x800] [תיקייה|-]` (כ-25 שניות), ‏`node journeysim.mjs 3000 j2 [normal|novice]` (יעד מ-0.17.1: רגיל כ-93%, מתחיל כ-75%. קרב 2: ‏90-93% ו-70% לפחות), ‏`node partytest.mjs` (כללי קרב צוות), ‏`node ambushui.mjs [390x844,360x640,1280x800] [תיקייה|-] [seed]` (קרב 2 בלחיצות, כ-דקה. seed ‏11 = נפילה, הרמה והפסד), ‏`node j2save.mjs <הגרסה הקודמת>` (שמירה באמצע קרב).
+
+### מבנה חדש ב-0.20
+- לשחקן: "טוטוריאל" = מסע 1, "הרפתקה" = מסע 2. בקוד השמות הישנים נשארו.
+- מסכים (`ui.js`): `menu` (`#jr`, `#j2`, `#duel`, `#duo`), `enter` (להמשיך או חדש), `prep` = דמויות ואז `field` = זירה ורמה (`#next`, `#go`, חזרה `#bk`). ‏`nav`, ‏`backTo` ו-`hold` = כפתור החזרה של הטלפון. הבחירה האחרונה ב-`<מפתח השמירה>-who`.
+- שידור חוזר: `data.replay` נפרד מהקרב השמור של ההתקדמות, `play(fi,re)`, בשני המסעות. הפסד: `#retry` ו-`#tomap`.
+- קו הכיוון: רק `aimLine`, ‏`aimSvg` ו-`reachOf` ב-`ui.js`, לטלפון ולמחשב. מצבים: `ring`, `ok`, `half`, `no` (עמוד), `far`. במחשב `DK.point` רק ממיר מיקום.
+- משאב שנוצל: `spendMark(w)`.
+- קובייה (`monsters.js`): מפתחות על מקצוע `engulf:{round,st}` ו-`split:{into}`. במנוע `within(P)`, ‏`host(S,w)`, ‏`gutless(def)` (סיבה `inside`), ‏`engulf`, ‏`divide`, ‏`letGo`, והמפתח `startHurt` על מצב. אירועים `engulf`, `free`, `split`. ‏`wait:1` על דמות ב-`units` = מקום שמור למי שייכנס מהפיצול. ‏`short` = שם קצר לאריח.
+- בדיקות: `node navtest.mjs`, ‏`node replaytest.mjs`, ‏`node aimtest.mjs [תיקייה|-]`, ‏`node paritytest.mjs` (אותם משחקים ב-390 וב-1280), ‏`node cubetest.mjs [400]` (מנוע), ‏`node cubeui.mjs [גדלים] [תיקייה|-] [seed]` (קרב 4 בלחיצות, seeds ‏5, 11, 23).
+- `bosstest` ו-`textui` נופלות לפעמים כשהן רצות יחד עם בדיקות אחרות: להריץ לבד.
+
+### החלטות של דין ל-0.20
+- יעדים: קרב 2 ‏93-96% ו-80% לפחות. קרב 3 ‏90-93%, מתחיל נמוך ב-8 נקודות לפחות, עד 9 סבבים. קרב 4 ‏87-90% ו-65% לפחות, עד 9 סבבים.
+- ניסיונות בלי הגבלה. מטרה צמודה בלי חץ. מחוץ לטווח בלי טקסט ובלי הצעה לאן ללכת. התנהגות זהה בטלפון ובמחשב.
+- ניצחונות: 95.0% ו-81.9%, ‏90.6% ו-87.7%, ‏88.8% ו-69.9% (`reports/journey2-0.20.md`). בקרב 3 הפער של 8 נקודות לא הושג.
+
+### החלטות שהתקבלו לבד ב-0.20 (דין עוד לא אישר)
+- קרב 4: ‏240 HP לקובייה ו-80 לכל קטנה במקום 144 ו-36, חומצה 1d6+4. הקובייה לא יורדת לחצי HP לפני שבלעה, בולעת פעם אחת, ולא תוקפת את מי שבתוכה. מצוירת ב-1.4 משבצות.
+- מתוך הקובייה חסומים Net, ‏Charge, ‏Move, דחיפה, משיכה ו-Teleport. התקפות וריפוי מותרים. הבלוע נחשב צמוד לקובייה ל-Sneak Attack.
+- גיבור שנופל בתחילת התור שלו: התור נגמר לבד, גם ב-2 נגד 2.
+- קרב 3: "שליש מה-HP" נמדד כשכל ההתקפות בתור פגעו.
+- כפתור החזרה של הטלפון באמצע קרב פותח את התפריט. "משחק חדש" לא מוחק את השמור עד שהוא מתחיל.
+- "לשחק שוב" לקרב 1 של הטוטוריאל = השיעור המודרך. הפסד בו: הניסיון הבא הוא קרב רגיל. מקום אחד לשידור חוזר שמור בכל מסע.
 
 ### מבנה חדש ב-0.19
 - `reinforce` ב-`engine.js`: אירועי `gone` (מתים יורדים, `P.gone`), `join` (מהקצה), `march` (הליכה בלי Opportunity Attack) והקפה של הגיבור. ‏`holds` = מי תופס משבצת: גופה של מפלצת לא.
