@@ -14,7 +14,7 @@ const fitsSnap=s=>{ try{ const F=J.FIGHTS[at(s.f)]; if(!F||F.soon||(F.rev||0)!==
 function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{} }; data.note=x?.note||null; const r=x?.run;
   if(r&&fits(r)){ data.run=r; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } }
   else if(r||broken){ shelve(r?.v,raw??JSON.stringify(x)); data.note={ k:'run', v:r?.v||'' }; save(); } }
-const button=()=>{ const r=data.run, going=r&&!r.over&&(r.next||r.snap); return `<button class="jbtn" id="j2">${DC.token('kobold')}<span><b>${N.name}</b><small>${going?N.going:N.sub}</small></span></button>`; };
+const going=()=>!!(data.run?.snap||data.replay);
 // ---------- מפה: חתך בתוך ההר. נגיעה בחדר מחליפה את הפס שלמטה ----------
 let sel=0;
 function open(){ data.run??=J.newRun(); save(); map(); }
@@ -90,5 +90,5 @@ document.addEventListener('click',again); document.addEventListener('keyup',e=>e
 // בתפריט ☰: להדליק ולכבות. הדלקה מחזירה גם את מה שכבר הוצג
 const rows=()=>`<div class="rset tset" role="group" aria-label="${L.tips}"><h3>${L.tips}</h3>${['on','off'].map(k=>`<button data-k="${k}" aria-pressed="${!data.tips.off===(k==='on')}">${L[k]}</button>`).join('')}</div>`;
 const bind=m=>m.querySelectorAll('.tset button').forEach(b=>b.onclick=()=>{ if(b.dataset.k==='on'){ if(data.tips.off) data.tips={ off:0, seen:{} }; save(); } else off(); b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
-DC.journey2UI={ button, open, boot, kept:()=>data, get tip(){ return cur; } };
+DC.journey2UI={ going, open, boot, kept:()=>data, get tip(){ return cur; } };
 })();

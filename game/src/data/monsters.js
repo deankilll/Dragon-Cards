@@ -127,8 +127,8 @@ DC.addClass({ ...classes.wizard, id:'jwizard', slots:{ ...classes.wizard.slots, 
 decks.jwizard=decks.wizard.filter(id=>id!=='shieldspell'&&id!=='mirror');
 // השיפורים הקבועים של המסע הם מצבים: המנוע קורא רק את המפתחות
 const up=(id,name,icon,text,o)=>{ DC.statuses[id]={ name, icon, text, n:999, worth:0, ...o }; };
-up('rSword','Longsword +1','sword','‎+1 לפגיעה ולנזק בכל התקפת נשק. נשאר עד סוף המסע.',{ hit:1, dmg:1 });
-up('rShield','Shield +1','shield','AC ‎+1. נשאר עד סוף המסע.',{ ac:1 });
-up('rBoots','Boots of Striding','leap','Move של 4 משבצות. נשאר עד סוף המסע.',{ speed:1 });
-up('rWind','Second Wind','heal','Second Wind פעמיים בקרב. נשאר עד סוף המסע.',{ again_wind:1 });
+up('rSword','Longsword +1','sword','‎+1 לפגיעה ולנזק בכל התקפת נשק. נשאר עד סוף הטוטוריאל.',{ hit:1, dmg:1 });
+up('rShield','Shield +1','shield','AC ‎+1. נשאר עד סוף הטוטוריאל.',{ ac:1 });
+up('rBoots','Boots of Striding','leap','Move של 4 משבצות. נשאר עד סוף הטוטוריאל.',{ speed:1 });
+up('rWind','Second Wind','heal','Second Wind פעמיים בקרב. נשאר עד סוף הטוטוריאל.',{ again_wind:1 });
 })();

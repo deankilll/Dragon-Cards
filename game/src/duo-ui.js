@@ -14,19 +14,19 @@ function shelve(){ try{ const raw=localStorage.getItem(KEY); if(!raw) return; le
 // ---------- בחירת צוות ----------
 let my=['fighter','wizard'], his=['rogue','cleric'];
 try{ const x=JSON.parse(localStorage.getItem(TKEY)), good=t=>Array.isArray(t)&&t.length===2&&t[0]!==t[1]&&t.every(c=>HEROES().includes(c)); if(x&&good(x.my)&&good(x.his)){ my=x.my; his=x.his; } }catch(e){}
-const button=()=>`<button class="jbtn dbtn" id="duo">${DC.figure(my[0])}${DC.figure(my[1])}<span><b>${D.title}</b><small>${D.sub}</small></span></button>`;
-function open(){ const {$,app}=K, row=(l,k)=>HEROES().map(c=>{ const i=l.indexOf(c), C=DS.classes[c]; return `<button class="pk ${k}" data-c="${c}" aria-pressed="${i>=0}">${i>=0?`<i class="n">${i+1}</i>`:''}${DC.figure(c)}<b>${C.name}</b>${k==='m'?`<span class="row"><span class="stat">${icon('heal')}${C.hp}</span><span class="stat">${icon('shield')}${C.ac}</span></span>`:''}</button>`; }).join(''); let note=null; try{ note=localStorage.getItem(NOTE); }catch(e){}
-  app.innerHTML=`<div class="screen teamsc"><button class="bk" id="bk" aria-label="${T.menu}">${icon('back')}</button><h1>${D.title}</h1>${note?`<div class="jnote" role="status"><span>${T.oldGame(note==='?'?'':note)}</span><button id="gnok">${T.j.gotIt}</button></div>`:''}<div class="cols"><section class="tm"><h2>${D.mine}</h2><p>${D.pick}</p><div class="pks">${row(my,'m')}</div></section><section class="tf"><div class="fh"><h2>${D.foes}</h2><button class="btn alt rnd">${icon('d20')}${D.random}</button></div><div class="pks f">${row(his,'f')}</div></section></div>${DC.arena.html('duo')}<div class="gorow"><button class="btn go" id="go"${my.length===2&&his.length===2?'':' disabled'}>${my.length===2?my.map(nm).join(D.and)+D.start:D.need}</button></div><span class="ver">v${DC.version}</span></div>`;
+// שני מסכים, כמו ב-1 נגד 1: הצוותים, ואז הזירה
+function open(){ const {$,app}=K, row=(l,k)=>HEROES().map(c=>{ const i=l.indexOf(c); return K.pick1(c,k,i>=0,DS.classes[c],i>=0?`<i class="n">${i+1}</i>`:''); }).join(''); let note=null; try{ note=localStorage.getItem(NOTE); }catch(e){} DC.ui.leave();
+  K.prep(D.title,K.menu,`${note?`<div class="jnote" role="status"><span>${T.oldGame(note==='?'?'':note)}</span><button id="gnok">${T.j.gotIt}</button></div>`:''}<div class="cols"><section class="tm"><h2>${D.mine}</h2><p>${D.pick}</p><div class="pks">${row(my,'m')}</div></section><section class="tf"><div class="fh"><h2>${D.foes}</h2><button class="btn alt rnd">${icon('d20')}${D.random}</button></div><div class="pks f">${row(his,'f')}</div></section></div>`,`<button class="btn go" id="next"${my.length===2&&his.length===2?'':' disabled'}>${my.length===2&&his.length===2?T.next:D.need}</button>`);
   // נגיעה בשלישית מחליפה את מי שנבחרה ראשונה, אז תמיד יש צוות מלא
-  const sw=(l,c)=>l.includes(c)?l.filter(x=>x!==c):[...l,c].slice(-2), keep=()=>{ try{ localStorage.setItem(TKEY,JSON.stringify({my,his})); }catch(e){} }, again=()=>{ const y=$('.teamsc').scrollTop; open(); $('.teamsc').scrollTop=y; };
-  app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{ if(b.classList.contains('m')) my=sw(my,b.dataset.c); else his=sw(his,b.dataset.c); if(my.length===2&&his.length===2) keep(); again(); });
-  $('.rnd').onclick=()=>{ const l=HEROES(); his=[]; while(his.length<2) his.push(l.splice(Math.random()*l.length|0,1)[0]); if(my.length===2) keep(); again(); };
-  DC.arena.bind('duo',app); $('#bk').onclick=K.menu; $('#go').onclick=()=>K.fresh(resumable(),()=>start());
-  if(note) $('#gnok').onclick=()=>{ try{ localStorage.removeItem(NOTE); }catch(e){} $('.jnote').remove(); }; }
+  const sw=(l,c)=>l.includes(c)?l.filter(x=>x!==c):[...l,c].slice(-2), keep=()=>{ try{ localStorage.setItem(TKEY,JSON.stringify({my,his})); }catch(e){} };
+  app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{ if(b.classList.contains('m')) my=sw(my,b.dataset.c); else his=sw(his,b.dataset.c); if(my.length===2&&his.length===2) keep(); open(); });
+  $('.rnd').onclick=()=>{ const l=HEROES(); his=[]; while(his.length<2) his.push(l.splice(Math.random()*l.length|0,1)[0]); if(my.length===2) keep(); open(); };
+  $('#next').onclick=field; if(note) $('#gnok').onclick=()=>{ try{ localStorage.removeItem(NOTE); }catch(e){} $('.jnote').remove(); }; }
+function field(){ const {$,app}=K; K.prep(D.title,open,`${K.versus(my,his)}${DC.arena.html('duo')}`,`<button class="btn go" id="go">${T.start}</button>`,'fieldsc'); DC.arena.bind('duo',app); $('#go').onclick=()=>start(); }
 // מה ששמור, בשביל "המשך משחק" בתפריט הראשי: הטקסט, ומתי נשמר
 function resumable(){ const x=saved(); return x&&{ id:'cont', at:x.at||0, text:`${D.title}, ${Object.keys(DC.classes).filter(c=>x.S.p.some(P=>P.side===0&&P.cls===c)).map(nm).join(D.and)}, ${T.round(x.S.round)}`, go:()=>DC.ui.team(revived(x),hooks,x) }; }
 const revived=x=>({...x.S,ev:[],stat:null});
-function start(seed,t=[my,his]){ store(null); look=null; hooks.blast=0; DC.ui.team(E.create({ seed:seed??(Math.random()*2**31|0), teams:t.map(x=>x.slice()), pillars:DC.arena.pillars('duo'), log:1 }),hooks); }
+function start(seed,t=[my,his]){ DC.journeyUI?.mark(); store(null); look=null; hooks.blast=0; DC.ui.team(E.create({ seed:seed??(Math.random()*2**31|0), teams:t.map(x=>x.slice()), pillars:DC.arena.pillars('duo'), log:1 }),hooks); }
 // ---------- שורת הדמויות ----------
 const nextUp=V=>{ const n=V.p.length; for(let q=(V.turn+1)%n,i=0;i<n;i++,q=(q+1)%n) if(V.p[q].hp>0) return q; };
 // מי משחק לפני w, מבין מי שעומד
@@ -123,5 +123,5 @@ function quit(){ look=null; DC.ui.leave(); open(); }
 const hooks={ blast:0, flanks, lines, save:store, panels, look:()=>look, peek, show, order, picked, spotAt, hits, hurts, on, notes, tags, tap, end, quit,
   // מי הטיל את הלחש ש-w עושה נגדו Save: מי שבתור, או מי שהגיב
   source:(w,re)=>[K.V.turn!==w?K.V.turn:re??w,w], face:w=>`${bust(w)}<b>${nm(K.V.p[w].cls)}</b>` };
-DC.duoUI={ hooks, panels, card, after, resumable, button, open, events, start, fits, kept:()=>kept, init:k=>{ K=k; DK.init(k); }, boot(x){ if(x) kept=x; shelve(); }, get look(){ return look; }, unlook(){ look=null; } };
+DC.duoUI={ hooks, panels, card, after, resumable, get teams(){ return [...my,...his]; }, field, open, events, start, fits, kept:()=>kept, init:k=>{ K=k; DK.init(k); }, boot(x){ if(x) kept=x; shelve(); }, get look(){ return look; }, unlook(){ look=null; } };
 })();

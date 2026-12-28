@@ -20,12 +20,14 @@ function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=
   const r=x?.run;
   if(r&&fitsRun(r)){ data.run=r; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } else if(lost){ data.note={ k:'fight' }; save(); } }
   else if(r||broken){ shelve(r?.v,raw??JSON.stringify(x)); data.note={ k:'run', v:r?.v||'' }; save(); }
-  try{ if(Object.keys(localStorage).some(k=>k.startsWith('dragon-cards'))) mark(); }catch(e){} }
+  try{ const r2=JSON.parse(localStorage.getItem('dragon-cards-j2')||'null')?.run; if(data.run?.next||data.run?.snap||r2?.next||r2?.snap||localStorage.getItem('dragon-cards-save')||localStorage.getItem('dragon-cards-duo')) mark(); }catch(e){} }
 const copy=x=>JSON.parse(JSON.stringify(x)), fig=f=>DC.ui.figure(f);
 // ---------- מסכים ----------
-const screen=(cls,html)=>{ DC.ui.leave(); app.innerHTML=`<div class="screen jr ${cls}">${html}</div>`; };
+// back = לאן חוזרים, בכפתור החזרה של הטלפון
+const screen=(cls,html,back)=>{ DC.ui.leave(); DC.ui.nav(back||(()=>DC.ui.menu())); app.innerHTML=`<div class="screen jr ${cls}">${html}</div>`; };
 const on=(q,f)=>{ const b=$(q); if(b) b.onclick=f; };
-const button=()=>{ const r=data.run, going=r&&(r.next>0||r.pick!==null||r.snap)&&!r.over; return `<button class="jbtn" id="jr">${fig('fighter')}<span><b>${L.title}</b><small>${going?r.next>=J.FIGHTS.length?L.end.done:L.cont:L.sub}</small></span></button>`; };
+// going = יש קרב שמור. known = שיחקו כאן כבר
+const going=()=>!!(data.run?.snap||data.replay), known=()=>{ try{ if(localStorage.getItem(MARK)) return true; }catch(e){} return !!(data.run?.next||data.run?.snap); };
 const playable=i=>!!J.FIGHTS[i]&&!J.FIGHTS[i].soon;
 // שמירה ממסך בחירת השיפור של 0.11.2: ממשיכים ישר לקרב הבא
 function open(){ const run=data.run??=J.newRun(); save(); if(run.pick!==null&&!J.PICK){ run.next=run.pick+1; run.pick=null; save(); } map(); }
@@ -188,5 +190,5 @@ function ask(F,m,q){ const id=q.k==='opp'?'opp':q.on==='damage'&&q.opts?.include
 // בתפריט ☰: להדליק ולכבות. הדלקה מחזירה גם את מה שכבר הוצג
 const rows=()=>`${DC.ui.S?.les?`<button class="chip sk">${L.les.skip}</button>`:''}<div class="rset tset" role="group" aria-label="${L.tips}"><h3>${L.tips}</h3>${['on','off'].map(k=>`<button data-k="${k}" aria-pressed="${!data.tips.off===(k==='on')}">${L[k]}</button>`).join('')}</div>`;
 const bind=m=>{ const sk=m.querySelector('.sk'); if(sk) sk.onclick=()=>{ m.remove(); skip(); }; m.querySelectorAll('.tset button').forEach(b=>b.onclick=()=>{ if(b.dataset.k==='on'){ if(data.tips.off){ data.tips.off=0; data.tips.seen={}; save(); } } else off(); b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); }); };
-DC.journeyUI={ screen, winScreen, loseScreen, unlock, button, open, boot, mark, kept:()=>data, get run(){ return data.run; }, get tips(){ return data.tips; } };
+DC.journeyUI={ screen, winScreen, loseScreen, unlock, going, known, open, boot, mark, kept:()=>data, get run(){ return data.run; }, get tips(){ return data.tips; } };
 })();

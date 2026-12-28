@@ -41,8 +41,6 @@ let kept=null; function store(x){ if(J) return J.save(x); if(TM) return TM.save(
 function saved(){ try{ const x=JSON.parse(localStorage.getItem(KEY)); if(fits(x)) return x; }catch(e){} return fits(kept)?kept:null; }
 // מה ששמור, בשביל "המשך משחק". גם ל-duo-ui.js יש כזה, והאחרון ששיחקו בו ראשון
 function resumable(){ const x=saved(), nm=w=>classes[x.S.p[w].cls].name; return x&&{ id:'res', at:x.at||0, text:T.savedDuel(nm(x.ME),nm(1-x.ME),x.S.round), go:()=>resume(x) }; }
-// משחק חדש כשיש שמור באותו מצב: שואלים. אין שמור: מתחילים מיד
-function freshGame(x,go){ if(!x) return go(); const m=modal(T.wipe.title,`<p>${x.text}</p><div class="row"><button class="btn" id="wold">${T.wipe.old}</button><button class="btn alt" id="wnew">${T.wipe.new}</button></div>`); m.classList.add('wipe'); m.querySelector('.bx>.btn').remove(); m.querySelector('#wold').onclick=()=>{ m.remove(); x.go(); }; m.querySelector('#wnew').onclick=()=>{ m.remove(); go(); }; }
 // משחק מגרסה שעדיין מתאימה, וכל הקלפים והמקצועות שבו מוכרים
 // משחק שמור מגרסה שלא מתאימה: לא נמחק, עובר הצדה, ומודיעים פעם אחת
 const NOTE=KEY+'-note';
@@ -80,21 +78,41 @@ const sndIn=()=>icon(DC.sound.muted?'mute':'sound'), sndBtn=()=>`<button class="
 function bindSnd(){ const all=[...document.querySelectorAll('.snd')]; for(const b of all) b.onclick=()=>{ DC.sound.toggle(); for(const x of all){ x.innerHTML=sndIn(); x.setAttribute('aria-pressed',!DC.sound.muted); } }; }
 // ---------- מסכים ----------
 const heroes=()=>Object.keys(classes).filter(c=>!classes[c].monster);
-function menu(){ game++; step=null; J=null; TM=null; use(DC); phase='menu'; S=null; const conts=[resumable(),DC.duoUI?.resumable()].filter(Boolean).sort((a,b)=>b.at-a.at);
-  app.innerHTML=`<div class="screen home"><h1>${T.title}</h1>${oldNote()}${conts.length?`<div class="conts">${conts.map(c=>`<button class="cont" id="${c.id}">${icon('play')}<span><b>${T.resume}</b><small>${c.text}</small></span></button>`).join('')}</div>`:''}<div class="modes">${DC.journeyUI?.button()||''}${DC.journey2UI?.button()||''}${DC.duoUI?.button()||''}</div><h2>${T.choose}</h2><div class="sides">${heroes().map(c=>{ const K=classes[c]; return `<div class="sd"><button class="side" data-c="${c}" aria-pressed="${c===side}">${DC.figure(c)}<b>${K.name}</b><span class="row"><span class="stat">${icon('heal')}${K.hp}</span><span class="stat">${icon('shield')}${K.ac}</span></span></button><button class="lvo" data-c="${c}" aria-label="${T.lvls} ${K.name}">${T.lvls}</button></div>`; }).join('')}</div><h2>${T.chooseFoe}</h2><div class="vss"></div><div class="setup"><div class="lvls" role="group" aria-label="${T.foeLevel}"><h3>${T.foeLevel}</h3>${Object.keys(T.levels).map(l=>`<button data-l="${l}" aria-pressed="${l===level}">${T.levels[l]}</button>`).join('')}</div>${DC.arena.html('duel')}</div><div class="row gorow"><button class="chip" id="set">${T.settings}</button><button class="btn" id="go">${T.start}</button><button class="chip" id="about">${T.about}</button></div><span class="ver">v${DC.version}</span>${sndBtn()}</div>`; bindSnd();
-  app.querySelectorAll('.side').forEach(b=>b.onclick=()=>{ side=b.dataset.c; app.querySelectorAll('.side').forEach(x=>x.setAttribute('aria-pressed',x===b)); foes(); }); foes();
-  if($('#jr')) $('#jr').onclick=()=>DC.journeyUI.open(); if($('#j2')) $('#j2').onclick=()=>DC.journey2UI.open(); if($('#duo')) $('#duo').onclick=()=>DC.duoUI.open();
-  if($('#gnok')) $('#gnok').onclick=()=>{ try{ localStorage.removeItem(NOTE); }catch(e){} $('.jnote').remove(); };
-  app.querySelectorAll('.lvo').forEach(b=>b.onclick=()=>levels(b.dataset.c));
+// כפתור החזרה של הטלפון (ושל הדפדפן): לכל מסך חוץ מהראשי יש לאן לחזור. רשומה אחת בהיסטוריה, ומתחדשת אחרי כל חזרה. חלון פתוח נסגר קודם
+let backTo=null, held=false; const hold=()=>{ if(held) return; try{ history.pushState({dc:1},''); held=true; }catch(e){} };
+function nav(f){ backTo=f; if(f) hold(); }
+try{ held=!!history.state?.dc; }catch(e){}
+addEventListener('popstate',()=>{ held=false; const end=$('.modal.dend'), m=[...document.querySelectorAll('.modal:not(.dend)')].at(-1); if(!m&&!backTo) return history.back(); if(m) m.remove(); else if(end) end.querySelector('#mn').click(); else if(!$('.react')) backTo(); if(backTo) hold(); });
+// המסך הראשי: ארבעה מצבים, והשאר קטן למטה. להמשיך = יש במצב הזה קרב שמור. שחקן חדש: הטוטוריאל מודגש
+const isNew=()=>!DC.journeyUI?.known();
+function menu(){ game++; step=null; J=null; TM=null; use(DC); phase='menu'; S=null; nav(null); const both=l=>l.map(DC.figure).join('');
+  const modes=[['jr',T.j.title,DC.figure('fighter'),DC.journeyUI.going()],['j2',T.j2.name,DC.j2art.dragon(),DC.journey2UI.going()],['duel',T.duel,both([side,rival]),!!saved()],['duo',T.duo.title,both(DC.duoUI.teams),!!DC.duoUI.resumable()]];
+  app.innerHTML=`<div class="screen hm"><h1>${T.title}</h1><div class="md4">${modes.map(([id,n,f,on])=>`<button class="mode ${id==='jr'&&isNew()?'new':''}" id="${id}"><span class="fg">${f}</span><b>${n}</b>${on?`<em>${T.wipe.old}</em>`:''}</button>`).join('')}</div><div class="hmr"><button class="chip" id="set">${T.settings}</button><button class="chip" id="about">${T.about}</button>${sndBtn()}<span class="ver">v${DC.version}</span></div></div>`; bindSnd();
+  $('#jr').onclick=()=>DC.journeyUI.open(); $('#j2').onclick=()=>DC.journey2UI.open(); $('#duel').onclick=()=>enter(resumable(),T.duel,who); $('#duo').onclick=()=>enter(DC.duoUI.resumable(),T.duo.title,DC.duoUI.open);
+  $('#about').onclick=about; $('#set').onclick=()=>bindRolls(modal(T.settings,rollRows())); }
+// מצב עם משחק שמור: להמשיך או משחק חדש. השמור נמחק רק כשהמשחק החדש מתחיל
+function enter(x,title,go){ if(!x) return go(); const m=modal(title,`<p>${x.text}</p><div class="row"><button class="btn" id="wold">${T.wipe.old}</button><button class="btn alt" id="wnew">${T.wipe.new}</button></div>`); m.classList.add('wipe'); m.querySelector('#wold').onclick=()=>{ m.remove(); x.go(); }; m.querySelector('#wnew').onclick=()=>{ m.remove(); go(); }; }
+// שני מסכי ההכנה, אותו מבנה ב-1 נגד 1 וב-2 נגד 2: דמויות, ואז זירה. foot = הכפתור שלמטה
+function prep(title,back,body,foot,cls=''){ app.innerHTML=`<div class="screen teamsc ${cls}"><button class="bk" id="bk" aria-label="${T.back}">${icon('back')}</button><h1>${title}</h1>${body}<div class="gorow">${foot}</div></div>`; $('#bk').onclick=back; nav(back); }
+const pick1=(c,k,on,C=classes[c],i='')=>`<button class="pk ${k}" data-c="${c}" aria-pressed="${on}">${i}${DC.figure(c)}<b>${C.name}</b>${k==='m'?`<span class="row"><span class="stat">${icon('heal')}${C.hp}</span><span class="stat">${icon('shield')}${C.ac}</span></span>`:''}</button>`;
+// 1 נגד 1, מסך הדמויות. הבחירה האחרונה נזכרת
+const foeFor=c=>c==='fighter'?'wizard':'fighter', WKEY=KEY+'-who';
+rival=foeFor(side); try{ const x=JSON.parse(localStorage.getItem(WKEY)); if(x&&x.me!==x.foe&&[x.me,x.foe].every(c=>heroes().includes(c))){ side=x.me; rival=x.foe; } }catch(e){}
+const keepWho=()=>{ try{ localStorage.setItem(WKEY,JSON.stringify({ me:side, foe:rival })); }catch(e){} };
+function who(){ leave(); if(rival===side) rival=foeFor(side);
+  prep(T.duel,menu,`${oldNote()}<div class="cols"><section class="tm"><h2>${T.choose}</h2><div class="pks">${heroes().map(c=>`<div class="sd">${pick1(c,'m',c===side)}<button class="lvo" data-c="${c}" aria-label="${T.lvls} ${classes[c].name}">${T.lvls}</button></div>`).join('')}</div></section><section class="tf"><h2>${T.chooseFoe}</h2><div class="pks f three">${heroes().filter(c=>c!==side).map(c=>pick1(c,'f',c===rival)).join('')}</div></section></div>`,`<button class="btn go" id="next">${T.next}</button>`,'duelsc');
+  app.querySelectorAll('.pk').forEach(b=>b.onclick=()=>{ if(b.classList.contains('m')) side=b.dataset.c; else rival=b.dataset.c; if(rival===side) rival=foeFor(side); keepWho(); who(); });
+  app.querySelectorAll('.lvo').forEach(b=>b.onclick=()=>levels(b.dataset.c)); $('#next').onclick=field;
+  if($('#gnok')) $('#gnok').onclick=()=>{ try{ localStorage.removeItem(NOTE); }catch(e){} $('.jnote').remove(); }; }
+// מי מול מי, מעל הזירות
+const versus=(a,b)=>`<div class="versus"><span class="m">${a.map(DC.figure).join('')}</span><b>${T.against}</b><span class="f">${b.map(DC.figure).join('')}</span></div>`;
+// 1 נגד 1, מסך הזירה ורמת היריב
+function field(){ prep(T.duel,who,`${versus([side],[rival])}${DC.arena.html('duel')}<div class="lvls" role="group" aria-label="${T.foeLevel}"><h2>${T.foeLevel}</h2>${Object.keys(T.levels).map(l=>`<button data-l="${l}" aria-pressed="${l===level}">${T.levels[l]}</button>`).join('')}</div>`,`<button class="btn go" id="go">${T.start}</button>`,'fieldsc');
   app.querySelectorAll('.lvls button').forEach(b=>b.onclick=()=>{ setLevel(b.dataset.l); app.querySelectorAll('.lvls button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
-  DC.arena.bind('duel',app); $('#go').onclick=()=>freshGame(resumable(),()=>start(side,undefined,rival)); $('#about').onclick=about; $('#set').onclick=()=>bindRolls(modal(T.settings,rollRows())); for(const c of conts) $('#'+c.id).onclick=c.go; }
-// היריב: כל מקצוע חוץ משלי
-const foeFor=c=>c==='fighter'?'wizard':'fighter';
-function foes(){ if(!rival||rival===side) rival=foeFor(side); const box=$('.vss'); box.innerHTML=heroes().filter(c=>c!==side).map(c=>`<button class="vs" data-c="${c}" aria-pressed="${c===rival}">${DC.figure(c)}<b>${classes[c].name}</b></button>`).join('');
-  box.querySelectorAll('.vs').forEach(b=>b.onclick=()=>{ rival=b.dataset.c; box.querySelectorAll('.vs').forEach(x=>x.setAttribute('aria-pressed',x===b)); }); }
+  DC.arena.bind('duel',app); $('#go').onclick=()=>start(side,undefined,rival); }
 // במחשב: יומן, תפריט ופרטי דמות בטור השמאלי, אחד בכל פעם, בלי לכסות את הלוח ובלי לעצור את המשחק
 const sideOff=()=>document.querySelectorAll('.modal.side').forEach(x=>x.remove());
-function modal(title,html,mid){ const side=!mid&&desk()&&phase==='main'; if(side){ closePop(); sideOff(); } const m=el(`<div class="modal" role="dialog" aria-label="${title}"><div class="bx"><h2>${title}</h2>${html}<button class="btn">${T.close}</button></div></div>`,app); const x=()=>m.remove(); m.querySelector('.bx>.btn').onclick=x; m.onclick=e=>{ if(e.target===m) x(); }; if(side) m.classList.add('side'); return m; }
+function modal(title,html,mid){ const side=!mid&&desk()&&phase==='main'; hold(); if(side){ closePop(); sideOff(); } const m=el(`<div class="modal" role="dialog" aria-label="${title}"><div class="bx"><h2>${title}</h2>${html}<button class="btn">${T.close}</button></div></div>`,app); const x=()=>m.remove(); m.querySelector('.bx>.btn').onclick=x; m.onclick=e=>{ if(e.target===m) x(); }; if(side) m.classList.add('side'); return m; }
 const about=()=>modal(T.about,`<div class="abt">${T.aboutBody}<p>${T.title} v${DC.version}</p></div>`).classList.add('abm');
 let playing='normal';
 // אחרי הבחירה: היד החדשה לרגע לפני הקרב. מה שהוחלף מתהפך במקומו לקלף החדש. נגיעה מדלגת. L = [{P, box, ix}], ix = המקומות שהוחלפו, מהקטן לגדול (כך המנוע מוסיף אותם, בסוף היד)
@@ -111,19 +129,19 @@ const mullScreen=(note,keep=0,title=T.mullTitle)=>new Promise(done=>{ phase='mul
     app.querySelectorAll('.mull .card').forEach(c=>{ if(+c.dataset.i<keep){ c.append(el(`<b class="keep">${T.mullStay}</b>`)); c.setAttribute('aria-disabled','true'); return; } c.onclick=()=>{ const i=+c.dataset.i; pick.has(i)?pick.delete(i):pick.add(i); c.classList.toggle('pick',pick.has(i)); c.setAttribute('aria-pressed',pick.has(i)); $('#ok').textContent=pick.size?T.mullSwap(pick.size):T.mullKeep; }; });
     $('#ok').onclick=e=>{ e.stopPropagation(); const ix=[...pick].sort((a,b)=>a-b); E.mulligan(S,ME,ix); reveal([{ P, box:$('.mull'), ix }]).then(done); }; });
 // 2 נגד 2: שתי הידיים במסך אחד, וכפתור אחד. ההחלפה במנוע באותו סדר: קודם הדמות שמשחקת קודם
-const mullTeam=us=>new Promise(done=>{ phase='mull'; const picks=new Map(us.map(w=>[w,new Set()]));
+const mullTeam=us=>new Promise(done=>{ phase='mull'; nav(()=>{ leave(); DC.duoUI.field(); }); const picks=new Map(us.map(w=>[w,new Set()]));
     app.innerHTML=`<div class="screen mt"><h1>${T.mullTitle}</h1>${us.map(w=>{ const P=S.p[w]; return `<section data-u="${w}"><h2><span class="bust">${DC.bust(P.cls)}</span>${classes[P.cls].name}</h2><div class="mull">${P.hand.map((id,i)=>cardHTML(id,P,{open:1,at:`data-i="${i}" aria-pressed="false"`})).join('')}</div></section>`; }).join('')}<div class="mh">${T.mullHint}</div><button class="btn" id="ok">${T.mullKeep}</button><span class="ver">v${DC.version}</span></div>`;
     app.querySelectorAll('.mull .card').forEach(c=>c.onclick=()=>{ const k=picks.get(+c.closest('section').dataset.u), i=+c.dataset.i; k.has(i)?k.delete(i):k.add(i); c.classList.toggle('pick',k.has(i)); c.setAttribute('aria-pressed',k.has(i)); const n=[...picks.values()].reduce((a,x)=>a+x.size,0); $('#ok').textContent=n?T.mullSwap(n):T.mullKeep; });
     $('#ok').onclick=e=>{ e.stopPropagation(); const L=[]; for(const [w,k] of picks){ const ix=[...k].sort((a,b)=>a-b); E.mulligan(S,w,ix); L.push({ P:S.p[w], box:$(`section[data-u="${w}"] .mull`), ix }); } reveal(L).then(done); }; });
-async function start(cls,seed,vs){ const g=++game; step=null; J=null; TM=null; use(DC); pair=null; DC.journeyUI?.mark(); side=cls; const other=vs&&vs!==cls?vs:foeFor(cls); rival=other; playing=level; store(null); ME=0; FOE=1; logs=[]; const first=Math.random()<.5?0:1;
+async function start(cls,seed,vs){ const g=++game; step=null; J=null; TM=null; use(DC); pair=null; DC.journeyUI?.mark(); side=cls; const other=vs&&vs!==cls?vs:foeFor(cls); rival=other; keepWho(); playing=level; store(null); ME=0; FOE=1; logs=[]; const first=Math.random()<.5?0:1;
   S=E.create({seed:seed??(Math.random()*2**31|0),first,cls:[cls,other],pillars:DC.arena.pillars('duel'),log:1});
-  await mullScreen(first===ME?T.first:T.second(DC.rules.secondHp));
+  nav(field); await mullScreen(first===ME?T.first:T.second(DC.rules.secondHp));
   if(g!==game) return; E.mulligan(S,FOE,AI.mull(S,FOE)); phase='main'; V=E.clone(S); build(); loop(g,false); }
 // עוזבים את המשחק בלי לצייר מסך: מסכי המסע מציירים בעצמם
 function leave(){ game++; step=null; J=null; TM=null; use(DC); sel=null; resolveTurn=null; phase='menu'; S=null; }
 // קרב של המסע: S מוכן, hooks מ-journey-ui.js. old = משחק שמור מאמצע הקרב
 async function fight(x,hooks,old){ const g=++game; TM=null; use(DC); pair=null; step=null; resolveTurn=null; busy=false; J=hooks; S=x; S.ev??=[]; ME=0; FOE=1; playing='normal'; logs=old?.logs||[]; lastHit=null;
-  if(!old&&hooks.mull){ await mullScreen(T.first,hooks.keep); if(g!==game) return; }
+  if(!old&&hooks.mull){ nav(()=>hooks.quit()); await mullScreen(T.first,hooks.keep); if(g!==game) return; }
   phase='main'; V=E.clone(S); if(V.p[FOE].hp<=0) FOE=living()[0]??1; build(); loop(g,!!old); }
 function resume(x){ const g=++game; J=null; TM=null; use(DC); pair=null; S=x.S; S.ev=[]; ME=x.ME; FOE=1-ME; side=S.p[ME].cls; rival=S.p[FOE].cls; playing=x.foe||'normal'; logs=x.logs||[]; phase='main'; V=E.clone(S); build(); loop(g,true); }
 // צוות: S מוכן, hooks מ-duo-ui.js. שתי ידיים לבחירה, ואז אותה לולאה. קרב צוות של מסע (hooks.journey): גם J, בלי החלפת קלפים
@@ -144,7 +162,7 @@ const tokHTML=w=>`<div class="tok${classes[S.p[w].cls].boss?' boss':''}" data-w=
 const pltHTML=w=>`<span class="plt ${ours(w)?'m':'f'}${classes[S.p[w].cls].boss?' boss':''}" data-u="${w}"><span class="hpb"><i></i><b></b></span><span class="acb">${SHIELD}<em></em></span><s hidden></s></span>`;
 // late = מי שכבר ב-V ועוד לא נכנס למסך. told = הסבב שכבר נכתב ביומן
 const late=new Set(); let told=0, arrived=null; // arrived = גיבור שסיים להיכנס ועוד לא אמר את המשפט שלו
-function build(){ asking=false; shot=null; const cells=[...Array(E.N)].map((_,v)=>{ const p=vis(v), x=v%E.W, y=v/E.W|0, pl=S.pillars.includes(p); return `<button class="cell ${(x+y)%2?'alt':''} ${pl?'pil':''}" data-p="${p}" aria-label="${pl?propName(p):T.cell(x,y)}">${pl?J?.prop?.(p)||DC.pillar():''}<span class="mk"></span></button>`; }).join('');
+function build(){ asking=false; shot=null; nav(()=>phase==='main'&&openQuit()); const cells=[...Array(E.N)].map((_,v)=>{ const p=vis(v), x=v%E.W, y=v/E.W|0, pl=S.pillars.includes(p); return `<button class="cell ${(x+y)%2?'alt':''} ${pl?'pil':''}" data-p="${p}" aria-label="${pl?propName(p):T.cell(x,y)}">${pl?J?.prop?.(p)||DC.pillar():''}<span class="mk"></span></button>`; }).join('');
   BIG=ME;
   // אותו HTML לכל המצבים ולשני המסכים: duo = 2 נגד 2, mono = 1 נגד 1 והמסע, bossf = קרב בוס. jrn = היומן הקבוע של המחשב
   app.innerHTML=`<div class="game ${J?.cls||''} ${TM?'duo':'mono'}${enemies().some(w=>classes[V.p[w].cls].boss)?' bossf':''}" data-big="1"><section class="strip"></section>${TM?'':'<section class="pan foe"></section>'}<section class="arena"><div class="board"><div class="floor">${cells}</div><div class="ray"></div><div class="rayt"></div>${[...S.p.keys()].sort((a,b)=>(a===ME)-(b===ME)).map(tokHTML).join('')}<div class="plates">${[...S.p.keys()].map(pltHTML).join('')}</div></div><div class="dice"></div></section><section class="pan me"></section><section class="acts"></section><section class="cans" hidden></section>${TM?'<section class="peek" hidden></section>':''}<section class="hand"><div class="in"></div></section>${TM?'<div class="side-log"></div>':`<aside class="jrn"><header>${sndBtn()}<b>${T.log}</b><button class="mn" aria-label="${T.gameMenu}">☰</button></header><div class="side-log"></div></aside>`}</div>`;
@@ -562,10 +580,10 @@ document.addEventListener('contextmenu',e=>{ e.preventDefault(); if(e.pointerTyp
 addEventListener('pointerdown',e=>{ ate=false; if(phase!=='main'||canAct()||!naps.size||e.target.closest('button:not(.cell),.pop,.modal,.react,.sheet')) return; ate=hurry=true; [...naps].forEach(f=>f()); },true);
 addEventListener('resize',()=>{ if(phase!=='main') return; if(!desk()) sideOff(); render(); if(sel) sheet(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(phase==='main'){ closePop(); if(desk()) TM?.peek(null); } $('.modal .bx>.btn')?.click(); $('.modal.wipe')?.remove(); } });
-DC.ui={ view, get odds(){return showOdds}, wait, cell, tok, get S(){return S}, get V(){return V}, get foe(){return FOE}, start, menu, leave, fight, fits, modal, get picked(){ return sel&&sel.a; }, get at(){ return sel?.to; }, get oaAt(){ return sel&&sel.a.k==='m'&&sel.to!==undefined&&sel.spots.get(sel.to)?.oa?sel.to:null; }, figure:c=>DC.figure(c), describe, cardHTML, team, redraw:render, keep:()=>store(snap()), close:closePop, target:retarget, state:()=>({phase,me:ME,busy,turn:S&&S.turn===ME,ready:!!canAct()}) };
+DC.ui={ view, nav, get odds(){return showOdds}, wait, cell, tok, get S(){return S}, get V(){return V}, get foe(){return FOE}, start, menu, leave, fight, fits, modal, get picked(){ return sel&&sel.a; }, get at(){ return sel?.to; }, get oaAt(){ return sel&&sel.a.k==='m'&&sel.to!==undefined&&sel.spots.get(sel.to)?.oa?sel.to:null; }, figure:c=>DC.figure(c), describe, cardHTML, team, redraw:render, keep:()=>store(snap()), close:closePop, target:retarget, state:()=>({phase,me:ME,busy,turn:S&&S.turn===ME,ready:!!canAct()}) };
 const hot=window.claude&&window.claude.hot; if(hot&&hot.snapshot) hot.snapshot(()=>({save:kept,journey:DC.journeyUI?.kept(),j2:DC.journey2UI?.kept(),duo:DC.duoUI?.kept()}));
 // מה ש-duo-ui.js ו-desk.js צריכים מהממשק
-if(DC.duoUI){ Object.assign(H,DC.duoUI.events); DC.duoUI.init({ get V(){return V}, get S(){return S}, get E(){return E}, get ME(){return ME}, get FOE(){return FOE}, set FOE(w){FOE=w}, get sel(){return sel}, get odds(){return showOdds}, get logs(){return logs}, get phase(){return phase}, T, $, el, app, icon, ours, living, targets, nameOf, statusOf:id=>statuses[id], classOf:id=>classes[id], cardOf:id=>cards[id], zoneOf:id=>zones[id], concCard, cardHTML, chip, info, modal, fresh:freshGame, num, describe, costIc, pct, cx, cy, vis, cvIc, kindOf, resOf, retarget, closePop, rowOf, render, sheet, paint, openLog, openQuit, sndBtn, bindSnd, log, float, toast, wait, good, menu, about, canAct, calm, blockedMe, whyText, sideOff, endScreen, tools, bindTools, get BIG(){return BIG}, get team(){return !!TM}, late }); }
+if(DC.duoUI){ Object.assign(H,DC.duoUI.events); DC.duoUI.init({ get V(){return V}, get S(){return S}, get E(){return E}, get ME(){return ME}, get FOE(){return FOE}, set FOE(w){FOE=w}, get sel(){return sel}, get odds(){return showOdds}, get logs(){return logs}, get phase(){return phase}, T, $, el, app, icon, ours, living, targets, nameOf, statusOf:id=>statuses[id], classOf:id=>classes[id], cardOf:id=>cards[id], zoneOf:id=>zones[id], concCard, cardHTML, chip, info, modal, prep, pick1, versus, num, describe, costIc, pct, cx, cy, vis, cvIc, kindOf, resOf, retarget, closePop, rowOf, render, sheet, paint, openLog, openQuit, sndBtn, bindSnd, log, float, toast, wait, good, menu, about, canAct, calm, blockedMe, whyText, sideOff, endScreen, tools, bindTools, get BIG(){return BIG}, get team(){return !!TM}, late }); }
 const boot=d=>{ if(d&&d.save) kept=d.save; DC.journeyUI?.boot(d?.journey); DC.journey2UI?.boot(d?.j2); DC.duoUI?.boot(d?.duo); shelve(); menu(); };
 if(hot&&hot.ready) hot.ready(boot); else boot(hot&&hot.data);
 })();
