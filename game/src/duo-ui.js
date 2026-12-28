@@ -81,7 +81,7 @@ function hits(sel){ const { V,ME }=K; if(!sel||!sel.ok||sel.kind!=='zone'||sel.t
   return l.map(w=>({w,z:E.odds(V,ME,d,{to:sel.to,t:w})?.zone?.now})).filter(x=>x.z).map(x=>({w:x.w,p:x.z.sure?1:x.z.p})); }
 const hurts=sel=>hits(sel).some(h=>K.ours(h.w));
 // בחירה התחילה: על מי, ומאיפה מתחיל השטח
-function picked(sel){ if(look!==null&&DK.on()){ look=null; bar(); } const { V,ME }=K, d=sel.def; if(sel.kind==='ally'){ sel.al=sel.ok?E.targetsOf(V,ME,d).filter(i=>!E.aim(V,ME,d,i)):[]; const pal=sel.al.find(i=>i!==ME); sel.t=d.lift?sel.al[0]:d.ops[0].op==='heal'?sel.al.slice().sort((a,b)=>V.p[a].hp/V.p[a].max-V.p[b].hp/V.p[b].max)[0]:pal??sel.al[0]; }
+function picked(sel){ if(look!==null){ look=null; bar(); } const { V,ME }=K, d=sel.def; if(sel.kind==='ally'){ sel.al=sel.ok?E.targetsOf(V,ME,d).filter(i=>!E.aim(V,ME,d,i)):[]; const pal=sel.al.find(i=>i!==ME); sel.t=d.lift?sel.al[0]:d.ops[0].op==='heal'?sel.al.slice().sort((a,b)=>V.p[a].hp/V.p[a].max-V.p[b].hp/V.p[b].max)[0]:pal??sel.al[0]; }
   if(sel.kind==='zone'&&sel.ok&&d.pick!=='pillar'&&sel.spots.size){ const val=to=>{ sel.to=to; return hits(sel).reduce((n,h)=>n+(K.ours(h.w)?-1.6:1)*(1+h.p),0); }; let b=null, bv=-1e9; for(const to of sel.spots.keys()){ const v=val(to); if(v>bv){ bv=v; b=to; } } sel.to=d.pick==='zone'&&bv<=0?undefined:b; } }
 // איזה שטח נגיעה במשבצת p בוחרת. בחרוט ובקו: הכיוון, ומי שכבר נבחר נשאר אם p בתוכו
 function spotAt(sel,p){ const d=sel.def; if(E.isPlaced(d)){ const a=E.anchor(d.shape,p); if(sel.spots.has(a)) return a; return [...sel.spots.values()].filter(s=>s.cells>>p&1).sort((x,y)=>E.dist(x.to,p)-E.dist(y.to,p))[0]?.to; } if(sel.spots.has(p)) return p; if(sel.spots.get(sel.to)?.cells>>p&1) return sel.to; return [...sel.spots.values()].find(s=>s.cells>>p&1)?.to; }
@@ -104,13 +104,13 @@ function tags(sel){ const { $,V,ME }=K, B=$('.board'); if(!B) return; let L=B.qu
 // מי עומד במשבצת. מי שחי קודם, אחר כך גיבור ששוכב. גופה של מפלצת לא נחשבת
 const whoAt=p=>{ const L=K.V.p, i=L.findIndex(P=>P.pos===p&&P.hp>0); return i>=0?i:L.findIndex(P=>P.pos===p&&!K.classOf(P.cls).monster); };
 // נגיעה בלוח. true = טופל כאן
-function tap(p,sel){ if(look!==null&&DK.on()&&!sel){ const w=whoAt(p); if(w!==look){ peek(null); return true; } } const { V,ME }=K, w=whoAt(p); if(sel){ if(sel.kind!=='ally'||!sel.ok) return false; if(!sel.al.includes(w)){ K.closePop(); return true; } if(w!==sel.t){ unit(w); return true; } return false; }
+function tap(p,sel){ if(look!==null&&!sel){ const w=whoAt(p); if(w!==look){ peek(null); return true; } } const { V,ME }=K, w=whoAt(p); if(sel){ if(sel.kind!=='ally'||!sel.ok) return false; if(!sel.al.includes(w)){ K.closePop(); return true; } if(w!==sel.t){ unit(w); return true; } return false; }
   if(w>=0&&w!==ME){ unit(w); return true; } return false; }
 // ההרמה מופיעה רק כשיש את מי להרים, וראשונה
 const order=l=>{ const { V,ME }=K, can=mates(V,ME).some(m=>V.p[m].hp<=0&&!V.p[m].raised), r=l.filter(a=>a.lift); return can?[...r,...l.filter(a=>!a.lift)]:l.filter(a=>!a.lift); };
 // ---------- אירועים שיש רק בצוות ----------
-// אחרי כל ציור: במחשב הכפתור הגדול אומר של מי התור, והחלונית יודעת כמה מקום יש לה
-function after(){ const e=K.$('.endb'); if(!e) return; const X=DK.on(), foe=X&&!K.ours(K.V.turn), t=foe?D.foeEnd:T.end; if(e.textContent!==t) e.textContent=t; e.classList.toggle('wait',foe); DK.fit(); DK.rezoom(); }
+// אחרי כל ציור: הכפתור הגדול אומר של מי התור, והחלונית יודעת כמה מקום יש לה
+function after(){ const e=K.$('.endb'); if(!e) return; const foe=!K.ours(K.V.turn), t=foe?D.foeEnd:T.end; if(e.textContent!==t) e.textContent=t; e.classList.toggle('wait',foe); DK.fit(); DK.rezoom(); }
 const events={
   async init(e){ const h=e.order.map((u,i)=>`<li class="${u.side?'f':'m'}"><i>${i+1}</i>${bust(u.w)}<b>${K.nameOf(u.w)}</b><bdi>${u.d+u.dex}</bdi></li>`).join(''); K.log('h','Initiative'); e.order.forEach(u=>K.log('n',`${K.nameOf(u.w)}: <bdi>d20 (${u.d}) ${u.dex<0?'−':'+'} ${Math.abs(u.dex)} = ${u.d+u.dex}</bdi>${u.held?'. '+D.held:''}`,u.w)); const n=K.el(`<div class="inits"><h3>Initiative</h3><ol>${h}</ol>${e.order.some(u=>u.held)?`<small>${D.held}</small>`:''}</div>`,K.$('.arena')); await K.wait(2200); n.remove(); },
   async raise(e){ const P=K.V.p[e.w]; Object.assign(P,{ hp:e.hp, max:e.max, lvl:e.lvl, slots:e.slots, raised:1 }); K.log(K.good(K.ours(e.w)),D.rose(K.nameOf(e.w),e.hp)); K.render(); K.float(e.w,'+'+e.hp,'heal'); await K.wait(700); },

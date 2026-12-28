@@ -17,6 +17,8 @@ function size(){ const g=K.$('.game'), z=unit(), W=K.E.W, H=K.E.H; COL=W; ROW=H;
   const can=[...K.V.p.filter((P,w)=>K.ours(w)),...(K.S?.join||[]).flatMap(j=>j.units).filter(u=>!K.classOf(u.cls).monster)].some(P=>K.classOf(P.cls).actions.some(a=>a.cantrip)); BH=(K.team?718:Math.min(718,innerHeight/z-CARD/.7-31))-bt-(can?Math.max(44,44/z)+20:0); FH=long(BH); OY=BH*LIFT; CW=(BW-2*PAD-(W-1)*GAP)/W; CH=(FH-2*PAD-(H-1)*GAP)/H;
   const rim=Math.max(18,innerWidth/z/2-800); WIDE=K.team?816:Math.min(940,innerWidth/z-2*(rim+SIDE)-8); for(const [k,v] of Object.entries({bt,gw:BW,gh:BH,gf:FH,cw:CARD,hw:WIDE})) g.style.setProperty('--'+k,v.toFixed(2)); }
 // נקודה במשבצת p, באחוזים מהלוח. fx, fy = איפה בתוך המשבצת, מ-0 עד 1
+// נקודה על הרשת: מרכז המשבצת (gx, gy), וגם באמצע הדרך בין שתיים
+const point=(gx,gy)=>at(0,.5+gx*(CW+GAP)/CW,.5+gy*(CH+GAP)/CH);
 function at(p,fx=.5,fy=.5){ const X=PAD+p%COL*(CW+GAP)+fx*CW-BW/2, d=FH-(PAD+(p/COL|0)*(CH+GAP)+fy*CH), s=PER/(PER+d*SIN); return { x:(BW/2+X*s)/BW*100, y:(BH-OY-(d*COS-OY)*s)/BH*100 }; }
 const box=p=>({ t:at(p,.5,0).y, b:at(p,.5,1).y, x:at(p,.5,.93).x, l:at(p,0,.5).x, r:at(p,1,.2).x });
 // ---------- היד ----------
@@ -40,9 +42,6 @@ function fitZoom(z,n,H){ const u=unit(), h=H.getBoundingClientRect(), c=n.getBou
 // רק תזוזה אמיתית של העכבר: קלף שנכנס מתחת לעכבר עומד כשהיד מסתדרת מחדש לא קופץ
 let mx=-1, my=-1; document.addEventListener('pointermove',e=>{ if(!K||e.pointerType!=='mouse'||!on()||e.clientX===mx&&e.clientY===my) return; mx=e.clientX; my=e.clientY; zoom(e.target.closest?.('.hand .in .card[data-id]')||null); });
 document.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'&&K&&on()) zoom(null); });
-// ---------- חץ: ממשבצת למשבצת, מקצה לקצה ----------
-function arrow(a,b,bad){ const A=at(a), B=at(b), q=(p,s)=>[p.x*BW/100,p.y*BH/100], [ax,ay]=q(A), [bx,by]=q(B), ln=Math.hypot(bx-ax,by-ay)||1, ux=(bx-ax)/ln, uy=(by-ay)/ln, cut=k=>k*Math.min(CW/Math.max(.01,Math.abs(ux)),CH*.95/Math.max(.01,Math.abs(uy)))/2, x1=ax+ux*cut(.8), y1=ay+uy*cut(.8), x2=bx-ux*cut(.86), y2=by-uy*cut(.86), up=Math.abs(ax-bx)<CW*.4, mx=(x1+x2)/2+(up?18:0), my=(y1+y2)/2-(up?0:24), g=Math.atan2(y2-my,x2-mx), h=19, tip=(d,k)=>`${x2-Math.cos(g+d)*h*k},${y2-Math.sin(g+d)*h*k}`, path=`M${x1} ${y1}Q${mx} ${my} ${x2-Math.cos(g)*h*.8} ${y2-Math.sin(g)*h*.8}`;
-  return `<svg class="arrow${bad?' bad':''}" viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="none" aria-hidden="true"><path class="u" d="${path}"/><path class="o" d="${path}"/><path class="tip" d="M${x2},${y2}L${tip(.55,1.5)}L${tip(-.55,1.5)}Z"/></svg>`; }
 // ---------- פינות ----------
 // היד של החבר: שורה קטנה מתחת לדמות שלו. לחיצה פותחת אותה גדולה, מעל היד
 const mini=(w)=>{ const P=K.V.p[w], n=P.hand.length; return P.hand.map((id,i)=>`<i style="--i:${i-(n-1)/2};--n:${n}">${DC.glass(K.cardOf(id).icon,id)}</i>`).join(''); };
@@ -53,5 +52,5 @@ function fit(){ const g=K.$('.game'); if(!g||!on()) return; const z=unit(), low=
 function rays(win){ const c=win?['#d99a2b','#f0c05a','#1f9c86','#36c3a6','#b9502c','#f3d68a']:['#28314f','#3a4670','#4c2438','#69304a','#1f2740','#56608a']; let z=win?7:3, o=''; const rnd=()=>(z=z*16807%2147483647)/2147483647, N=26, rs=[0,300,560,900,1500], pt=(k,r)=>{ const a=(k+(r%2?.3:0))/N*Math.PI*2; return `${(Math.cos(a)*rs[r]).toFixed(1)} ${(Math.sin(a)*rs[r]).toFixed(1)}`; };
   for(let r=0;r<4;r++) for(let k=0;k<N;k++) o+=`<path d="M${pt(k,r)}L${pt(k+1,r)}L${pt(k+1,r+1)}L${pt(k,r+1)}Z" fill="${c[rnd()*c.length|0]}"/>`; return `<svg class="rays" viewBox="-800 -450 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="#0c0a12" stroke-width="5" stroke-linejoin="round">${o}</g></svg>`; }
 const on=()=>!!K&&innerWidth>=900;
-DC.desk={ init:k=>{ K=k; }, on, size, at, box, spot, fan, dress, zoom, rezoom:()=>zoom(hov&&hov.isConnected?hov:null), arrow, mini, big, fit, rays };
+DC.desk={ init:k=>{ K=k; }, on, size, at, box, spot, fan, dress, zoom, rezoom:()=>zoom(hov&&hov.isConnected?hov:null), point, mini, big, fit, rays };
 })();
