@@ -295,7 +295,9 @@ function bigOdds(R){ const O=T.odds, z=R.zone; if(R.atks) return {p:R.atks[0].p}
 // האחוז עם כפתור המידע, וההסבר שנפתח ממנו. toggle אחד לחלונית ולחלונות השאלה
 const odBox=(o,open)=>`<div class="od${o.big?'':' nob'}">${!o.big?'':`<span class="ov">${o.big.say?`<b class="os">${o.big.say}</b>`:pct(o.big.p)+(o.big.word?`<small>${o.big.word}</small>`:'')}</span>`}<button class="oi" aria-label="${T.odds.info}" aria-expanded="${!!open}">${icon('info')}</button></div>`;
 const exBox=(o,notes)=>`<div class="ex">${o.line?`<div>${o.line}</div>`:''}${o.more.map(x=>`<div>${x}</div>`).join('')}${notes.map(([k,t])=>`<span class="${k}">${t}</span>`).join('')}</div>`;
-document.addEventListener('click',e=>{ const b=e.target.closest?.('.oi'); if(!b) return; const on=b.closest('.sheet,.oq').classList.toggle('open'); b.setAttribute('aria-expanded',on); if(sel&&b.closest('.sheet')) sel.open=on; });
+document.addEventListener('click',e=>{ const b=e.target.closest?.('.oi'); if(!b) return; const on=b.closest('.sheet,.oq').classList.toggle('open'); b.setAttribute('aria-expanded',on); if(sel&&b.closest('.sheet')) sel.open=on; grow(b.closest('.sheet')); });
+// טלפון: כמה ההסבר הפתוח צריך לגדול כדי שלא ייגלל
+function grow(n){ if(!n||desk()) return; n.style.removeProperty('--more'); const x=n.querySelector('.ex'), d=n.classList.contains('open')&&x?x.scrollHeight-x.clientHeight:0; if(d>0) n.style.setProperty('--more',d+2+'px'); }
 // מחזיר {big, line, more, notes}. line = השורה עצמה, more = הטלה שבאה אחריה (אחרי פגיעה, או בהמשך השטח), notes = סיבות
 function oddsText(R,w=ME){ const O=T.odds, n=[], more=[]; let line=''; const why=s=>{ const t=T.edgeText(s.ed); if(t) n.push(['edge '+(s.m>0?'down':s.m<0?'up':'even'),t]); if(s.again) n.push(['',O.again]); };
   if(R.atks){ line=atkText(R.atks,w===ME); if(R.atks[0].img) n.push(['',O.img(Object.values(statuses).find(s=>s.images).name)]); if(R.on) more.push(`${O.onHit}: ${saveText(R.on,0)}`); }
@@ -366,6 +368,7 @@ function sheet(){ $('.sheet:not(.stepbar)')?.remove(); const od=selOdds(), P=V.p
   // טקסט ארוך מהמקום: במחשב החלונית גולשת מעט למטה, ובטלפון היא מקבלת עד 40px מהלוח
   const ov=Math.max(...['.tx','.bt'].map(q=>n.querySelector(q)).map(x=>x.scrollHeight-x.clientHeight)); if(ov>0&&!desk()){ if(innerWidth>=900) n.style.marginBottom=-Math.min(ov+1,90)+'px'; else n.style.containIntrinsicSize=`0 ${n.offsetHeight+Math.min(ov+1,40)}px`; }
   if(sel.open&&ob) n.classList.add('open');
+  grow(n);
   n.onclick=e=>{ if(e.target.closest('.x')) return closePop(); if(e.target.closest('.oi,.ex')) return; if(sel&&sel.ok&&(e.target.closest('.go')||sel.kind==='target'||sel.kind==='self'||sel.kind==='ally')) commit(); }; }
 function revive(){ const { a, open }=sel; closePop(); let i=a.i; if(a.k==='c'&&V.p[ME].hand[i]!==a.id) i=V.p[ME].hand.indexOf(a.id);
   const node=a.k==='c'?$(`.hand .card[data-i="${i}"]`):$(`.ab[data-x="${a.k==='m'?'move':a.id}"]`); if(!node) return; pick(a.k==='c'?{...a,i}:a,node); if(open&&sel){ sel.open=1; sheet(); } }
