@@ -62,3 +62,4 @@
 
 /* מסך ניצחון עם מישהו שנשאר (המקדש) */
 .bye{display:flex;align-items:center;justify-content:center;gap:20px;direction:ltr;min-height:0}.bye .fig{height:clamp(96px,20dvh,230px);width:auto;flex:none;overflow:visible}.spk.in{position:relative;z-index:1;padding:14px 18px;max-width:min(60vw,420px);animation:none}.spk.in p{font-size:19px;direction:rtl}.spk.in::before{content:'';position:absolute;left:-13px;top:50%;width:18px;height:18px;margin-top:-10px;background:var(--say);border:solid var(--say-edge);border-width:0 0 3px 3px;rotate:45deg}
+.guide p :is(bdi,.nw){white-space:nowrap}

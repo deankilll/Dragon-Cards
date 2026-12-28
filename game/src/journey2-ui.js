@@ -47,7 +47,7 @@ function hooks(fi,F){ fight=F; const thing=p=>DC.ui.S?.pillars.includes(p)&&F.pr
 // מי שמצטרף אומר את המשפט שלו (say). הבועה לידו, החץ אליו, ונגיעה מקצרת. המקום לפי המוקאפ: שלוש המשבצות שלידו, באותה שורה
 async function joined(w){ const P=DC.ui.V.p[w], u=fight?.join?.flatMap(j=>j.units).find(u=>u.cls===P.cls&&u.say); if(!u) return; const rect=p=>DC.ui.cell(p).getBoundingClientRect(), W=E().W, x=P.pos%W, y0=P.pos-x, right=x<W/2, a=rect(y0+(right?Math.min(x+1,W-1):Math.max(x-3,0))), z=rect(y0+(right?Math.min(x+3,W-1):Math.max(x-1,0))), b=document.createElement('div');
   b.className='spk'; b.setAttribute('role','status'); b.innerHTML=`<p>${u.say}</p>`; app.append(b); b.style.left=a.left+4+'px'; b.style.width=z.right-a.left-8+'px'; const h=b.offsetHeight, top=Math.min(Math.max((a.top+z.bottom)/2-h/2,a.top+3),innerHeight-h-6); b.style.top=top+'px';
-  const f=DC.ui.tok(w).querySelector('.fig').getBoundingClientRect(), bx=right?a.left+7:z.right-7, ex=right?Math.min(f.right-f.width*.18,bx-14):Math.max(f.left+f.width*.18,bx+14), ty=f.top+f.height*.42, by=Math.max(top+16,Math.min(top+h-16,ty)), s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('class','spt'); s.setAttribute('viewBox',`0 0 ${innerWidth} ${innerHeight}`); s.setAttribute('aria-hidden','true'); s.innerHTML=`<path d="M${bx} ${by-10}L${ex} ${ty}L${bx} ${by+10}"/>`; app.append(s);
+  const f0=DC.ui.tok(w).querySelector('.fig').getBoundingClientRect(), c0=rect(P.pos), f={ width:f0.width, height:f0.height, left:c0.left+c0.width/2-f0.width/2, right:c0.left+c0.width/2+f0.width/2, top:c0.bottom-c0.height*.12-f0.height }, /* לפי המשבצת: הדמות אולי עוד בדרך אליה */ bx=right?a.left+7:z.right-7, ex=right?Math.min(f.right-f.width*.18,bx-14):Math.max(f.left+f.width*.18,bx+14), ty=f.top+f.height*.42, by=Math.max(top+16,Math.min(top+h-16,ty)), s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('class','spt'); s.setAttribute('viewBox',`0 0 ${innerWidth} ${innerHeight}`); s.setAttribute('aria-hidden','true'); s.innerHTML=`<path d="M${bx} ${by-10}L${ex} ${ty}L${bx} ${by+10}"/>`; app.append(s);
   await DC.ui.wait(3400); b.remove(); s.remove(); }
 // קלפים: רק מה שיהיה בחפיסה בקרב הבא ועוד לא היה בקרב הזה. קרב שעוד לא נבנה: אין לו חפיסה, אז בלי קלפים
 const deckOf=(F,c)=>(F?.units||[]).concat((F?.join||[]).flatMap(j=>j.units)).find(u=>u.cls===c)?.deck||[];
@@ -64,6 +64,12 @@ TIP.down={ want:c=>c.V.p[c.ME].hp>0&&fallen(c.V)>=0, at:()=>[body(fallen(DC.ui.V
 const fan=V=>V.p.findIndex(P=>P.cls==='fanatic'&&P.hp>0), atFan=()=>{ const w=fan(DC.ui.V); return w<0?[]:[body(w)]; };
 TIP.hold={ want:c=>fan(c.V)>=0&&c.V.p.some(P=>P.side===0&&P.hp>0&&P.st.some(s=>s.id==='held')), at:atFan };
 TIP.mend={ want:c=>{ const w=fan(c.V); return w>=0&&c.V.p[w].used.mended>0&&c.V.p.some(P=>P.cls==='armor'&&P.hp>0); }, at:atFan };
+// אחרי ההסבר על Cleric: שורת ה-Spell Slots
+TIP.slots={ want:c=>c.V.p[c.ME].cls==='cleric', at:()=>$$('.pan.me .slots') };
+// מישהו עומד בקו של התקפה מרחוק שאפשר עכשיו, מול המטרה שבמוקד או אחרת. מחזיר את מי שחוסם, או -1. הכלל רק ב-screen במנוע
+const inWay=c=>{ const V=c.V, D=DC.duo, e=D.engine, w=c.ME, P=V.p[w]; if(P.hp<=0) return -1; const L=[...P.hand.map(id=>D.cards[id]),...D.classes[P.cls].actions.filter(a=>a.lvl<=P.lvl)].filter(d=>d.range>1&&!d.pick&&!d.react&&(d.ops||[]).some(o=>o.op==='atk'&&!o.summon&&o.kind!=='melee'));
+  for(const t of [c.FOE,...foes(V)]) if(V.p[t]?.hp>0&&!e.cover(V,P.pos,V.p[t].pos)&&L.some(d=>!e.blocked(V,w,d,t))){ const i=e.screen(V,w,P.pos,V.p[t].pos); if(i>=0) return i; } return -1; };
+let blocker=-1; TIP.cover={ want:c=>(blocker=inWay(c))>=0, at:()=>blocker<0?[]:[body(blocker)] };
 TIP.adv.want=()=>TIP.adv.at().length>0;
 // נחשב כהוצג רק כשהוא נסגר: מי שיצא באמצע יראה אותו כשיחזור
 const done=()=>{ if(cur){ data.tips.seen[cur]=1; cur=null; save(); } }, close=()=>{ done(); unhint(); }, unhint=()=>{ DC.guide.hide(); $$('.hint').forEach(x=>x.classList.remove('hint')); };
@@ -76,7 +82,7 @@ function render(c){ marks(c.V); if(data.tips.off) return unhint(); if(c.V.turn!=
   if(cur&&!TIP[cur].want(c)) done();
   if(c.ready&&!cur&&!DC.ui.picked){ cur=(fight?.tips||[]).find(id=>!data.tips.seen[id]&&TIP[id].want(c))||null; }
   const to=cur&&!DC.ui.picked?TIP[cur].at():[]; if(!to.length) return unhint(); $$('.hint').forEach(x=>x.classList.remove('hint')); (cur==='adv'?$$('.fadv'):to).forEach(x=>x.classList.add('hint'));
-  const t=N.tip[cur], odds=DC.ui.odds; DC.guide.say({ key:'j2:'+cur+(odds?'':'-'), text:typeof t==='function'?t(odds,TIP[cur].name?.()):t, at:to, keep, quiet:cur==='adv', clean:1, wide:cur==='adv'||cur==='axe', btn:[L.gotIt,()=>{ close(); DC.ui.redraw(); }], side:[L.noTips,off] }); }
+  const t=N.tip[cur], odds=DC.ui.odds; DC.guide.say({ key:'j2:'+cur+(odds?'':'-'), text:typeof t==='function'?t(odds,TIP[cur].name?.()):t, at:to, keep, quiet:cur==='adv', clean:1, wide:['adv','axe','slots','cover'].includes(cur), btn:[L.gotIt,()=>{ close(); DC.ui.redraw(); }], side:[L.noTips,off] }); }
 // ההסבר על ADV בלי חץ: התגים עצמם מודגשים, וחץ היה עובר על HP
 // בחירה שנפתחה או נסגרה משנה את ההסבר
 const again=()=>setTimeout(()=>{ if(cur&&$('.game.th')) DC.ui.redraw(); },0);

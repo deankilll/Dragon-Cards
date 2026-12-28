@@ -47,6 +47,6 @@ await Promise.all(sz.split(',').map(async s=>{ const [w,h]=s.split('x').map(Numb
     // נפילה והרמה בלחיצות, אחרי ש-Cleric תפוס: הוא לא יכול ללכת, אבל מי שצמוד אליו אפשר להרים
     await p.evaluate(()=>{ const S=DC.ui.S; S.p[0].hp=0; S.p[0].st=[]; S.p[3].conc=null; S.p[0].pos=27; S.p[2].pos=26; S.p[1].pos=0; S.p[1].hp=0; S.p[3].hp=0; S.p[3].hp=1; S.p[3].pos=4; document.querySelector('.endb').click(); }); await ready(); for(let k=0;k<3&&await p.$('.guide .nx');k++){ await skip(); await p.waitForTimeout(80); } ok(await p.$('.ab[data-x=raise].ok'),'אפשר להרים'); await p.click('.ab[data-x=raise]'); await p.click('.sheet .btn.go'); await ready(); ok(await p.evaluate(()=>DC.ui.S.p[0].hp>0&&DC.ui.S.p[2].b===0),'Fighter קם ועלה Bonus Action'); await check('אחרי הרמה');
     await force(0); await p.waitForSelector('.jlose'); await p.waitForTimeout(200); await shot('lose'); ok(true,'הפסד');
-  }catch(e){ ok(0,e.message.split('\n').slice(0,4).join(' ')); await p.screenshot({path:`/tmp/claude-0/s/416708674826/scratchpad/tmp-${s}-ERR.png`}); }
+  }catch(e){ ok(0,e.message.split('\n').slice(0,4).join(' ')); await p.screenshot({path:`/tmp/tmp-${s}-ERR.png`}); }
   await c.close(); }));
 await b.close(); console.log(fails?fails+' נכשלו':n+' בדיקות עברו'); process.exit(fails?1:0);

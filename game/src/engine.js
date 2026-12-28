@@ -474,24 +474,29 @@ function levelUp(P){ const K=classes[P.cls]; P.lvl++; let up=K.hpUp, sl=0; const
 // מי שעוד לא נכנס לקרב (S.join). יריבים שבדרך: הקרב לא נגמר לפניהם. גיבור שבדרך לא מציל מהפסד
 const coming=(S,side)=>!!S.join&&S.join.some(j=>j.units.some(u=>u.side===side));
 // כניסה באמצע קרב, בתחילת הסבב שנקבע. fill = כמה מפלצות חיות יהיו על הלוח אחרי הכניסה, אז נכנסות רק מי שחסרות. מתווספים לסוף S.p, אז המספרים של כולם נשארים.
-// נכנסים בהליכה מקצה הלוח, משבצת אחרי משבצת, בלי Opportunity Attack: המפלצות מקיפות את הגיבור (גם ותיקה שרחוקה ממנו), ואחריהן הגיבור החדש, עד 2 משבצות ממנו.
+// נכנסים בהליכה מקצה הלוח, משבצת אחרי משבצת, בלי Opportunity Attack: המפלצות מקיפות את הגיבור (גם ותיקה שרחוקה ממנו), ואחריהן הגיבור החדש, משבצת אחת מאחוריו (מרחק 2) ולא צמוד לאף אויב. המפלצות משאירות לו מקום כזה.
 // הגיבור האחרון שנכנס משחק ראשון, ומשם הסדר הרגיל: הוא, מי שהיה ראשון, וכל המפלצות. האירועים: gone (מי שמתה יורדת מהלוחיות), join (at = המשבצת בקצה), ו-move עם how:'march'
 function reinforce(S){ const now=S.join.filter(j=>j.round<=S.round); if(!now.length) return; S.join=S.join.filter(j=>j.round>S.round); let round=S.round; const t=S.p.findIndex(P=>P.side===0&&P.hp>0);
   S.p.forEach((P,w)=>{ if(P.hp<=0&&!P.gone&&classes[P.cls].monster){ P.gone=1; emit(S,{t:'gone',w}); } });
   const alive=S.p.filter(P=>P.side===1&&P.hp>0).length, units=now.flatMap(j=>{ let k=j.fill===undefined?99:j.fill-alive; return j.units.filter(u=>u.side===0||k-->0); }), add=side=>units.filter(u=>u.side===side).map(u=>{ const P=copyUnit(u); P.pos=-1; return S.p.push(P)-1; });
   const go=(w,l)=>{ const P=S.p[w]; if(P.pos<0){ P.pos=l[0]; emit(S,{t:'join',w,round,at:l[0]}); round=0; } for(const p of l.slice(1)){ const from=P.pos; P.pos=p; emit(S,{t:'move',w,from,to:p,how:'march'}); } };
-  const foes=add(1), old=S.p.flatMap((P,i)=>P.side===1&&P.hp>0&&P.pos>=0&&dist(P.pos,S.p[t].pos)>1&&!has(P,'noMove')?[i]:[]); for(const [w,l] of surround(S,t,[...foes,...old])) go(w,l);
-  for(const w of add(0)){ const g=free8(S,t,2); go(w,comeIn(S,w,g,H-1)||comeIn(S,w,g)||[g[0]]); S.turn=S.first=w; } }
+  const foes=add(1), old=S.p.flatMap((P,i)=>P.side===1&&P.hp>0&&P.pos>=0&&dist(P.pos,S.p[t].pos)>1&&!has(P,'noMove')?[i]:[]); for(const [w,l] of surround(S,t,[...foes,...old],units.some(u=>u.side===0))) go(w,l);
+  for(const w of add(0)){ go(w,behind(S,w,t)); S.turn=S.first=w; } }
+// משבצת פנויה שאף אויב לא צמוד אליה
+const calmAt=(S,p)=>free(S,p)&&!S.p.some(P=>P.side===1&&P.hp>0&&P.pos>=0&&dist(P.pos,p)<=1);
+// הדרך של גיבור שנכנס: מרחק 2 מ-t ומתחתיו, אחר כך מרחק 2 מכל צד, ואחר כך הכי קרוב. תמיד לא צמוד לאויב, אם יש משבצת כזאת. היא מנותקת: הוא מתחיל בה
+function behind(S,w,t){ const c=S.p[t].pos, all=[...Array(N).keys()].filter(p=>free(S,p)).sort((a,b)=>gap(c,a)-gap(c,b)), ok=all.filter(p=>calmAt(S,p)), two=ok.filter(p=>dist(p,c)===2), l=L=>{ L.at=c; return comeIn(S,w,L,H-1)||comeIn(S,w,L); };
+  for(const L of [two.filter(p=>Y(p)===Y(c)+2),two,...ok.map(p=>[p])]){ const r=L.length&&l(L); if(r) return r; } return ok.length?[ok[0]]:l(all)||[all[0]]; }
 // הדרך הקצרה ל-w מ-a אל b, רק במשבצות פנויות, או null
 function way(S,w,a,b){ const prev=new Array(N).fill(-1); prev[a]=a; for(let cur=[a];cur.length;){ if(prev[b]>=0) break; const nx=[]; for(const p of cur) for(const q of STEP[p]) if(prev[q]<0&&free(S,q)){ prev[q]=p; nx.push(q); } cur=nx; } if(prev[b]<0) return null; const o=[b]; for(let p=b;p!==a;p=prev[p]) o.unshift(prev[p]); return o; }
 // כניסה מהקצה אל אחת המשבצות goals: לפחות 2 צעדים אם אפשר, כדי שרואים הליכה, ואז הכי קצר. row = רק מהשורה הזאת. בלי row: מכל קצה חוץ מלמטה
 function comeIn(S,w,goals,row){ let best=null, bv=1e9; for(let e=0;e<N;e++){ const y=Y(e); if(!free(S,e)||(row!==undefined?y!==row:y===H-1||y&&X(e)&&X(e)<W-1)) continue; for(const g of goals){ const l=way(S,w,e,g); if(!l) continue; const v=l.length+(l.length<3?20*(3-l.length):0)+dist(g,goals.at??g)*.1; if(v<bv){ bv=v; best=l; } } } return best; }
 // המשבצות הפנויות סביב t עד מרחק r. אין אף אחת: כל הלוח, מהקרובה לרחוקה
 function free8(S,t,r){ const c=S.p[t].pos, all=[...Array(N).keys()].filter(p=>free(S,p)).sort((a,b)=>gap(c,a)-gap(c,b)), near=all.filter(p=>dist(p,c)<=r), l=near.length?near:all.slice(0,3); l.at=c; return l; }
-// מי הולך לאן: כל אחד צמוד ל-t מצד אחר, כמה שיותר רחוקים זה מזה. מחזיר [מי, הדרך שלו] לפי הסדר. כשאין מספיק משבצות צמודות: הקרובות ביותר
-function surround(S,t,L){ const c=S.p[t].pos, turn=p=>Math.atan2(Y(p)-Y(c),X(p)-X(c))/Math.PI*4, apart=(a,b)=>{ const d=Math.abs(turn(a)-turn(b)); return Math.min(d,8-d); }, held=S.p.filter(P=>P.side===1&&P.hp>0&&P.pos>=0&&dist(P.pos,c)===1).map(P=>P.pos), start=L.map(w=>S.p[w].pos);
+// מי הולך לאן: כל אחד צמוד ל-t מצד אחר, כמה שיותר רחוקים זה מזה. מחזיר [מי, הדרך שלו] לפי הסדר. כשאין מספיק משבצות צמודות: הקרובות ביותר. room = להשאיר לגיבור שנכנס משבצת במרחק 2 שאף אויב לא צמוד אליה
+function surround(S,t,L,room){ const c=S.p[t].pos, turn=p=>Math.atan2(Y(p)-Y(c),X(p)-X(c))/Math.PI*4, apart=(a,b)=>{ const d=Math.abs(turn(a)-turn(b)); return Math.min(d,8-d); }, held=S.p.filter(P=>P.side===1&&P.hp>0&&P.pos>=0&&dist(P.pos,c)===1).map(P=>P.pos), start=L.map(w=>S.p[w].pos);
   let goals=free8(S,t,1).filter(p=>dist(p,c)===1); if(goals.length<L.length) goals=goals.concat([...Array(N).keys()].filter(p=>free(S,p)&&dist(p,c)>1).sort((a,b)=>gap(c,a)-gap(c,b)).slice(0,L.length-goals.length+2));
-  let best=null, bv=-1e9; const at=held.slice(), out=[]; const go=i=>{ if(i===L.length){ let v=0; const l=at.filter(p=>dist(p,c)===1); let m=8; for(let a=0;a<l.length;a++) for(let b=0;b<a;b++){ const d=apart(l[a],l[b]); m=Math.min(m,d); v+=d; } v+=m*10-(at.length-l.length)*100-out.reduce((n,x)=>n+x[1].length,0)*.2; if(v>bv){ bv=v; best=out.map(x=>[x[0],x[1]]); } return; }
+  let best=null, bv=-1e9; const at=held.slice(), out=[]; const go=i=>{ if(i===L.length){ let v=0; const l=at.filter(p=>dist(p,c)===1); let m=8; for(let a=0;a<l.length;a++) for(let b=0;b<a;b++){ const d=apart(l[a],l[b]); m=Math.min(m,d); v+=d; } v+=m*10-(at.length-l.length)*100-out.reduce((n,x)=>n+x[1].length,0)*.2; if(room&&v>bv&&![...Array(N).keys()].some(p=>dist(p,c)===2&&calmAt(S,p))) v-=1000; if(v>bv){ bv=v; best=out.map(x=>[x[0],x[1]]); } return; }
     const w=L[i], P=S.p[w]; for(const g of goals){ if(at.includes(g)) continue; const one=[g]; one.at=c; const l=start[i]<0?comeIn(S,w,one):way(S,w,start[i],g); if(!l) continue; P.pos=g; at.push(g); out.push([w,l]); go(i+1); out.pop(); at.pop(); P.pos=start[i]; } };
   go(0); if(best) return best;
   // הדרך חסומה: רק החדשות נכנסות, כל אחת הכי קרוב שאפשר
