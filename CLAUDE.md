@@ -3,7 +3,7 @@
 משחק קלפים לדפדפן, שחקן נגד המחשב. קצב של משחק קלפים מהיר, קרב לפי כללי 5e. ממשק RTL.
 
 ## מצב
-- גרסה 0.17 בענף `claude/magical-feynman-fi3sb9` (מסע 2, חלק ראשון), עוד לא מוזגה. קישור לבדיקה: עוד לא פורסם.
+- גרסה 0.17 בענף `claude/magical-feynman-fi3sb9` (מסע 2, חלק ראשון), עוד לא מוזגה. ‏https://claude.ai/artifact/EneoSo27KGRkhjpZGLyf1q.
 - ב-main: ‏0.16.7, שלב 2 (אב טיפוס). 1 נגד 1 על לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), מסע 1 שלם (4 קרבות), ו-2 נגד 2 על 5×6 עם מסך לטלפון ומסך למחשב. 0.16.7 ב-main (מוזג ב-28.12.2026, כולל 0.16.5 ו-0.16.6) ובקישור הקבוע. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
 - קישורי בדיקה ישנים (לא מעדכנים): 0.14.2 ‏https://claude.ai/artifact/XteWuhuo3UBH58zs2ut69h, ‏0.16 ו-0.16.1 ‏https://claude.ai/artifact/1NmLPbnXoAbzscisEV8FQu, ‏0.16.2 ‏https://claude.ai/artifact/XrtSiqwu2qMY5cg3bimRia, ‏0.16.3 ‏https://claude.ai/artifact/MXnN6ErSUT2mVUaxSAFAqf, ‏0.16.4 ‏https://claude.ai/artifact/JiKGYmKwhmRwU2SCzA17Yz, ‏0.16.5 ‏https://claude.ai/artifact/QWzosRbwudXJ9VVuGM66FD. ‏0.16.6 ‏https://claude.ai/artifact/6Hb3XkWBTNLTG9BHRvEE9D. בדיקה של 0.16.7: ‏https://claude.ai/artifact/AaMFWPLmxLVw7fxMpeNrus.
 - לא ממזגים ל-main בלי "תמזג" מדין.
@@ -76,6 +76,7 @@
 
 ### פתוח אחרי 0.17 (דין עוד לא החליט)
 - ‏Wizard מול Fighter: ‏55.2-56.0% ברגיל, 58.0% בקשה (`reports/wizard-0.17.md`).
+- `looktest.mjs` נכשל ב-4 בדיקות גם ב-0.16.7: מסגרת כפתור Move במחשב זהב, ובטלפון כחולה.
 
 ## 2 נגד 2 (מ-0.16 במשחק)
 - המסך: `src/duo-ui.js` (`DC.duoUI`, בחירת צוות, אריחים, הצצה, סוף, שמירה ב-`dragon-cards-duo`) ו-`src/duo.css`. הלוח, היד והחלונית נשארים ב-`ui.js`: `use(D)` מחליף סט נתונים, ו-`TM` = ההווים של 2 נגד 2 (כמו `J` במסע). הטלפון לפי מוקאפ א ב-`duo.css`.
