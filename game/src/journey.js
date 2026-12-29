@@ -39,7 +39,7 @@ function makeTeam(J,run,fi,seed,o){ const D=DC.duo, E=D.engine, R=D.rules, F=J.F
     const l=u.lvl??F.lvl, keep=u.keep||[], deck=(u.deck||D.decks[u.cls]).slice(), n=R.handFirst-keep.length; P.lvl=l; P.cap=u.cap??F.cap; P.max=P.hp=K.hp+K.hpUp*(l-1)+K.features.reduce((h,x)=>h+(x.lvl<=l&&x.hp||0),0); P.slots=E.slotMax(P);
     for(const id of keep) deck.splice(deck.indexOf(id),1); do E.shuffle(T,deck); while(!E.okHand(keep.concat(deck.slice(-n)))); P.hand=keep.concat(deck.splice(-n)); P.deck=deck; return P; };
   const units=F.units.map(unit), join=(F.join||[]).map(j=>({ round:j.round, fill:j.fill, units:j.units.map(unit) }));
-  return E.create({ seed:T.rng, units, join, pillars:F.pillars, stat:o.stat, log:o.log }); }
+  return E.create({ seed:T.rng, units, join, pillars:F.pillars, winch:F.winch, stat:o.stat, log:o.log }); }
 function make(J,run,fi,seed,o={}){ if(J.FIGHTS[fi].units) return makeTeam(J,run,fi,seed,o); const E=DC.engine, R=DC.rules, F=J.FIGHTS[fi], g=gear(run), keep=F.keep||[];
   const S=E.create({ seed, first:0, layouts:J.LAYOUTS, cls:F.foe?[HERO,F.foe.cls]:[HERO], stat:o.stat, log:o.log, ...(o.lesson?{ pillars:LESSON.pillars }:F.pillars?{ pillars:F.pillars.slice() }:{}) }), P=S.p[0]; if(F.at!==undefined) P.pos=F.at;
   const lift=(Q,l)=>{ const C=DC.classes[Q.cls]; Q.lvl=l; let h=C.hp+C.hpUp*(l-1); for(const x of C.features) if(x.lvl<=l) h+=x.hp||0; Q.max=Q.hp=h; Q.slots=E.slotMax(Q); };

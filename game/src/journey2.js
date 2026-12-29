@@ -30,7 +30,11 @@ const FIGHTS=[
   { id:'lair', name:'הקן', story:'ביצים שבורות ועצמות שרופות. מי שנולד כאן לא גדל לבד.', room:'lair', party:['fighter','rogue'], look:'wyrmling', lvl:6, cap:6, after:7, heroes:['fighter','rogue'], won:'הקן ריק', rev:1, bye:{ cls:'wizard', say:'כן, זה אני, מהפעם ההיא. שילמו לי להביא את האבן, ועכשיו אני רוצה לתקן.' }, tips:['breath','song'],
     arena:'lair', pillars:[8,11,18,21], props:{ 8:'egg', 11:'rock', 18:'egg', 21:'rock' },
     units:[{ cls:'fighter', at:22, deck:[...times(4,[...SMALL,'net','javelins']),...times(2,['flametongue','heroism','spellguard','throw'])] },{ cls:'rogue', at:26, deck:times(2,['bolt','trip','hitrun','shadowstep','help','serpent','caltropsC','uncanny']) },{ cls:'wyrmling', at:7 },{ cls:'harpy', at:[1,2,3] }] },
-  { id:'cinderwing', name:'Cinderwing', room:'peak', party:['fighter','rogue','wizard'], soon:1 },
+  // הדרקון. winch = העמודים שהם כננות (פתוחות רק כשהוא באוויר). ‏Wizard בכוונה בלי קלפי אש. מה הוחלף בחפיסות כי לא עושה כלום מולו: reports/journey2-0.22.md
+  { id:'cinderwing', name:'Cinderwing', story:'האבן שלך מוטלת בין טפריו. הוא פוקח עין.', room:'peak', party:['fighter','rogue','wizard'], look:'cinderwing', lvl:7, cap:7, after:7, heroes:['fighter','rogue','wizard'], tips:['glow','winch','rage'],
+    arena:'lair', pillars:[10,14,21,23], winch:[10,14], props:{ 10:'winch', 14:'winch', 21:'egg', 23:'rock' },
+    units:[{ cls:'fighter', at:17, deck:[...times(4,[...SMALL,'slam','javelins']),...times(2,['flametongue','heroism','spellguard','throw','leapcard','thrower'])] },{ cls:'rogue', at:28, deck:times(2,['bolt','powder','hitrun','shadowstep','help','serpent','steady','uncanny','pinning','smokebottle']) },
+      { cls:'wizard', at:26, deck:[...times(4,['missile']),...times(2,['shieldspell','misty','mirror','vampiric','icestorm','thunderwave'])] },{ cls:'cinderwing', at:2 }] },
 ];
 const J={ FIGHTS, get LEVELS(){ return FIGHTS.map(f=>f.lvl); }, HERO:J1.HERO, won:J1.won, lost:J1.lost,
   newRun:()=>({ ...J1.newRun(), id:'j2' }) };

@@ -89,7 +89,7 @@ if(DC.duo) for(const id of ['kobold','kobold2','armor','fanatic','cube','cubelet
 // ---------- בוסים ----------
 const X=p=>p%4, Y=p=>p>>2, at=(x,y)=>x>=0&&x<4&&y>=0&&y<5?y*4+x:-1, mine=(S,w,id)=>S.zones.find(z=>z.src===w&&z.id===id);
 // אפשר לצאת מהסימון m ב-Move אחד? מהלך שאין איך להתחמק ממנו לא מסומן
-function exit(S,E,t,m){ let occ=S.wall; for(const Q of S.p) if(Q.hp>0) occ|=1<<Q.pos; let cur=[S.p[t].pos]; const seen=new Set(cur), n=E.baseSpeed(S.p[t]); if(!(m>>cur[0]&1)) return true; for(let k=0;k<n;k++){ const nx=[]; for(const p of cur) for(const q of E.STEP[p]) if(!seen.has(q)&&!(occ>>q&1)){ seen.add(q); if(!(m>>q&1)) return true; nx.push(q); } cur=nx; } return false; }
+function exit(S,E,t,m){ let occ=S.wall; for(const Q of S.p) if(Q.hp>0&&!E.air(Q)) occ|=E.maskOf(Q); let cur=[S.p[t].pos]; const seen=new Set(cur), n=E.baseSpeed(S.p[t]); if(!(m>>cur[0]&1)) return true; for(let k=0;k<n;k++){ const nx=[]; for(const p of cur) for(const q of E.STEP[p]) if(!seen.has(q)&&!(occ>>q&1)){ seen.add(q); if(!(m>>q&1)) return true; nx.push(q); } cur=nx; } return false; }
 // לאן t מגיע מ-from בעד n משבצות, כשהדמויות האחרות והעמודים חוסמים. משבצת -> כמה צעדים
 function walk(S,E,t,from,n){ let occ=S.wall; S.p.forEach((Q,i)=>{ if(i!==t&&Q.hp>0) occ|=1<<Q.pos; }); const d=new Map([[from,0]]); let cur=[from]; for(let k=1;k<=n;k++){ const nx=[]; for(const p of cur) for(const q of E.STEP[p]) if(!d.has(q)&&!(occ>>q&1)){ d.set(q,k); nx.push(q); } cur=nx; } return d; }
 // אפשר להגיע לדמות b, לתקוף אותה מקרוב, ולגמור מחוץ לסימון m? עם n משבצות. near = האם בכלל אפשר להגיע אליה
@@ -143,6 +143,35 @@ DC.addClass({ ...base, id:'wyrmling', name:'Red Dragon Wyrmling', short:'Wyrmlin
 if(DC.duo){ const N={ lured:{ name:'Luring Song', icon:'voice', bad:1, endSave:'wis', bySrc:1, n:2, look:'psychic', worth:5, text:'בתור הבא של Harpy היא מושכת אותך שוב, עד 2 משבצות. ‏WIS Save מוצלח בסוף התור שלך משחרר, וגם נזק ששובר את הריכוז של Harpy.' },
     inhaling:{ name:'מכין Fire Breath', icon:'fire', noReact:1, n:999, worth:0, text:'בלי Reaction עד שהאש נופלת.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' } };
   Object.assign(DC.statuses,N); Object.assign(DC.duo.statuses,N); Object.assign(DC.zones,Z); Object.assign(DC.duo.zones,Z); for(const id of ['harpy','wyrmling']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; } }
+// ---------- הדרקון (מסע 2, קרב 6). המספרים כוונו ב-journeysim.mjs j2 fights=6 ----------
+// Cinderwing הוא חלק מהזירה: body = המשבצות שלו, fixed = לא זז, לא נדחף ולא נופל. phases = השלב הבא מתחיל כשנשאר החלק הזה מה-HP: ‏1 על הקרקע, 2 באוויר (air), 3 זעם. fallDmg = הנזק כשהכננות מפילות אותו
+// סדר הסבב: אחרי כל גיבור חוץ מהאחרון פעולה קטנה (minor), ובסוף הסבב (brain, התור שלו ב-S.p) הנשימה. הכללים ב-engine.js: ‏arena, ‏shift, ‏thrown
+const MOUTH=2, fireOf=(S,w)=>mine(S,w,'cinder');
+// החרוט יוצא מהפה אל המשבצת to ונמשך עד סוף הלוח. a, b = כמה הוא רחב ליד הפה וכמה הוא מתרחב. עמוד מגן על מה שמאחוריו
+function fireCone(S,E,to,a,b){ const vx=to%5-MOUTH, vy=to/5|0, L=Math.hypot(vx,vy); let m=0; for(let p=0;p<E.N;p++){ const x=p%5-MOUTH, y=p/5|0, k=(x*vx+y*vy)/L; if(!y&&Math.abs(x)<2||k<.5||Math.abs(x*vy-y*vx)/L>a+k*b||S.wall>>p&1||E.cover(S,MOUTH,p)===2) continue; m|=1<<p; } return m; }
+// לכל גיבור שבתוך הסימון יש Move אחד לצאת. בזעם מכוונים לרחוק ביותר, ולפני זה למקום שתופס כמה שיותר גיבורים. אין סימון הוגן: חרוט צר יותר
+function fireCells(S,w,E){ const F=E.foesOf(S,w), rage=S.p[w].ph===3, far=F.slice().sort((x,y)=>E.between(S,w,y)-E.between(S,w,x)||S.p[y].hp-S.p[x].hp)[0], aims=rage?[S.p[far].pos]:[...F.map(t=>S.p[t].pos),...Array(5).keys()].map((p,i)=>i<F.length?p:25+p).filter(p=>p>4||p%4===0);
+  for(const [a,b] of [[.45,.2],[.45,.1],[.45,0]]){ let best=0, bv=-1; for(const to of aims){ if(to===MOUTH) continue; const m=fireCone(S,E,to,a,b), L=F.filter(t=>m>>S.p[t].pos&1); if(!m||L.some(t=>!exit(S,E,t,m))) continue; const v=L.length*100+E.cellsOf(m).length; if(v>bv){ bv=v; best=m; } } if(best) return best; } return 0; }
+// סוף הסבב: אש מסומנת נופלת. בזעם מסומנת מיד חדשה, ולפני זה רק בסבב שאין בו נשימה
+function* cinderBrain(S,E){ const w=S.turn, z=fireOf(S,w); if(z) yield { k:'x', id:'inferno' }; if(S.over===null&&(!z||S.p[w].ph===3)&&fireCells(S,w,E)) yield { k:'x', id:'kindle' }; }
+// פעולה קטנה. על הקרקע: טפר וזנב לסירוגין. באוויר: צלילה. בזעם גם משב כנפיים כששניים צמודים. used.last = מי ספג את הקודמת: עדיף גיבור אחר, ואז מי שנשאר לו יותר HP
+function cinderMinor(S,E,w){ const P=S.p[w], F=E.foesOf(S,w), pick=l=>l.sort((x,y)=>(P.used.last===x)-(P.used.last===y)||S.p[y].hp/S.p[y].max-S.p[x].hp/S.p[x].max)[0], k=P.used.minor||0, near=F.filter(t=>E.beside(S,w,S.p[t].pos)), tail=F.filter(t=>E.between(S,w,t)<=2&&!E.aim(S,w,E.defOf(P,{k:'x',id:'tail'}),t)), go=(id,t)=>{ P.used.minor=k+1; if(t!==undefined) P.used.last=t; return { k:'x', id, ...(t===undefined?{}:{t}) }; };
+  if(E.air(P)) return go('dive',pick(F)); if(P.ph===3&&near.length>1&&S.round-(P.used.gust||-9)>1){ P.used.gust=S.round; return go('gust'); }
+  if(near.length&&(k%2===0||!tail.length)) return go('talon',pick(near)); return tail.length?go('tail',pick(tail)):null; }
+// כמה מסוכן לעמוד ב-p, ליריב שמשחק את הגיבורים בסימולציה
+const cinderFear=(S,E,w,t,p)=>E.air(S.p[w])?6:E.beside(S,w,p)?9:E.dist(p,E.spot(S,w,p))<=2?6:0;
+const TAL={ op:'atk', kind:'melee', by:'weapon', stat:'str', d:[2,8], plus:5, type:'slashing' };
+DC.addClass({ ...base, id:'cinderwing', name:'Cinderwing', boss:1, look:'cinderwing', main:'str', speed:0, hp:300, ac:16, body:[1,2,3], fixed:1, phases:[2/3,1/3], air:2, fallDmg:40, mods:{ str:5, dex:0, con:4, int:1, wis:1, cha:3 }, weapon:{ name:'טפר', d:[2,8], plus:0, type:'slashing' }, opp:[{ lvl:1, use:'talon' }],
+  actions:[ { id:'talon', lvl:1, basic:1, name:'טפר', icon:'claw', cost:'', melee:1, range:1, ops:[TAL] },
+    { id:'tail', lvl:1, name:'זנב', icon:'tail', cost:'', range:2, ops:[{ ...TAL, d:[2,10], type:'bludgeoning', on:[{ op:'thrown', n:2 }] }] },
+    { id:'gust', lvl:1, name:'משב כנפיים', icon:'wing', cost:'', ops:[{ op:'thrown', n:2, ring:1 }] },
+    { id:'dive', lvl:1, place:1, name:'צלילה', icon:'claw', cost:'', range:9, ops:[{ ...TAL, dive:1 }] },
+    { id:'kindle', lvl:1, name:'מסמן Fire Breath', say:'Cinderwing מסמן Fire Breath', icon:'fire', cost:'', ops:[{ op:'mark', id:'cinder', cells:fireCells },{ op:'st', id:'kindling', who:'self' }] },
+    { id:'inferno', lvl:1, name:'Fire Breath', icon:'fire', cost:'', ops:[{ op:'clear', ids:['kindling'] },{ op:'fall', id:'cinder', all:1, melt:3, on:[{ op:'save', stat:'dex', dc:14, d:[8,6], half:1, type:'fire' }] },{ op:'st', id:'glow', who:'self' }] } ], brain:cinderBrain, minor:cinderMinor, fear:cinderFear });
+if(DC.duo){ Object.assign(DC.duo.statuses,{ kindling:{ name:'מכין Fire Breath', icon:'fire', until:'fall', n:999, worth:0, text:'האש המסומנת נופלת בסוף הסבב.' }, glow:{ name:'החזה זוהר', icon:'sun', ac:-3, foeTurns:1, n:2, worth:0, text:'AC ‎−3 לשני התורות הבאים של הגיבורים.' } });
+  DC.duo.zones.cinder={ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:36, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' };
+  DC.duo.granted.winch={ id:'winch', lvl:1, name:'כננת', cost:'a', icon:'winch', pick:'winch', text:'מושך את הכננת הצמודה. כשהשתיים משוכות הוא נופל וסופג 40 נזק.', ops:[{ op:'winch' }] };
+  DC.duo.classes.cinderwing=classes.cinderwing; DC.duo.decks.cinderwing=[]; }
 // Basilisk: נושך בכל תור, ומביט כל תור שני. המבט מסומן תור מראש ועמוד חוסם אותו
 function* gazeBrain(S,E){ const w=S.turn, t=E.foe(S,w), z=mine(S,w,'gaze'); if(z) yield { k:'x', id:'gaze' }; if(S.over!==null) return;
   const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; if(can(S,E,w,'bite',t)) yield { k:'x', id:'bite', t }; if(S.over===null&&S.p[w].hp>0&&!z&&gazeCells(S,w,E)) yield { k:'x', id:'eyes' }; }

@@ -3,7 +3,7 @@ import { files, load } from './journeysim.mjs';
 const DC=load(await files()), E=DC.engine, A=DC.ai, J=DC.journey2; let n=0, bad=0; const ok=(x,t)=>{ n++; if(!x){ bad++; console.log('✗ '+t); } };
 const K=DC.classes.kobold, mk=(s,o)=>J.create(J.newRun(),0,s,o||{}), drive=g=>A.drive(g[0],g[1]);
 ok(K.hp===12&&K.ac===13&&K.monster,'Kobold: 12 HP, ‏AC 13'); ok(K.actions.find(a=>a.id==='toss').range===2,'זריקה עד טווח 2');
-ok(J.FIGHTS.length===6&&J.FIGHTS.filter(f=>!f.soon).length===5&&J.FIGHTS[3].mini===1&&J.newRun().id==='j2','6 קרבות, חמישה פתוחים, קרב 4 מיני בוס');
+ok(J.FIGHTS.length===6&&J.FIGHTS.filter(f=>!f.soon).length===6&&J.FIGHTS[3].mini===1&&J.newRun().id==='j2','6 קרבות, כולם פתוחים, קרב 4 מיני בוס');
 for(let s=0;s<200;s++){ const S=mk(s*31+1); ok(S.p.length===4&&S.p[0].lvl===3&&S.p.every(P=>!S.pillars.includes(P.pos))&&new Set(S.p.map(P=>P.pos)).size===4&&S.p[0].hand.includes('handaxe')&&S.p.slice(1).every(P=>E.dist(P.pos,S.p[0].pos)>1),'לוח פתיחה '+s); }
 // Pack Tactics: רק עם חבר חי שצמוד למטרה. ‏put = גיבור, ואז 3 Kobolds
 const put=(...c)=>{ const S=mk(5); S.pillars=[]; c.forEach((p,i)=>{ S.p[i].pos=p; }); return S; };
