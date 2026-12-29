@@ -41,7 +41,7 @@ const replay=F=>U.held(data.replay&&J.FIGHTS[at(data.replay.f)],F,f=>{ if(data.r
 function play(fi,re){ const run=re?J.newRun():data.run, F=J.FIGHTS[fi], snap=re?data.replay:run.snap, old=snap?.f===F.id?copy(snap):null; U.mark(); start(); data.note=null; DC.j2art.floor(F.arena);
   const S=old?old.S:J.create(run,fi,Math.random()*2**31|0,{ log:1 }), h=hooks(fi,F,re); if(!F.units) return DC.ui.fight(S,h,old);
   const base=DC.duoUI.hooks; DC.ui.team(S,{ ...base, ...h, journey:1, joined, get blast(){ return base.blast; }, set blast(v){ base.blast=v; } },old); }
-function hooks(fi,F,re){ fight=F; const thing=p=>DC.ui.S?.pillars.includes(p)&&F.props?.[p]; return { open:F.lvl, keep:F.keep?.length||0, mull:!F.deck, cls:F.arena?'th th-'+F.arena:'',
+function hooks(fi,F,re){ fight=F; const thing=p=>DC.ui.S?.pillars.includes(p)&&F.props?.[p]; return { open:F.lvl, keep:F.keep?.length||0, mull:!F.deck, cls:(F.arena?'th th-'+F.arena:'')+(F.winch?' cw':''), enter:F.winch&&DC.dragonUI.enter,
   prop:p=>thing(p)?DC.j2art.props[F.props[p]]():'', propName:p=>thing(p)?N.props[F.props[p]]:'',
   save:x=>{ const y=x?{ ...copy(x), f:F.id, rev:F.rev||0 }:null; if(re) data.replay=y; else data.run.snap=y; save(); },
   // התוצאה נשמרת מיד, והמסך מתחלף אחרי רגע כדי שרואים את הסוף
@@ -83,6 +83,11 @@ TIP.slots={ want:c=>c.V.p[c.ME].cls==='cleric', at:()=>$$('.pan.me .slots') };
 const inWay=c=>{ const V=c.V, D=DC.duo, e=D.engine, w=c.ME, P=V.p[w]; if(P.hp<=0) return -1; const L=[...P.hand.map(id=>D.cards[id]),...D.classes[P.cls].actions.filter(a=>a.lvl<=P.lvl)].filter(d=>d.range>1&&!d.pick&&!d.react&&(d.ops||[]).some(o=>o.op==='atk'&&!o.summon&&o.kind!=='melee'));
   for(const t of [c.FOE,...foes(V)]) if(V.p[t]?.hp>0&&!e.cover(V,P.pos,V.p[t].pos)&&L.some(d=>!e.blocked(V,w,d,t))){ const i=e.screen(V,w,P.pos,V.p[t].pos); if(i>=0) return i; } return -1; };
 let blocker=-1; TIP.cover={ want:c=>(blocker=inWay(c))>=0, at:()=>blocker<0?[]:[body(blocker)] };
+// הדרקון: אחרי הנשימה הראשונה, כשהוא ממריא, וכשהוא מתרסק
+const wing3=V=>V.p.find(P=>P.ph&&P.hp>0), chest=()=>$$('.bhp').filter(x=>x.offsetWidth).concat($$('.tile.f').filter(x=>x.offsetWidth)).slice(0,1);
+TIP.glow={ want:c=>!!wing3(c.V)?.st.some(s=>s.id==='glow'), at:chest };
+TIP.winch={ want:c=>wing3(c.V)?.ph===2, at:()=>$$('.cell.wo') };
+TIP.rage={ want:c=>wing3(c.V)?.ph===3, at:()=>$$('.cell .wl').slice(0,1).map(x=>x.closest('.cell')).concat(chest()).slice(0,1) };
 TIP.adv.want=()=>TIP.adv.at().length>0;
 // נחשב כהוצג רק כשהוא נסגר: מי שיצא באמצע יראה אותו כשיחזור
 // הסבר שנעלם מהר כי התור נגמר או כי פעלת (ולא בלחיצה עליו) עוד לא נקרא, אז הוא יחזור. SHOWN = כמה זמן מספיק
@@ -92,7 +97,7 @@ const off=()=>{ data.tips.off=1; save(); close(1); };
 const keep=()=>[...$$('.tok').filter(t=>DC.ui.V.p[t.dataset.u].hp>0).map(t=>t.querySelector('.fig')),...$$('.plt .hpb,.plt .acb,.fadv,.pan .hp,.tile .hp,.tile .ac,.pan .bust,.tile .bust,.game .ab,.game .endb,.tools button')].filter(x=>x&&x.getBoundingClientRect().width);
 // ADV אדום על יריב, רק כשההתקפה שלו מהמקום הזה באמת ב-Advantage. מתעדכן בכל ציור
 function marks(V){ const mine=V.p.map((P,w)=>w).filter(w=>V.p[w].side===0&&V.p[w].hp>0); $$('.tok[data-w=foe]').forEach(t=>{ const w=+t.dataset.u, on=mine.some(me=>J.adv(V,E(),w,me)), b=t.querySelector('.fadv'); if(on&&!b){ const n=document.createElement('b'); n.className='fadv'; n.textContent=N.adv; n.setAttribute('aria-label',N.advOn(DC.classes[V.p[w].cls].name)); t.append(n); } else if(!on&&b) b.remove(); }); }
-function render(c){ marks(c.V); if(data.tips.off) return unhint(); if(c.V.turn!==c.ME){ done(); return unhint(); }
+function render(c){ marks(c.V); DC.dragonUI.draw(); if(data.tips.off) return unhint(); if(c.V.turn!==c.ME){ done(); return unhint(); }
   if(cur&&!TIP[cur].want(c)) done();
   if(c.ready&&!cur&&!DC.ui.picked){ cur=(fight?.tips||[]).find(id=>!data.tips.seen[id]&&TIP[id].want(c))||null; if(cur) since=performance.now(); }
   const to=cur&&!DC.ui.picked?TIP[cur].at():[]; if(!to.length) return unhint(); $$('.hint').forEach(x=>x.classList.remove('hint')); (cur==='adv'?$$('.fadv'):to).forEach(x=>x.classList.add('hint'));

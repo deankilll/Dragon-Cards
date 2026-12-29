@@ -47,7 +47,7 @@ function panels(){ const { V,$,ME,FOE,sel,E,team }=K, box=$('.strip'), nm=c=>K.c
     b.setAttribute('aria-label',`${K.nameOf(w)}, ${dn?T.fallen:`${P.hp} HP, AC ${E.AC(P)}`}${now?', '+D.now:''}`); }
   if(team) bar(); }
 // היד של החבר. בטלפון: פס במקום הפאנל שלי והיכולות, והיד עצמה במקום היד שלי. במחשב: שורה קטנה מתחת לחבר, ולוח עם הקלפים כשלוחצים עליה
-function bar(){ const { V,$,ME,BIG }=K, g=$('.game'), b=$('.peek'), on=look!==null, X=DK.on(), pal=mate(V,BIG), m=$('.mini'); g.classList.toggle('see',on); b.hidden=!on; g.dataset.big=$(`.tile[data-u="${BIG}"]`).dataset.row;
+function bar(){ const { V,$,ME,BIG }=K, g=$('.game'), b=$('.peek'), on=look!==null, X=DK.on(), pal=mate(V,BIG), m=$('.mini'); g.classList.toggle('see',on); b.hidden=!on; { const side=DC.dragonUI.sides(BIG); g.dataset.big=side||$(`.tile[data-u="${BIG}"]`).dataset.row; }
   m.hidden=!X||pal===undefined; if(!m.hidden){ m.innerHTML=DK.mini(pal); m.disabled=V.p[pal].hp<=0; m.dataset.u=pal; m.setAttribute('aria-label',D.handOf(nm(V.p[pal].cls))); m.setAttribute('aria-expanded',look===pal); m.onclick=()=>peek(look===pal?null:pal); }
   if(on){ const mineNow=K.ours(V.turn)&&V.turn!==look; b.innerHTML=X?`<header><b>${D.handOf(nm(V.p[look].cls))}</b><button class="bk" aria-label="${T.close}">✕</button></header><div class="pkc" style="--n:${V.p[look].hand.length}">${DK.big(look)}</div>`:`${bust(look)}<div><b>${D.handOf(nm(V.p[look].cls))}</b><small>${D.watch(nm(V.p[before(V,look)].cls))}</small><span class="sts">${chips(look)}</span></div><button class="btn alt bk">${mineNow||V.turn!==look?D.back(nm(V.p[ME].cls)):T.close}</button>`; b.querySelector('.bk').onclick=()=>peek(null); if(!X) bind(b); } }
 const chips=w=>K.V.p[w].st.map(s=>{ const d=DS.statuses[s.id]; return K.chip('st:'+s.id+':'+w,icon(d.icon)+(s.left||(d.n&&d.n<50?s.n:'')),'st '+(d.bad?'bad':'')); }).join('');
@@ -102,7 +102,7 @@ function tags(sel){ const { $,V,ME }=K, B=$('.board'); if(!B) return; let L=B.qu
   // תגית רחבה שנוגעת במספר של דמות בשורה שמעליה: נכנסת לתוך המשבצת, כמו כשיש שם דמות
   const no=[...B.querySelectorAll('.plt:not([hidden]) :is(.hpb,.acb)')].map(e=>e.getBoundingClientRect()); [...L.children].forEach((t,i)=>{ if(t.classList.contains('tin')) return; const a=t.getBoundingClientRect(); if(no.some(b=>a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2)){ t.classList.add('tin'); $(`.tok[data-u="${l[i][0]}"]`).classList.add('nudge'); } }); }
 // מי עומד במשבצת. מי שחי קודם, אחר כך גיבור ששוכב. גופה של מפלצת לא נחשבת
-const whoAt=p=>{ const L=K.V.p, i=L.findIndex(P=>P.pos===p&&P.hp>0&&!E.within(P)); return i>=0?i:L.findIndex(P=>P.pos===p&&!K.classOf(P.cls).monster); };
+const whoAt=p=>{ const L=K.V.p, i=L.findIndex(P=>P.pos===p&&P.hp>0&&!E.within(P)); if(i>=0) return i; const f=L.findIndex(P=>P.hp>0&&E.fixed(P)&&E.on(P,p)); return f>=0?f:L.findIndex(P=>P.pos===p&&!K.classOf(P.cls).monster); };
 // נגיעה בלוח. true = טופל כאן
 function tap(p,sel){ if(look!==null&&!sel){ const w=whoAt(p); if(w!==look){ peek(null); return true; } } const { V,ME }=K; let w=whoAt(p); if(sel){ if(sel.kind!=='ally'||!sel.ok) return false; w=sel.al.find(i=>V.p[i].pos===p)??w; /* גם מי שבלוע */ if(!sel.al.includes(w)){ K.closePop(); return true; } if(w!==sel.t){ unit(w); return true; } return false; }
   if(w>=0&&w!==ME){ unit(w); return true; } return false; }
@@ -123,5 +123,5 @@ function quit(){ look=null; DC.ui.leave(); open(); }
 const hooks={ blast:0, flanks, lines, save:store, panels, look:()=>look, peek, show, order, picked, spotAt, hits, hurts, on, notes, tags, tap, end, quit,
   // מי הטיל את הלחש ש-w עושה נגדו Save: מי שבתור, או מי שהגיב
   source:(w,re)=>[K.V.turn!==w?K.V.turn:re??w,w], face:w=>`${bust(w)}<b>${nm(K.V.p[w].cls)}</b>` };
-DC.duoUI={ hooks, panels, card, after, resumable, get teams(){ return [...my,...his]; }, field, open, events, start, fits, kept:()=>kept, init:k=>{ K=k; DK.init(k); }, boot(x){ if(x) kept=x; shelve(); }, get look(){ return look; }, unlook(){ look=null; } };
+DC.duoUI={ hooks, panels, card, after, resumable, get teams(){ return [...my,...his]; }, field, open, events, start, fits, kept:()=>kept, init:k=>{ K=k; DK.init(k); DC.dragonUI.init(k); }, boot(x){ if(x) kept=x; shelve(); }, get look(){ return look; }, unlook(){ look=null; } };
 })();

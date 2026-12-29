@@ -99,12 +99,12 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .tok[data-pose=up] .wp{transform:rotate(-38deg) translateY(-16px)}.tok[data-pose=down] .wp{transform:rotate(128deg)}.tok[data-pose=up] .eyes{animation:eyes .7s ease-in-out infinite alternate}@keyframes eyes{from{filter:none}to{filter:brightness(1.5) drop-shadow(0 0 12px #c8ff4a)}}
 .tok[data-pose=stone] .fig{filter:grayscale(1) brightness(.8) contrast(1.1)}.tok[data-pose=stone].held .in::after{display:none}
 /* מהלך מסומן: פסים אדומים, אייקון בכל משבצת, ומתי */
-.cell:is(.z-smash,.z-breath)::before,.cell.z-gaze::before{background:repeating-linear-gradient(45deg,#ff4a30 0 10px,#7a160e 10px 20px);opacity:.62;animation:warn .7s ease-in-out infinite alternate}.cell.z-gaze::before{background:repeating-linear-gradient(45deg,#a4d62e 0 10px,#33500c 10px 20px)}@keyframes warn{to{opacity:.9}}
-.cell:is(.z-smash,.z-breath){box-shadow:inset 0 0 0 3px #ff7a5c}.cell.z-gaze{box-shadow:inset 0 0 0 3px #d2ff66}
+.cell:is(.z-smash,.z-breath,.z-cinder)::before,.cell.z-gaze::before{background:repeating-linear-gradient(45deg,#ff4a30 0 10px,#7a160e 10px 20px);opacity:.62;animation:warn .7s ease-in-out infinite alternate}.cell.z-gaze::before{background:repeating-linear-gradient(45deg,#a4d62e 0 10px,#33500c 10px 20px)}@keyframes warn{to{opacity:.9}}
+.cell:is(.z-smash,.z-breath,.z-cinder){box-shadow:inset 0 0 0 3px #ff7a5c}.cell.z-gaze{box-shadow:inset 0 0 0 3px #d2ff66}
 .wi{position:absolute;inset:0;display:grid;place-items:center;font-size:min(34px,12cqh);color:#fff;filter:drop-shadow(0 2px 2px #000);pointer-events:none;z-index:1}
 .pickd .cell.go .wi{align-items:start;padding-top:4px;font-size:min(26px,9cqh)}.pickd .cell.go .wl{display:none}
 .wl{position:absolute;inset:auto 2px 3px;padding:2px 1px;border-radius:7px;background:#120509f0;color:#fff;font:800 13px/1.1 var(--f);text-align:center;pointer-events:none;z-index:8}.cell:has(.wl) .wi{align-items:start;padding-top:4px;font-size:min(26px,9cqh)}
-@media (prefers-reduced-motion:reduce){.cell:is(.z-smash,.z-breath,.z-gaze)::before,.tok[data-pose=up] .eyes{animation:none;opacity:.8}.tok[data-pose=up] .eyes{opacity:1}.tok .wp{transition:none}}
+@media (prefers-reduced-motion:reduce){.cell:is(.z-smash,.z-breath,.z-cinder,.z-gaze)::before,.tok[data-pose=up] .eyes{animation:none;opacity:.8}.tok[data-pose=up] .eyes{opacity:1}.tok .wp{transition:none}}
 .tok.prone .fig{transform:rotate(-70deg) translateX(-20%)}
 .tok.hurt .fig{animation:hurt .4s}
 @keyframes hurt{0%,100%{transform:none}20%{transform:translateX(-7px);filter:brightness(2.2) saturate(.3)}60%{transform:translateX(6px)}}

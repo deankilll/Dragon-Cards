@@ -150,7 +150,7 @@ const ON={
   // עמידה אחרונה: שתי טבעות וקרני אור מהדמות
   hold(e,v){ const B=v.at(v.pos(e.w)); hit('shield',B.x,B.y,B.u,.8); },
   lost(e,v){ const B=v.at(v.pos(e.w)); if(calm) return hit('debuff',B.x,B.y,B.u); shown.lost=1; chips(C.slot,B.x,B.y-B.u*.2,B.u,14,1); add({ s:'ring',x:B.x,y:B.y,r:B.u*.6,gr:.4,life:.3,c:C.slot[1],w:5 }); },
-  over(e,v){ const l=v.loser(e.w), B=v.at(v.pos(l)); if(calm) return; v.tok(l)?.querySelector('.in').animate([{rotate:'0deg',opacity:1},{rotate:'80deg',opacity:.35}],{duration:620*Math.max(.1,DC.speed),easing:'ease-in',fill:'forwards'}); chips(C.move,B.x,B.y,B.u,18,1); shake(v,7); },
+  over(e,v){ const l=v.loser(e.w), B=v.at(v.pos(l)); if(DC.dragonUI.tok(l)) return void DC.dragonUI.sink(); if(calm) return; v.tok(l)?.querySelector('.in').animate([{rotate:'0deg',opacity:1},{rotate:'80deg',opacity:.35}],{duration:620*Math.max(.1,DC.speed),easing:'ease-in',fill:'forwards'}); chips(C.move,B.x,B.y,B.u,18,1); shake(v,7); },
   finale(e){ if(calm) return; shown[e.win?'win':'lose']=1; const u=Math.min(innerWidth,700)/6, jewel=['#ffd267','#ff5b6b','#5fa8ff','#74efc9','#c79bff'];
     if(e.win){ many(70,()=>({ s:'shard',x:R(0,innerWidth),y:-R(10,innerHeight*.3),a:Math.PI/2,v:u*R(1,2),up:-u*1.2,drag:.6,r:u*R(.06,.13),life:R(1.8,2.8),at:R(0,.5),c:any(jewel),rot:R(0,6),vr:R(-6,6) })); many(4,i=>({ s:'ring',x:innerWidth/2,y:innerHeight*.35,r:u*.3,gr:9,life:.9,at:i*.14,c:C.buff[1],w:7 })); }
     else many(34,()=>({ s:'puff',x:R(0,innerWidth),y:-R(0,innerHeight*.2),a:Math.PI/2+R(-.3,.3),v:u*R(1,1.8),drag:.15,r:u*R(.04,.1),life:R(1.8,3),at:R(0,.6),c:any(['#6c6280','#463c5c','#8e2f3a']) })); } };

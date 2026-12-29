@@ -9,7 +9,8 @@ export function load(list){ for(const f of list) vm.runInThisContext(fs.readFile
 export function sets(DC,l){ for(const s of l){ const i=s.indexOf('='), k=s.slice(0,i).split('.'), last=k.pop(); let o=DC; for(const x of k) o=o[x]; if(!(last in o)) throw Error('אין '+s); o[last]=JSON.parse(s.slice(i+1)); } }
 const SEES=['normal','hard','novice+'];
 // השחקן רואה סימון: ה-AI קורא E.harms, והמנוע עצמו לא משתמש בעותק הזה
-function see(D,on){ const E=D.engine, real=E.realHarms??=E.harms; E.harms=on?(S,z,w)=>D.zones[z.id].warn?S.p[z.src].side!==S.p[w].side:real(S,z,w):real; }
+// מול הדרקון, מסבב 25 מפסיקים להתחמק: גיבור אחרון שרק יוצא מהסימון ולא מגיע לתקוף היה מאריך את הקרב בלי סוף
+function see(D,on){ const E=D.engine, real=E.realHarms??=E.harms; E.harms=on?(S,z,w)=>D.zones[z.id].warn?!(S.winch&&S.round>24)&&S.p[z.src].side!==S.p[w].side:real(S,z,w):real; }
 export const TARGET=[97,[92,95],[90,93],[85,88]], TARGET2=[[92,95],[93,96],[90,93],[84,88],[75,80],[70,75]];
 // מה שעובר לקרב 2. בלי בחירת שיפורים (PICK=0) יש רק עליית רמה
 export const runFor=(DC,fi,seed,J=DC.journey)=>{ const run=J.newRun(); for(let f=0;f<fi;f++){ J.won(run); if(run.pick!==null) J.take(run,J.REWARDS[f][(Math.imul(seed,2654435761)>>>8)%3].id); } return run; };
