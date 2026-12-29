@@ -80,8 +80,8 @@ function* cubeBrain(S,E){ const w=S.turn, F=()=>E.foesOf(S,w).filter(t=>!E.withi
   const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; t=one(); if(t!==undefined&&can(S,E,w,'pseudo',t)) yield { k:'x', id:'pseudo', t }; }
 const CUBE={ str:5, dex:-4, con:5, int:-5, wis:-2, cha:-5 };
 const cube=(id,o)=>DC.addClass({ ...base, id, name:'Gelatinous Cube', main:'str', ac:6, mods:CUBE, opp:[{ lvl:1, use:'pseudo' }], actions:[{ id:'pseudo', lvl:1, basic:1, attack:1, name:'Pseudopod', icon:'fist', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] }], brain:cubeBrain, ...o });
-cube('cube',{ short:'Cube', boss:1, look:'cube', speed:2, hp:200, mods:{ ...CUBE, str:1 }, weapon:{ name:'Pseudopod', d:[3,6], plus:40, type:'acid' }, engulf:{ round:1, st:'engulfed' }, split:{ into:'cubelet' } });
-cube('cubelet',{ name:'Cube', look:'cubelet', speed:2, hp:80, mods:{ ...CUBE, str:2 }, weapon:{ name:'Pseudopod', d:[2,6], plus:36, type:'acid' } });
+cube('cube',{ short:'Cube', boss:1, look:'cube', speed:2, hp:246, mods:{ ...CUBE, str:1 }, weapon:{ name:'Pseudopod', d:[3,6], plus:30, type:'acid' }, engulf:{ round:1, st:'engulfed' }, split:{ into:'cubelet' } });
+cube('cubelet',{ name:'Cube', look:'cubelet', speed:2, hp:103, mods:{ ...CUBE, str:2 }, weapon:{ name:'Pseudopod', d:[2,6], plus:22, type:'acid' } });
 const engulfed={ name:'בלוע', icon:'cube', bad:1, inside:1, noMove:1, startHurt:{ d:[1,6], plus:8, type:'acid' }, worth:0, text:'בתוך הקובייה. בלי Move, ו-1d6+8 נזק acid בתחילת כל תור שלך. אפשר לתקוף אותה מבפנים.', more:'בחצי HP היא מתפצלת ומשחררת אותך.' };
 DC.statuses.engulfed=engulfed; if(DC.duo) DC.duo.statuses.engulfed=engulfed;
 // קרבות צוות של מסע רצים עם סט הנתונים של 2 נגד 2, שהועתק לפני הקובץ הזה
@@ -132,16 +132,16 @@ function breathCells(S,w,E){ const F=E.foesOf(S,w), h=allyOf(S,w,'harpy'); let b
 function* breathBrain(S,E){ const w=S.turn, P=S.p[w], z=mine(S,w,'breath'); if(z) yield { k:'x', id:'breath' }; if(S.over!==null||P.hp<=0) return;
   const prey=()=>E.foesOf(S,w).map(t=>({ t, v:steps(S,E,w,P.pos,S.p[t].pos)*10+S.p[t].hp/S.p[t].max*4 })).sort((a,b)=>a.v-b.v)[0].t; let t=prey(); const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; if(S.over!==null||P.hp<=0) return;
   t=foesNear(S,E,w,P.pos).sort((a,b)=>S.p[a].hp-S.p[b].hp)[0]; if(t!==undefined&&can(S,E,w,'bite',t)) yield { k:'x', id:'bite', t }; if(S.over===null&&P.hp>0&&!z&&breathCells(S,w,E)) yield { k:'x', id:'inhale' }; }
-DC.addClass({ ...base, id:'harpy', name:'Harpy', look:'harpy', main:'cha', speed:3, hp:170, ac:12, mods:{ str:1, dex:1, con:1, int:-2, wis:0, cha:1 }, weapon:{ name:'Claw', d:[2,4], plus:57, type:'slashing' }, opp:[{ lvl:1, use:'claw' }],
+DC.addClass({ ...base, id:'harpy', name:'Harpy', look:'harpy', main:'cha', speed:3, hp:204, ac:12, mods:{ str:1, dex:1, con:1, int:-2, wis:0, cha:1 }, weapon:{ name:'Claw', d:[2,4], plus:48, type:'slashing' }, opp:[{ lvl:1, use:'claw' }],
   actions:[ { id:'claw', lvl:1, basic:1, attack:1, name:'Claw', icon:'swords', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] },
     { id:'song', lvl:1, conc:1, place:1, name:'Luring Song', icon:'voice', cost:'a', range:4, ops:[{ op:'save', stat:'wis', dc:13, summon:1, fail:[{ op:'conc', id:'lured', who:'foe' },{ op:'pull', n:2 }] }] },
     { id:'reel', lvl:1, place:1, name:'Luring Song', icon:'voice', cost:'', range:5, ops:[{ op:'pull', n:2 }] } ], brain:songBrain });
-DC.addClass({ ...base, id:'wyrmling', name:'Red Dragon Wyrmling', short:'Wyrmling', look:'wyrmling', main:'str', speed:3, hp:110, ac:15, mods:{ str:4, dex:0, con:3, int:1, wis:0, cha:2 }, weapon:{ name:'Bite', d:[1,10], plus:60, type:'piercing' }, opp:[{ lvl:1, use:'bite' }],
+DC.addClass({ ...base, id:'wyrmling', name:'Red Dragon Wyrmling', short:'Wyrmling', look:'wyrmling', main:'str', speed:3, hp:140, ac:15, mods:{ str:4, dex:0, con:3, int:1, wis:0, cha:2 }, weapon:{ name:'Bite', d:[1,10], plus:53, type:'piercing' }, opp:[{ lvl:1, use:'bite' }],
   actions:[ { id:'bite', lvl:1, basic:1, attack:1, name:'Bite', icon:'bite', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] },
-    { id:'inhale', lvl:1, name:'שואף אוויר', icon:'fire', cost:'', ops:[{ op:'mark', id:'breath', cells:breathCells },{ op:'st', id:'inhaling', who:'self' }] },
-    { id:'breath', lvl:1, name:'Fire Breath', icon:'fire', cost:'b', ops:[{ op:'clear', ids:['inhaling'] },{ op:'fall', id:'breath', all:1, on:[{ op:'save', stat:'dex', dc:13, d:[10,6], plus:10, half:1, type:'fire' }] }] } ], brain:breathBrain });
+    { id:'inhale', lvl:1, name:'מסמן Fire Breath', say:'Wyrmling מסמן Fire Breath', icon:'fire', cost:'', ops:[{ op:'mark', id:'breath', cells:breathCells },{ op:'st', id:'inhaling', who:'self' }] },
+    { id:'breath', lvl:1, name:'Fire Breath', icon:'fire', cost:'b', ops:[{ op:'clear', ids:['inhaling'] },{ op:'fall', id:'breath', all:1, on:[{ op:'save', stat:'dex', dc:13, d:[5,6], half:1, type:'fire' }] }] } ], brain:breathBrain });
 if(DC.duo){ const N={ lured:{ name:'Luring Song', icon:'voice', bad:1, endSave:'wis', bySrc:1, n:2, look:'psychic', worth:5, text:'בתור הבא של Harpy היא מושכת אותך שוב, עד 2 משבצות. ‏WIS Save מוצלח בסוף התור שלך משחרר, וגם נזק ששובר את הריכוז של Harpy.' },
-    inhaling:{ name:'שואף אוויר', icon:'fire', noReact:1, n:999, worth:0, text:'בלי Reaction עד ש-Fire Breath נופל.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'כאן תיפול האש בתור הבא של Red Dragon Wyrmling. ‏DEX Save מוצלח: חצי נזק.' } };
+    inhaling:{ name:'מכין Fire Breath', icon:'fire', noReact:1, n:999, worth:0, text:'בלי Reaction עד שהאש נופלת.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' } };
   Object.assign(DC.statuses,N); Object.assign(DC.duo.statuses,N); Object.assign(DC.zones,Z); Object.assign(DC.duo.zones,Z); for(const id of ['harpy','wyrmling']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; } }
 // Basilisk: נושך בכל תור, ומביט כל תור שני. המבט מסומן תור מראש ועמוד חוסם אותו
 function* gazeBrain(S,E){ const w=S.turn, t=E.foe(S,w), z=mine(S,w,'gaze'); if(z) yield { k:'x', id:'gaze' }; if(S.over!==null) return;

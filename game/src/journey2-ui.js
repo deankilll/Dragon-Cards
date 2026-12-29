@@ -12,7 +12,7 @@ const shelve=(v,raw)=>{ try{ localStorage.setItem(`${KEY}-old-${v||'x'}-${Date.n
 const fits=r=>r.id==='j2'&&DC.saves.includes(r.v)&&Number.isInteger(r.next)&&r.next>=0&&r.next<=J.FIGHTS.length;
 const at=id=>J.FIGHTS.findIndex(f=>f.id===id);
 const fitsSnap=s=>{ try{ const F=J.FIGHTS[at(s.f)]; if(!F||F.soon||(F.rev||0)!==(s.rev||0)) return false; const D=F.units?DC.duo:DC, all=[...s.S.p,...(s.S.join||[]).flatMap(j=>j.units)]; return DC.saves.includes(s.v)&&(!F.units||s.S.board===D.engine.W+'x'+D.engine.H)&&all.every(P=>D.classes[P.cls]&&P.st.every(x=>D.statuses[x.id])&&[...P.hand,...P.deck,...P.disc].every(id=>D.cards[id]))&&s.S.zones.every(z=>D.zones[z.id]); }catch(e){ return false; } };
-function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{}, v:x.tips.v }; if(!data.tips.v){ data.tips.v=1; for(const k of ['slots','sneak']) delete data.tips.seen[k]; } /* נוסח חדש ב-0.21, ובגרסה הקודמת לחיצה כפולה סגרה אותם בלי שנראו */  data.note=x?.note||null; data.replay=x?.replay&&fitsSnap(x.replay)?x.replay:null; const r=x?.run; if(x?.replay&&!data.replay){ shelve(x.replay.v,raw??JSON.stringify(x)); data.note={ k:'fight' }; }
+function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{}, v:x.tips.v }; if(!data.tips.v) for(const k of ['slots','sneak']) delete data.tips.seen[k]; if(!(data.tips.v>=2)){ data.tips.v=2; for(const k of ['sneak','hide','breath']) delete data.tips.seen[k]; } /* נוסח חדש ב-0.21, ובגרסה הקודמת לחיצה כפולה סגרה אותם בלי שנראו */  data.note=x?.note||null; data.replay=x?.replay&&fitsSnap(x.replay)?x.replay:null; const r=x?.run; if(x?.replay&&!data.replay){ shelve(x.replay.v,raw??JSON.stringify(x)); data.note={ k:'fight' }; }
   if(r&&fits(r)){ data.run=r; delete r.over; delete r.second; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } }
   else if(r||broken){ shelve(r?.v,raw??JSON.stringify(x)); data.note={ k:'run', v:r?.v||'' }; save(); } }
 const going=()=>!!(data.run?.snap||data.replay);
@@ -72,12 +72,10 @@ const eaten=V=>V.p.findIndex(P=>P.hp>0&&DC.duo.engine.within(P));
 TIP.inside={ want:c=>c.V.p[c.ME].cls!=='rogue'&&eaten(c.V)>=0, at:()=>{ const V=DC.ui.V, w=eaten(V); return w<0?[]:[body(DC.duo.engine.host(V,w))]; } };
 TIP.sneak={ want:c=>c.V.p[c.ME].cls==='rogue', at:()=>$$('.pan.me .slots') };
 TIP.rogue={ want:c=>c.V.p[c.ME].cls==='rogue', at:()=>[body(DC.ui.state().me)] };
-// Hide אפשרי מהמקום שלו, או ש-Shadow Step ביד ויש לאן
-const hiders=()=>{ const { me }=DC.ui.state(), V=DC.ui.V, D=DC.duo, e=D.engine, P=V.p[me]; if(P.cls!=='rogue') return []; const a=D.classes.rogue.actions.find(a=>a.hide), i=P.hand.indexOf('shadowstep'); return !e.blocked(V,me,a)?$$(`.ab[data-x=${a.id}]`):i>=0&&!e.blocked(V,me,D.cards.shadowstep)&&e.spots(V,me,D.cards.shadowstep).length?$$('.hand .card[data-id=shadowstep]').slice(-1):[]; };
-TIP.hide={ want:c=>c.V.p[c.ME].cls==='rogue'&&hiders().length>0, at:hiders };
 // הקן: חרוט מסומן, ושיר שתפס גיבור
 const flame=V=>V.zones.some(z=>z.id==='breath'), harp=V=>V.p.findIndex(P=>P.cls==='harpy'&&P.hp>0);
-TIP.breath={ want:c=>flame(c.V), at:()=>$$('.cell .wl').slice(0,1).map(x=>x.closest('.cell')) };
+// השם = אחרי מי האש נופלת. ריק = אחרי מי שמשחק עכשיו
+TIP.breath={ want:c=>flame(c.V), name:()=>{ const V=DC.ui.V, z=V.zones.find(z=>z.id==='breath'), w=z?DC.ui.lastOf(z.src):V.turn; return w===V.turn?'':DC.duo.classes[V.p[w].cls].name; }, at:()=>$$('.cell .wl').slice(0,1).map(x=>x.closest('.cell')) };
 TIP.song={ want:c=>harp(c.V)>=0&&c.V.p.some(P=>P.side===0&&P.hp>0&&P.st.some(s=>s.id==='lured')), at:()=>{ const w=harp(DC.ui.V); return w<0?[]:[body(w)]; } };
 // אחרי ההסבר על Cleric: שורת ה-Spell Slots
 TIP.slots={ want:c=>c.V.p[c.ME].cls==='cleric', at:()=>$$('.pan.me .slots') };
@@ -98,13 +96,13 @@ function render(c){ marks(c.V); if(data.tips.off) return unhint(); if(c.V.turn!=
   if(cur&&!TIP[cur].want(c)) done();
   if(c.ready&&!cur&&!DC.ui.picked){ cur=(fight?.tips||[]).find(id=>!data.tips.seen[id]&&TIP[id].want(c))||null; if(cur) since=performance.now(); }
   const to=cur&&!DC.ui.picked?TIP[cur].at():[]; if(!to.length) return unhint(); $$('.hint').forEach(x=>x.classList.remove('hint')); (cur==='adv'?$$('.fadv'):to).forEach(x=>x.classList.add('hint'));
-  const t=N.tip[cur], odds=DC.ui.odds; DC.guide.say({ key:'j2:'+cur+(odds?'':'-'), text:typeof t==='function'?t(odds,TIP[cur].name?.()):t, at:to, keep, quiet:cur==='adv', clean:1, wide:['adv','axe','slots','cover','inside','rogue','sneak','hide','breath','song'].includes(cur), btn:[L.gotIt,()=>{ /* לחיצה כפולה על ההסבר הקודם לא סוגרת גם את זה */ if(performance.now()-shut<GAP) return; shut=performance.now(); close(1); DC.ui.redraw(); }], side:[L.noTips,off] }); }
+  const t=N.tip[cur], odds=DC.ui.odds; DC.guide.say({ key:'j2:'+cur+(odds?'':'-'), text:typeof t==='function'?t(odds,TIP[cur].name?.()):t, at:to, keep, quiet:cur==='adv', clean:1, wide:['adv','axe','slots','cover','inside','rogue','sneak','breath','song'].includes(cur), btn:[L.gotIt,()=>{ /* לחיצה כפולה על ההסבר הקודם לא סוגרת גם את זה */ if(performance.now()-shut<GAP) return; shut=performance.now(); close(1); DC.ui.redraw(); }], side:[L.noTips,off] }); }
 // ההסבר על ADV בלי חץ: התגים עצמם מודגשים, וחץ היה עובר על HP
 // בחירה שנפתחה או נסגרה משנה את ההסבר
 const again=()=>setTimeout(()=>{ if(cur&&$('.game.th')) DC.ui.redraw(); },0);
 document.addEventListener('click',again); document.addEventListener('keyup',e=>e.key==='Escape'&&again());
 // בתפריט ☰: להדליק ולכבות. הדלקה מחזירה גם את מה שכבר הוצג
 const rows=()=>`<div class="rset tset" role="group" aria-label="${L.tips}"><h3>${L.tips}</h3>${['on','off'].map(k=>`<button data-k="${k}" aria-pressed="${!data.tips.off===(k==='on')}">${L[k]}</button>`).join('')}</div>`;
-const bind=m=>m.querySelectorAll('.tset button').forEach(b=>b.onclick=()=>{ if(b.dataset.k==='on'){ if(data.tips.off) data.tips={ off:0, seen:{}, v:1 }; save(); } else off(); b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
+const bind=m=>m.querySelectorAll('.tset button').forEach(b=>b.onclick=()=>{ if(b.dataset.k==='on'){ if(data.tips.off) data.tips={ off:0, seen:{}, v:2 }; save(); } else off(); b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
 DC.journey2UI={ going, open, boot, kept:()=>data, get tip(){ return cur; } };
 })();
