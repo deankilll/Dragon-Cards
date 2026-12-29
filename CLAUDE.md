@@ -5,6 +5,7 @@
 ## מצב
 - גרסה 0.20 ב-main ובקישור הקבוע (28.12.2026): קרבות 1-4 של ההרפתקה, מסך ראשי חדש, שידור חוזר.
 - גרסה 0.21 ב-main ובקישור הקבוע (29.12.2026): קרב 5 "הקן". בדיקה של 0.21: https://claude.ai/artifact/5avHpWH4CszWytRA6jxFDg.
+- גרסה 0.21.1 בענף, מחכה ל"תמזג" (29.12.2026): אתר ב-GitHub Pages שעובד אופליין, והעברת התקדמות. בלי שינוי בחוקים. בדיקה: https://claude.ai/artifact/ENsy3qN6Z7DZ3X86Gv3tTn.
 - שלב 2 (אב טיפוס). ב-main מ-28.12.2026, כולל מסע 2 חלק ראשון (מפה, סיפור, קרב 1, שמירה). 1 נגד 1 על לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), מסע 1 שלם (4 קרבות), ו-2 נגד 2 על 5×6 עם מסך לטלפון ומסך למחשב. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
 - קישורי בדיקה ישנים (לא מעדכנים): 0.14.2 ‏https://claude.ai/artifact/XteWuhuo3UBH58zs2ut69h, ‏0.16 ו-0.16.1 ‏https://claude.ai/artifact/1NmLPbnXoAbzscisEV8FQu, ‏0.16.2 ‏https://claude.ai/artifact/XrtSiqwu2qMY5cg3bimRia, ‏0.16.3 ‏https://claude.ai/artifact/MXnN6ErSUT2mVUaxSAFAqf, ‏0.16.4 ‏https://claude.ai/artifact/JiKGYmKwhmRwU2SCzA17Yz, ‏0.16.5 ‏https://claude.ai/artifact/QWzosRbwudXJ9VVuGM66FD. ‏0.16.6 ‏https://claude.ai/artifact/6Hb3XkWBTNLTG9BHRvEE9D. בדיקה של 0.16.7: ‏https://claude.ai/artifact/AaMFWPLmxLVw7fxMpeNrus. בדיקה של 0.17: ‏https://claude.ai/artifact/EneoSo27KGRkhjpZGLyf1q. בדיקה של 0.18: ‏https://claude.ai/artifact/DZLgGdf2DTzbL23y53kPT5. בדיקה של 0.19: ‏https://claude.ai/artifact/M5K9tzWuyFtuXxtSR8Lm59. בדיקה של 0.20: ‏https://claude.ai/artifact/B3UaU2iRM1EbDX4DMP5QQt.
 - לא ממזגים ל-main בלי "תמזג" מדין.
@@ -43,7 +44,7 @@
 - היכולות והקלפים ביד נשארים אותו אלמנט בין ציורים (`keyed` ב-`ui.js`), ובחירה שנפתחה כשלא יכולתי לשחק נבנית מחדש (`revive`).
 - אחרי כל קרב חוזרים למפה. קרב מתחיל רק בלחיצה.
 - פרסים במסע: `J.PICK=0`. התשתית (`REWARDS`, `take`) נשארת, אולי למסע 2.
-- גרסה במקום אחד: `src/registry.js`. `node build.mjs` בונה `dragon-cards-<גרסה>.html` עצמאי.
+- גרסה במקום אחד: `src/registry.js`. `node build.mjs` בונה `dragon-cards-<גרסה>.html` עצמאי, ובשורש הריפו `index.html` זהה ו-`sw.js` (מ-`src/sw.js`).
 - בדיקות: `node test.mjs` (כללים), `node journeytest.mjs` (כללי המסע), `node journeysim.mjs [2000] [normal|novice|blind|hard] [fights=3,4] [classes.ogre.hp=200]` (אחוזי ניצחון במסע, יעדים 97%, 92-95%, 88%, 80%), `node journeyui.mjs phone|small|desk [תיקייה]` (מסע שלם בלחיצות, עם שמירה וחזרה בכל קרב), `node journeylesson.mjs phone|small|desk [תיקייה|-] [גרסה]` (השיעור בלחיצות עכבר אמיתיות. עם 0.12 הוא נכשל על Handaxe), `node journey142test.mjs` (Goblins, ‏Wizard, ‏Opportunity Attack, סימון), `node tipstest.mjs phone|small|desk` (ההסברים של 0.14.2 והמשפט על הסימון), `node picktest.mjs phone|desk` (בחירה בתור היריב), `node guidetest.mjs phone|small|desk` (המדריך בקרב 2, ושמות ארוכים ב"נפתח לך"), `node unlocktest.mjs phone|desk` ("נפתח לך"), `node lessonsim.mjs`, `node sim.mjs 1200 20 2 reports/balance-<גרסה>.md` (איזון, כ-5 דקות. לבדיקה מהירה: `400 6 2 nocards`. עם `q0` ה-Fighter משחק כמו היריב הרגיל, `q1` ה-Wizard, `quick` שניהם, ודוח נפרד לכל אחד), `node uitest.mjs phone|desk fighter|wizard 0.05 [תיקייה]` (משחק מלא בלחיצות, `LVL=hard` ליריב הקשה), `node leveltest.mjs` (בחירת רמת היריב ושמירה), `node covertest.mjs` (מחסה ופיצול Move בלחיצות, שני הגדלים), `node copytest.mjs` (שני עותקים ביד בלחיצות), `node staminatest.mjs` (Stamina, ו-Shield שלא הוצע ביומן), `node conctest.mjs` (אזהרת ריכוז, ביטול, החלפה וסימן בלחיצות), `node movetest.mjs` (משבצות של Move ו-Charge בלחיצות), `node fxtest.mjs` (אפקט וצליל לכל סוג, עוצמות, צבעי קובייה, ריכוז, השתקה, קיצור בנגיעה, reduced motion), `node pacetest.mjs [קובץ]` (שניות לסבב בלי זמן חשיבה, כ-3 דקות), `node trace.mjs <seed> <מי מתחיל>` (משחק כתוב), `node roguetest.mjs` (כללי Rogue, ה-AI שלו, ו-Fighter נגד Wizard זהה ל-0.8), `node rogueui.mjs` (Rogue בלחיצות), `node clerictest.mjs` (כללי Cleric וה-AI שלו), `node clericui.mjs` (Cleric בלחיצות), `node levelstest.mjs` (מסך הרמות מול המנוע), `node dicetest.mjs` (אותו seed = אותו משחק, וסכום הקוביות = הנזק. שינוי מכוון בחוקים, במספרים או ביריב: `SHOW=1` מדפיס hashes חדשים), `node rollstest.mjs` (הטלות נזק על המסך), `node savetest.mjs` (סדר ההצגה של Save עם נזק), `node slots.mjs [600]` (כמה תורות נתקעים בלי Spell Slot), `node hunttest.mjs` (טקסט מול מנוע לכל קלף, מצב ומשך), `node huntgames.mjs [400] [12] [400]` (כל הזיווגים ברגיל, בקשה ובמהלכים אקראיים: קריסות ומצבים בלתי אפשריים), `node logtest.mjs` (המסך והיומן שווים למנוע), `node textui.mjs` (טקסט חתוך ב-390, 360 ו-1280), `node oddstest.mjs [10000]` (הסיכוי המוצג מול הטלות אמיתיות), `node oddsui.mjs [תיקייה]` (שורת הסיכוי, ADV, ‏Mace ודרגות הפגיעה בלחיצות, 390, 360 ו-1280). בדיקות בלחיצות לא מריצים יחד עם סימולציה, העומס מפיל אותן. ‏`sim.mjs` ו-`trace.mjs` מקבלים זוג: `rogue-fighter`, `rogue-wizard`. ‏`uitest.mjs` מקבל `FOE=`.
 - Advantage ו-Disadvantage: הכלל רק ב-`edgeWhy` ו-`saveWhy` ב-`engine.js`. `edge` והתצוגה קוראים משם, והאירועים `roll` ו-`save` נושאים `ed`. מצב חדש עם `adv`/`dis` מוסבר לבד (`whytest.mjs`, `whyui.mjs`).
 - Prone: ‏`closeFoeAdv` ו-`farFoeDis`. ‏`closeBy(op,מרחק)` ב-`engine.js` הוא המקום היחיד שמחליט מה "צמוד", וגם `ai.js` קורא אותו.
@@ -54,6 +55,19 @@
 - Critical Hit: ‏`critRoll` ב-`engine.js`, לקוביות של נשק, קלף, מצב ו-Blessed Strikes. מטיל פעם אחת ומוסיף ל-`parts` חלק `{k:'max',of,d,n}`. ‏Sneak Attack (מ-0.16): פי שניים קוביות, בלי `max`. ‏`critDice` (Vorpal, ‏Mace of Smiting) נשאר הטלה נוספת. ה-AI לא סופר קריטי בנזק הצפוי, אז אין שם מה לעדכן. בדיקה מול גרסה קודמת מ-git: `node critsame.mjs [ref] [duel|journey|duo]` (כדקה, משווה עד הקריטי הראשון).
 - מסך הרמות (`levels` ב-`ui.js`) נבנה מ-`features`, ‏`hp`, ‏`hpUp` ו-`slots` של המקצוע. בלי טקסט משלו.
 - כל שינוי מספרים בקלף: להריץ שוב את `sim.mjs` ולעדכן את הדוח.
+
+## האתר (מ-0.21.1): GitHub Pages מהשורש של main
+- כתובת: ‏https://deankilll.github.io/Dragon-Cards/ (אחרי שדין מפעיל Pages). בשורש: `index.html` ו-`sw.js` נבנים, אסור לערוך ידנית. ‏`manifest.webmanifest`, ‏`.nojekyll` והאייקונים קבועים. אייקון חדש: `node icon.mjs`.
+- `src/sw.js`: הדף מהרשת, ומהמכשיר אם אין תשובה מלאה תוך 3 שניות. ההורדה ממשיכה ברקע. ‏cache בשם `dragon-cards-<גרסה>`, ונמחקים רק כאלה שמתחילים ב-`dragon-cards-`. מטפל רק בדף הראשי, ב-manifest ובאייקונים. קובץ חדש בשורש שהמשחק צריך = שורה ב-`CORE`.
+- `src/site.js` (`DC.site`): קוד ההתקדמות `DC1.<סכום ביקורת>.<base64>` עם כל מפתחות `dragon-cards-*`, ורישום ה-service worker (רק https, לא ב-Claude). הכפתורים: `bindProg` ב-`ui.js`. ‏`.pcode` = המקום היחיד שבו מותר לסמן טקסט.
+- המשחק לא טוען כלום מבחוץ (נבדק ב-`sitetest.mjs`, בקוד ובבקשות בפועל).
+- בדיקות: `node sitetest.mjs [phone|desk]` (Chromium, כחצי דקה), ‏`xvfb-run -a /usr/bin/python3.12 sitewebkit.py 390x844` וגם `1280x800` (WebKitGTK, כ-45 שניות. ההתקנה כתובה בראש הקובץ). השרת: `siteserve.mjs`.
+
+### החלטות שהתקבלו לבד ב-0.21.1 (דין עוד לא אישר)
+- "3 שניות" = עד שהדף ירד כולו. ברשת איטית מאוד תיפתח הגרסה השמורה, והחדשה תופיע בפתיחה הבאה.
+- תשובה שהיא לא המשחק (שגיאה, דף כניסה של Wi-Fi) לא מוצגת ולא נשמרת.
+- הקוד כולל גם הגדרות, קרבות שבאמצע ועותקים של שמירות ישנות. קוד מגרסה חדשה יותר לא מתקבל.
+- ההעתקה וההדבקה רק בהגדרות של המסך הראשי. האייקון: הדרקון של ההרפתקה על רקע חום.
 
 ## מסע 2 (מ-0.17): "קן הדרקון"
 - `src/journey2.js` (`DC.journey2`, בלי DOM): רשימת `FIGHTS`. קרב חדש = למלא את השורה שלו ולהוריד `soon`: ‏`lvl`, ‏`pillars` ו-`at` (הלוח והגיבור), `foes`, ולפי הצורך `deck`, ‏`cap`, ‏`keep`, ‏`tips`, ‏`arena`, ‏`props`. ההכנה של קרב משותפת: `DC.journey.make(J,...)`.
@@ -721,6 +735,7 @@
 
 ## מסירה
 - כל עדכון: להעלות גרסה, גם בשם הקובץ, ולעדכן CHANGELOG.
+- **כל מיזוג מעדכן את שני המקומות** (מ-0.21.1): `index.html` ו-`sw.js` בשורש (להריץ `node build.mjs` ולוודא שהם ב-commit), וגם את הקישור הקבוע ב-Claude. לפני כן: `node sitetest.mjs`.
 - **קישור קבוע** (מ-0.11): כל גרסה מתעדכנת באותו artifact, ‏https://claude.ai/artifact/KDUtMAr6v89QYi5zPyHUcb (slug ‏`93829b26-1c99-4942-bc37-55552adc8ddc`). לא יוצרים artifact חדש: ההתקדמות נשמרת ב-localStorage של הקישור. ב-`publish_files`: ‏`index.html` = הקובץ החדש, `base_version` מ-`get_artifact`, והשם "Dragon Cards <גרסה>".
 - **שמירה בין גרסאות**: כל גרסה חדשה נוספת ל-`DC.saves` ב-`registry.js` בלי להסיר ישנות. שינוי ששובר שמירה: היא לא נמחקת אלא עוברת הצדה, והמשחק אומר את זה במשפט אחד (`shelve` ב-`ui.js` וב-`journey-ui.js`). לבדוק לפני כל שליחה: `node journeysave.mjs <הגרסה הקודמת>`.
 - לבדוק ב-390 וב-1280 לפני כל שליחה.
