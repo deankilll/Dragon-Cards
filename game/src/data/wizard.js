@@ -1,7 +1,7 @@
 DC.addClass({
   id:'wizard', name:'Wizard', main:'int',
   hp:47, hpUp:11, ac:14, mods:{ str:-1, dex:4, con:2, int:3, wis:1, cha:0 }, saves:['int','wis'],
-  slots:{ start:3, note:'Arcane Recovery ברמה 7 מחזיר 2 שנוצלו.' },
+  slots:{ start:3, tip:'כל קלף לחש עולה 1, ו-Cantrips חינם. מקבלים עוד 2 ברמות 3, 5 ו-7, ועוד 1 ברמה 9.', note:'Arcane Recovery ברמה 7 מחזיר 3 שנוצלו.' },
   copies:{ missile:2, shieldspell:2, misty:2, thunderwave:2, burning:0, sphere:0, icestorm:0, blight:0 },
   // Opportunity Attack לפי רמה. ברמות 1-5 מקל, ואז Shocking Grasp
   opp:[{ lvl:1, name:'Quarterstaff', basic:1, op:{ op:'atk', kind:'melee', by:'weapon', stat:'str', d:[1,6], mod:1, type:'bludgeoning' } },{ lvl:6, use:'shock' }],
@@ -12,16 +12,16 @@ DC.addClass({
     { lvl:4,  id:'asi4',  name:'INT 18', icon:'star', text:'עוד ‎+1 לפגיעה, ל-DC ולנזק של Cantrips.', mod:{ int:1 } },
     { lvl:5,  id:'can2',  name:'Cantrip Upgrade', icon:'fire', text:'כל Cantrip זורק עוד קוביית נזק.', mod:{ cantrip:1 }, slots:2 },
     { lvl:6,  id:'sg',    name:'Shocking Grasp', icon:'bolt', text:'התקפת לחש Melee. אחרי פגיעה אין ליריב Reaction, אז אפשר להתרחק בלי Opportunity Attack.', use:'shock' },
-    { lvl:7,  id:'recF',  name:'Arcane Recovery', icon:'slot', text:'מחזיר 2 Spell Slots שנוצלו. פעם במשחק.', use:'recovery', slots:2 },
+    { lvl:7,  id:'recF',  name:'Arcane Recovery', icon:'slot', text:'מחזיר 3 Spell Slots שנוצלו. פעם במשחק.', use:'recovery', slots:2 },
     { lvl:8,  id:'asi8',  name:'INT 20', icon:'star', text:'עוד ‎+1 לפגיעה, ל-DC ולנזק של Cantrips.', mod:{ int:1 } },
-    { lvl:9,  id:'slot5', name:'5th-level Slots', icon:'slot', text:'עוד 2 Spell Slots.', slots:2 },
+    { lvl:9,  id:'slot5', name:'5th-level Slots', icon:'slot', text:'עוד Spell Slot אחד.', slots:1 },
     { lvl:10, id:'emp',   name:'Empowered Evocation', icon:'star', text:'עוד ‎+5 נזק ללחשי Evocation, פעם אחת בכל הטלה.', mod:{ evo:1 } },
   ],
   actions:[
     { id:'firebolt', lvl:1, basic:1, cantrip:1, school:'evo', name:'Fire Bolt', cost:'a', icon:'fire', range:4, text:'Ranged: {d} נזק fire.', ops:[{ op:'atk', kind:'ranged', by:'spell', d:[1,10], mod:1, type:'fire' }] },
     { id:'frostray', lvl:3, basic:1, cantrip:1, school:'evo', name:'Ray of Frost', cost:'a', icon:'cold', range:3, text:'Ranged: ‏{d} נזק cold, וה-Move הבא של היריב קטן במשבצת.', ops:[{ op:'atk', kind:'ranged', by:'spell', d:[1,8], mod:1, type:'cold', on:[{ op:'st', id:'frost' }] }] },
     { id:'shock', lvl:6, basic:1, cantrip:1, school:'evo', name:'Shocking Grasp', cost:'a', icon:'bolt', melee:1, range:1, text:'Melee: ‏{d} נזק lightning. אם פגעת, אין ליריב Reaction עד תחילת התור הבא שלו.', more:'Advantage נגד שריון מתכת.', ops:[{ op:'atk', kind:'melee', by:'spell', d:[1,8], mod:1, type:'lightning', advMetal:1, on:[{ op:'st', id:'shocked' }] }] },
-    { id:'recovery', lvl:7, once:1, restore:1, name:'Arcane Recovery', cost:'', icon:'slot', text:'מחזיר 2 Spell Slots שנוצלו. פעם במשחק.', ops:[{ op:'gain', slots:2 }] },
+    { id:'recovery', lvl:7, once:1, restore:1, name:'Arcane Recovery', cost:'', icon:'slot', text:'מחזיר 3 Spell Slots שנוצלו. פעם במשחק.', ops:[{ op:'gain', slots:3 }] },
   ],
 });
 // place = מניחים על הלוח או שולחים משהו אחר (כדור, יד), אז עמוד לא חוסם

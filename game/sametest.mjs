@@ -8,7 +8,7 @@ const DC=globalThis.DC, E=DC.engine, A=DC.ai, J=DC.journey, K=['fighter','wizard
 // 1 נגד 1 רץ כאן עם הזירות וה-Spell Slots של 0.16.6. חתימות זהות = שום דבר אחר לא השתנה. המשחקים עם הערכים החדשים נרשמים ב-dicetest.mjs
 DC.rules.layouts=[[5,9,10,14],[6,9,10,13],[4,6,13,15],[5,7,12,14]]; DC.classes.wizard.slots.start=2;
 // וגם עם הרמות של 0.16.7 ל-Wizard (Shocking Grasp ב-7, ‏Arcane Recovery ב-6), כאן ובמסע 1
-{ const W=DC.classes.wizard, f=id=>W.features.find(x=>x.id===id), a=id=>W.actions.find(x=>x.id===id); W.opp[1].lvl=a('shock').lvl=f('sg').lvl=7; f('sg').slots=2; a('recovery').lvl=f('recF').lvl=6; delete f('recF').slots; }
+for(const W of [DC.classes.wizard,DC.classes.jwizard]){ const f=id=>W.features.find(x=>x.id===id), a=id=>W.actions.find(x=>x.id===id); W.opp[1].lvl=a('shock').lvl=f('sg').lvl=7; f('slot5').slots=2; a('recovery').ops[0].slots=2; /* הערכים של 0.20 */ f('sg').slots=2; a('recovery').lvl=f('recF').lvl=6; delete f('recF').slots; }
 const WANT={
   'duel fighter-wizard normal':'178dbd923fe4a442f9899a97',
   'duel fighter-wizard random':'253e974e9d764c88cf0715c3',
@@ -47,7 +47,7 @@ const state=S=>JSON.stringify([S.rng,S.n,S.round,S.turn,S.over,S.wall,S.zones,S.
 function play(h,S,mode,seed,brains){ let rs=seed*7+1, k=0; const rnd=()=>{ rs=Math.imul(rs^rs>>>15,2246822519)+0x9E3779B9|0; return (rs>>>0)/4294967296; };
   // אקראי: גם התשובות ל-Reaction אקראיות
   const drive=g=>{ if(mode!=='random') return A.drive(g,S); let r=g.next(); while(!r.done){ const q=r.value; r=g.next(q.k==='react'?[null,...q.opts][Math.floor(rnd()*(q.opts.length+1))]:q.k==='opp'?rnd()<.7:q.k==='step'?(rnd()<.3?null:q.opts[Math.floor(rnd()*q.opts.length)].to):A.react(S,q)); } };
-  const flush=()=>{ h.update(JSON.stringify(S.ev)); S.ev.length=0; };
+  const flush=()=>{ for(const e of S.ev) if(e.t==='heal') for(const k of ['by','name','all','lim','parts']) delete e[k]; /* נוספו ב-0.21, לתצוגה */ h.update(JSON.stringify(S.ev)); S.ev.length=0; };
   while(S.over===null&&k++<200){ const w=S.turn, br=brains&&DC.classes[S.p[w].cls].brain; drive(E.begin(S)); if(S.over!==null) break;
     if(br){ for(const a of J.scripted(S)?J.goblinScript(S,E):br(S,E)){ h.update(JSON.stringify(a)); drive(E.act(S,a)); if(S.over!==null) break; } }
     else for(let i=0;i<16&&S.over===null&&S.p[w].hp>0;i++){ const L=E.legal(S,w); h.update(JSON.stringify(L)); if(i===0) for(const a of L){ const d=E.defOf(S.p[w],a); if(d&&(d.range||d.pick)) h.update(JSON.stringify(E.odds(S,w,d,{to:a.to,t:a.t}))||''); }

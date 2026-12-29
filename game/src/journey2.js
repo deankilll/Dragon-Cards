@@ -7,8 +7,9 @@ const SMALL=['heavy','handaxe','brace','potion'], times=(n,l)=>[...Array(n)].fla
 const FIGHTS=[
   // cap = הרמה לא עולה בקרב הזה. deck = כל החפיסה. keep = תמיד ביד הפתיחה
   { id:'camp', name:'מחנה ה-Kobolds', story:'בלילה Kobolds חטפו את האבן החמה שלקחת מה-Ogre. העקבות נגמרים במחנה שלהם.', room:'pen', look:'kobold', lvl:3, cap:3, deck:SMALL, keep:['handaxe'], win:'Kobolds', tips:['adv','axe'],
-    arena:'pen', pillars:[0,1,3,8,11], props:{ 0:'barrel', 1:'barrel', 3:'barrel', 8:'fence', 11:'fence' }, at:13,
-    foes:(S,E,add)=>E.shuffle(S,[2,4,5,6,7]).slice(0,3).forEach(p=>add('kobold',p)) },
+    // הגדרות בפינות למטה. בכל אחד מהסידורים ובכל סדר, שלושתם מגיעים אל ה-Fighter כבר בתור הראשון (נבדק ב-partytest.mjs)
+    arena:'pen', pillars:[0,1,3,16,19], props:{ 0:'barrel', 1:'barrel', 3:'barrel', 16:'fence', 19:'fence' }, at:13, rev:1,
+    STARTS:[[2,4,5],[4,5,6],[4,5,7],[4,5,11],[4,6,11]], foes:(S,E,add)=>{ const L=FIGHTS[0].STARTS; E.shuffle(S,L[Math.floor(E.rnd(S)*L.length)].slice()).forEach(p=>add('kobold',p)); } },
   // קרב לצוות: units ו-join במקום at ו-foes (makeTeam ב-journey.js). after = הרמה של שתי הדמויות אחרי הניצחון. say = מה אומר מי שנכנס
   { id:'ambush', name:'המארב', story:'צל ענק עובר מעל העצים, וה-Kobolds משתחווים לו. ואז הם רואים אותך.', room:'wood', look:'kobold', lvl:3, cap:3, after:4, heroes:['fighter','cleric'], win:'Kobolds', tips:['cleric','slots','down','cover'],
     // הגדרות בצדדים: מכל מקום פתיחה כל Kobold מגיע אל ה-Fighter כבר בתור הראשון (נבדק ב-partytest.mjs)
@@ -17,16 +18,19 @@ const FIGHTS=[
     // rev = גרסת הקרב. שמירה באמצע קרב עם rev אחר מתחילה אותו מחדש
     rev:3, join:[{ round:2, fill:3, units:[{ cls:'cleric', deck:times(2,['gbolt','healword','faithcard','cure']), say:'הפיח על המקדש שלי לא יירד לבד. אני איתך.' },...times(3,[{ cls:'kobold2' }])] }] },
   // bye = מי נשאר אחרי הניצחון ומה הוא אומר, ו-won = הכותרת במקום "ניצחת את". heroes = מי עולה רמה
-  { id:'temple', name:'המקדש', story:'הקירות שחורים מפיח. מישהו כאן מתפלל לאש.', room:'temple', look:'fanatic', lvl:4, cap:4, after:5, heroes:['fighter'], won:'המקדש ניצל', bye:{ cls:'cleric', say:'יש לי עוד עבודה כאן.' }, tips:['hold','mend','cover'],
+  { id:'temple', name:'המקדש', story:'הקירות שחורים מפיח. מישהו כאן מתפלל לאש.', room:'temple', look:'fanatic', lvl:4, cap:4, after:5, heroes:['fighter'], won:'המקדש ניצל', bye:{ cls:'cleric', say:'יש לי עוד עבודה כאן.' }, tips:['hold','mend','slots','cover'],
     arena:'temple', pillars:[5,9,16,18], props:{ 5:'column', 9:'column', 16:'column', 18:'column' },
     units:[{ cls:'fighter', at:22, deck:times(4,[...SMALL,'net','javelins']) },{ cls:'armor', at:12 },{ cls:'cleric', at:26, deck:times(2,['gbolt','healword','faithcard','cure','command','rebuke','inflict','spiritcard']) },{ cls:'fanatic', at:[1,2,3] }] },
   // המיני בוס. wait = הקובייה השנייה, שמופיעה רק כשהראשונה מתפצלת
-  { id:'tunnels', name:'המנהרות', story:'הדרך להר עוברת מתחתיו. משהו נקי מדי מחכה בחושך.', room:'tunnel', mini:1, look:'cube', lvl:5, cap:5, after:6, heroes:['fighter'], won:'הדרך להר פתוחה', bye:{ cls:'rogue', say:'מצאתי את הזהב. מכאן אתה לבד.' }, tips:['inside','sneak'],
+  { id:'tunnels', name:'המנהרות', story:'הדרך להר עוברת מתחתיו. משהו נקי מדי מחכה בחושך.', room:'tunnel', mini:1, look:'cube', lvl:5, cap:5, after:6, heroes:['fighter','rogue'], won:'הדרך להר פתוחה', rev:1, tips:['rogue','sneak','hide','inside'],
     arena:'tunnel', pillars:[5,8,14,20], props:{ 5:'spike', 8:'spike', 14:'spike', 20:'spike' },
     units:[{ cls:'fighter', at:22, deck:[...times(4,[...SMALL,'net','javelins']),...times(2,['flametongue','heroism'])] },{ cls:'cube', at:7 },{ cls:'cubelet', wait:1 }],
-    join:[{ round:2, units:[{ cls:'rogue', deck:times(2,['bolt','cutpurse','hitrun','shadowstep']), say:'באתי רק בשביל הזהב. טוב, כמעט רק.' }] }] },
-  { id:'lair', name:'הקן', room:'lair', soon:1 },
-  { id:'cinderwing', name:'Cinderwing', room:'peak', soon:1 },
+    join:[{ round:2, units:[{ cls:'rogue', deck:times(2,['bolt','trip','hitrun','shadowstep']), say:'באתי רק בשביל הזהב. טוב, כמעט רק.' }] }] },
+  // party = מי מצויר במפה כשזה הקרב הבא
+  { id:'lair', name:'הקן', story:'ביצים שבורות ועצמות שרופות. מי שנולד כאן לא גדל לבד.', room:'lair', party:['fighter','rogue'], look:'wyrmling', lvl:6, cap:6, after:7, heroes:['fighter','rogue'], won:'הקן ריק', bye:{ cls:'wizard', say:'כן, זה אני, מהפעם ההיא. שילמו לי להביא את האבן, ועכשיו אני רוצה לתקן.' }, tips:['breath','song'],
+    arena:'lair', pillars:[8,11,18,21], props:{ 8:'egg', 11:'rock', 18:'egg', 21:'rock' },
+    units:[{ cls:'fighter', at:22, deck:[...times(4,[...SMALL,'net','javelins']),...times(2,['flametongue','heroism','spellguard','throw'])] },{ cls:'rogue', at:26, deck:times(2,['bolt','trip','hitrun','shadowstep','help','serpent','caltropsC','uncanny']) },{ cls:'wyrmling', at:7 },{ cls:'harpy', at:[1,2,3] }] },
+  { id:'cinderwing', name:'Cinderwing', room:'peak', party:['fighter','rogue','wizard'], soon:1 },
 ];
 const J={ FIGHTS, get LEVELS(){ return FIGHTS.map(f=>f.lvl); }, HERO:J1.HERO, won:J1.won, lost:J1.lost,
   newRun:()=>({ ...J1.newRun(), id:'j2' }) };

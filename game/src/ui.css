@@ -80,7 +80,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .cell .mk .cv1,.cell .mk .cv2{font-size:min(27px,11cqh)}
 .ray,.rayt{position:absolute;inset:0;z-index:3;pointer-events:none}.rayt{z-index:11}.ray svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 /* הקו של ההתקפה: אותו ציור בכל גודל (aimSvg ב-ui.js), העוביים שם לפי המשבצת */
-.arrow path{fill:none;stroke-linecap:round;stroke-linejoin:round}.arrow .u{stroke:var(--aim-edge)}.arrow .o{stroke:var(--aim)}.arrow .tip{fill:var(--aim);stroke:var(--aim-edge)}.arrow.bad .o{stroke:var(--aim-foe)}.arrow.bad .tip{fill:var(--aim-foe)}.arrow .d{stroke:var(--aim);opacity:.75}.arrow .du{stroke:var(--aim-edge);opacity:.45}.game .ray:has(.arrow){z-index:10}
+.arrow path{fill:none;stroke-linecap:round;stroke-linejoin:round}.arrow .u{stroke:var(--aim-edge)}.arrow .o{stroke:var(--aim)}.arrow .tip{fill:var(--aim);stroke:var(--aim-edge)}.arrow.bad .o{stroke:var(--aim-foe)}.arrow.bad .tip{fill:var(--aim-foe)}.arrow.aid .u{stroke:var(--aid-edge)}.arrow.aid .o{stroke:var(--aid)}.arrow.aid .tip{fill:var(--aid);stroke:var(--aid-edge)}.arrow .d{stroke:var(--aim);opacity:.75}.arrow .du{stroke:var(--aim-edge);opacity:.45}.game .ray:has(.arrow){z-index:10}
 .rayt b{position:absolute;transform:translate(-50%,-50%);padding:4px 10px;border-radius:9px;font:800 17px/1.1 var(--f);white-space:nowrap;background:#1a1420f2;border:2px solid #ffe08a;color:#ffe08a}.rayt b.no{border-color:#ff6b5e;color:#ffb3aa;font-size:19px}
 .pickd .cell.pil:is(.blk,.hlf){filter:none}
 .cell.fallen .pl{animation:fallen .6s .15s ease-in forwards;transform-origin:50% 100%}
@@ -88,7 +88,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .toast small{font:700 17px var(--f)}
 .cell.bump{animation:bump .5s}.cell.bump .pl{animation:hurtp .45s}@keyframes bump{30%{background:#7ff0d0;box-shadow:0 0 24px 6px #7ff0d0}}@keyframes hurtp{0%,100%{transform:translateX(-50%)}25%{transform:translateX(-58%)}55%{transform:translateX(-43%)}}
 .tok{position:absolute;width:0;height:20%;transition:left .24s ease-out,top .24s ease-out;pointer-events:none}.tok.fast{transition:none}
-.tok .in{position:absolute;bottom:var(--bz);left:0;transform:translateX(-50%);height:104%;max-height:38cqw;width:max-content;display:grid;justify-items:center;align-items:end;transition:height .2s}
+.tok .in{position:absolute;bottom:var(--bz);left:0;transform:translateX(-50%);height:104%;max-height:38cqw;width:max-content;display:grid;grid-template-rows:100%;justify-items:center;align-items:end;transition:height .2s}
 .tok .fig{height:100%;width:auto;filter:drop-shadow(0 3px 4px #000a);position:relative}
 .tok .in::before{content:'';position:absolute;bottom:-1cqh;width:min(15cqh,20cqw);height:4.4cqh;border-radius:50%;background:#0b0a12;border:2px solid var(--ring);box-shadow:0 0 10px var(--ring)}
 .tok .cv{position:absolute;bottom:calc(var(--bz) + 2px);right:calc(var(--o)*-1);font-size:clamp(13px,calc(var(--u)*.21),21px);display:grid;z-index:2}.tok .cv i{padding:3px;border-radius:50%;background:#170f12e6;box-shadow:0 0 0 2px currentColor}
@@ -99,12 +99,12 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .tok[data-pose=up] .wp{transform:rotate(-38deg) translateY(-16px)}.tok[data-pose=down] .wp{transform:rotate(128deg)}.tok[data-pose=up] .eyes{animation:eyes .7s ease-in-out infinite alternate}@keyframes eyes{from{filter:none}to{filter:brightness(1.5) drop-shadow(0 0 12px #c8ff4a)}}
 .tok[data-pose=stone] .fig{filter:grayscale(1) brightness(.8) contrast(1.1)}.tok[data-pose=stone].held .in::after{display:none}
 /* מהלך מסומן: פסים אדומים, אייקון בכל משבצת, ומתי */
-.cell.z-smash::before,.cell.z-gaze::before{background:repeating-linear-gradient(45deg,#ff4a30 0 10px,#7a160e 10px 20px);opacity:.62;animation:warn .7s ease-in-out infinite alternate}.cell.z-gaze::before{background:repeating-linear-gradient(45deg,#a4d62e 0 10px,#33500c 10px 20px)}@keyframes warn{to{opacity:.9}}
-.cell.z-smash{box-shadow:inset 0 0 0 3px #ff7a5c}.cell.z-gaze{box-shadow:inset 0 0 0 3px #d2ff66}
+.cell:is(.z-smash,.z-breath)::before,.cell.z-gaze::before{background:repeating-linear-gradient(45deg,#ff4a30 0 10px,#7a160e 10px 20px);opacity:.62;animation:warn .7s ease-in-out infinite alternate}.cell.z-gaze::before{background:repeating-linear-gradient(45deg,#a4d62e 0 10px,#33500c 10px 20px)}@keyframes warn{to{opacity:.9}}
+.cell:is(.z-smash,.z-breath){box-shadow:inset 0 0 0 3px #ff7a5c}.cell.z-gaze{box-shadow:inset 0 0 0 3px #d2ff66}
 .wi{position:absolute;inset:0;display:grid;place-items:center;font-size:min(34px,12cqh);color:#fff;filter:drop-shadow(0 2px 2px #000);pointer-events:none;z-index:1}
 .pickd .cell.go .wi{align-items:start;padding-top:4px;font-size:min(26px,9cqh)}.pickd .cell.go .wl{display:none}
 .wl{position:absolute;inset:auto 2px 3px;padding:2px 1px;border-radius:7px;background:#120509f0;color:#fff;font:800 13px/1.1 var(--f);text-align:center;pointer-events:none;z-index:8}.cell:has(.wl) .wi{align-items:start;padding-top:4px;font-size:min(26px,9cqh)}
-@media (prefers-reduced-motion:reduce){.cell.z-smash::before,.cell.z-gaze::before,.tok[data-pose=up] .eyes{animation:none;opacity:.8}.tok[data-pose=up] .eyes{opacity:1}.tok .wp{transition:none}}
+@media (prefers-reduced-motion:reduce){.cell:is(.z-smash,.z-breath,.z-gaze)::before,.tok[data-pose=up] .eyes{animation:none;opacity:.8}.tok[data-pose=up] .eyes{opacity:1}.tok .wp{transition:none}}
 .tok.prone .fig{transform:rotate(-70deg) translateX(-20%)}
 .tok.hurt .fig{animation:hurt .4s}
 @keyframes hurt{0%,100%{transform:none}20%{transform:translateX(-7px);filter:brightness(2.2) saturate(.3)}60%{transform:translateX(6px)}}
@@ -459,3 +459,11 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .plt.inside{--half:calc(var(--w1)*.6)!important;left:clamp(var(--half),var(--x),calc(100% - var(--half)));margin-top:calc((var(--bh) + var(--sw)*.6)*-1)}
 .toast .gd{color:var(--good)}
 .floor .goo{position:absolute;inset:auto 4% 6%;width:92%;height:auto;pointer-events:none}
+
+/* הטלות ריפוי, הסיבה כשהריפוי נעצר בתקרה, ו-Sneak Attack בשורה משלו */
+.pool.heal{--pc:#2fae7c}.pool.heal.foe{--pc:#c23a44}.pool.sm.heal .to,.pool.big.heal .to{color:#74efc9}.lim{display:block;font:700 13px/1.1 var(--f);color:#ffe3a1;direction:rtl;margin-top:2px}.fl .lim{font-size:14px;text-align:center}
+.pool .snr{padding:3px 8px;border-radius:9px;background:var(--sneak-bg);box-shadow:inset 0 0 0 1.5px var(--sneak)}.pool .snr small{font:700 max(12px,calc(var(--ps)*.3))/1 var(--f);color:var(--sneak)}.pool .snr .ad{color:var(--sneak)}
+.pool.big:has(.snr){--ps:min(38px,9cqh);gap:6px}.pool.big .snr{row-gap:4px}.pool.big .snr small{flex:0 0 100%;text-align:center;font-size:14px}
+.pool.sm:has(.snr){grid-auto-flow:row;gap:4px;max-width:220px}.pool.sm:has(.snr) .ds{flex-wrap:nowrap}.pool.sm:has(.snr) .snr{--ps:20px;gap:3px;padding:3px 5px}
+/* התג של Sneak Attack על המטרה */
+.snk-t{position:absolute;z-index:13;transform:translate(-50%,2px);display:grid;justify-items:center;gap:1px;padding:2px 6px 3px;border-radius:8px;background:var(--sneak-bg);border:1.5px solid var(--sneak);color:#fff;white-space:nowrap;pointer-events:none;font:700 12px/1.1 var(--f);direction:rtl}.snk-t b{color:var(--sneak);font-weight:800}.snk-t i{font-style:normal}.snk-t.up{transform:translate(-50%,calc(-100% - var(--bz) - 1px))}@media (min-width:900px){.snk-t{font-size:max(13px,calc(15*var(--z)));padding:3px 9px 4px}}

@@ -78,10 +78,11 @@ DC.statuses.held=held; if(DC.duo) DC.duo.statuses.held=held;
 // Gelatinous Cube: זוחלת אל הקרוב ומכה מקרוב. ‏engulf = בסוף הסבב הזה בולעת את הקרוב, תמיד (המצב st). ‏split = בחצי HP הופכת לשתיים מסוג into. הכללים ב-engine.js. מי שבלוע לא מטרה שלה. המספרים כוונו ב-journeysim.mjs j2 fights=4
 function* cubeBrain(S,E){ const w=S.turn, F=()=>E.foesOf(S,w).filter(t=>!E.within(S.p[t])), one=()=>F().sort((x,y)=>E.dist(S.p[w].pos,S.p[x].pos)-E.dist(S.p[w].pos,S.p[y].pos)||S.p[x].hp-S.p[y].hp)[0]; let t=one(); if(t===undefined) return;
   const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; t=one(); if(t!==undefined&&can(S,E,w,'pseudo',t)) yield { k:'x', id:'pseudo', t }; }
-const cube=(id,o)=>DC.addClass({ ...base, id, name:'Gelatinous Cube', main:'str', ac:6, mods:{ str:5, dex:-4, con:5, int:-5, wis:-2, cha:-5 }, opp:[{ lvl:1, use:'pseudo' }], actions:[{ id:'pseudo', lvl:1, basic:1, attack:1, name:'Pseudopod', icon:'fist', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] }], brain:cubeBrain, ...o });
-cube('cube',{ short:'Cube', boss:1, look:'cube', speed:2, hp:240, weapon:{ name:'Pseudopod', d:[3,6], plus:12, type:'acid' }, engulf:{ round:1, st:'engulfed' }, split:{ into:'cubelet' } });
-cube('cubelet',{ name:'Cube', look:'cubelet', speed:2, hp:80, weapon:{ name:'Pseudopod', d:[2,6], plus:15, type:'acid' } });
-const engulfed={ name:'בלוע', icon:'cube', bad:1, inside:1, noMove:1, startHurt:{ d:[1,6], plus:4, type:'acid' }, worth:0, text:'בתוך הקובייה. בלי Move, ו-1d6+4 נזק acid בתחילת כל תור שלך. אפשר לתקוף אותה מבפנים.', more:'בחצי HP היא מתפצלת ומשחררת אותך.' };
+const CUBE={ str:5, dex:-4, con:5, int:-5, wis:-2, cha:-5 };
+const cube=(id,o)=>DC.addClass({ ...base, id, name:'Gelatinous Cube', main:'str', ac:6, mods:CUBE, opp:[{ lvl:1, use:'pseudo' }], actions:[{ id:'pseudo', lvl:1, basic:1, attack:1, name:'Pseudopod', icon:'fist', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] }], brain:cubeBrain, ...o });
+cube('cube',{ short:'Cube', boss:1, look:'cube', speed:2, hp:200, mods:{ ...CUBE, str:1 }, weapon:{ name:'Pseudopod', d:[3,6], plus:40, type:'acid' }, engulf:{ round:1, st:'engulfed' }, split:{ into:'cubelet' } });
+cube('cubelet',{ name:'Cube', look:'cubelet', speed:2, hp:80, mods:{ ...CUBE, str:2 }, weapon:{ name:'Pseudopod', d:[2,6], plus:36, type:'acid' } });
+const engulfed={ name:'בלוע', icon:'cube', bad:1, inside:1, noMove:1, startHurt:{ d:[1,6], plus:8, type:'acid' }, worth:0, text:'בתוך הקובייה. בלי Move, ו-1d6+8 נזק acid בתחילת כל תור שלך. אפשר לתקוף אותה מבפנים.', more:'בחצי HP היא מתפצלת ומשחררת אותך.' };
 DC.statuses.engulfed=engulfed; if(DC.duo) DC.duo.statuses.engulfed=engulfed;
 // קרבות צוות של מסע רצים עם סט הנתונים של 2 נגד 2, שהועתק לפני הקובץ הזה
 if(DC.duo) for(const id of ['kobold','kobold2','armor','fanatic','cube','cubelet']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; }
@@ -104,7 +105,7 @@ function smashCells(S,w,E){ const a=S.p[w].pos, t=S.p[E.foe(S,w)].pos; let best=
   for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){ let m=0,n=0, row=0; for(let k=1;k<=2;k++) for(let j=-1;j<=1;j++){ const q=at(X(a)+dx*k+dy*j,Y(a)+dy*k+dx*j); if(q>=0&&!(S.wall>>q&1)){ m|=1<<q; n++; if(k===1) row|=1<<q; } } const has=m>>t&1;
     // המלבן כולו, ואם הוא לא הוגן: השורה הצמודה, עם המשבצת של השחקן כשהמלבן מגיע אליו
     add(m,n+(has?20:0)); add(row|(has?1<<t:0),(has?19:-.5)+n/10); } return best; }
-DC.monsters={ hitLeave };
+DC.monsters={ hitLeave, exit };
 Object.assign(DC.statuses,{
   ready:{ name:'מתכונן', icon:'up', noReact:1, pose:'up', n:999, worth:0, text:'בלי Reaction עד המכה הגדולה.' },
   stuck:{ name:'Stuck', icon:'hammer', bad:1, foeAdv:1, pose:'down', at:'start', worth:0, text:'הנשק תקוע ברצפה. התקפות נגדך ב-Advantage עד תחילת התור הבא שלך.' },
@@ -112,6 +113,36 @@ Object.assign(DC.statuses,{
 Object.assign(DC.zones,{
   smash:{ name:'Smash', icon:'hammer', warn:1, look:'mark', fall:'quake', harm:40, worth:0, text:'כאן תרד המכה אחרי התור שלך.' },
   gaze:{ name:'Petrifying Gaze', icon:'eye', warn:1, look:'mark', fall:'psychic', harm:32, worth:0, text:'כאן יגיע המבט אחרי התור שלך. עמוד חוסם אותו.' } });
+// ---------- הקן (מסע 2, קרב 5). המספרים כוונו ב-journeysim.mjs j2 fights=5 ----------
+// סדר התורות: Fighter, ‏Rogue, ‏Wyrmling, ‏Harpy. לכן מי שהשיר מושך אל תוך הסימון תמיד משחק לפני שהאש נופלת
+const warned=S=>S.zones.reduce((m,z)=>m|(DC.duo.zones[z.id].warn?z.cells:0),0), pullEnd=(S,E,w,t)=>E.shovePath(S,w,t,2,1).at(-1)??S.p[t].pos;
+// Luring Song: מצב בריכוז על גיבור אחד. נמשך כשנכשל ב-Save, ושוב בתור הבא של Harpy אם השיר עוד מחזיק (reel). used.song = הסבב של השיר האחרון
+function* songBrain(S,E){ const w=S.turn, P=S.p[w], F=()=>E.foesOf(S,w), sing=P.used.song===undefined||S.round-P.used.song>=2, near=()=>F().filter(t=>E.dist(P.pos,S.p[t].pos)===1);
+  if(!sing){ const t=F().find(t=>S.p[t].st.some(s=>s.id==='lured'&&s.src===w)); if(t!==undefined&&can(S,E,w,'reel',t)&&safePull(S,E,w,t)) yield { k:'x', id:'reel', t }; if(S.over!==null) return; }
+  if(sing||!near().length){ // כשהיא שרה: מקום שממנו השיר מושך אל תוך האש שווה יותר
+    const lure=p=>{ if(!sing||!warned(S)) return 0; const G=E.clone(S); G.p[w].pos=p; return F().some(t=>!(warned(S)>>S.p[t].pos&1)&&E.dist(p,S.p[t].pos)<=4&&E.dist(p,S.p[t].pos)>1&&warned(S)>>pullEnd(G,E,w,t)&1&&safePull(G,E,w,t))?6:0; };
+    const val=p=>{ const d=Math.min(...F().map(t=>E.dist(p,S.p[t].pos))); return Math.min(d,4)*2-(warned(S)>>p&1?30:0)+(F().some(t=>E.dist(p,S.p[t].pos)<=4)?3:0)+lure(p); }; let b=null, bv=val(P.pos)+.5; for(const m of E.moves(S,w)){ const v=val(m.to)-(m.oa?3:0)-m.n*.05; if(v>bv){ bv=v; b=m.to; } } if(b!==null) yield { k:'m', to:b }; if(S.over!==null||P.hp<=0) return; }
+  if(sing){ const m=warned(S), L=F().filter(t=>can(S,E,w,'song',t)&&pullEnd(S,E,w,t)!==S.p[t].pos&&safePull(S,E,w,t)).map(t=>({ t, v:(m>>pullEnd(S,E,w,t)&1?m>>S.p[t].pos&1?4:10:0)+E.shovePath(S,w,t,2,1).length })).sort((a,b)=>b.v-a.v); if(L.length){ P.used.song=S.round; yield { k:'x', id:'song', t:L[0].t }; return; } }
+  const t=near().sort((a,b)=>S.p[a].hp-S.p[b].hp)[0]; if(t!==undefined&&can(S,E,w,'claw',t)) yield { k:'x', id:'claw', t }; }
+// אחרי המשיכה אפשר עוד לצאת מהסימון ב-Move אחד
+function safePull(S,E,w,t){ const G=E.clone(S), to=pullEnd(S,E,w,t); G.p[t].pos=to; return exit(G,E,t,warned(S)); }
+// Fire Breath: חרוט של 3 שורות באחד מ-8 כיוונים. כל גיבור שבתוכו יכול לצאת ב-Move אחד. עדיף שניים, ואז מקום שהשיר יכול למשוך אליו, ולא על Harpy
+function breathCells(S,w,E){ const F=E.foesOf(S,w), h=allyOf(S,w,'harpy'); let best=0, bv=-1e9; for(const q of E.NB[S.p[w].pos]){ const m=E.burst(S,S.p[w].pos,{ shape:'cone3' },q); if(!m||F.some(t=>m>>S.p[t].pos&1&&!exit(S,E,t,m))) continue;
+    const v=F.reduce((n,t)=>n+(m>>S.p[t].pos&1?20:h>=0&&m>>pullEnd(S,E,h,t)&1?5:0)-Math.min(...E.cellsOf(m).map(c=>E.dist(c,S.p[t].pos))),0)+E.cellsOf(m).length-(h>=0&&m>>S.p[h].pos&1?12:0); if(v>bv){ bv=v; best=m; } } return best; }
+function* breathBrain(S,E){ const w=S.turn, P=S.p[w], z=mine(S,w,'breath'); if(z) yield { k:'x', id:'breath' }; if(S.over!==null||P.hp<=0) return;
+  const prey=()=>E.foesOf(S,w).map(t=>({ t, v:steps(S,E,w,P.pos,S.p[t].pos)*10+S.p[t].hp/S.p[t].max*4 })).sort((a,b)=>a.v-b.v)[0].t; let t=prey(); const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; if(S.over!==null||P.hp<=0) return;
+  t=foesNear(S,E,w,P.pos).sort((a,b)=>S.p[a].hp-S.p[b].hp)[0]; if(t!==undefined&&can(S,E,w,'bite',t)) yield { k:'x', id:'bite', t }; if(S.over===null&&P.hp>0&&!z&&breathCells(S,w,E)) yield { k:'x', id:'inhale' }; }
+DC.addClass({ ...base, id:'harpy', name:'Harpy', look:'harpy', main:'cha', speed:3, hp:170, ac:12, mods:{ str:1, dex:1, con:1, int:-2, wis:0, cha:1 }, weapon:{ name:'Claw', d:[2,4], plus:57, type:'slashing' }, opp:[{ lvl:1, use:'claw' }],
+  actions:[ { id:'claw', lvl:1, basic:1, attack:1, name:'Claw', icon:'swords', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] },
+    { id:'song', lvl:1, conc:1, place:1, name:'Luring Song', icon:'voice', cost:'a', range:4, ops:[{ op:'save', stat:'wis', dc:13, summon:1, fail:[{ op:'conc', id:'lured', who:'foe' },{ op:'pull', n:2 }] }] },
+    { id:'reel', lvl:1, place:1, name:'Luring Song', icon:'voice', cost:'', range:5, ops:[{ op:'pull', n:2 }] } ], brain:songBrain });
+DC.addClass({ ...base, id:'wyrmling', name:'Red Dragon Wyrmling', short:'Wyrmling', look:'wyrmling', main:'str', speed:3, hp:110, ac:15, mods:{ str:4, dex:0, con:3, int:1, wis:0, cha:2 }, weapon:{ name:'Bite', d:[1,10], plus:60, type:'piercing' }, opp:[{ lvl:1, use:'bite' }],
+  actions:[ { id:'bite', lvl:1, basic:1, attack:1, name:'Bite', icon:'bite', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] },
+    { id:'inhale', lvl:1, name:'שואף אוויר', icon:'fire', cost:'', ops:[{ op:'mark', id:'breath', cells:breathCells },{ op:'st', id:'inhaling', who:'self' }] },
+    { id:'breath', lvl:1, name:'Fire Breath', icon:'fire', cost:'b', ops:[{ op:'clear', ids:['inhaling'] },{ op:'fall', id:'breath', all:1, on:[{ op:'save', stat:'dex', dc:13, d:[10,6], plus:10, half:1, type:'fire' }] }] } ], brain:breathBrain });
+if(DC.duo){ const N={ lured:{ name:'Luring Song', icon:'voice', bad:1, endSave:'wis', bySrc:1, n:2, look:'psychic', worth:5, text:'בתור הבא של Harpy היא מושכת אותך שוב, עד 2 משבצות. ‏WIS Save מוצלח בסוף התור שלך משחרר, וגם נזק ששובר את הריכוז של Harpy.' },
+    inhaling:{ name:'שואף אוויר', icon:'fire', noReact:1, n:999, worth:0, text:'בלי Reaction עד ש-Fire Breath נופל.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'כאן תיפול האש בתור הבא של Red Dragon Wyrmling. ‏DEX Save מוצלח: חצי נזק.' } };
+  Object.assign(DC.statuses,N); Object.assign(DC.duo.statuses,N); Object.assign(DC.zones,Z); Object.assign(DC.duo.zones,Z); for(const id of ['harpy','wyrmling']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; } }
 // Basilisk: נושך בכל תור, ומביט כל תור שני. המבט מסומן תור מראש ועמוד חוסם אותו
 function* gazeBrain(S,E){ const w=S.turn, t=E.foe(S,w), z=mine(S,w,'gaze'); if(z) yield { k:'x', id:'gaze' }; if(S.over!==null) return;
   const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; if(can(S,E,w,'bite',t)) yield { k:'x', id:'bite', t }; if(S.over===null&&S.p[w].hp>0&&!z&&gazeCells(S,w,E)) yield { k:'x', id:'eyes' }; }
@@ -132,12 +163,14 @@ DC.addClass({ ...base, id:'ogre', name:'Ogre', boss:1, look:'ogre', main:'str', 
     { id:'smash', lvl:1, name:'Smash', icon:'hammer', cost:'a', ops:[{ op:'clear', ids:['ready'] },{ op:'fall', id:'smash', on:[{ op:'save', stat:'dex', dc:14, d:[7,8], plus:10, half:1, type:'bludgeoning', fail:[{ op:'st', id:'prone' }] }] },{ op:'st', id:'stuck', who:'self' }] } ],
   brain:smashBrain });
 // Wizard של קרב 2: בלי Shield ו-Mirror Image, ו-AC בסיס 11 (‏14 עם Mage Armor)
-DC.addClass({ ...classes.wizard, id:'jwizard', slots:{ ...classes.wizard.slots, start:2 }, monster:1, look:'wizard', ac:11, brain:wizBrain });
+// ה-Spell Slots שלו לפי 0.20: ‏2 בהתחלה, 2 ברמה 9, ו-Arcane Recovery מחזיר 2. שינוי ב-Wizard של השחקן לא נוגע בו
+{ const W=classes.wizard, two='מחזיר 2 Spell Slots שנוצלו. פעם במשחק.', F={ recF:{ text:two }, slot5:{ text:'עוד 2 Spell Slots.', slots:2 } };
+DC.addClass({ ...W, id:'jwizard', slots:{ start:2, note:'Arcane Recovery ברמה 7 מחזיר 2 שנוצלו.' }, features:W.features.map(f=>({ ...f, ...F[f.id] })), actions:W.actions.map(a=>a.id==='recovery'?{ ...a, text:two, ops:[{ op:'gain', slots:2 }] }:a), monster:1, look:'wizard', ac:11, brain:wizBrain }); }
 decks.jwizard=decks.wizard.filter(id=>id!=='shieldspell'&&id!=='mirror');
 // השיפורים הקבועים של המסע הם מצבים: המנוע קורא רק את המפתחות
 const up=(id,name,icon,text,o)=>{ DC.statuses[id]={ name, icon, text, n:999, worth:0, ...o }; };
-up('rSword','Longsword +1','sword','‎+1 לפגיעה ולנזק בכל התקפת נשק. נשאר עד סוף הטוטוריאל.',{ hit:1, dmg:1 });
-up('rShield','Shield +1','shield','AC ‎+1. נשאר עד סוף הטוטוריאל.',{ ac:1 });
-up('rBoots','Boots of Striding','leap','Move של 4 משבצות. נשאר עד סוף הטוטוריאל.',{ speed:1 });
-up('rWind','Second Wind','heal','Second Wind פעמיים בקרב. נשאר עד סוף הטוטוריאל.',{ again_wind:1 });
+up('rSword','Longsword +1','sword','‎+1 לפגיעה ולנזק בכל התקפת נשק. נשאר עד סוף האימון.',{ hit:1, dmg:1 });
+up('rShield','Shield +1','shield','AC ‎+1. נשאר עד סוף האימון.',{ ac:1 });
+up('rBoots','Boots of Striding','leap','Move של 4 משבצות. נשאר עד סוף האימון.',{ speed:1 });
+up('rWind','Second Wind','heal','Second Wind פעמיים בקרב. נשאר עד סוף האימון.',{ again_wind:1 });
 })();
