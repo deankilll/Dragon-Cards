@@ -1,0 +1,17 @@
+// שרת https מקומי לבדיקות של האתר (sitetest.mjs, sitewebkit.py). mode: ok, hang = לא עונה, half = מתחיל ונתקע, junk = דף זר, bad = 500. ‏use(dir) מחליף גרסה
+// node siteserve.mjs <www-old> <www-new> <port>  ->  פקודות ב-http://127.0.0.1:<port+1>/<mode|old|new>
+import https from 'node:https'; import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+const ROOT=new URL('..',import.meta.url).pathname, TYPE={ '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.png':'image/png', '.webmanifest':'application/manifest+json' };
+export const FILES=['index.html','sw.js','manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png'];
+// עותק של האתר כפי שהוא, או אותו אתר עם מספר גרסה אחר
+export function copy(to,ver){ fs.mkdirSync(to,{ recursive:true }); const now=/version:'([^']+)'/.exec(fs.readFileSync(ROOT+'index.html','utf8'))[1];
+  for(const f of FILES){ let x=fs.readFileSync(ROOT+f); if(ver&&f==='index.html') x=x.toString().replace(`version:'${now}'`,`version:'${ver}'`).replace(`<title>Dragon Cards ${now}`,`<title>Dragon Cards ${ver}`); if(ver&&f==='sw.js') x=x.toString().replaceAll(now,ver); fs.writeFileSync(path.join(to,f),x); } return to; }
+export async function serve(dir,port=0){ const d=fs.mkdtempSync(path.join(os.tmpdir(),'dc-cert-')); execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',d+'/k','-out',d+'/c','-days','2','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost,DNS:claude.ai'],{ stdio:'ignore' });
+  const s={ dir, mode:'ok', hits:[] }, h=https.createServer({ key:fs.readFileSync(d+'/k'), cert:fs.readFileSync(d+'/c') },(q,r)=>{ const p=new URL(q.url,'https://x').pathname; s.hits.push(p); if(s.mode==='hang') return; if(s.mode==='bad'){ r.writeHead(500); return r.end('x'); } if(s.mode==='junk'){ r.writeHead(200,{ 'Content-Type':'text/html' }); return r.end('<title>Wi-Fi</title>login'); }
+    if(!p.startsWith('/Dragon-Cards/')){ r.writeHead(200,{ 'Content-Type':'text/html' }); return r.end('<title>other</title>'); } const f=path.join(s.dir,path.basename(p==='/Dragon-Cards/'?'index.html':p)); if(!fs.existsSync(f)){ r.writeHead(404); return r.end(); }
+    // כמו ב-GitHub Pages: הדפדפן רשאי לשמור 10 דקות, ובכל זאת גרסה חדשה צריכה להופיע מיד
+    const b=fs.readFileSync(f); r.writeHead(200,{ 'Content-Type':TYPE[path.extname(f)], 'Cache-Control':'max-age=600', 'Content-Length':b.length }); if(s.mode==='half'){ r.write(b.subarray(0,5000)); return; } r.end(b); });
+  const open=new Set(); h.on('connection',c=>{ open.add(c); c.on('close',()=>open.delete(c)); }); const listen=()=>new Promise(f=>h.listen(port,'127.0.0.1',f)); await listen(); port=h.address().port; fs.rmSync(d,{ recursive:true });
+  s.port=port; s.url=`https://localhost:${port}/Dragon-Cards/`; s.off=()=>new Promise(f=>{ h.close(f); open.forEach(c=>c.destroy()); }); s.on=async()=>{ if(!h.listening) await listen(); }; s.cut=()=>open.forEach(c=>c.destroy()); return s; }
+if(process.argv[1]===new URL(import.meta.url).pathname){ const [,,a,b,p]=process.argv; copy(a,'0.21'); copy(b); const s=await serve(a,+p);
+  http.createServer(async(q,r)=>{ const c=q.url.slice(1); if(c==='off') await s.off(); else { await s.on(); if(c==='old') s.dir=a; else if(c==='new') s.dir=b; else s.mode=c; } r.end('ok'); }).listen(+p+1,'127.0.0.1',()=>console.log('ready')); }

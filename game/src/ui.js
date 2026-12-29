@@ -91,7 +91,14 @@ function menu(){ game++; step=null; J=null; TM=null; use(DC); phase='menu'; S=nu
   const modes=[['jr',T.j.title,DC.figure('fighter'),DC.journeyUI.going()],['j2',T.j2.name,DC.j2art.dragon(),DC.journey2UI.going()],['duel',T.duel,both([side,rival]),!!saved()],['duo',T.duo.title,both(DC.duoUI.teams),!!DC.duoUI.resumable()]];
   app.innerHTML=`<div class="screen hm"><h1>${T.title}</h1><div class="md4">${modes.map(([id,n,f,on])=>`<button class="mode ${id==='jr'&&isNew()?'new':''}" id="${id}"><span class="fg">${f}</span><b>${n}</b>${on?`<em>${T.wipe.old}</em>`:''}</button>`).join('')}</div><div class="hmr"><button class="chip" id="set">${T.settings}</button><button class="chip" id="about">${T.about}</button>${sndBtn()}<span class="ver">v${DC.version}</span></div></div>`; bindSnd();
   $('#jr').onclick=()=>DC.journeyUI.open(); $('#j2').onclick=()=>DC.journey2UI.open(); $('#duel').onclick=()=>enter(resumable(),T.duel,who); $('#duo').onclick=()=>enter(DC.duoUI.resumable(),T.duo.title,DC.duoUI.open);
-  $('#about').onclick=about; $('#set').onclick=()=>bindRolls(modal(T.settings,rollRows())); }
+  $('#about').onclick=about; $('#set').onclick=()=>{ const m=modal(T.settings,rollRows()+progRow); bindRolls(m); bindProg(m); }; }
+// העברת ההתקדמות בין האתר לקישור של Claude: קוד טקסט (site.js). רק מהמסך הראשי, כשאין קרב פתוח
+const PG=T.prog, progRow=`<div class="pset"><button class="chip" id="pcopy">${PG.copy}</button><button class="chip" id="ppaste">${PG.paste}</button></div>`, box=(ro,at)=>`<textarea class="pcode" dir="ltr" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" ${ro?'readonly':''} aria-label="${at}" placeholder="${ro?'':at}"></textarea>`;
+function bindProg(m){ const b=m.querySelector('#pcopy'); b.onclick=async()=>{ const c=DC.site.code(); if(!c) return void(b.textContent=PG.none); if(await DC.site.copy(c)) return void(b.textContent=PG.done);
+    /* הדפדפן לא נתן להעתיק לבד */ m.remove(); const t=modal(PG.copy,`<p>${PG.by}</p>${box(1,PG.by)}`).querySelector('textarea'); t.value=c; t.focus(); t.select(); };
+  m.querySelector('#ppaste').onclick=()=>{ m.remove(); const q=modal(PG.paste,`${box(0,PG.here)}<p class="perr" role="alert"></p><div class="row"><button class="btn" id="pnext">${PG.next}</button></div>`), t=q.querySelector('textarea'), no=q.querySelector('.bx>.btn'); no.classList.add('alt'); no.textContent=PG.no; t.focus();
+    q.querySelector('#pnext').onclick=()=>{ const x=DC.site.read(t.value); if(x.bad) return void(q.querySelector('.perr').textContent=PG[x.bad]); q.remove();
+      const a=modal(PG.ask,`<p>${PG.warn}</p><p class="perr" role="alert"></p><div class="row"><button class="btn" id="pyes">${PG.yes}</button></div>`), n=a.querySelector('.bx>.btn'); n.classList.add('alt'); n.textContent=PG.no; a.querySelector('#pyes').onclick=()=>{ if(DC.site.put(x.data)) location.reload(); else a.querySelector('.perr').textContent=PG.full; }; }; }; }
 // מצב עם משחק שמור: להמשיך או משחק חדש. השמור נמחק רק כשהמשחק החדש מתחיל
 function enter(x,title,go){ if(!x) return go(); const m=modal(title,`<p>${x.text}</p><div class="row"><button class="btn" id="wold">${T.wipe.old}</button><button class="btn alt" id="wnew">${T.wipe.new}</button></div>`); m.classList.add('wipe'); m.querySelector('#wold').onclick=()=>{ m.remove(); x.go(); }; m.querySelector('#wnew').onclick=()=>{ m.remove(); go(); }; }
 // שני מסכי ההכנה, אותו מבנה ב-1 נגד 1 וב-2 נגד 2: דמויות, ואז זירה. foot = הכפתור שלמטה
@@ -604,8 +611,8 @@ async function unitSaved(w,by){ const t=tok(unitOn(by)); t.classList.add('lit');
 async function play(g){ const list=S.ev.splice(0); for(const e of list){ if(g!==game) return; hurry=false; const p=H[e.t]&&H[e.t](e); tell(e.t,e); await p; } }
 // ---------- התחלה ----------
 // בלי סימון, בלי גרירה ובלי התפריט של לחיצה ארוכה. באנדרואיד לחיצה ארוכה מבטלת את הלחיצה הרגילה, אז הקלף נפתח מכאן. באייפון היא נפתחת לבד
-for(const k of ['selectstart','dragstart']) document.addEventListener(k,e=>e.preventDefault());
-document.addEventListener('contextmenu',e=>{ e.preventDefault(); if(e.pointerType==='touch') e.target.closest?.('.hand .card')?.click(); });
+for(const k of ['selectstart','dragstart']) document.addEventListener(k,e=>{ if(!e.target.closest?.('textarea')) e.preventDefault(); });
+document.addEventListener('contextmenu',e=>{ if(e.target.closest?.('textarea')) return; e.preventDefault(); if(e.pointerType==='touch') e.target.closest?.('.hand .card')?.click(); });
 addEventListener('pointerdown',e=>{ ate=false; if(phase!=='main'||canAct()||!naps.size||e.target.closest('button:not(.cell),.pop,.modal,.react,.sheet')) return; ate=hurry=true; [...naps].forEach(f=>f()); },true);
 addEventListener('resize',()=>{ if(phase!=='main') return; if(!desk()) sideOff(); render(); if(sel) sheet(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(phase==='main'){ closePop(); TM?.peek(null); } $('.modal .bx>.btn')?.click(); $('.modal.wipe')?.remove(); } });
