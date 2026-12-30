@@ -99,12 +99,12 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .tok[data-pose=up] .wp{transform:rotate(-38deg) translateY(-16px)}.tok[data-pose=down] .wp{transform:rotate(128deg)}.tok[data-pose=up] .eyes{animation:eyes .7s ease-in-out infinite alternate}@keyframes eyes{from{filter:none}to{filter:brightness(1.5) drop-shadow(0 0 12px #c8ff4a)}}
 .tok[data-pose=stone] .fig{filter:grayscale(1) brightness(.8) contrast(1.1)}.tok[data-pose=stone].held .in::after{display:none}
 /* מהלך מסומן: פסים אדומים, אייקון בכל משבצת, ומתי */
-.cell:is(.z-smash,.z-breath)::before,.cell.z-gaze::before{background:repeating-linear-gradient(45deg,#ff4a30 0 10px,#7a160e 10px 20px);opacity:.62;animation:warn .7s ease-in-out infinite alternate}.cell.z-gaze::before{background:repeating-linear-gradient(45deg,#a4d62e 0 10px,#33500c 10px 20px)}@keyframes warn{to{opacity:.9}}
-.cell:is(.z-smash,.z-breath){box-shadow:inset 0 0 0 3px #ff7a5c}.cell.z-gaze{box-shadow:inset 0 0 0 3px #d2ff66}
+.cell:is(.z-smash,.z-breath,.z-cinder)::before,.cell.z-gaze::before{background:repeating-linear-gradient(45deg,#ff4a30 0 10px,#7a160e 10px 20px);opacity:.62;animation:warn .7s ease-in-out infinite alternate}.cell.z-gaze::before{background:repeating-linear-gradient(45deg,#a4d62e 0 10px,#33500c 10px 20px)}@keyframes warn{to{opacity:.9}}
+.cell:is(.z-smash,.z-breath,.z-cinder){box-shadow:inset 0 0 0 3px #ff7a5c}.cell.z-gaze{box-shadow:inset 0 0 0 3px #d2ff66}
 .wi{position:absolute;inset:0;display:grid;place-items:center;font-size:min(34px,12cqh);color:#fff;filter:drop-shadow(0 2px 2px #000);pointer-events:none;z-index:1}
 .pickd .cell.go .wi{align-items:start;padding-top:4px;font-size:min(26px,9cqh)}.pickd .cell.go .wl{display:none}
 .wl{position:absolute;inset:auto 2px 3px;padding:2px 1px;border-radius:7px;background:#120509f0;color:#fff;font:800 13px/1.1 var(--f);text-align:center;pointer-events:none;z-index:8}.cell:has(.wl) .wi{align-items:start;padding-top:4px;font-size:min(26px,9cqh)}
-@media (prefers-reduced-motion:reduce){.cell:is(.z-smash,.z-breath,.z-gaze)::before,.tok[data-pose=up] .eyes{animation:none;opacity:.8}.tok[data-pose=up] .eyes{opacity:1}.tok .wp{transition:none}}
+@media (prefers-reduced-motion:reduce){.cell:is(.z-smash,.z-breath,.z-cinder,.z-gaze)::before,.tok[data-pose=up] .eyes{animation:none;opacity:.8}.tok[data-pose=up] .eyes{opacity:1}.tok .wp{transition:none}}
 .tok.prone .fig{transform:rotate(-70deg) translateX(-20%)}
 .tok.hurt .fig{animation:hurt .4s}
 @keyframes hurt{0%,100%{transform:none}20%{transform:translateX(-7px);filter:brightness(2.2) saturate(.3)}60%{transform:translateX(6px)}}
@@ -470,3 +470,10 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* העברת התקדמות. רק בתיבת הקוד מותר לסמן ולהדביק */
 .pset{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:320px}.modal .pset .chip{min-height:46px;padding-inline:6px;font-size:15px;border:2px solid var(--edge)}.perr{color:#ffb35c;font-weight:700}.perr:empty{display:none}
 .pcode{width:100%;box-sizing:border-box;resize:none;border-radius:12px;padding:10px;border:2px solid var(--edge);background:var(--inset);color:var(--ink);font:16px/1.35 monospace;word-break:break-all;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:pan-y}.pcode::placeholder{font-family:var(--f);text-align:center;direction:rtl}
+
+/* כשהקובייה על המסך בטלפון, גם המשפט של הסימון לא נראה מתחתיה */
+@media (max-width:899px){.game.rolling .wl{visibility:hidden}}
+.wl{direction:rtl;unicode-bidi:isolate}.tset{grid-template-columns:1fr 1fr}
+@media (max-width:899px) and (max-height:620px){.modal .bx{gap:7px;padding-block:10px}}
+/* תפריט הקרב בטלפון: השם ליד הכפתורים, והכול בלי גלילה */
+@media (max-width:899px){.menum{padding:8px}.menum .bx{padding:10px 12px;gap:7px;max-width:420px}.menum .rset{max-width:none;gap:6px;align-items:center;grid-template-columns:104px repeat(3,1fr)}.menum :is(.oset,.tset){grid-template-columns:104px 1fr 1fr}.menum .rset h3{grid-column:1;margin:0;font-size:15.5px;line-height:1.1;text-align:start}.menum .rset button{min-height:44px;font-size:16px;padding:0 4px}}

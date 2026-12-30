@@ -80,8 +80,8 @@ function* cubeBrain(S,E){ const w=S.turn, F=()=>E.foesOf(S,w).filter(t=>!E.withi
   const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; t=one(); if(t!==undefined&&can(S,E,w,'pseudo',t)) yield { k:'x', id:'pseudo', t }; }
 const CUBE={ str:5, dex:-4, con:5, int:-5, wis:-2, cha:-5 };
 const cube=(id,o)=>DC.addClass({ ...base, id, name:'Gelatinous Cube', main:'str', ac:6, mods:CUBE, opp:[{ lvl:1, use:'pseudo' }], actions:[{ id:'pseudo', lvl:1, basic:1, attack:1, name:'Pseudopod', icon:'fist', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] }], brain:cubeBrain, ...o });
-cube('cube',{ short:'Cube', boss:1, look:'cube', speed:2, hp:200, mods:{ ...CUBE, str:1 }, weapon:{ name:'Pseudopod', d:[3,6], plus:40, type:'acid' }, engulf:{ round:1, st:'engulfed' }, split:{ into:'cubelet' } });
-cube('cubelet',{ name:'Cube', look:'cubelet', speed:2, hp:80, mods:{ ...CUBE, str:2 }, weapon:{ name:'Pseudopod', d:[2,6], plus:36, type:'acid' } });
+cube('cube',{ short:'Cube', boss:1, look:'cube', speed:2, hp:246, mods:{ ...CUBE, str:1 }, weapon:{ name:'Pseudopod', d:[3,6], plus:30, type:'acid' }, engulf:{ round:1, st:'engulfed' }, split:{ into:'cubelet' } });
+cube('cubelet',{ name:'Cube', look:'cubelet', speed:2, hp:103, mods:{ ...CUBE, str:2 }, weapon:{ name:'Pseudopod', d:[2,6], plus:22, type:'acid' } });
 const engulfed={ name:'בלוע', icon:'cube', bad:1, inside:1, noMove:1, startHurt:{ d:[1,6], plus:8, type:'acid' }, worth:0, text:'בתוך הקובייה. בלי Move, ו-1d6+8 נזק acid בתחילת כל תור שלך. אפשר לתקוף אותה מבפנים.', more:'בחצי HP היא מתפצלת ומשחררת אותך.' };
 DC.statuses.engulfed=engulfed; if(DC.duo) DC.duo.statuses.engulfed=engulfed;
 // קרבות צוות של מסע רצים עם סט הנתונים של 2 נגד 2, שהועתק לפני הקובץ הזה
@@ -89,7 +89,7 @@ if(DC.duo) for(const id of ['kobold','kobold2','armor','fanatic','cube','cubelet
 // ---------- בוסים ----------
 const X=p=>p%4, Y=p=>p>>2, at=(x,y)=>x>=0&&x<4&&y>=0&&y<5?y*4+x:-1, mine=(S,w,id)=>S.zones.find(z=>z.src===w&&z.id===id);
 // אפשר לצאת מהסימון m ב-Move אחד? מהלך שאין איך להתחמק ממנו לא מסומן
-function exit(S,E,t,m){ let occ=S.wall; for(const Q of S.p) if(Q.hp>0) occ|=1<<Q.pos; let cur=[S.p[t].pos]; const seen=new Set(cur), n=E.baseSpeed(S.p[t]); if(!(m>>cur[0]&1)) return true; for(let k=0;k<n;k++){ const nx=[]; for(const p of cur) for(const q of E.STEP[p]) if(!seen.has(q)&&!(occ>>q&1)){ seen.add(q); if(!(m>>q&1)) return true; nx.push(q); } cur=nx; } return false; }
+function exit(S,E,t,m){ let occ=S.wall; for(const Q of S.p) if(Q.hp>0&&!E.air(Q)) occ|=E.maskOf(Q); let cur=[S.p[t].pos]; const seen=new Set(cur), n=E.baseSpeed(S.p[t]); if(!(m>>cur[0]&1)) return true; for(let k=0;k<n;k++){ const nx=[]; for(const p of cur) for(const q of E.STEP[p]) if(!seen.has(q)&&!(occ>>q&1)){ seen.add(q); if(!(m>>q&1)) return true; nx.push(q); } cur=nx; } return false; }
 // לאן t מגיע מ-from בעד n משבצות, כשהדמויות האחרות והעמודים חוסמים. משבצת -> כמה צעדים
 function walk(S,E,t,from,n){ let occ=S.wall; S.p.forEach((Q,i)=>{ if(i!==t&&Q.hp>0) occ|=1<<Q.pos; }); const d=new Map([[from,0]]); let cur=[from]; for(let k=1;k<=n;k++){ const nx=[]; for(const p of cur) for(const q of E.STEP[p]) if(!d.has(q)&&!(occ>>q&1)){ d.set(q,k); nx.push(q); } cur=nx; } return d; }
 // אפשר להגיע לדמות b, לתקוף אותה מקרוב, ולגמור מחוץ לסימון m? עם n משבצות. near = האם בכלל אפשר להגיע אליה
@@ -132,17 +132,46 @@ function breathCells(S,w,E){ const F=E.foesOf(S,w), h=allyOf(S,w,'harpy'); let b
 function* breathBrain(S,E){ const w=S.turn, P=S.p[w], z=mine(S,w,'breath'); if(z) yield { k:'x', id:'breath' }; if(S.over!==null||P.hp<=0) return;
   const prey=()=>E.foesOf(S,w).map(t=>({ t, v:steps(S,E,w,P.pos,S.p[t].pos)*10+S.p[t].hp/S.p[t].max*4 })).sort((a,b)=>a.v-b.v)[0].t; let t=prey(); const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; if(S.over!==null||P.hp<=0) return;
   t=foesNear(S,E,w,P.pos).sort((a,b)=>S.p[a].hp-S.p[b].hp)[0]; if(t!==undefined&&can(S,E,w,'bite',t)) yield { k:'x', id:'bite', t }; if(S.over===null&&P.hp>0&&!z&&breathCells(S,w,E)) yield { k:'x', id:'inhale' }; }
-DC.addClass({ ...base, id:'harpy', name:'Harpy', look:'harpy', main:'cha', speed:3, hp:170, ac:12, mods:{ str:1, dex:1, con:1, int:-2, wis:0, cha:1 }, weapon:{ name:'Claw', d:[2,4], plus:57, type:'slashing' }, opp:[{ lvl:1, use:'claw' }],
+DC.addClass({ ...base, id:'harpy', name:'Harpy', look:'harpy', main:'cha', speed:3, hp:204, ac:12, mods:{ str:1, dex:1, con:1, int:-2, wis:0, cha:1 }, weapon:{ name:'Claw', d:[2,4], plus:48, type:'slashing' }, opp:[{ lvl:1, use:'claw' }],
   actions:[ { id:'claw', lvl:1, basic:1, attack:1, name:'Claw', icon:'swords', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] },
     { id:'song', lvl:1, conc:1, place:1, name:'Luring Song', icon:'voice', cost:'a', range:4, ops:[{ op:'save', stat:'wis', dc:13, summon:1, fail:[{ op:'conc', id:'lured', who:'foe' },{ op:'pull', n:2 }] }] },
     { id:'reel', lvl:1, place:1, name:'Luring Song', icon:'voice', cost:'', range:5, ops:[{ op:'pull', n:2 }] } ], brain:songBrain });
-DC.addClass({ ...base, id:'wyrmling', name:'Red Dragon Wyrmling', short:'Wyrmling', look:'wyrmling', main:'str', speed:3, hp:110, ac:15, mods:{ str:4, dex:0, con:3, int:1, wis:0, cha:2 }, weapon:{ name:'Bite', d:[1,10], plus:60, type:'piercing' }, opp:[{ lvl:1, use:'bite' }],
+DC.addClass({ ...base, id:'wyrmling', name:'Red Dragon Wyrmling', short:'Wyrmling', look:'wyrmling', main:'str', speed:3, hp:140, ac:15, mods:{ str:4, dex:0, con:3, int:1, wis:0, cha:2 }, weapon:{ name:'Bite', d:[1,10], plus:53, type:'piercing' }, opp:[{ lvl:1, use:'bite' }],
   actions:[ { id:'bite', lvl:1, basic:1, attack:1, name:'Bite', icon:'bite', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] },
-    { id:'inhale', lvl:1, name:'שואף אוויר', icon:'fire', cost:'', ops:[{ op:'mark', id:'breath', cells:breathCells },{ op:'st', id:'inhaling', who:'self' }] },
-    { id:'breath', lvl:1, name:'Fire Breath', icon:'fire', cost:'b', ops:[{ op:'clear', ids:['inhaling'] },{ op:'fall', id:'breath', all:1, on:[{ op:'save', stat:'dex', dc:13, d:[10,6], plus:10, half:1, type:'fire' }] }] } ], brain:breathBrain });
+    { id:'inhale', lvl:1, name:'מסמן Fire Breath', say:'Wyrmling מסמן Fire Breath', icon:'fire', cost:'', ops:[{ op:'mark', id:'breath', cells:breathCells },{ op:'st', id:'inhaling', who:'self' }] },
+    { id:'breath', lvl:1, name:'Fire Breath', icon:'fire', cost:'b', ops:[{ op:'clear', ids:['inhaling'] },{ op:'fall', id:'breath', all:1, on:[{ op:'save', stat:'dex', dc:13, d:[5,6], half:1, type:'fire' }] }] } ], brain:breathBrain });
 if(DC.duo){ const N={ lured:{ name:'Luring Song', icon:'voice', bad:1, endSave:'wis', bySrc:1, n:2, look:'psychic', worth:5, text:'בתור הבא של Harpy היא מושכת אותך שוב, עד 2 משבצות. ‏WIS Save מוצלח בסוף התור שלך משחרר, וגם נזק ששובר את הריכוז של Harpy.' },
-    inhaling:{ name:'שואף אוויר', icon:'fire', noReact:1, n:999, worth:0, text:'בלי Reaction עד ש-Fire Breath נופל.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'כאן תיפול האש בתור הבא של Red Dragon Wyrmling. ‏DEX Save מוצלח: חצי נזק.' } };
+    inhaling:{ name:'מכין Fire Breath', icon:'fire', mute:1, noReact:1, n:999, worth:0, text:'בלי Reaction עד שהאש נופלת.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' } };
   Object.assign(DC.statuses,N); Object.assign(DC.duo.statuses,N); Object.assign(DC.zones,Z); Object.assign(DC.duo.zones,Z); for(const id of ['harpy','wyrmling']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; } }
+// ---------- הדרקון (מסע 2, קרב 6). המספרים כוונו ב-journeysim.mjs j2 fights=6 ----------
+// Cinderwing הוא חלק מהזירה: body = המשבצות שלו, fixed = לא זז, לא נדחף ולא נופל. phases = השלב הבא מתחיל כשנשאר החלק הזה מה-HP: ‏1 על הקרקע, 2 באוויר (air), 3 זעם. fallDmg = הנזק כשהכננות מפילות אותו
+// סדר הסבב: אחרי כל גיבור חוץ מהאחרון פעולה קטנה (minor), ובסוף הסבב (brain, התור שלו ב-S.p) הנשימה. הכללים ב-engine.js: ‏arena, ‏shift, ‏thrown
+const MOUTH=2, fireOf=(S,w)=>mine(S,w,'cinder');
+// החרוט יוצא מהפה אל המשבצת to ונמשך עד סוף הלוח. a, b = כמה הוא רחב ליד הפה וכמה הוא מתרחב. עמוד מגן על מה שמאחוריו
+function fireCone(S,E,to,a,b){ const vx=to%5-MOUTH, vy=to/5|0, L=Math.hypot(vx,vy); let m=0; for(let p=0;p<E.N;p++){ const x=p%5-MOUTH, y=p/5|0, k=(x*vx+y*vy)/L; if(!y&&Math.abs(x)<2||k<.5||Math.abs(x*vy-y*vx)/L>a+k*b||S.wall>>p&1||E.cover(S,MOUTH,p)===2) continue; m|=1<<p; } return m; }
+// לכל גיבור שבתוך הסימון יש Move אחד לצאת. בזעם מכוונים לרחוק ביותר, ולפני זה למקום שתופס כמה שיותר גיבורים. אין סימון הוגן: חרוט צר יותר
+function fireCells(S,w,E){ const F=E.foesOf(S,w), rage=S.p[w].ph===3, far=F.slice().sort((x,y)=>E.between(S,w,y)-E.between(S,w,x)||S.p[y].hp-S.p[x].hp)[0], aims=rage?[S.p[far].pos]:[...F.map(t=>S.p[t].pos),...Array(5).keys()].map((p,i)=>i<F.length?p:25+p).filter(p=>p>4||p%4===0);
+  for(const [a,b] of [[.45,.2],[.45,.1],[.45,0]]){ let best=0, bv=-1; for(const to of aims){ if(to===MOUTH) continue; const m=fireCone(S,E,to,a,b), L=F.filter(t=>m>>S.p[t].pos&1); if(!m||L.some(t=>!exit(S,E,t,m))) continue; const v=L.length*100+E.cellsOf(m).length; if(v>bv){ bv=v; best=m; } } if(best) return best; } return 0; }
+// סוף הסבב: אש מסומנת נופלת. בזעם מסומנת מיד חדשה, ולפני זה רק בסבב שאין בו נשימה
+function* cinderBrain(S,E){ const w=S.turn, z=fireOf(S,w); if(z) yield { k:'x', id:'inferno' }; if(S.over===null&&(!z||S.p[w].ph===3)&&fireCells(S,w,E)) yield { k:'x', id:'kindle' }; }
+// פעולה קטנה. על הקרקע ובזעם: טפר על צמוד וזנב על הרחוק ביותר שבטווח, לסירוגין. באוויר: צלילה. בזעם גם משב כנפיים כששניים צמודים. used.last = מי ספג את הקודמת: עדיף גיבור אחר, ואז מי שנשאר לו יותר HP
+function cinderMinor(S,E,w){ const P=S.p[w], F=E.foesOf(S,w), pick=l=>l.sort((x,y)=>(P.used.last===x)-(P.used.last===y)||S.p[y].hp/S.p[y].max-S.p[x].hp/S.p[x].max)[0], k=P.used.minor||0, near=F.filter(t=>E.beside(S,w,S.p[t].pos)), tail=F.filter(t=>!E.aim(S,w,E.defOf(P,{k:'x',id:'tail'}),t)), go=(id,t)=>{ P.used.minor=k+1; if(t!==undefined) P.used.last=t; return { k:'x', id, ...(t===undefined?{}:{t}) }; };
+  if(E.air(P)) return go('dive',pick(F)); if(P.ph===3&&near.length>1&&S.round-(P.used.gust||-9)>1){ P.used.gust=S.round; return go('gust'); }
+  if(near.length&&(k%2===0||!tail.length)) return go('talon',pick(near)); return tail.length?go('tail',tail.sort((x,y)=>E.between(S,w,y)-E.between(S,w,x)||S.p[y].hp-S.p[x].hp)[0]):null; }
+// כמה מסוכן לעמוד ב-p, ליריב שמשחק את הגיבורים בסימולציה
+const cinderFear=(S,E,w,t,p)=>E.air(S.p[w])?3:E.beside(S,w,p)?5:E.dist(p,E.spot(S,w,p))<=classes.cinderwing.actions.find(a=>a.id==='tail').range?3:0;
+const TAL={ op:'atk', kind:'melee', by:'weapon', stat:'str', hit:12, d:[2,8], plus:35, type:'slashing' };
+DC.addClass({ ...base, id:'cinderwing', name:'Cinderwing', boss:1, look:'cinderwing', main:'str', speed:0, hp:315, ac:16, body:[1,2,3], fixed:1, phases:[200/315,100/315], air:2, fallDmg:40, mods:{ str:5, dex:0, con:4, int:1, wis:1, cha:3 }, weapon:{ name:'טפר', d:[2,8], plus:0, type:'slashing' }, opp:[{ lvl:1, use:'talon' }],
+  actions:[ { id:'talon', lvl:1, basic:1, name:'טפר', icon:'claw', cost:'', melee:1, range:1, ops:[TAL] },
+    { id:'tail', lvl:1, name:'זנב', icon:'tail', cost:'', range:4, ops:[{ ...TAL, d:[2,10], type:'bludgeoning', on:[{ op:'thrown', n:2 }] }] },
+    { id:'gust', lvl:1, name:'משב כנפיים', icon:'wing', cost:'', ops:[{ op:'thrown', n:2, ring:1 }] },
+    { id:'dive', lvl:1, place:1, name:'צלילה', icon:'claw', cost:'', range:9, ops:[{ ...TAL, dive:1 }] },
+    { id:'kindle', lvl:1, name:'מסמן Fire Breath', say:'Cinderwing מסמן Fire Breath', icon:'fire', cost:'', ops:[{ op:'mark', id:'cinder', cells:fireCells },{ op:'st', id:'kindling', who:'self' }] },
+    { id:'inferno', lvl:1, name:'Fire Breath', icon:'fire', cost:'', ops:[{ op:'clear', ids:['kindling'] },{ op:'fall', id:'cinder', all:1, melt:3, on:[{ op:'save', stat:'dex', dc:14, d:[8,6], half:1, type:'fire' }] },{ op:'st', id:'glow', who:'self' }] } ], brain:cinderBrain, minor:cinderMinor, fear:cinderFear });
+if(DC.duo){ Object.assign(DC.duo.statuses,{ kindling:{ name:'מכין Fire Breath', icon:'fire', mute:1, until:'fall', n:999, worth:0, text:'האש המסומנת נופלת בסוף הסבב.' }, glow:{ name:'החזה זוהר', icon:'sun', ac:-3, foeTurns:1, n:2, worth:0, text:'AC ‎−3 לשני התורות הבאים של הגיבורים.' } });
+  DC.duo.zones.cinder={ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:36, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' };
+  DC.duo.granted.winch={ id:'winch', lvl:1, name:'כננת', cost:'a', icon:'winch', pick:'winch', text:'מושך את הכננת הצמודה. כשהשתיים משוכות הוא נופל וסופג 40 נזק.', ops:[{ op:'winch' }] };
+  DC.duo.classes.cinderwing=classes.cinderwing; DC.duo.decks.cinderwing=[]; }
 // Basilisk: נושך בכל תור, ומביט כל תור שני. המבט מסומן תור מראש ועמוד חוסם אותו
 function* gazeBrain(S,E){ const w=S.turn, t=E.foe(S,w), z=mine(S,w,'gaze'); if(z) yield { k:'x', id:'gaze' }; if(S.over!==null) return;
   const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; if(can(S,E,w,'bite',t)) yield { k:'x', id:'bite', t }; if(S.over===null&&S.p[w].hp>0&&!z&&gazeCells(S,w,E)) yield { k:'x', id:'eyes' }; }

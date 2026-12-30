@@ -5,7 +5,7 @@ const mk=(seed,log=1)=>J.create(J.newRun(),fi,seed,{log}), run=(g,S)=>A.drive(g,
 // עד התור של w בסבב r, כשהגיבורים לא עושים כלום
 const until=(S,f)=>{ for(let i=0;i<60&&S.over===null;i++){ run(E.begin(S),S); if(f(S)) return true; if(D.classes[S.p[S.turn].cls].brain) brain(S); if(S.over===null) run(E.finish(S),S); } return false; };
 const inn=S=>E.within(S.p[0]), rogue=S=>S.p.findIndex(P=>P.cls==='rogue'), cubes=S=>S.p.filter(P=>P.side===1&&P.hp>0);
-const F=J.FIGHTS[fi]; ok(!F.soon&&F.lvl===5&&F.after===6,'רמות'); ok(!J.FIGHTS[fi+1].soon&&J.FIGHTS[fi+2].soon&&!F.bye&&F.heroes.join()==='fighter,rogue','קרב 5 פתוח, ו-Rogue לא עוזב');
+const F=J.FIGHTS[fi]; ok(!F.soon&&F.lvl===5&&F.after===6,'רמות'); ok(!J.FIGHTS[fi+1].soon&&!F.bye&&F.heroes.join()==='fighter,rogue','קרב 5 פתוח, ו-Rogue לא עוזב');
 { const S=mk(1); ok(S.p.length===3&&S.p[0].cls==='fighter'&&S.p[0].lvl===5&&S.p[0].hp===S.p[0].max,'מתחיל לבד ברמה 5'); ok(E.AC(S.p[1])===6,'AC 6'); const deck=[...S.p[0].hand,...S.p[0].deck], c=k=>deck.filter(x=>x===k).length; ok(c('flametongue')===2&&c('heroism')===2&&c('net')===4&&c('handaxe')===4,'החפיסה של Fighter'); }
 for(let s=1;s<=G;s++){ const S=mk(s*31); let hp=0;
   // הבליעה: בסוף סבב 1, תמיד, בלי Save ובלי נזק

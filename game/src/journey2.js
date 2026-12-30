@@ -22,17 +22,23 @@ const FIGHTS=[
     arena:'temple', pillars:[5,9,16,18], props:{ 5:'column', 9:'column', 16:'column', 18:'column' },
     units:[{ cls:'fighter', at:22, deck:times(4,[...SMALL,'net','javelins']) },{ cls:'armor', at:12 },{ cls:'cleric', at:26, deck:times(2,['gbolt','healword','faithcard','cure','command','rebuke','inflict','spiritcard']) },{ cls:'fanatic', at:[1,2,3] }] },
   // המיני בוס. wait = הקובייה השנייה, שמופיעה רק כשהראשונה מתפצלת
-  { id:'tunnels', name:'המנהרות', story:'הדרך להר עוברת מתחתיו. משהו נקי מדי מחכה בחושך.', room:'tunnel', mini:1, look:'cube', lvl:5, cap:5, after:6, heroes:['fighter','rogue'], won:'הדרך להר פתוחה', rev:1, tips:['rogue','sneak','hide','inside'],
+  { id:'tunnels', name:'המנהרות', story:'הדרך להר עוברת מתחתיו. משהו נקי מדי מחכה בחושך.', room:'tunnel', mini:1, look:'cube', lvl:5, cap:5, after:6, heroes:['fighter','rogue'], won:'הדרך להר פתוחה', rev:2, tips:['rogue','sneak','inside'],
     arena:'tunnel', pillars:[5,8,14,20], props:{ 5:'spike', 8:'spike', 14:'spike', 20:'spike' },
     units:[{ cls:'fighter', at:22, deck:[...times(4,[...SMALL,'net','javelins']),...times(2,['flametongue','heroism'])] },{ cls:'cube', at:7 },{ cls:'cubelet', wait:1 }],
     join:[{ round:2, units:[{ cls:'rogue', deck:times(2,['bolt','trip','hitrun','shadowstep']), say:'באתי רק בשביל הזהב. טוב, כמעט רק.' }] }] },
   // party = מי מצויר במפה כשזה הקרב הבא
-  { id:'lair', name:'הקן', story:'ביצים שבורות ועצמות שרופות. מי שנולד כאן לא גדל לבד.', room:'lair', party:['fighter','rogue'], look:'wyrmling', lvl:6, cap:6, after:7, heroes:['fighter','rogue'], won:'הקן ריק', bye:{ cls:'wizard', say:'כן, זה אני, מהפעם ההיא. שילמו לי להביא את האבן, ועכשיו אני רוצה לתקן.' }, tips:['breath','song'],
+  { id:'lair', name:'הקן', story:'ביצים שבורות ועצמות שרופות. מי שנולד כאן לא גדל לבד.', room:'lair', party:['fighter','rogue'], look:'wyrmling', lvl:6, cap:6, after:7, heroes:['fighter','rogue'], won:'הקן ריק', rev:1, bye:{ cls:'wizard', say:'כן, זה אני, מהפעם ההיא. שילמו לי להביא את האבן, ועכשיו אני רוצה לתקן.' }, tips:['breath','song'],
     arena:'lair', pillars:[8,11,18,21], props:{ 8:'egg', 11:'rock', 18:'egg', 21:'rock' },
     units:[{ cls:'fighter', at:22, deck:[...times(4,[...SMALL,'net','javelins']),...times(2,['flametongue','heroism','spellguard','throw'])] },{ cls:'rogue', at:26, deck:times(2,['bolt','trip','hitrun','shadowstep','help','serpent','caltropsC','uncanny']) },{ cls:'wyrmling', at:7 },{ cls:'harpy', at:[1,2,3] }] },
-  { id:'cinderwing', name:'Cinderwing', room:'peak', party:['fighter','rogue','wizard'], soon:1 },
+  // הדרקון. winch = העמודים שהם כננות (פתוחות רק כשהוא באוויר). ‏Wizard בכוונה בלי קלפי אש. מה הוחלף בחפיסות כי לא עושה כלום מולו: reports/journey2-0.22.md
+  { id:'cinderwing', name:'Cinderwing', story:'האבן שלך מוטלת בין טפריו. הוא פוקח עין.', room:'peak', party:['fighter','rogue','wizard'], look:'cinderwing', lvl:7, cap:7, after:7, heroes:['fighter','rogue','wizard'], boon:1, rev:1, tips:['glow','winch','rage'],
+    arena:'lair', pillars:[10,14,21,23], winch:[10,14], props:{ 10:'winch', 14:'winch', 21:'egg', 23:'rock' },
+    units:[{ cls:'fighter', at:17, deck:[...times(4,[...SMALL,'slam','javelins']),...times(2,['flametongue','heroism','spellguard','throw','leapcard','thrower'])] },{ cls:'rogue', at:28, deck:times(2,['bolt','powder','hitrun','shadowstep','help','serpent','steady','uncanny','pinning','smokebottle']) },
+      { cls:'wizard', at:26, deck:[...times(4,['missile']),...times(2,['shieldspell','misty','mirror','vampiric','icestorm','thunderwave'])] },{ cls:'cinderwing', at:2 }] },
 ];
-const J={ FIGHTS, get LEVELS(){ return FIGHTS.map(f=>f.lvl); }, HERO:J1.HERO, won:J1.won, lost:J1.lost,
+// שיפור לצוות: אחד משלושה, לקרב שיש לו boon:1. נשמר ב-run.boon, ואפשר להחליף לפני כל ניסיון. ‏hp, ‏card ו-ac קורא makeTeam ב-journey.js
+const BOONS=[{ id:'hp', hp:4 },{ id:'card', card:1 },{ id:'ac', ac:1 }];
+const J={ FIGHTS, BOONS, get LEVELS(){ return FIGHTS.map(f=>f.lvl); }, HERO:J1.HERO, won:J1.won, lost:J1.lost,
   newRun:()=>({ ...J1.newRun(), id:'j2' }) };
 J.create=(run,fi,seed,o)=>J1.make(J,run,fi,seed,o);
 // האם ההתקפה ש-w יכול לעשות מהמקום שלו עכשיו נגד t תהיה באמת ב-Advantage (אחרי ביטול מול Disadvantage). הכלל עצמו רק ב-edgeWhy

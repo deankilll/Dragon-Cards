@@ -101,7 +101,7 @@ const HIT={
   debuff(c,x,y,u){ many(9,i=>({ s:'puff',x:x+R(-.35,.35)*u,y:y-u*.4,a:Math.PI/2,v:u*R(.5,1.1),drag:.7,r:u*R(.05,.1),life:.55,at:i*.025,c:any(c) })); add({ s:'ring',x,y,r:u*.6,gr:-.6,life:.4,c:c[1],w:4 }); } };
 let shown={};
 function hit(k,x,y,u,m=1,a=0){ const c=C[k]||C.force; shown[k]=(shown[k]||0)+1; if(calm) return add({ s:'glow',x,y,r:u*.6*Math.min(1.3,m),life:k==='move'?.01:.5,c:c[1] }); (HIT[k]||HIT.force)(c,x,y,u,m,a); }
-const shake=(v,n)=>{ if(!calm) v.board()?.animate([{translate:'0 0'},{translate:`${n}px ${-n*.6}px`},{translate:`${-n}px ${n*.5}px`},{translate:`${n*.5}px 0`},{translate:'0 0'}],{duration:260*Math.max(.1,DC.speed)}); };
+const shake=(v,n)=>{ const b=!calm&&v.board(); if(!b) return; b.jolt?.cancel(); b.jolt=b.animate([{translate:'0 0'},{translate:`${n}px ${-n*.6}px`},{translate:`${-n}px ${n*.5}px`},{translate:`${n*.5}px 0`},{translate:'0 0'}],{duration:260*Math.max(.1,DC.speed)}); };
 const body=(v,w,fr,o)=>{ if(!calm) v.tok(w)?.querySelector('.in').animate(fr,{duration:300*Math.max(.1,DC.speed),easing:'ease-out',...o}); };
 const ang=(A,B)=>Math.atan2(B.y-A.y,B.x-A.x);
 const zoneKind=id=>dat().zones[id].look||dat().zones[id].type||'web';
@@ -150,7 +150,7 @@ const ON={
   // עמידה אחרונה: שתי טבעות וקרני אור מהדמות
   hold(e,v){ const B=v.at(v.pos(e.w)); hit('shield',B.x,B.y,B.u,.8); },
   lost(e,v){ const B=v.at(v.pos(e.w)); if(calm) return hit('debuff',B.x,B.y,B.u); shown.lost=1; chips(C.slot,B.x,B.y-B.u*.2,B.u,14,1); add({ s:'ring',x:B.x,y:B.y,r:B.u*.6,gr:.4,life:.3,c:C.slot[1],w:5 }); },
-  over(e,v){ const l=v.loser(e.w), B=v.at(v.pos(l)); if(calm) return; v.tok(l)?.querySelector('.in').animate([{rotate:'0deg',opacity:1},{rotate:'80deg',opacity:.35}],{duration:620*Math.max(.1,DC.speed),easing:'ease-in',fill:'forwards'}); chips(C.move,B.x,B.y,B.u,18,1); shake(v,7); },
+  over(e,v){ const l=v.loser(e.w), B=v.at(v.pos(l)); if(DC.dragonUI.tok(l)) return void DC.dragonUI.sink(); if(calm) return; v.tok(l)?.querySelector('.in').animate([{rotate:'0deg',opacity:1},{rotate:'80deg',opacity:.35}],{duration:620*Math.max(.1,DC.speed),easing:'ease-in',fill:'forwards'}); chips(C.move,B.x,B.y,B.u,18,1); shake(v,7); },
   finale(e){ if(calm) return; shown[e.win?'win':'lose']=1; const u=Math.min(innerWidth,700)/6, jewel=['#ffd267','#ff5b6b','#5fa8ff','#74efc9','#c79bff'];
     if(e.win){ many(70,()=>({ s:'shard',x:R(0,innerWidth),y:-R(10,innerHeight*.3),a:Math.PI/2,v:u*R(1,2),up:-u*1.2,drag:.6,r:u*R(.06,.13),life:R(1.8,2.8),at:R(0,.5),c:any(jewel),rot:R(0,6),vr:R(-6,6) })); many(4,i=>({ s:'ring',x:innerWidth/2,y:innerHeight*.35,r:u*.3,gr:9,life:.9,at:i*.14,c:C.buff[1],w:7 })); }
     else many(34,()=>({ s:'puff',x:R(0,innerWidth),y:-R(0,innerHeight*.2),a:Math.PI/2+R(-.3,.3),v:u*R(1,1.8),drag:.15,r:u*R(.04,.1),life:R(1.8,3),at:R(0,.6),c:any(['#6c6280','#463c5c','#8e2f3a']) })); } };

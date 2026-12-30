@@ -7,7 +7,7 @@ const E=DC.engine, TEAM=!!DC.rules.team, { cards, classes, statuses, granted, zo
 const drive=(g,S)=>{ let r=g.next(); while(!r.done) r=g.next(react(S,r.value)); return r.value; };
 const pHit=(b,ac,m)=>{ let p=Math.max(.05,Math.min(.95,(21+b-ac)/20)); return m>0?1-(1-p)*(1-p):m<0?p*p:p; };
 // גאומטריה בין משבצת שלי ליריב: d מרחק, cov מחסה (0, 1 Half, 2 Total)
-const geo=(S,pos,t)=>({ d:dist(pos,S.p[t].pos), cov:E.cover(S,pos,S.p[t].pos), pos });
+const geo=(S,pos,t)=>{ const q=E.spot(S,t,pos); return { d:dist(pos,q), cov:E.cover(S,pos,q), pos }; };
 // sly = מקצוע עם Sneak Attack. מולו ובשבילו מחשבים גם Advantage ו-Disadvantage של עצמך. בלי מקצוע כזה במשחק הכול כמו קודם
 const sly=P=>classes[P.cls].sly??=classes[P.cls].features.some(f=>f.mod&&f.mod.sneak);
 const inZone=(S,p,w)=>{ let v=0; for(const z of S.zones) if(z.cells>>p&1&&!zones[z.id].enter&&E.harms(S,z,w)) v+=E.zoneHarm(z); return v; };
@@ -25,7 +25,7 @@ function value(S,w,t,def,ops,g,to){ const A=S.p[w], T=S.p[t]; let v=def&&def.con
         v+=n*p*(d*(op.drain?1.4:1)+(op.on?value(S,w,t,def,op.on,g):0)); if(melee&&!op.summon&&g.d===1) for(const s of T.st){ const th=statuses[s.id].thorns; if(th) v-=n*p*avg(th.d)*.8; } break; }
       case 'auto': { const sc=E.scaled(A,def,op); v+=sc.count*(avg(sc.d)+sc.plus); break; }
       case 'save': { const p=Math.max(0,Math.min(1,((op.dc||E.DCof(A))-E.saveBonus(T,op.stat)-(TEAM&&E.bless(T)?2.5:0)-(op.stat==='dex'&&g.cov&&!op.summon?DC.rules.cover:0)-1)/20)); if(op.d){ const sc=E.scaled(A,def,op), d=avg(sc.d)+(op.d2?avg(op.d2):0)+sc.plus; v+=d*(op.half&&op.stat==='dex'&&has(T,'evasion')?p/2:p+(op.half?(1-p)/2:0)); } if(op.fail) v+=p*value(S,w,t,def,op.fail,g); break; }
-      case 'st': case 'conc': { const on=S.p[op.who==='self'?w:t]; if(!on.st.some(s=>s.id===op.id)) v+=statuses[op.id].worth||0; break; }
+      case 'st': case 'conc': { const on=S.p[op.who==='self'?w:t]; if(!on.st.some(s=>s.id===op.id)&&!E.immune(on,op.id)) v+=statuses[op.id].worth||0; break; }
       case 'zone': { const z=zones[op.id], m=E.area(S,z.shape,to), hit=m>>T.pos&1, me=m>>g.pos&1; v+=(hit?(z.d?avg(z.d)*.75:0)+z.worth:z.worth*.35)-(me?E.zoneHarm(op):0); break; }
       // שטח שעוצר תזוזה: שווה כשהוא בדרך של היריב, או כשאפשר לדחוף אותו לשם
       case 'trap': { const z=zones[op.id], m=E.area(S,z.shape,to); let k=0; for(const q of E.STEP[T.pos]) if(m>>q&1) k++; if(S.zones.some(z=>z.id===op.id&&z.src===w)) break;
@@ -73,7 +73,7 @@ const KEEP=14;
 const extra=(P,S,w,t,g)=>{ const n=sum(P,'extra'); return n?n*value(S,w,t,null,[{op:'strike'}],g):0; };
 // מפת הסכנה של w מול t. מחזיר פונקציה: כמה t יוציא ממני בתור הבא אם אעמוד ב-pos.
 // מתחשב במשבצות ש-t באמת יכול להגיע אליהן, אז מחסה שווה רק כשהוא לא יכול פשוט לעקוף אותו. רק ההתקפות הבסיסיות שלו
-function threats(S,w,t){ const F=S.p[t], see=sight(S), R=reach(S,F.pos,has(F,'noMove')?0:Math.max(0,E.baseSpeed(F)+sum(F,'speed')-sum(F,'stand')),S.wall), here=1<<F.pos, L=[], memo={}, hid=classes[F.cls].actions.some(a=>a.hide&&a.lvl<=F.lvl)&&!has(F,'dis'), half=has(F,'sneakHalf'), mv=hid&&(has(F,'noMove')?0:Math.max(0,E.baseSpeed(F)+sum(F,'speed')-sum(F,'stand'))), steps=hid&&[...Array(mv+1)].map((_,k)=>reach(S,F.pos,k,S.wall));
+function threats(S,w,t){ const fear=classes[S.p[t].cls].fear; if(fear) return pos=>fear(S,E,t,w,pos); const F=S.p[t], see=sight(S), R=reach(S,F.pos,has(F,'noMove')?0:Math.max(0,E.baseSpeed(F)+sum(F,'speed')-sum(F,'stand')),S.wall), here=1<<F.pos, L=[], memo={}, hid=classes[F.cls].actions.some(a=>a.hide&&a.lvl<=F.lvl)&&!has(F,'dis'), half=has(F,'sneakHalf'), mv=hid&&(has(F,'noMove')?0:Math.max(0,E.baseSpeed(F)+sum(F,'speed')-sum(F,'stand'))), steps=hid&&[...Array(mv+1)].map((_,k)=>reach(S,F.pos,k,S.wall));
   for(const a of classes[F.cls].actions) if(a.basic&&!a.pick&&a.lvl<=F.lvl){ const v=(d,cov,adv)=>value(S,t,w,a,a.ops,{d,cov,pos:F.pos,next:1,adv}); L.push(a.melee?{m:1,r:E.rangeOf(F,a),v:v(1,0)+extra(F,S,t,w,{d:1,cov:0,pos:F.pos})}:{r:E.rangeOf(F,a),v0:v(2,0),v1:v(2,1),va:v(1,0),...(hid?{h0:v(2,0,1),h1:v(2,1,1)}:{})}); if(a.melee&&hid) L.at(-1).h=v(1,0,1); }
   return pos=>{ if(memo[pos]!==undefined) return memo[pos]; let m=0; for(const a of L){ const I=within(a.r,pos), adj=WITHIN[1][pos], vis=see[0][pos]|see[1][pos];
       for(const [set,v] of a.m?[[I&vis,a.v]]:[[I&see[0][pos]&~adj,a.v0],[I&see[1][pos],a.v1],[I&adj,a.va]]) if(R&set) m=Math.max(m,here&set?v:v*.92); }
