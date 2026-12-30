@@ -7,7 +7,7 @@ const T=DC.str, icon=DC.icon; let K=null;
 // size קובע את המידות לפי הלוח (5x6 ב-2 נגד 2, 4x5 בשאר) ולפי גובה הקלף, ומעביר אותן ל-CSS: ‎--gw רוחב, ‎--gh גובה, ‎--gf אורך הלוח לפני ההטיה, ‎--cw רוחב קלף
 const PAD=7, GAP=4, PER=1900, DEG=15*Math.PI/180, SIN=Math.sin(DEG), COS=Math.cos(DEG), LIFT=.6; let COL=5, ROW=6, BW=812, BH=718, FH=778, OY=BH*LIFT, CW=0, CH=0, CARD=106, WIDE=816, SIDE=296;
 // בקרב בוס הלוח מתחיל נמוך יותר, כדי שהראש של הבוס ייכנס מעל השורה העליונה בלי להקטין אותו
-const HEAD=50;
+const HEAD=66;
 const unit=()=>Math.min(innerWidth/1440,innerHeight/900);
 // הקצה העליון של הלוח נשאר באותו מקום (2.8 מעל המסגרת) בכל גובה
 const long=h=>PER*(h+2.8)/(PER*COS-((1-LIFT)*h+2.8)*SIN);
