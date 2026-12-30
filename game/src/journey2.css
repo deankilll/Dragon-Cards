@@ -65,3 +65,5 @@
 .guide p :is(bdi,.nw){white-space:nowrap}
 /* המקדש במפה: אותם גבהים כמו על הלוח */
 .w-temple .in2>svg:not(.pr){flex:none;max-width:none;height:85%;margin-inline:-7px}.w-temple .in2>svg:nth-last-child(2){height:78%}.w-temple .in2>.pr{max-width:15%;height:60%;align-self:flex-end}.w-temple .in2 .party .fig{height:80%}
+
+.m2row .chip[aria-pressed=true]{color:var(--good);border-color:var(--good)}@media (max-width:899px){.m2row{gap:6px}.m2row .chip{padding-inline:10px;font-size:15px}}

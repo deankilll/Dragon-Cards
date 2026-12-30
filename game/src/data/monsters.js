@@ -141,7 +141,7 @@ DC.addClass({ ...base, id:'wyrmling', name:'Red Dragon Wyrmling', short:'Wyrmlin
     { id:'inhale', lvl:1, name:'מסמן Fire Breath', say:'Wyrmling מסמן Fire Breath', icon:'fire', cost:'', ops:[{ op:'mark', id:'breath', cells:breathCells },{ op:'st', id:'inhaling', who:'self' }] },
     { id:'breath', lvl:1, name:'Fire Breath', icon:'fire', cost:'b', ops:[{ op:'clear', ids:['inhaling'] },{ op:'fall', id:'breath', all:1, on:[{ op:'save', stat:'dex', dc:13, d:[5,6], half:1, type:'fire' }] }] } ], brain:breathBrain });
 if(DC.duo){ const N={ lured:{ name:'Luring Song', icon:'voice', bad:1, endSave:'wis', bySrc:1, n:2, look:'psychic', worth:5, text:'בתור הבא של Harpy היא מושכת אותך שוב, עד 2 משבצות. ‏WIS Save מוצלח בסוף התור שלך משחרר, וגם נזק ששובר את הריכוז של Harpy.' },
-    inhaling:{ name:'מכין Fire Breath', icon:'fire', noReact:1, n:999, worth:0, text:'בלי Reaction עד שהאש נופלת.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' } };
+    inhaling:{ name:'מכין Fire Breath', icon:'fire', mute:1, noReact:1, n:999, worth:0, text:'בלי Reaction עד שהאש נופלת.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' } };
   Object.assign(DC.statuses,N); Object.assign(DC.duo.statuses,N); Object.assign(DC.zones,Z); Object.assign(DC.duo.zones,Z); for(const id of ['harpy','wyrmling']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; } }
 // ---------- הדרקון (מסע 2, קרב 6). המספרים כוונו ב-journeysim.mjs j2 fights=6 ----------
 // Cinderwing הוא חלק מהזירה: body = המשבצות שלו, fixed = לא זז, לא נדחף ולא נופל. phases = השלב הבא מתחיל כשנשאר החלק הזה מה-HP: ‏1 על הקרקע, 2 באוויר (air), 3 זעם. fallDmg = הנזק כשהכננות מפילות אותו
@@ -161,14 +161,14 @@ function cinderMinor(S,E,w){ const P=S.p[w], F=E.foesOf(S,w), pick=l=>l.sort((x,
 // כמה מסוכן לעמוד ב-p, ליריב שמשחק את הגיבורים בסימולציה
 const cinderFear=(S,E,w,t,p)=>E.air(S.p[w])?3:E.beside(S,w,p)?5:E.dist(p,E.spot(S,w,p))<=classes.cinderwing.actions.find(a=>a.id==='tail').range?3:0;
 const TAL={ op:'atk', kind:'melee', by:'weapon', stat:'str', hit:12, d:[2,8], plus:35, type:'slashing' };
-DC.addClass({ ...base, id:'cinderwing', name:'Cinderwing', boss:1, look:'cinderwing', main:'str', speed:0, hp:325, ac:16, body:[1,2,3], fixed:1, phases:[200/325,100/325], air:2, fallDmg:40, mods:{ str:5, dex:0, con:4, int:1, wis:1, cha:3 }, weapon:{ name:'טפר', d:[2,8], plus:0, type:'slashing' }, opp:[{ lvl:1, use:'talon' }],
+DC.addClass({ ...base, id:'cinderwing', name:'Cinderwing', boss:1, look:'cinderwing', main:'str', speed:0, hp:315, ac:16, body:[1,2,3], fixed:1, phases:[200/315,100/315], air:2, fallDmg:40, mods:{ str:5, dex:0, con:4, int:1, wis:1, cha:3 }, weapon:{ name:'טפר', d:[2,8], plus:0, type:'slashing' }, opp:[{ lvl:1, use:'talon' }],
   actions:[ { id:'talon', lvl:1, basic:1, name:'טפר', icon:'claw', cost:'', melee:1, range:1, ops:[TAL] },
     { id:'tail', lvl:1, name:'זנב', icon:'tail', cost:'', range:4, ops:[{ ...TAL, d:[2,10], type:'bludgeoning', on:[{ op:'thrown', n:2 }] }] },
     { id:'gust', lvl:1, name:'משב כנפיים', icon:'wing', cost:'', ops:[{ op:'thrown', n:2, ring:1 }] },
     { id:'dive', lvl:1, place:1, name:'צלילה', icon:'claw', cost:'', range:9, ops:[{ ...TAL, dive:1 }] },
     { id:'kindle', lvl:1, name:'מסמן Fire Breath', say:'Cinderwing מסמן Fire Breath', icon:'fire', cost:'', ops:[{ op:'mark', id:'cinder', cells:fireCells },{ op:'st', id:'kindling', who:'self' }] },
-    { id:'inferno', lvl:1, name:'Fire Breath', icon:'fire', cost:'', ops:[{ op:'clear', ids:['kindling'] },{ op:'fall', id:'cinder', all:1, melt:3, on:[{ op:'save', stat:'dex', dc:14, d:[2,6], half:1, type:'fire' }] },{ op:'st', id:'glow', who:'self' }] } ], brain:cinderBrain, minor:cinderMinor, fear:cinderFear });
-if(DC.duo){ Object.assign(DC.duo.statuses,{ kindling:{ name:'מכין Fire Breath', icon:'fire', until:'fall', n:999, worth:0, text:'האש המסומנת נופלת בסוף הסבב.' }, glow:{ name:'החזה זוהר', icon:'sun', ac:-3, foeTurns:1, n:2, worth:0, text:'AC ‎−3 לשני התורות הבאים של הגיבורים.' } });
+    { id:'inferno', lvl:1, name:'Fire Breath', icon:'fire', cost:'', ops:[{ op:'clear', ids:['kindling'] },{ op:'fall', id:'cinder', all:1, melt:3, on:[{ op:'save', stat:'dex', dc:14, d:[8,6], half:1, type:'fire' }] },{ op:'st', id:'glow', who:'self' }] } ], brain:cinderBrain, minor:cinderMinor, fear:cinderFear });
+if(DC.duo){ Object.assign(DC.duo.statuses,{ kindling:{ name:'מכין Fire Breath', icon:'fire', mute:1, until:'fall', n:999, worth:0, text:'האש המסומנת נופלת בסוף הסבב.' }, glow:{ name:'החזה זוהר', icon:'sun', ac:-3, foeTurns:1, n:2, worth:0, text:'AC ‎−3 לשני התורות הבאים של הגיבורים.' } });
   DC.duo.zones.cinder={ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:36, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' };
   DC.duo.granted.winch={ id:'winch', lvl:1, name:'כננת', cost:'a', icon:'winch', pick:'winch', text:'מושך את הכננת הצמודה. כשהשתיים משוכות הוא נופל וסופג 40 נזק.', ops:[{ op:'winch' }] };
   DC.duo.classes.cinderwing=classes.cinderwing; DC.duo.decks.cinderwing=[]; }

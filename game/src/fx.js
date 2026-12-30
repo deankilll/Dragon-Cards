@@ -101,7 +101,7 @@ const HIT={
   debuff(c,x,y,u){ many(9,i=>({ s:'puff',x:x+R(-.35,.35)*u,y:y-u*.4,a:Math.PI/2,v:u*R(.5,1.1),drag:.7,r:u*R(.05,.1),life:.55,at:i*.025,c:any(c) })); add({ s:'ring',x,y,r:u*.6,gr:-.6,life:.4,c:c[1],w:4 }); } };
 let shown={};
 function hit(k,x,y,u,m=1,a=0){ const c=C[k]||C.force; shown[k]=(shown[k]||0)+1; if(calm) return add({ s:'glow',x,y,r:u*.6*Math.min(1.3,m),life:k==='move'?.01:.5,c:c[1] }); (HIT[k]||HIT.force)(c,x,y,u,m,a); }
-const shake=(v,n)=>{ if(!calm) v.board()?.animate([{translate:'0 0'},{translate:`${n}px ${-n*.6}px`},{translate:`${-n}px ${n*.5}px`},{translate:`${n*.5}px 0`},{translate:'0 0'}],{duration:260*Math.max(.1,DC.speed)}); };
+const shake=(v,n)=>{ const b=!calm&&v.board(); if(!b) return; b.jolt?.cancel(); b.jolt=b.animate([{translate:'0 0'},{translate:`${n}px ${-n*.6}px`},{translate:`${-n}px ${n*.5}px`},{translate:`${n*.5}px 0`},{translate:'0 0'}],{duration:260*Math.max(.1,DC.speed)}); };
 const body=(v,w,fr,o)=>{ if(!calm) v.tok(w)?.querySelector('.in').animate(fr,{duration:300*Math.max(.1,DC.speed),easing:'ease-out',...o}); };
 const ang=(A,B)=>Math.atan2(B.y-A.y,B.x-A.x);
 const zoneKind=id=>dat().zones[id].look||dat().zones[id].type||'web';

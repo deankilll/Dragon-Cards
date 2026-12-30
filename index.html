@@ -526,6 +526,13 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* העברת התקדמות. רק בתיבת הקוד מותר לסמן ולהדביק */
 .pset{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:320px}.modal .pset .chip{min-height:46px;padding-inline:6px;font-size:15px;border:2px solid var(--edge)}.perr{color:#ffb35c;font-weight:700}.perr:empty{display:none}
 .pcode{width:100%;box-sizing:border-box;resize:none;border-radius:12px;padding:10px;border:2px solid var(--edge);background:var(--inset);color:var(--ink);font:16px/1.35 monospace;word-break:break-all;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:pan-y}.pcode::placeholder{font-family:var(--f);text-align:center;direction:rtl}
+
+/* כשהקובייה על המסך בטלפון, גם המשפט של הסימון לא נראה מתחתיה */
+@media (max-width:899px){.game.rolling .wl{visibility:hidden}}
+.wl{direction:rtl;unicode-bidi:isolate}.tset{grid-template-columns:1fr 1fr}
+@media (max-width:899px) and (max-height:620px){.modal .bx{gap:7px;padding-block:10px}}
+/* תפריט הקרב בטלפון: השם ליד הכפתורים, והכול בלי גלילה */
+@media (max-width:899px){.menum{padding:8px}.menum .bx{padding:10px 12px;gap:7px;max-width:420px}.menum .rset{max-width:none;gap:6px;align-items:center;grid-template-columns:104px repeat(3,1fr)}.menum :is(.oset,.tset){grid-template-columns:104px 1fr 1fr}.menum .rset h3{grid-column:1;margin:0;font-size:15.5px;line-height:1.1;text-align:start}.menum .rset button{min-height:44px;font-size:16px;padding:0 4px}}
 /* ---------- 2 נגד 2. רק מה ששונה מ-ui.css, והכול תחת .duo או .teamsc ----------
    אותו HTML בטלפון ובמחשב. כל הסידור של המחשב ב-desk.css.
    צבעי מסגרת: ירוק = שלי, אדום = יריב. זהב רק לתג "עכשיו" ולזוהר של מי שבתור. */
@@ -783,18 +790,23 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .guide p :is(bdi,.nw){white-space:nowrap}
 /* המקדש במפה: אותם גבהים כמו על הלוח */
 .w-temple .in2>svg:not(.pr){flex:none;max-width:none;height:85%;margin-inline:-7px}.w-temple .in2>svg:nth-last-child(2){height:78%}.w-temple .in2>.pr{max-width:15%;height:60%;align-self:flex-end}.w-temple .in2 .party .fig{height:80%}
+
+.m2row .chip[aria-pressed=true]{color:var(--good);border-color:var(--good)}@media (max-width:899px){.m2row{gap:6px}.m2row .chip{padding-inline:10px;font-size:15px}}
 /* קרב הדרקון: הקן שמאחור, הדרקון מתחת לדמויות, ה-HP שלו על המסגרת, והכננות. המידות מהמוקאפ המאושר (design/mockups-journey2-0.3) */
 .game.cw{background:#160c0e}
 .lair3{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}.lair3 svg{position:absolute;inset:0;width:100%;height:100%}
-.game.cw>:not(.lair3,.drg3,.sheet,.screen,.toast,.peek){z-index:1}
-.drg3{position:absolute;transform:translateX(-50%);pointer-events:none;z-index:0}.drg3>.in{position:static;width:100%;height:auto}.drg3 svg{display:block;width:100%;height:auto;overflow:visible}
-.board>.drg3{z-index:2;filter:drop-shadow(0 5px 4px #0008)}.board>.drg3.feet{z-index:4}.board>.drg3.face{z-index:3}
+@media (max-width:899px){.game.cw>:not(.lair3,.drg3,.sheet,.screen,.toast,.peek){z-index:1}}
+/* במחשב הרקע מתחת לכול, וסדר השכבות של desk.css נשאר (חלון הקובייה מעל "סיום תור") */
+@media (min-width:900px){.game.cw{isolation:isolate}.game.cw>:is(.lair3,.drg3){z-index:-1}}
+.drg3{position:absolute;transform:translateX(-50%);pointer-events:none;z-index:0}.drg3>.in{position:relative;width:100%;height:auto}.drg3 svg{display:block;width:100%;height:auto;overflow:visible}
+.drg3>.zap,.drg3 .zap{position:absolute;inset:0;opacity:0;color:#fff;pointer-events:none}.drg3.main{will-change:translate,opacity}.drg3.main .zap{will-change:opacity}.drg3.dead .zap{color:#140a0c}.drg3 .open,.drg3.opn .shut{visibility:hidden}.drg3.opn .open{visibility:visible}
+.board>.drg3{z-index:2}.board>.drg3.feet{z-index:4}.board>.drg3.face{z-index:3}
 .pre :is(.acts,.hand,.cans,.pan.me .endb,.pan.me .eco){opacity:.45;filter:saturate(.5)}@media (min-width:900px){.game.cw.pre :is(.hand,.cans){opacity:0}}
 .game.cw .cell.his{background-color:#5a2a2c!important;box-shadow:inset 0 0 0 2.5px #e2453f!important}
 .game.cw .cell.his.tgt{box-shadow:inset 0 0 0 3px #fff!important}
 .board>.shd{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#000d 35%,#0009 65%,#0000);z-index:1;pointer-events:none}
 .drg3 .gl{opacity:.35;transition:opacity .3s}.drg3.glo .gl,.drg3 .gl.on{opacity:1}
-.drg3.hurt>.in{animation:dhurt .4s}@keyframes dhurt{0%,100%{transform:none}20%{transform:translateX(-7px);filter:brightness(1.9) saturate(.5)}60%{transform:translateX(6px)}}
+.drg3.hurt>.in{animation:dhurt .4s}@keyframes dhurt{0%,100%{transform:none}20%{transform:translateX(-7px)}60%{transform:translateX(6px)}}.drg3.hurt .zap{animation:dzap .4s}@keyframes dzap{0%,100%{opacity:0}20%{opacity:.5}}
 .drg3.act>.in{animation:dact .42s}@keyframes dact{40%{transform:translateY(12px) scale(1.03)}}
 /* ה-HP בטלפון: באמצע השורה העליונה, מעל הראש. במחשב הוא באריח שלו */
 .bhp{display:none}
@@ -825,7 +837,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* הכננות */
 .game.th .cell .wnc{height:auto;width:88%;overflow:visible}.game.th .cell.wo{background-color:#3b8f7d!important;box-shadow:inset 0 0 0 3px #7fe6cd!important}.cell.wd .wnc{filter:brightness(.62)}.wnc .hnd{transform-origin:94px 50px;transition:transform .35s}.cell.wd .wnc .hnd{transform:rotate(95deg)}
 .wk{position:absolute;z-index:3;top:3px;right:3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#0b2a24;font:800 14px/1 var(--f)}
-@media (prefers-reduced-motion:reduce){.drg3>.in,.bhp .bar{animation:none!important}.wnc .hnd,.bhp i,.drg3 .gl{transition:none}}
+@media (prefers-reduced-motion:reduce){.drg3>.in,.drg3 .zap,.bhp .bar{animation:none!important}.wnc .hnd,.bhp i,.drg3 .gl{transition:none}}
 /* המשבצות באותו גובה כמו בשאר הקרבות: שורת היכולות נמוכה מעט */
 @media (max-width:899px){.game.cw .strip{height:92px}.game.cw .pan.me{height:60px}.cw .pan.me .slots.k-sneak small{display:none}.game.cw .acts:not(.over){height:56px;min-height:0}.game.cw .acts:not(.over) .ab{min-height:0;padding-block:1px}}
 @media (max-width:899px) and (max-height:720px){.game.cw .pan.me{height:58px}.game.cw .pan.me .pl8{padding-block:2px!important;gap:2px!important}.game.cw .acts:not(.over){height:54px}}
@@ -835,9 +847,11 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .screen.boons{gap:clamp(10px,2.4dvh,24px);justify-content:center}.boons h1,.jend2 h1{margin:0;color:var(--gold);font-size:clamp(28px,4.6dvh,46px);line-height:1.1;text-align:center}
 .blist{display:grid;gap:10px;width:min(100%,420px)}.bopt{min-height:64px;display:flex;align-items:center;gap:14px;padding:8px 18px;border-radius:14px;background:var(--panel);border:2px solid var(--gold);color:var(--ink);font:700 18px/1.2 var(--f);text-align:start}.bopt .ic{flex:none;font-size:30px;color:var(--gold)}.bopt[aria-pressed=true]{border-color:var(--good);box-shadow:0 0 0 2px var(--good)}.bopt[aria-pressed=true] .ic{color:var(--good)}
 .boonb{min-height:44px;gap:7px;margin:6px auto 0;font-size:14.5px;line-height:1.1}.boonb .ic{flex:none;color:var(--gold);font-size:18px}.boonb u{color:var(--gold);white-space:nowrap}
-.screen.jend2{gap:clamp(8px,1.8dvh,18px);justify-content:center}.slain{width:min(100%,calc(34dvh*1.97));flex:none}.slain svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 20px #ff7a3c55)}.jend2 .jh{max-width:560px;margin:0;font-size:clamp(17px,2.3dvh,23px);line-height:1.4;text-align:center;text-wrap:balance}
+.screen.jend2{gap:clamp(8px,1.8dvh,18px);justify-content:center}.slain{width:min(100%,calc(36dvh*2.16));flex:none}.slain svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 20px #ff7a3c55)}.jend2 .jh{max-width:560px;margin:0;font-size:clamp(17px,2.3dvh,23px);line-height:1.4;text-align:center;text-wrap:balance}
 .m2all{flex:none;color:var(--good);font:800 17px/1.1 var(--f);text-align:center;margin-top:-4px}.m2.alldone .cut{box-shadow:0 0 0 2px var(--gold),0 0 0 4px #2a1712,inset 0 0 26px #000c}
-@media (min-width:900px){.blist{grid-template-columns:repeat(3,1fr);width:min(100%,960px);gap:18px}.bopt{flex-direction:column;justify-content:center;text-align:center;min-height:150px;font-size:21px}.bopt .ic{font-size:46px}.boonb{font-size:17px}.trio .fig{height:clamp(110px,20dvh,190px)}.slain{width:min(100%,calc(38dvh*1.97))}.m2all{font-size:22px}}
+@media (min-width:900px){.blist{grid-template-columns:repeat(3,1fr);width:min(100%,960px);gap:18px}.bopt{flex-direction:column;justify-content:center;text-align:center;min-height:150px;font-size:21px}.bopt .ic{font-size:46px}.boonb{font-size:17px}.trio .fig{height:clamp(110px,20dvh,190px)}.slain{width:min(100%,calc(39dvh*2.16))}.m2all{font-size:22px}}
+/* הלוח, השורה העליונה והיד באותו מקום בתור של כל הגיבורים: השורה של ה-Cantrips שמורה גם כשהיא ריקה */
+@media (max-width:899px){.game.cw .cans[hidden]{display:flex;visibility:hidden;min-height:44px}}
 </style>
 </head>
 <body>
@@ -2273,7 +2287,7 @@ DC.addClass({ ...base, id:'wyrmling', name:'Red Dragon Wyrmling', short:'Wyrmlin
     { id:'inhale', lvl:1, name:'מסמן Fire Breath', say:'Wyrmling מסמן Fire Breath', icon:'fire', cost:'', ops:[{ op:'mark', id:'breath', cells:breathCells },{ op:'st', id:'inhaling', who:'self' }] },
     { id:'breath', lvl:1, name:'Fire Breath', icon:'fire', cost:'b', ops:[{ op:'clear', ids:['inhaling'] },{ op:'fall', id:'breath', all:1, on:[{ op:'save', stat:'dex', dc:13, d:[5,6], half:1, type:'fire' }] }] } ], brain:breathBrain });
 if(DC.duo){ const N={ lured:{ name:'Luring Song', icon:'voice', bad:1, endSave:'wis', bySrc:1, n:2, look:'psychic', worth:5, text:'בתור הבא של Harpy היא מושכת אותך שוב, עד 2 משבצות. ‏WIS Save מוצלח בסוף התור שלך משחרר, וגם נזק ששובר את הריכוז של Harpy.' },
-    inhaling:{ name:'מכין Fire Breath', icon:'fire', noReact:1, n:999, worth:0, text:'בלי Reaction עד שהאש נופלת.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' } };
+    inhaling:{ name:'מכין Fire Breath', icon:'fire', mute:1, noReact:1, n:999, worth:0, text:'בלי Reaction עד שהאש נופלת.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' } };
   Object.assign(DC.statuses,N); Object.assign(DC.duo.statuses,N); Object.assign(DC.zones,Z); Object.assign(DC.duo.zones,Z); for(const id of ['harpy','wyrmling']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; } }
 // ---------- הדרקון (מסע 2, קרב 6). המספרים כוונו ב-journeysim.mjs j2 fights=6 ----------
 // Cinderwing הוא חלק מהזירה: body = המשבצות שלו, fixed = לא זז, לא נדחף ולא נופל. phases = השלב הבא מתחיל כשנשאר החלק הזה מה-HP: ‏1 על הקרקע, 2 באוויר (air), 3 זעם. fallDmg = הנזק כשהכננות מפילות אותו
@@ -2293,14 +2307,14 @@ function cinderMinor(S,E,w){ const P=S.p[w], F=E.foesOf(S,w), pick=l=>l.sort((x,
 // כמה מסוכן לעמוד ב-p, ליריב שמשחק את הגיבורים בסימולציה
 const cinderFear=(S,E,w,t,p)=>E.air(S.p[w])?3:E.beside(S,w,p)?5:E.dist(p,E.spot(S,w,p))<=classes.cinderwing.actions.find(a=>a.id==='tail').range?3:0;
 const TAL={ op:'atk', kind:'melee', by:'weapon', stat:'str', hit:12, d:[2,8], plus:35, type:'slashing' };
-DC.addClass({ ...base, id:'cinderwing', name:'Cinderwing', boss:1, look:'cinderwing', main:'str', speed:0, hp:325, ac:16, body:[1,2,3], fixed:1, phases:[200/325,100/325], air:2, fallDmg:40, mods:{ str:5, dex:0, con:4, int:1, wis:1, cha:3 }, weapon:{ name:'טפר', d:[2,8], plus:0, type:'slashing' }, opp:[{ lvl:1, use:'talon' }],
+DC.addClass({ ...base, id:'cinderwing', name:'Cinderwing', boss:1, look:'cinderwing', main:'str', speed:0, hp:315, ac:16, body:[1,2,3], fixed:1, phases:[200/315,100/315], air:2, fallDmg:40, mods:{ str:5, dex:0, con:4, int:1, wis:1, cha:3 }, weapon:{ name:'טפר', d:[2,8], plus:0, type:'slashing' }, opp:[{ lvl:1, use:'talon' }],
   actions:[ { id:'talon', lvl:1, basic:1, name:'טפר', icon:'claw', cost:'', melee:1, range:1, ops:[TAL] },
     { id:'tail', lvl:1, name:'זנב', icon:'tail', cost:'', range:4, ops:[{ ...TAL, d:[2,10], type:'bludgeoning', on:[{ op:'thrown', n:2 }] }] },
     { id:'gust', lvl:1, name:'משב כנפיים', icon:'wing', cost:'', ops:[{ op:'thrown', n:2, ring:1 }] },
     { id:'dive', lvl:1, place:1, name:'צלילה', icon:'claw', cost:'', range:9, ops:[{ ...TAL, dive:1 }] },
     { id:'kindle', lvl:1, name:'מסמן Fire Breath', say:'Cinderwing מסמן Fire Breath', icon:'fire', cost:'', ops:[{ op:'mark', id:'cinder', cells:fireCells },{ op:'st', id:'kindling', who:'self' }] },
-    { id:'inferno', lvl:1, name:'Fire Breath', icon:'fire', cost:'', ops:[{ op:'clear', ids:['kindling'] },{ op:'fall', id:'cinder', all:1, melt:3, on:[{ op:'save', stat:'dex', dc:14, d:[2,6], half:1, type:'fire' }] },{ op:'st', id:'glow', who:'self' }] } ], brain:cinderBrain, minor:cinderMinor, fear:cinderFear });
-if(DC.duo){ Object.assign(DC.duo.statuses,{ kindling:{ name:'מכין Fire Breath', icon:'fire', until:'fall', n:999, worth:0, text:'האש המסומנת נופלת בסוף הסבב.' }, glow:{ name:'החזה זוהר', icon:'sun', ac:-3, foeTurns:1, n:2, worth:0, text:'AC ‎−3 לשני התורות הבאים של הגיבורים.' } });
+    { id:'inferno', lvl:1, name:'Fire Breath', icon:'fire', cost:'', ops:[{ op:'clear', ids:['kindling'] },{ op:'fall', id:'cinder', all:1, melt:3, on:[{ op:'save', stat:'dex', dc:14, d:[8,6], half:1, type:'fire' }] },{ op:'st', id:'glow', who:'self' }] } ], brain:cinderBrain, minor:cinderMinor, fear:cinderFear });
+if(DC.duo){ Object.assign(DC.duo.statuses,{ kindling:{ name:'מכין Fire Breath', icon:'fire', mute:1, until:'fall', n:999, worth:0, text:'האש המסומנת נופלת בסוף הסבב.' }, glow:{ name:'החזה זוהר', icon:'sun', ac:-3, foeTurns:1, n:2, worth:0, text:'AC ‎−3 לשני התורות הבאים של הגיבורים.' } });
   DC.duo.zones.cinder={ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:36, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' };
   DC.duo.granted.winch={ id:'winch', lvl:1, name:'כננת', cost:'a', icon:'winch', pick:'winch', text:'מושך את הכננת הצמודה. כשהשתיים משוכות הוא נופל וסופג 40 נזק.', ops:[{ op:'winch' }] };
   DC.duo.classes.cinderwing=classes.cinderwing; DC.duo.decks.cinderwing=[]; }
@@ -2468,7 +2482,7 @@ const FIGHTS=[
     arena:'lair', pillars:[8,11,18,21], props:{ 8:'egg', 11:'rock', 18:'egg', 21:'rock' },
     units:[{ cls:'fighter', at:22, deck:[...times(4,[...SMALL,'net','javelins']),...times(2,['flametongue','heroism','spellguard','throw'])] },{ cls:'rogue', at:26, deck:times(2,['bolt','trip','hitrun','shadowstep','help','serpent','caltropsC','uncanny']) },{ cls:'wyrmling', at:7 },{ cls:'harpy', at:[1,2,3] }] },
   // הדרקון. winch = העמודים שהם כננות (פתוחות רק כשהוא באוויר). ‏Wizard בכוונה בלי קלפי אש. מה הוחלף בחפיסות כי לא עושה כלום מולו: reports/journey2-0.22.md
-  { id:'cinderwing', name:'Cinderwing', story:'האבן שלך מוטלת בין טפריו. הוא פוקח עין.', room:'peak', party:['fighter','rogue','wizard'], look:'cinderwing', lvl:7, cap:7, after:7, heroes:['fighter','rogue','wizard'], boon:1, tips:['glow','winch','rage'],
+  { id:'cinderwing', name:'Cinderwing', story:'האבן שלך מוטלת בין טפריו. הוא פוקח עין.', room:'peak', party:['fighter','rogue','wizard'], look:'cinderwing', lvl:7, cap:7, after:7, heroes:['fighter','rogue','wizard'], boon:1, rev:1, tips:['glow','winch','rage'],
     arena:'lair', pillars:[10,14,21,23], winch:[10,14], props:{ 10:'winch', 14:'winch', 21:'egg', 23:'rock' },
     units:[{ cls:'fighter', at:17, deck:[...times(4,[...SMALL,'slam','javelins']),...times(2,['flametongue','heroism','spellguard','throw','leapcard','thrower'])] },{ cls:'rogue', at:28, deck:times(2,['bolt','powder','hitrun','shadowstep','help','serpent','steady','uncanny','pinning','smokebottle']) },
       { cls:'wizard', at:26, deck:[...times(4,['missile']),...times(2,['shieldspell','misty','mirror','vampiric','icestorm','thunderwave'])] },{ cls:'cinderwing', at:2 }] },
@@ -2550,7 +2564,7 @@ les:{ next:'המשך', skip:'לדלג על ההדרכה',
       gaze:'הוא עומד להביט! אפשר לתקוף, ואז לצאת מהסימון. עמוד מסתיר.', smash:'הוא מרים את הנשק! אפשר לתקוף, ואז לצאת מהסימון.', stuck:'הוא תקוע. עכשיו תתקוף!' },
     end:{ title:'סיימת את האימון!', text:'ארבעה קרבות, ארבעה ניצחונות.', lvl:n=>`התחלת ב-Level 1 והגעת ל-Level ${n}.`, done:'האימון הושלם' } },
   // מסע 2. שמות הקרבות והסיפור ב-journey2.js
-  j2:{ title:'קן הדרקון', name:'הרפתקה', lock:'נעול', mini:'מיני בוס', next:n=>`הקרב הבא: ${n}`, adv:'ADV', advOn:n=>`ל-${n} יש Advantage עליך`, props:{ barrel:'חבית', fence:'גדר', column:'עמוד', spike:'זקיף', egg:'ביצה', rock:'אבן', winch:'כננת' }, phase:{ 2:n=>`${n} באוויר`, 3:n=>`${n} מתרסק` }, pulled:(n,i,all)=>`${n} משך כננת (${i}/${all})`, melt:n=>`האש המיסה ${n}`, immune:'לא משפיע',
+  j2:{ title:'קן הדרקון', name:'הרפתקה', lock:'נעול', all:'לפתוח הכול', allOn:'✓ הכול פתוח', mini:'מיני בוס', next:n=>`הקרב הבא: ${n}`, adv:'ADV', advOn:n=>`ל-${n} יש Advantage עליך`, props:{ barrel:'חבית', fence:'גדר', column:'עמוד', spike:'זקיף', egg:'ביצה', rock:'אבן', winch:'כננת' }, phase:{ 2:n=>`${n} באוויר`, 3:n=>`${n} מתרסק` }, pulled:(n,i,all)=>`${n} משך כננת (${i}/${all})`, melt:n=>`האש המיסה ${n}`, immune:'לא משפיע',
     boon:{ title:'שיפור לצוות', sub:'לקרב מול Cinderwing', swap:'להחליף', hp:n=>`עוד ${n} HP לכל אחד`, card:n=>n===1?'עוד קלף ביד הפתיחה לכל אחד':`עוד ${n} קלפים ביד הפתיחה לכל אחד`, ac:n=>`<bdi dir="ltr">AC +${n}</bdi> לכל אחד` },
     end:{ title:'ההרפתקה הושלמה', text:'Cinderwing נופל, והאבן נסדקת. על צווארו קולר ברזל. מישהו החזיק אותו, ויש עוד שש גחלים.' },
     // odds = הצגת האחוזים דלוקה בהגדרות
@@ -2911,19 +2925,21 @@ const spikes=l=>P(l.map(([x,y,r,k])=>{ const c=Math.cos(r), s=Math.sin(r), q=(u,
 const glow=(id,x,y,rx,ry,o=1)=>`<defs><radialGradient id="${id}"><stop offset="0" stop-color="#fff2a8"/><stop offset=".4" stop-color="#ffb02e" stop-opacity=".85"/><stop offset="1" stop-color="#ff6a1c" stop-opacity="0"/></radialGradient></defs><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id})" opacity="${o}"/>`;
 const big=()=>innerWidth>=900;
 // wd = חצי רוחב המסך ביחידות שלנו. הציורים נבנו לשורה עליונה שנגמרת ב-y0, ומוקטנים לגובה שיש באמת (k). הכנפיים תמיד מקצה לקצה
+// צללית של ציור, בצבע אחד (currentColor), בלי הזוהר ובלי הפה הפתוח
+const FLAT=s=>s.replace(/<!--o-->.*?<!--\/o-->/gs,'').replace(/<g class="gl[^"]*">.*?<\/g>/gs,'').replace(/(fill|stroke)="(?!none)[^"]*"/g,'$1="currentColor"');
 const wrap=(wd,s)=>`<svg viewBox="${-wd} 0 ${2*wd} 100" aria-hidden="true">${s}</svg>`;
 const wings=(wd,b,k,w,dy=0)=>`<g class="wngs" transform="translate(0 ${dy}) scale(${(wd/(b?720:195)).toFixed(3)} ${k.toFixed(3)})">${both(wing(w))}</g>`, fit=(k,s,dy=0)=>`<g transform="translate(0 ${dy.toFixed(1)}) scale(${k.toFixed(3)})">${s}</g>`;
 // ---------- הכניסה: כפות על שפת הלוח (rim), ואז הראש מעליה. back = מאחורי הלוח ----------
 const PEEK={ back:(wd,rim)=>{ const b=big(), k=Math.max(.7,rim/112); return wrap(wd,wings(wd,b,k,b?{ S:[70,120],K:[262,12],T:[706,84],a:[596,190],b:[420,190],B:[110,240],th:38 }:{ S:[44,96],K:[104,10],T:[194,70],a:[178,132],b:[134,132],B:[60,170],th:24 })+fit(k,F(R,b?'M-150 90C-110 44 110 44 150 90L150 300L-150 300Z':'M-88 70C-64 34 64 34 88 70L88 240L-88 240Z'))); },
   feet:(wd,rim)=>{ const b=big(); return wrap(wd,both(at(b?300:128,rim+(b?2:4),b?1.7:1.02,foot))); },
   head:(wd,rim)=>{ const b=big(); return wrap(wd,at(0,rim+(b?14:8),b?2.1:1.7,HEADS)); } };
-// ---------- שלב 1: יושב על 3 המשבצות. open = הפה נפתח כשהאש מסומנת ----------
-const SIT=(wd,y,open)=>{ const b=big(), y0=b?170:172, k=y/y0, s=b?2.05:1.08, X=n=>n*s, f=y0-34, Y=y0, w=b?{ S:[96,104],K:[250,12],T:[706,84],a:[584,186],b:[392,104],B:[110,118],th:34 }:{ S:[42,92],K:[94,12],T:[193,62],a:[176,112],b:[130,110],B:[62,120],th:20 };
+// ---------- שלב 1: יושב על 3 המשבצות. שני הראשים באותו ציור: ‏.open מוצג כשהאש מסומנת (‎.opn), אז פה שנפתח לא בונה ציור חדש ----------
+const SIT=(wd,y)=>{ const b=big(), y0=b?170:172, k=y/y0, s=b?2.05:1.08, X=n=>n*s, f=y0-34, Y=y0, w=b?{ S:[96,104],K:[250,12],T:[706,84],a:[584,186],b:[392,104],B:[110,118],th:34 }:{ S:[42,92],K:[94,12],T:[193,62],a:[176,112],b:[130,110],B:[62,120],th:20 };
   const hind=P([[D,`M${X(40)} ${Y-82}C${X(84)} ${Y-96} ${X(112)} ${Y-70} ${X(104)} ${Y-34}L${X(100)} ${Y-14}L${X(60)} ${Y-14}Z`]],3.6)+at(X(98),Y-24,b?1.1:.76,foot);
   const arm=P([[R,`M${X(30)} ${Y-104}C${X(66)} ${Y-112} ${X(82)} ${Y-86} ${X(74)} ${Y-58}L${X(68)} ${f+6}L${X(40)} ${f+6}L${X(42)} ${Y-60}C${X(30)} ${Y-74} ${X(24)} ${Y-90} ${X(30)} ${Y-104}Z`]],3.6)+F(RL,`M${X(44)} ${Y-100}C${X(62)} ${Y-102} ${X(72)} ${Y-84} ${X(66)} ${Y-66}C${X(60)} ${Y-84} ${X(54)} ${Y-90} ${X(44)} ${Y-100}Z`,.8)+P([[WD,`M${X(74)} ${Y-66}l${X(16)} -12 ${X(-13)} 26Z`]],2.6)+at(X(56),f+8,b?1.36:.96,foot);
   return wrap(wd,wings(wd,b,k,w)+fit(k,taper(D,X(70),Y-30,X(b?160:132),Y-2,X(b?150:124),Y-66,b?26:20,7)+P([[O,`M${X(b?150:124)-7} ${Y-60}l8 -26 14 20 -9 12Z`]],3)+both(hind)
    +P([[R,`M${X(-46)} ${Y-100}C${X(-62)} ${Y-60} ${X(-54)} ${Y-20} ${X(-34)} ${Y-6}L${X(34)} ${Y-6}C${X(54)} ${Y-20} ${X(62)} ${Y-60} ${X(46)} ${Y-100}Z`],[O,`M${X(-24)} ${Y-100}C${X(-34)} ${Y-60} ${X(-30)} ${Y-24} ${X(-20)} ${Y-6}L${X(20)} ${Y-6}C${X(30)} ${Y-24} ${X(34)} ${Y-60} ${X(24)} ${Y-100}Z`]],3.6)+plates(0,Y-62,Y-16,4,X(22),X(27))+`<g class="gl">${glow('dgs',0,Y-34,b?120:62,48)}</g>`
-   +spikes([[X(-34),Y-104,-.7,1],[X(34),Y-104,.7,1]])+both(arm)+P([[R,`M-34 60L34 60L${X(30)} ${Y-76}C14 ${Y-66} -14 ${Y-66} ${X(-30)} ${Y-76}Z`]],3.6)+`<g class="hd">${at(0,b?68:74,b?1.32:1.16,open?HEADV:HEADS)}</g>`)); };
+   +spikes([[X(-34),Y-104,-.7,1],[X(34),Y-104,.7,1]])+both(arm)+P([[R,`M-34 60L34 60L${X(30)} ${Y-76}C14 ${Y-66} -14 ${Y-66} ${X(-30)} ${Y-76}Z`]],3.6)+`<g class="hd"><g class="shut">${at(0,b?68:74,b?1.32:1.16,HEADS)}</g><!--o--><g class="open">${at(0,b?68:74,b?1.32:1.16,HEADV)}</g><!--/o--></g>`)); };
 // ---------- שלב 2: צולל אל השחקן. הראש והטפרים קרובים וגדולים, הגוף מתרחק מאחור ----------
 const DIVE=(wd,y)=>{ const b=big(), k=y/(b?172:176), w=b?{ S:[40,72],K:[250,20],T:[704,176],a:[540,190],b:[372,110],B:[60,116],th:44 }:{ S:[28,60],K:[100,14],T:[193,120],a:[160,112],b:[112,100],B:[36,92],th:26 }, ax=b?196:104, ay=b?132:126, tk=b?1.24:.9;
   const arm=taper(R,b?46:30,b?84:72,ax*.86,b?62:58,ax,ay-14,b?40:28,b?56:42,3.6);
@@ -2949,12 +2965,13 @@ const winch=()=>`<svg class="pl wnc" viewBox="0 0 120 112" aria-hidden="true">${
 // ---------- המובס, למסך הסיום: שוכב, עיניים עצומות, קולר ברזל עם שרשרת קרועה, והאבן סדוקה לפניו ----------
 const lid=both(F(L,'M13 24C16 17 27 17 29 25C25 31 16 31 13 24Z')+'<path d="M31 -3C25 5 15 7 9 2" fill="none" stroke="#160608" stroke-width="4" stroke-linecap="round"/>'+P([[D,'M36 -14L6 -3L8 3L34 -5Z']],2.2));
 const SLAIN=()=>{ const head=HEADS.replace(FACE,lid), iron='#8c96aa', ring=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="10" transform="rotate(${r} ${x} ${y})" fill="none" stroke="${L}" stroke-width="8.5"/><ellipse cx="${x}" cy="${y}" rx="7" ry="10" transform="rotate(${r} ${x} ${y})" fill="none" stroke="${iron}" stroke-width="4"/>`;
-  return `<svg viewBox="-215 0 430 218" aria-hidden="true"><ellipse cx="0" cy="196" rx="205" ry="20" fill="#0007"/>`+both(wing({ S:[56,96],K:[112,26],T:[208,176],a:[168,170],b:[122,176],B:[64,168],th:22 }))
-   +P([[D,'M150 190C206 196 214 156 184 142L176 154C190 162 182 176 150 172Z'],[O,'M188 146L176 122L204 132Z']],3.4)+spikes([[20,40,-.25,1.2],[62,32,0,1.4],[102,46,.35,1.2]])
+  return `<svg viewBox="-252 -4 484 224" aria-hidden="true"><ellipse cx="0" cy="196" rx="205" ry="20" fill="#0007"/>`+both(wing({ S:[56,96],K:[112,26],T:[208,176],a:[168,170],b:[122,176],B:[64,168],th:22 }))
+   +P([[D,'M150 190C206 196 214 156 184 142L176 154C190 162 182 176 150 172Z'],[O,'M188 146L176 122L204 132Z']],3.4)+spikes([[6,72,-.72,1.25],[36,49,-.42,1.4],[72,42,.06,1.5],[108,56,.52,1.35],[134,86,.86,1.15]])
    +P([[R,'M-34 188C-44 110 6 40 66 40C128 40 164 104 156 188Z'],[O,'M-8 190C-8 160 20 140 56 140C94 140 118 160 120 190Z']],3.8)+F(RL,'M-14 128C2 82 34 58 70 58C44 74 18 100 8 140Z',.7)+at(132,190,1.05,foot)+at(26,192,1.05,foot)
-   +taper(R,34,104,-22,66,-72,128,62,44)+P([[iron,'M-38 72L-8 118L-22 130L-54 86Z']],3.6)+`<path d="M-44 86L-19 121" stroke="#c4ccda" stroke-width="3.5" stroke-linecap="round"/><g fill="#3b4252"><circle cx="-41" cy="82" r="2.8"/><circle cx="-31" cy="96" r="2.8"/><circle cx="-20" cy="112" r="2.8"/></g>`+ring(-10,134,-20)+ring(-3,149,35)+ring(2,166,-10)
-   +at(-98,138,1.16,head,-9)+`<g transform="translate(-22 196)">${P([['#3a2a33','M-19 8C-27 -8 -15 -31 2 -31C18 -31 27 -8 19 8C10 14 -10 14 -19 8Z']],3.2)}<path d="M2 -29L-5 -16L5 -7L-3 8M5 -7L14 -2M-5 -16L-14 -12" fill="none" stroke="#ff9a4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></svg>`; };
-DC.dragonArt={ SLAIN, PEEK, SIT, DIVE, LEAN, LAIR, HEAD:()=>HEADS };
+   +taper(R,56,112,-28,26,-96,132,70,46)+F(R,'M34 46L62 54L94 88L36 143L20 126Z')+spikes([[-6,50,-.5,1.05],[-34,58,-.8,.95]].map(([x,y,q,k])=>[x,y+1,q,k]))
+   +`<g transform="translate(-20 77) rotate(-20)">${P([[iron,'M-17 -36Q-7 0 -17 38L15 38Q25 0 15 -36Z'],['#5c6578','M7 -36Q17 0 7 38L15 38Q25 0 15 -36Z']],3.8)}<path d="M-11 -31Q-2 0 -11 32" fill="none" stroke="#d5dbe6" stroke-width="3.5" stroke-linecap="round"/><g fill="#2b3040"><circle cx="0" cy="-25" r="3.4"/><circle cx="6" cy="-2" r="3.4"/><circle cx="1" cy="22" r="3.4"/></g></g>`+ring(0,124,-12)+ring(6,142,30)+ring(3,160,-14)
+   +at(-122,146,1.12,head,13)+`<g transform="translate(-22 196)">${P([['#3a2a33','M-19 8C-27 -8 -15 -31 2 -31C18 -31 27 -8 19 8C10 14 -10 14 -19 8Z']],3.2)}<path d="M2 -29L-5 -16L5 -7L-3 8M5 -7L14 -2M-5 -16L-14 -12" fill="none" stroke="#ff9a4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></svg>`; };
+DC.dragonArt={ FLAT, SLAIN, PEEK, SIT, DIVE, LEAN, LAIR, HEAD:()=>HEADS };
 Object.assign(DC.j2art.props,{ winch }); DC.addFigure('cinderwing',DC.j2art.dragon,'0 -40 400 370','104 -30 194 194');
 })();
 
@@ -3099,7 +3116,7 @@ const HIT={
   debuff(c,x,y,u){ many(9,i=>({ s:'puff',x:x+R(-.35,.35)*u,y:y-u*.4,a:Math.PI/2,v:u*R(.5,1.1),drag:.7,r:u*R(.05,.1),life:.55,at:i*.025,c:any(c) })); add({ s:'ring',x,y,r:u*.6,gr:-.6,life:.4,c:c[1],w:4 }); } };
 let shown={};
 function hit(k,x,y,u,m=1,a=0){ const c=C[k]||C.force; shown[k]=(shown[k]||0)+1; if(calm) return add({ s:'glow',x,y,r:u*.6*Math.min(1.3,m),life:k==='move'?.01:.5,c:c[1] }); (HIT[k]||HIT.force)(c,x,y,u,m,a); }
-const shake=(v,n)=>{ if(!calm) v.board()?.animate([{translate:'0 0'},{translate:`${n}px ${-n*.6}px`},{translate:`${-n}px ${n*.5}px`},{translate:`${n*.5}px 0`},{translate:'0 0'}],{duration:260*Math.max(.1,DC.speed)}); };
+const shake=(v,n)=>{ const b=!calm&&v.board(); if(!b) return; b.jolt?.cancel(); b.jolt=b.animate([{translate:'0 0'},{translate:`${n}px ${-n*.6}px`},{translate:`${-n}px ${n*.5}px`},{translate:`${n*.5}px 0`},{translate:'0 0'}],{duration:260*Math.max(.1,DC.speed)}); };
 const body=(v,w,fr,o)=>{ if(!calm) v.tok(w)?.querySelector('.in').animate(fr,{duration:300*Math.max(.1,DC.speed),easing:'ease-out',...o}); };
 const ang=(A,B)=>Math.atan2(B.y-A.y,B.x-A.x);
 const zoneKind=id=>dat().zones[id].look||dat().zones[id].type||'web';
@@ -3478,7 +3495,8 @@ const KEY='dragon-cards-j2', copy=x=>JSON.parse(JSON.stringify(x));
 // rev של קרב ב-journey2.js עולה כשמשנים את מהלך הקרב: שמירה מאמצע קרב עם rev אחר מתחילה אותו מחדש, עם משפט אחד
 // run = ההתקדמות. ‏run.snap = הקרב שבאמצע, ו-f שלו = ה-id של הקרב, אז קרבות חדשים לא מבלבלים אותו. tips: off = בלי הסברים, seen = מה כבר הוצג, גם בין ניסיונות
 // replay = קרב באמצע של "לשחק שוב", בלי לגעת בהתקדמות
-const data={ run:null, tips:{ off:0, seen:{} }, note:null, replay:null };
+// all = כל הקרבות פתוחים. קרב שעוד לא הגעתי אליו רץ כמו "לשחק שוב": ברמה שלו, ובלי לגעת בהתקדמות
+const data={ run:null, tips:{ off:0, seen:{} }, note:null, replay:null, all:0 };
 const save=()=>{ if(data.run) data.run.v=DC.version; try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} };
 // שמירה שלא מתאימה לא נמחקת: עותק שלה נשאר בצד
 const shelve=(v,raw)=>{ try{ localStorage.setItem(`${KEY}-old-${v||'x'}-${Date.now()}`,raw); }catch(e){} };
@@ -3486,22 +3504,22 @@ const boonOk=id=>J.BOONS.some(b=>b.id===id);
 const fits=r=>r.id==='j2'&&DC.saves.includes(r.v)&&Number.isInteger(r.next)&&r.next>=0&&r.next<=J.FIGHTS.length;
 const at=id=>J.FIGHTS.findIndex(f=>f.id===id);
 const fitsSnap=s=>{ try{ const F=J.FIGHTS[at(s.f)]; if(!F||F.soon||(F.rev||0)!==(s.rev||0)) return false; const D=F.units?DC.duo:DC, all=[...s.S.p,...(s.S.join||[]).flatMap(j=>j.units)]; return DC.saves.includes(s.v)&&(!F.units||s.S.board===D.engine.W+'x'+D.engine.H)&&all.every(P=>D.classes[P.cls]&&P.st.every(x=>D.statuses[x.id])&&[...P.hand,...P.deck,...P.disc].every(id=>D.cards[id]))&&s.S.zones.every(z=>D.zones[z.id]); }catch(e){ return false; } };
-function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{}, v:x.tips.v }; if(!data.tips.v) for(const k of ['slots','sneak']) delete data.tips.seen[k]; if(!(data.tips.v>=2)){ data.tips.v=2; for(const k of ['sneak','hide','breath']) delete data.tips.seen[k]; } /* נוסח חדש ב-0.21, ובגרסה הקודמת לחיצה כפולה סגרה אותם בלי שנראו */  data.note=x?.note||null; data.replay=x?.replay&&fitsSnap(x.replay)?x.replay:null; const r=x?.run; if(x?.replay&&!data.replay){ shelve(x.replay.v,raw??JSON.stringify(x)); data.note={ k:'fight' }; }
+function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{}, v:x.tips.v }; if(!data.tips.v) for(const k of ['slots','sneak']) delete data.tips.seen[k]; if(!(data.tips.v>=2)){ data.tips.v=2; for(const k of ['sneak','hide','breath']) delete data.tips.seen[k]; } /* נוסח חדש ב-0.21, ובגרסה הקודמת לחיצה כפולה סגרה אותם בלי שנראו */  data.note=x?.note||null; data.all=x?.all?1:0; data.replay=x?.replay&&fitsSnap(x.replay)?x.replay:null; const r=x?.run; if(x?.replay&&!data.replay){ shelve(x.replay.v,raw??JSON.stringify(x)); data.note={ k:'fight' }; }
   if(r&&fits(r)){ data.run=r; if(!boonOk(r.boon)) delete r.boon; delete r.over; delete r.second; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } }
   else if(r||broken){ shelve(r?.v,raw??JSON.stringify(x)); data.note={ k:'run', v:r?.v||'' }; save(); } }
 const going=()=>!!(data.run?.snap||data.replay);
 // ---------- מפה: חתך בתוך ההר. נגיעה בחדר מחליפה את הפס שלמטה ----------
 let sel=0;
 function open(){ data.run??=J.newRun(); save(); map(); }
-function map(){ start(); const run=data.run; if(J.FIGHTS[run.next]?.boon&&!run.boon&&!run.snap) return boons(map); const cur=Math.min(run.next,J.FIGHTS.length-1); sel=cur; const st=i=>i<run.next?'done':i===run.next?'cur':'shut', heroOf=F=>`<span class="party n${(F.party||[1]).length}">${(F.party||[J.HERO]).map(c=>DC.figure(c)).join('')}</span>`, n=data.note;
-  const room=(F,i)=>{ const s=st(i); return `<button class="rm rm${i+1} ${s} w-${F.room}" data-i="${i}" aria-label="${F.name}${s==='shut'?', '+N.lock:s==='done'?', '+L.done:''}"><span class="in2">${DC.j2art.rooms[F.room](s==='cur'?heroOf(F):'')}</span><b class="rnb">${s==='done'?'✓':s==='cur'?i+1:icon('lock')}</b><b class="nl"><span dir="rtl">${F.name}</span></b>${F.mini?`<b class="mini-b">${N.mini}</b>`:''}</button>`; };
-  U.screen('m2'+(run.next>=J.FIGHTS.length?' alldone':''),`<h1>${N.title}</h1>${run.next>=J.FIGHTS.length?`<b class="m2all">✓ ${N.end.title}</b>`:''}${n?`<div class="jnote" role="status"><span>${n.k==='run'?L.oldRun(n.v):L.oldFight}</span><button id="jnok">${L.gotIt}</button></div>`:''}<div class="cut">${J.FIGHTS.map(room).join('')}${[1,2,3,4,5].map(i=>`<i class="dr d${i} ${i<=run.next?'on':''}"></i>`).join('')}</div><section class="story" aria-live="polite"></section><div class="row m2row"><button class="chip" id="back">${L.back}</button><button class="chip" id="restart">${L.restart}</button></div>`);
+function map(){ start(); const run=data.run; if(J.FIGHTS[run.next]?.boon&&!run.boon&&!run.snap) return boons(map); const cur=Math.min(run.next,J.FIGHTS.length-1); sel=cur; const st=i=>i<run.next?'done':i===run.next?'cur':data.all?'free':'shut', heroOf=F=>`<span class="party n${(F.party||[1]).length}">${(F.party||[J.HERO]).map(c=>DC.figure(c)).join('')}</span>`, n=data.note;
+  const room=(F,i)=>{ const s=st(i); return `<button class="rm rm${i+1} ${s} w-${F.room}" data-i="${i}" aria-label="${F.name}${s==='shut'?', '+N.lock:s==='done'?', '+L.done:''}"><span class="in2">${DC.j2art.rooms[F.room](s==='cur'?heroOf(F):'')}</span><b class="rnb">${s==='done'?'✓':s==='shut'?icon('lock'):i+1}</b><b class="nl"><span dir="rtl">${F.name}</span></b>${F.mini?`<b class="mini-b">${N.mini}</b>`:''}</button>`; };
+  U.screen('m2'+(run.next>=J.FIGHTS.length?' alldone':''),`<h1>${N.title}</h1>${run.next>=J.FIGHTS.length?`<b class="m2all">✓ ${N.end.title}</b>`:''}${n?`<div class="jnote" role="status"><span>${n.k==='run'?L.oldRun(n.v):L.oldFight}</span><button id="jnok">${L.gotIt}</button></div>`:''}<div class="cut">${J.FIGHTS.map(room).join('')}${[1,2,3,4,5].map(i=>`<i class="dr d${i} ${i<=run.next?'on':''}"></i>`).join('')}</div><section class="story" aria-live="polite"></section><div class="row m2row"><button class="chip" id="back">${L.back}</button><button class="chip" id="all" aria-pressed="${!!data.all}">${data.all?N.allOn:N.all}</button><button class="chip" id="restart">${L.restart}</button></div>`);
   $$('.in2 svg').forEach(s=>s.setAttribute('preserveAspectRatio','xMidYMax meet'));
   $$('.rm').forEach(b=>b.onclick=()=>{ sel=+b.dataset.i; story(); }); story();
-  $('#back').onclick=()=>DC.ui.menu(); $('#restart').onclick=restart; if($('#jnok')) $('#jnok').onclick=()=>{ data.note=null; save(); $('.jnote').remove(); }; }
+  $('#back').onclick=()=>DC.ui.menu(); $('#restart').onclick=restart; $('#all').onclick=()=>{ data.all=data.all?0:1; save(); const at=sel; map(); if(data.all||at<=run.next){ sel=at; story(); } }; if($('#jnok')) $('#jnok').onclick=()=>{ data.note=null; save(); $('.jnote').remove(); }; }
 // השם, המשפט והכפתור של החדר שנבחר. קרב נעול: רק השם, בלי לגלות מה קורה בו
-function story(){ const run=data.run, F=J.FIGHTS[sel], done=sel<run.next, now=sel===run.next, mid=data.replay?.f===F.id; $$('.rm').forEach((b,i)=>b.setAttribute('aria-pressed',i===sel));
-  $('.story').innerHTML=`<div><h2>${F.name}</h2><p>${done?F.story:now?F.soon?L.soon:F.story:N.lock}</p>${F.boon&&(done&&!mid||now&&!run.snap)?swap():''}</div>${now&&!F.soon?`<button class="btn fight">${run.snap?L.resume:L.fight}</button>`:done?`<div class="dn2"><b class="ok2">✓ ${L.done}</b><button class="btn alt re">${mid?L.resume:L.re}</button></div>`:''}`;
+function story(){ const run=data.run, F=J.FIGHTS[sel], done=sel<run.next, now=sel===run.next, free=!done&&!now&&!!data.all, mid=data.replay?.f===F.id; $$('.rm').forEach((b,i)=>b.setAttribute('aria-pressed',i===sel));
+  $('.story').innerHTML=`<div><h2>${F.name}</h2><p>${done||free?F.story:now?F.soon?L.soon:F.story:N.lock}</p>${F.boon&&((done||free)&&!mid||now&&!run.snap)?swap():''}</div>${now&&!F.soon?`<button class="btn fight">${run.snap?L.resume:L.fight}</button>`:done?`<div class="dn2"><b class="ok2">✓ ${L.done}</b><button class="btn alt re">${mid?L.resume:L.re}</button></div>`:free?`<button class="btn re">${mid?L.resume:L.fight}</button>`:''}`;
   const b=$('.story .fight'); if(b) b.onclick=()=>play(sel); const re=$('.story .re'); if(re) re.onclick=()=>replay(F); if($('#bnsw')) $('#bnsw').onclick=()=>boons(map); }
 // ---------- שיפור לצוות: אחד משלושה, לפני קרב הדרקון. נגיעה בוחרת וממשיכה ----------
 const BIC={ hp:'heal', card:'cards', ac:'shield' }, boonText=b=>`${icon(BIC[b.id])}<span>${N.boon[b.id](b[b.id])}</span>`;
@@ -3517,7 +3535,7 @@ function restart(){ const r=data.run; if(!r.next&&!r.snap) return fresh(); const
 const setOf=F=>F?.units?DC.duo:DC, E=()=>setOf(fight).engine;
 let cur=null, fight=null;
 const start=()=>{ cur=null; fight=null; DC.guide.hide(); };
-const replay=F=>U.held(data.replay&&J.FIGHTS[at(data.replay.f)],F,f=>{ if(data.replay?.f!==f.id) for(const k of f.tips||[]) delete data.tips.seen[k]; play(at(f.id),1); },()=>{ data.replay=null; });
+const replay=F=>U.held(data.replay&&J.FIGHTS[at(data.replay.f)],F,f=>{ if(data.replay?.f!==f.id) for(const k of f.tips||[]) delete data.tips.seen[k]; const go=()=>play(at(f.id),1); f.boon&&!data.run.boon&&at(f.id)>data.run.next?boons(go):go(); },()=>{ data.replay=null; });
 // re = שוב קרב שכבר ניצחתי בו: ברמה, ב-HP ובחפיסה שלו, ושמור בנפרד מההתקדמות
 function play(fi,re){ const run=re?{ ...J.newRun(), boon:data.run.boon }:data.run, F=J.FIGHTS[fi], snap=re?data.replay:run.snap, old=snap?.f===F.id?copy(snap):null; U.mark(); start(); data.note=null; DC.j2art.floor(F.arena);
   const S=old?old.S:J.create(run,fi,Math.random()*2**31|0,{ log:1 }), h=hooks(fi,F,re); if(!F.units) return DC.ui.fight(S,h,old);
@@ -3526,7 +3544,7 @@ function hooks(fi,F,re){ fight=F; const thing=p=>DC.ui.S?.pillars.includes(p)&&F
   prop:p=>thing(p)?DC.j2art.props[F.props[p]]():'', propName:p=>thing(p)?N.props[F.props[p]]:'',
   save:x=>{ const y=x?{ ...copy(x), f:F.id, rev:F.rev||0 }:null; if(re) data.replay=y; else data.run.snap=y; save(); },
   // התוצאה נשמרת מיד, והמסך מתחלף אחרי רגע כדי שרואים את הסוף
-  end:win=>{ const run=data.run; done(); start(); if(re) data.replay=null; else if(win) J.won(run); else J.lost(run); save(); const now=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===now) !win?U.loseScreen({ look:F.look, again:()=>play(fi,re), go:map, more:F.boon&&{ html:swap(), go:()=>boons(()=>play(fi,re)) } }):re&&fi===J.FIGHTS.length-1?ending(F):re?U.rewon(F,F.lvl,map,{ title:F.won, bye:F.bye }):victory(fi); },1100*DC.speed); },
+  end:win=>{ const run=data.run; done(); start(); if(re) data.replay=null; else if(win){ J.won(run); if(J.FIGHTS[run.next]?.boon) run.boon=null; /* שיפור שנבחר קודם ב"לפתוח הכול" לא מדלג על הבחירה */ } else J.lost(run); save(); const now=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===now) !win?U.loseScreen({ look:F.look, again:()=>play(fi,re), go:map, more:F.boon&&{ html:swap(), go:()=>boons(()=>play(fi,re)) } }):re&&fi===J.FIGHTS.length-1?ending(F):re?U.rewon(F,F.lvl,map,{ title:F.won, bye:F.bye }):victory(fi); },1100*DC.speed); },
   quit:()=>{ start(); map(); }, rows, bind, render, ask(){}, acted(){ if(cur) close(); }, before(){}, after(){}, brain:()=>null }; }
 // מי שמצטרף אומר את המשפט שלו (say). הבועה לידו, החץ אליו, ונגיעה מקצרת. המקום לפי המוקאפ: שלוש המשבצות שלידו, באותה שורה
 async function joined(w){ const P=DC.ui.V.p[w], u=fight?.join?.flatMap(j=>j.units).find(u=>u.cls===P.cls&&u.say); if(!u) return; const rect=p=>DC.ui.cell(p).getBoundingClientRect(), W=E().W, x=P.pos%W, y0=P.pos-x, right=x<W/2, a=rect(y0+(right?Math.min(x+1,W-1):Math.max(x-3,0))), z=rect(y0+(right?Math.min(x+3,W-1):Math.max(x-1,0))), b=document.createElement('div');
@@ -3653,26 +3671,33 @@ DC.desk={ init:k=>{ K=k; }, on, size, at, box, spot, fan, dress, zoom, rezoom:()
 // Cinderwing על המסך: הדרקון עצמו (שכבה אחת בתוך הלוח, מתחת לדמויות), הקן שמאחוריו, ה-HP על המסגרת בטלפון, הכננות, והמעברים בין השלבים.
 // draw() נקרא בכל ציור של הלוח (journey2-ui.js) ומציב לפי המצב ב-V. הציורים ב-dragon-art.js, הכללים במנוע. בכל קרב אחר שום דבר כאן לא רץ
 (function(){
-let K=null, stage=null, runs=[]; const A=()=>DC.dragonArt, $=(q,b=document)=>b.querySelector(q), $$=(q,b=document)=>[...b.querySelectorAll(q)], big=()=>innerWidth>=900;
+let K=null, stage=null, busy=null, base=null, runs=[]; const A=()=>DC.dragonArt, $=(q,b=document)=>b.querySelector(q), $$=(q,b=document)=>[...b.querySelectorAll(q)], big=()=>innerWidth>=900;
 const game=()=>$('.game.cw'), who=()=>K?.V&&game()?K.V.p.findIndex(P=>K.classOf(P.cls)?.body):-1, cellsOf=w=>K.classOf(K.V.p[w].cls).body;
 // stage = לוח הקרב שבו רצה עכשיו כניסה. קרב אחר שנפתח בינתיים לא מושפע ממנה
 const entering=()=>!!stage&&stage===game();
-const unit=()=>big()?Math.min(innerWidth/1440,innerHeight/900):1, rect=p=>$(`.cell[data-p="${p}"]`).getBoundingClientRect();
+const unit=()=>big()?Math.min(innerWidth/1440,innerHeight/900):1, still=e=>{ const r=e.getBoundingClientRect(), t=getComputedStyle($('.board')).translate, [x,y=0]=!t||t==='none'?[0]:t.split(' ').map(parseFloat); return new DOMRect(r.left-x,r.top-y,r.width,r.height); }, rect=p=>still($(`.cell[data-p="${p}"]`));
+// still = המקום של הלוח בלי התזוזה הרגעית שלו (רעידה, או הירידה שלו בכניסה במחשב), אז מדידה באמצע רעידה לא מזיזה את הדרקון
 // המקום: rim = הקצה העליון של הלוח, y = תחתית השורה העליונה, ביחידות של הציור
 const spotOf=w=>{ const u=unit(), c=rect(cellsOf(w)[1]); return { u, wd:innerWidth/2/u, rim:c.top/u, y:c.bottom/u }; };
 const poseOf=P=>P.hp<=0?'down':['','sit','dive','lean'][P.ph]||'sit';
-const layer=(cls,svg)=>{ const d=document.createElement('div'); d.className='drg3 '+cls; d.innerHTML=`<div class="in">${svg}</div>`; return d; };
+// הצל והבזק הפגיעה הם צללית של אותו ציור, בלי filter: ‏.shw בתוך ה-SVG, ו-.zap שכבה שרק ה-opacity שלה משתנה
+const layer=(cls,svg)=>{ const d=document.createElement('div'), i=svg.indexOf('>')+1, flat=A().FLAT(svg.slice(i,-6)); d.className='drg3 '+cls; d.innerHTML=`<div class="in">${svg.slice(0,i)}<g class="shw" color="#000" opacity=".4" transform="translate(0 6)">${flat}</g>${svg.slice(i)}${/main/.test(cls)?`<div class="zap">${svg.slice(0,i)}${flat}</svg></div>`:''}</div>`; return d; };
 // מציב שכבה כך שהנקודה (0,0) שלה באמצע הלוח ובקצה המסך
-const put=(d,front)=>{ const b=$('.board'), g=game(), B=b.getBoundingClientRect(), c=rect(2), x=c.left+c.width/2; if(front){ b.insertBefore(d,$('.ray',b)); d.style.cssText=`left:${x-B.left}px;top:${-B.top}px;width:${innerWidth}px`; } else { $('.lair3').after(d); d.style.cssText=`left:${x}px;top:0;width:${innerWidth}px`; } return d; };
-const drawn=(pose,s,open)=>pose==='dive'?A().DIVE(s.wd,s.y):pose==='lean'||pose==='down'?A().LEAN(s.wd,s.y):A().SIT(s.wd,s.y,open);
+const put=(d,front)=>{ const b=$('.board'), g=game(), B=still(b), c=rect(2), x=c.left+c.width/2; if(front){ b.insertBefore(d,$('.ray',b)); d.style.cssText=`left:${x-B.left}px;top:${-B.top}px;width:${innerWidth}px`; } else { $('.lair3').after(d); d.style.cssText=`left:${x}px;top:0;width:${innerWidth}px`; } return d; };
+const drawn=(pose,s)=>pose==='dive'?A().DIVE(s.wd,s.y):pose==='lean'||pose==='down'?A().LEAN(s.wd,s.y):A().SIT(s.wd,s.y);
 const art=()=>$('.board>.drg3.main');
-function draw(){ const w=who(); if(w<0) return; const g=game(), P=K.V.p[w], s=spotOf(w), size=[innerWidth,innerHeight,s.y.toFixed(1)].join();
-  if($('.lair3')?.dataset.k!==size){ $('.lair3')?.remove(); const d=document.createElement('div'); d.className='lair3'; d.dataset.k=size; d.innerHTML=A().LAIR(Math.round(innerWidth/s.u),Math.round(innerHeight/s.u),s.rim); g.prepend(d); }
-  g.classList.toggle('pre',entering()); frame(w,P); cranks(); if(entering()) return;
-  const pose=poseOf(P), open=K.V.zones.some(z=>z.src===w), key=[size,pose,pose==='sit'&&open].join(); let d=art(); if(pose==='down'&&d) return;
-  if(d?.dataset.k!==key){ d?.remove(); d=put(layer('main p-'+pose,drawn(pose,s,open)),1); d.dataset.k=key; $('.in',d).style.transformOrigin=`50% ${s.y*s.u}px`; }
+// הישן יורד רק אחרי שהחדש כבר צויר על המסך
+const off=e=>{ if(!e) return; e.classList.remove('main'); e.classList.add('gone'); requestAnimationFrame(()=>requestAnimationFrame(()=>e.remove())); };
+// הציור נבנה מחדש רק כשהתנוחה מתחלפת או כשהמסך באמת משנה גודל: רוחב אחר, או שהשורה העליונה זזה ביותר מ-SLACK פיקסלים. שינוי קטן יותר (שורת הכתובת של Safari) רק מזיז את אותו ציור
+const SLACK=20;
+function draw(){ const w=who(); if(w<0) return; const g=game(), P=K.V.p[w], s=spotOf(w), px=s.y*s.u, held=entering()||busy===g;
+  if(base?.g!==g||!held&&(base.w!==innerWidth||Math.abs(base.px-px)>SLACK)){ base={ g, w:innerWidth, px, k:(base?.k||0)+1 }; const old=$('.lair3'), d=document.createElement('div'); d.className='lair3'; d.innerHTML=A().LAIR(Math.round(innerWidth/s.u),Math.round(innerHeight/s.u),s.rim); g.prepend(d); if(old){ old.classList.add('gone'); requestAnimationFrame(()=>requestAnimationFrame(()=>old.remove())); } }
+  g.classList.toggle('pre',entering()); frame(w,P); cranks(); if(held) return;
+  const pose=poseOf(P), key=base.k+pose; let d=art(); if(pose==='down'&&d) return;
+  if(d?.dataset.k!==key){ const old=d; d=put(layer('main p-'+pose,drawn(pose,s)),1); d.dataset.k=key; d.dataset.y=px; $('.in',d).style.transformOrigin=`50% ${px}px`; off(old); }
+  if(!$('.sheet')||!d.style.top){ /* חלונית פתוחה מקצרת את הלוח לרגע, והוא נשאר במקומו */ const B=still($('.board')), c=rect(2), top=(px-d.dataset.y-B.top).toFixed(1)+'px', left=(c.left+c.width/2-B.left).toFixed(1)+'px'; if(d.style.top!==top) d.style.top=top; if(d.style.left!==left) d.style.left=left; } d.classList.toggle('opn',K.V.zones.some(z=>z.src===w));
   d.classList.toggle('glo',P.st.some(x=>x.id==='glow')); const up=pose==='dive'; $$('.cell').forEach(c=>c.classList.toggle('his',!up&&pose!=='down'&&cellsOf(w).includes(+c.dataset.p)));
-  let h=$('.board>.shd'); if(!up) return h?.remove(); if(!h){ h=document.createElement('span'); h.className='shd'; $('.board').insertBefore(h,d); } const B=$('.board').getBoundingClientRect(), a=rect(6), z=rect(8); h.style.cssText=`left:${a.left-B.left-a.width*.35}px;top:${a.top-B.top}px;width:${z.right-a.left+a.width*.7}px;height:${a.height}px`; }
+  let h=$('.board>.shd'); if(!up) return h?.remove(); if(!h){ h=document.createElement('span'); h.className='shd'; $('.board').insertBefore(h,d); } const B=still($('.board')), a=rect(6), z=rect(8); h.style.cssText=`left:${a.left-B.left-a.width*.35}px;top:${a.top-B.top}px;width:${z.right-a.left+a.width*.7}px;height:${a.height}px`; }
 // ה-HP שלו: בטלפון על המסגרת העליונה, ובמחשב באריח שלו. אף פעם לא גם על הלוח
 const SH='<svg viewBox="0 0 28 32" aria-hidden="true"><path d="M14 1.200c3.600 2.500 7.600 3.500 12.600 3.600v10c0 8-5 12.900-12.600 16C6.400 27.700 1.400 22.800 1.400 14.800v-10C6.400 4.700 10.400 3.700 14 1.200z"/></svg>';
 // במחשב: שלושה גיבורים. הפעיל בפינה שלו (Rogue משמאל, האחרים מימין), והשניים האחרים זה מעל זה בצד השני. מחזיר את הצד של הפעיל, או 0 בקרב אחר
@@ -3685,26 +3710,30 @@ function cranks(){ const V=K.V, free=K.E.winches(V); for(const p of V.winch||[])
 // ---------- תנועה ----------
 // כל תנועה קצרה, ונגיעה מקצרת אותה (K.wait). במצב רגוע רק הופעה והיעלמות
 const calm=()=>K.calm, T=ms=>ms*Math.max(.02,DC.speed);
-const go=(e,fr,ms,o={})=>{ const a=e.animate(calm()?[{opacity:fr[0].opacity??1},{opacity:fr.at(-1).opacity??1}]:fr,{ duration:Math.max(1,T(calm()?Math.min(ms,200):ms)), easing:'cubic-bezier(.3,.7,.3,1)', fill:'both', ...o }); runs.push(a); return a; };
+// תנועה חדשה מבטלת את הקודמת על אותו אלמנט. free = בסוף האלמנט חוזר להיות בלי תנועה
+const live=new WeakMap(), go=(e,fr,ms,{ free, ...o }={})=>{ live.get(e)?.cancel(); const a=e.animate(calm()?[{opacity:fr[0].opacity??1},{opacity:fr.at(-1).opacity??1}]:fr,{ duration:Math.max(1,T(calm()?Math.min(ms,200):ms)), easing:'cubic-bezier(.3,.7,.3,1)', fill:'both', ...o }); live.set(e,a); if(free) a.onfinish=()=>{ if(live.get(e)===a) a.cancel(); }; runs.push(a); return a; };
 const rest=async ms=>{ await K.wait(ms); for(const a of runs.splice(0)) try{ a.finish(); }catch(e){} };
-const quake=n=>{ if(!calm()) $('.board')?.animate([{translate:'0 0'},{translate:`${n}px ${n*.7}px`},{translate:`${-n}px ${-n*.4}px`},{translate:`${n*.5}px 0`},{translate:'0 0'}],{ duration:Math.max(1,T(340)) }); };
+const quake=n=>{ const b=$('.board'); if(calm()||!b) return; b.jolt?.cancel(); b.jolt=b.animate([{translate:'0 0'},{translate:`${n}px ${n*.7}px`},{translate:`${-n}px ${-n*.4}px`},{translate:`${n*.5}px 0`},{translate:'0 0'}],{ duration:Math.max(1,T(340)) }); }; // jolt = הרעידה האחרונה של הלוח, גם זו של fx.js
 // הכניסה: כפות על שפת הלוח, הראש עולה ומציץ, ואז הוא נכנס ומתיישב. alive = אותו קרב עדיין על המסך
-async function enter(alive){ const w=who(); if(w<0) return; const mine=stage=game(); art()?.remove(); $$('.cell.his').forEach(c=>c.classList.remove('his')); const B=$('.board'), low=big()?84*unit():0; B.style.translate=`0 ${low}px`; draw(); const s=spotOf(w), h=innerHeight, bk=put(layer('back',A().PEEK.back(s.wd,s.rim)),0), ft=put(layer('feet',A().PEEK.feet(s.wd,s.rim)),1), hd=put(layer('face',A().PEEK.head(s.wd,s.rim)),1), all=[bk,ft,hd]; hd.style.opacity=0;
+async function enter(alive){ const w=who(); if(w<0) return; const mine=stage=game(); art()?.remove(); $$('.cell.his').forEach(c=>c.classList.remove('his')); const B=$('.board'), low=big()?84*unit():0; B.style.translate=`0 ${low}px`; draw(); const s=spotOf(w), h=innerHeight, bk=put(layer('back',A().PEEK.back(s.wd,s.rim+low/s.u)),0), ft=put(layer('feet',A().PEEK.feet(s.wd,s.rim)),1), hd=put(layer('face',A().PEEK.head(s.wd,s.rim)),1), all=[bk,ft,hd]; hd.style.opacity=0;
   const over=async f=>{ if(!alive()) throw 0; await f(); if(!alive()) throw 0; };
   try{ go(bk,[{translate:`0 ${h*.3}px`,opacity:0},{translate:'0 0',opacity:1}],520); go(ft,[{translate:'0 -40px',opacity:0},{translate:'0 6px',opacity:1,offset:.7},{translate:'0 0',opacity:1}],320); DC.cues.tell('thud',{ big:1 },K.view); await over(()=>rest(420));
     // עד שהוא מעל השפה רואים רק את מה שמעליה
     const cut=`inset(-50vh 0 calc(100% - ${s.rim*s.u}px) 0)`; hd.style.height=h+'px'; hd.style.clipPath=cut; go(hd,[{translate:`0 ${150*s.u}px`,opacity:1},{translate:'0 0',opacity:1}],420); await over(()=>rest(420)); hd.style.clipPath='none'; hd.style.opacity=1;
     go(hd,[{translate:`0 ${-14*s.u}px`,opacity:1},{translate:'0 0',opacity:1}],260); await over(()=>rest(760));
     // במחשב הלוח ירד קצת כדי לפנות מקום לראש, ועכשיו הוא חוזר
-    B.style.translate=''; stage=null; draw(); const d=art(); stage=mine; if(low&&!calm()) B.animate([{translate:`0 ${low}px`},{translate:'0 0'}],{ duration:Math.max(1,T(460)), easing:'cubic-bezier(.3,.7,.3,1)' }); go(d,[{translate:`0 ${-s.y*.9*s.u}px`,opacity:0},{translate:`0 ${8*s.u}px`,opacity:1,offset:.75},{translate:'0 0',opacity:1}],460); for(const x of all) go(x,[{opacity:1},{opacity:0}],240); setTimeout(()=>alive()&&quake(4),T(330)); DC.cues.tell('topple',{ cells:0, fill:[], p:2 },K.view); await over(()=>rest(500));
+    B.style.translate=''; stage=null; draw(); const d=art(); stage=mine; if(low&&!calm()) B.jolt=B.animate([{translate:`0 ${low}px`},{translate:'0 0'}],{ duration:Math.max(1,T(460)), easing:'cubic-bezier(.3,.7,.3,1)' }); go(d,[{translate:`0 ${-s.y*.9*s.u}px`,opacity:0},{translate:`0 ${8*s.u}px`,opacity:1,offset:.75},{translate:'0 0',opacity:1}],460,{ free:1 }); for(const x of all) go(x,[{opacity:1},{opacity:0}],240); setTimeout(()=>alive()&&quake(4),T(low?470:330)); DC.cues.tell('topple',{ cells:0, fill:[], p:2 },K.view); await over(()=>rest(500));
   }catch(e){ if(e) throw e; } finally { B.style.translate=''; for(const x of all) x.remove(); if(stage===mine){ runs=[]; stage=null; } } if(alive()) K.render(); }
 // מעבר לשלב ph. ממריא: עולה מחוץ למסך וחוזר בצלילה. נפילה: מתרסק על המשבצות שלו
-async function shift(ph){ const w=who(); if(w<0) return; const old=art(), s=spotOf(w), up=s.y*s.u; if(!old){ K.render(); return; }
-  if(ph===2){ go(old,[{translate:'0 0',opacity:1},{translate:`0 ${10*s.u}px`,opacity:1,offset:.25},{translate:`0 ${-up*1.25}px`,opacity:0}],520,{ easing:'ease-in' }); DC.cues.tell('fly',{ w, to:2, kind:'thunder', miss:1 },K.view); await rest(520); K.render(); const d=art(); if(d&&d!==old){ go(d,[{translate:`0 ${-up}px`,opacity:0},{translate:`0 ${8*s.u}px`,opacity:1,offset:.75},{translate:'0 0',opacity:1}],420); await rest(460); } return; }
-  go(old,[{translate:'0 0',opacity:1},{translate:`0 ${-26*s.u}px`,opacity:1,offset:.45},{translate:`0 ${20*s.u}px`,opacity:1}],420,{ easing:'ease-in' }); await rest(420); K.render(); const d=art(); if(d&&d!==old) go(d,[{translate:`0 ${-24*s.u}px`,opacity:1},{translate:`0 ${10*s.u}px`,opacity:1,offset:.4},{translate:'0 0',opacity:1}],320); quake(9); DC.cues.tell('topple',{ cells:cellsOf(w).reduce((m,p)=>m|1<<p,0), fill:[], p:2 },K.view); await rest(480); }
+async function shift(ph){ const w=who(); if(w<0) return; const old=art(), g=game(), s=spotOf(w), up=s.y*s.u; if(!old){ K.render(); return; }
+  // busy = באמצע המעבר. ציור של הלוח בזמן הזה לא נוגע בדרקון
+  const fresh=()=>{ busy=null; K.render(); busy=g; const d=art(); return d!==old&&d; }; busy=g;
+  try{ if(ph===2){ go(old,[{translate:'0 0',opacity:1},{translate:`0 ${10*s.u}px`,opacity:1,offset:.25},{translate:`0 ${-up*1.25}px`,opacity:0}],520,{ easing:'ease-in' }); DC.cues.tell('fly',{ w, to:2, kind:'thunder', miss:1 },K.view); await rest(520); const d=fresh(); if(d){ go(d,[{translate:`0 ${-up}px`,opacity:0},{translate:`0 ${8*s.u}px`,opacity:1,offset:.75},{translate:'0 0',opacity:1}],420,{ free:1 }); await rest(460); } return; }
+    go(old,[{translate:'0 0',opacity:1},{translate:`0 ${-26*s.u}px`,opacity:1,offset:.45},{translate:`0 ${20*s.u}px`,opacity:1}],420,{ easing:'ease-in' }); await rest(420); const d=fresh(); if(d) go(d,[{translate:`0 ${20*s.u}px`,opacity:1},{translate:`0 ${-8*s.u}px`,opacity:1,offset:.5},{translate:'0 0',opacity:1}],320,{ free:1 }); quake(9); DC.cues.tell('topple',{ cells:cellsOf(w).reduce((m,p)=>m|1<<p,0), fill:[], p:2 },K.view); await rest(480); }
+  finally{ if(busy===g) busy=null; } }
 // נפל בפעם האחרונה: שוקע ומתכהה
-function sink(){ const d=art(); if(d) $('.in',d).animate(calm()?[{opacity:1},{opacity:.4}]:[{translate:'0 0',rotate:'0deg',filter:'none'},{translate:'0 -8px',rotate:'-1deg',offset:.3},{translate:'0 26px',rotate:'3deg',filter:'grayscale(.7) brightness(.55)'}],{ duration:Math.max(1,T(820)), easing:'ease-in', fill:'forwards' }); return !!d; }
-const pulse=(w,c,lvl)=>{ const d=w===who()&&art(); if(!d) return; d.classList.remove(c); void d.offsetWidth; d.dataset.hit=lvl||''; d.classList.add(c); setTimeout(()=>d.classList.remove(c),420); };
+function sink(){ const d=art(); if(!d) return false; const o={ duration:Math.max(1,T(820)), easing:'ease-in', fill:'forwards' }, i=$('.in',d); d.classList.remove('hurt','act'); d.classList.add('dead'); if(calm()) i.animate([{opacity:1},{opacity:.4}],o); else { i.animate([{translate:'0 0',rotate:'0deg'},{translate:'0 -8px',rotate:'-1deg',offset:.3},{translate:'0 26px',rotate:'3deg'}],o); $('.zap',d).animate([{opacity:0},{opacity:.62}],o); } return true; }
+const pulse=(w,c,lvl)=>{ const d=w===who()&&art(); if(!d||d.classList.contains('dead')) return; clearTimeout(d.off); d.classList.remove('hurt','act'); void d.offsetWidth; d.dataset.hit=lvl||''; d.classList.add(c); d.off=setTimeout(()=>d.classList.remove(c),420); };
 DC.dragonUI={ init:k=>{ K=k; }, draw, sides, enter, shift, sink, pulse, tok:w=>w===who()?art():null, get stage(){ return entering()?'enter':null; } };
 })();
 
@@ -4005,19 +4034,20 @@ const mullTeam=us=>new Promise(done=>{ phase='mull'; nav(()=>{ leave(); DC.duoUI
     app.innerHTML=`<div class="screen mt"><h1>${T.mullTitle}</h1>${us.map(w=>{ const P=S.p[w]; return `<section data-u="${w}"><h2><span class="bust">${DC.bust(P.cls)}</span>${classes[P.cls].name}</h2><div class="mull">${P.hand.map((id,i)=>cardHTML(id,P,{open:1,at:`data-i="${i}" aria-pressed="false"`})).join('')}</div></section>`; }).join('')}<div class="mh">${T.mullHint}</div><button class="btn" id="ok">${T.mullKeep}</button><span class="ver">v${DC.version}</span></div>`;
     app.querySelectorAll('.mull .card').forEach(c=>c.onclick=()=>{ const k=picks.get(+c.closest('section').dataset.u), i=+c.dataset.i; k.has(i)?k.delete(i):k.add(i); c.classList.toggle('pick',k.has(i)); c.setAttribute('aria-pressed',k.has(i)); const n=[...picks.values()].reduce((a,x)=>a+x.size,0); $('#ok').textContent=n?T.mullSwap(n):T.mullKeep; });
     $('#ok').onclick=e=>{ e.stopPropagation(); const L=[]; for(const [w,k] of picks){ const ix=[...k].sort((a,b)=>a-b); E.mulligan(S,w,ix); L.push({ P:S.p[w], box:$(`section[data-u="${w}"] .mull`), ix }); } reveal(L).then(done); }; });
-async function start(cls,seed,vs){ const g=++game; sums=[]; turnSums=[]; step=null; J=null; TM=null; use(DC); pair=null; DC.journeyUI?.mark(); side=cls; const other=vs&&vs!==cls?vs:foeFor(cls); rival=other; keepWho(); playing=level; store(null); ME=0; FOE=1; logs=[]; const first=Math.random()<.5?0:1;
+const clean=()=>{ chain=[]; after1=[]; rowsAt=null; parked=null; };
+async function start(cls,seed,vs){ const g=++game; clean(); sums=[]; turnSums=[]; step=null; J=null; TM=null; use(DC); pair=null; DC.journeyUI?.mark(); side=cls; const other=vs&&vs!==cls?vs:foeFor(cls); rival=other; keepWho(); playing=level; store(null); ME=0; FOE=1; logs=[]; const first=Math.random()<.5?0:1;
   S=E.create({seed:seed??(Math.random()*2**31|0),first,cls:[cls,other],pillars:DC.arena.pillars('duel'),log:1});
   nav(field); await mullScreen(first===ME?T.first:T.second(DC.rules.secondHp));
   if(g!==game) return; E.mulligan(S,FOE,AI.mull(S,FOE)); phase='main'; V=E.clone(S); build(); loop(g,false); }
 // עוזבים את המשחק בלי לצייר מסך: מסכי המסע מציירים בעצמם
-function leave(){ game++; sums=[]; turnSums=[]; step=null; J=null; TM=null; use(DC); sel=null; resolveTurn=null; phase='menu'; S=null; }
+function leave(){ game++; clean(); sums=[]; turnSums=[]; step=null; J=null; TM=null; use(DC); sel=null; resolveTurn=null; phase='menu'; S=null; }
 // קרב של המסע: S מוכן, hooks מ-journey-ui.js. old = משחק שמור מאמצע הקרב
-async function fight(x,hooks,old){ const g=++game; sums=[]; turnSums=[]; TM=null; use(DC); pair=null; step=null; resolveTurn=null; busy=false; J=hooks; S=x; S.ev??=[]; ME=0; FOE=1; playing='normal'; logs=old?.logs||[]; lastHit=null;
+async function fight(x,hooks,old){ const g=++game; clean(); sums=[]; turnSums=[]; TM=null; use(DC); pair=null; step=null; resolveTurn=null; busy=false; J=hooks; S=x; S.ev??=[]; ME=0; FOE=1; playing='normal'; logs=old?.logs||[]; lastHit=null;
   if(!old&&hooks.mull){ nav(()=>hooks.quit()); await mullScreen(T.first,hooks.keep); if(g!==game) return; }
   phase='main'; V=E.clone(S); if(V.p[FOE].hp<=0) FOE=living()[0]??1; build(); loop(g,!!old); }
-function resume(x){ const g=++game; sums=[]; turnSums=[]; J=null; TM=null; use(DC); pair=null; S=x.S; S.ev=[]; ME=x.ME; FOE=1-ME; side=S.p[ME].cls; rival=S.p[FOE].cls; playing=x.foe||'normal'; logs=x.logs||[]; phase='main'; V=E.clone(S); build(); loop(g,true); }
+function resume(x){ const g=++game; clean(); sums=[]; turnSums=[]; J=null; TM=null; use(DC); pair=null; S=x.S; S.ev=[]; ME=x.ME; FOE=1-ME; side=S.p[ME].cls; rival=S.p[FOE].cls; playing=x.foe||'normal'; logs=x.logs||[]; phase='main'; V=E.clone(S); build(); loop(g,true); }
 // צוות: S מוכן, hooks מ-duo-ui.js. שתי ידיים לבחירה, ואז אותה לולאה. קרב צוות של מסע (hooks.journey): גם J, בלי החלפת קלפים
-async function team(x,hooks,old){ const g=++game; sums=[]; turnSums=[]; step=null; resolveTurn=null; busy=false; J=hooks.journey?hooks:null; use(DC.duo); TM=hooks; DC.duoUI.unlook(); told=0; late.clear(); pair=null; S=x; S.ev??=[]; sel=null; playing='normal'; logs=old?.logs||[]; lastHit=null; const all=[...S.p.keys()], us=all.filter(w=>S.p[w].side===0), them=all.filter(w=>S.p[w].side===1); ME=us[0]; FOE=them[0];
+async function team(x,hooks,old){ const g=++game; clean(); sums=[]; turnSums=[]; step=null; resolveTurn=null; busy=false; J=hooks.journey?hooks:null; use(DC.duo); TM=hooks; DC.duoUI.unlook(); told=0; late.clear(); pair=null; S=x; S.ev??=[]; sel=null; playing='normal'; logs=old?.logs||[]; lastHit=null; const all=[...S.p.keys()], us=all.filter(w=>S.p[w].side===0), them=all.filter(w=>S.p[w].side===1); ME=us[0]; FOE=them[0];
   if(!old&&!J){ await mullTeam(us); if(g!==game) return; for(const w of them) E.mulligan(S,w,AI.mull(S,w)); }
   ME=us.includes(S.turn)?S.turn:us.find(w=>S.p[w].hp>0)??us[0]; phase='main'; V=E.clone(S); if(V.p[FOE].hp<=0) FOE=living()[0]??FOE; build(); if(!old&&J?.enter){ await J.enter(()=>g===game); if(g!==game) return; } loop(g,!!old); }
 // ---------- לוח ----------
@@ -4120,12 +4150,13 @@ function place(n,want=.5){ if(desk()&&n.matches('.dmgs')){ n.style.left=n.style.
 // דמות זזה בזמן שהודעה מוצגת: ההודעה מפנה לה מקום
 const replace=()=>{ const l=document.querySelectorAll('.arena>:is(.dmgs,.ended)'); for(const n of l) place(n,+n.dataset.want); };
 // ---------- אפקט של כמה תורות שנגמר ----------
-// נאסף מהאירועים unst ו-unzone, ומוצג פעם אחת בסוף הפעולה. בלי מצבים של תור אחד, ובלי מה שכבר הוצג אחרת (ריכוז שנשבר, Save שהצליח)
-let ends=[], quiet=new Set(), endBox=null, endAt=0; const lasting=d=>!d.inside&&!d.at&&!d.nextAtk&&!d.bySrc&&!d.srcStart&&!d.stand&&!d.pose&&d.n!==1;
+// נאסף מהאירועים unst ו-unzone, ומוצג פעם אחת בסוף הפעולה. בלי מצבים של תור אחד, בלי מצבים פנימיים (mute), ובלי מה שכבר הוצג אחרת (ריכוז שנשבר, Save שהצליח)
+let ends=[], quiet=new Set(), endBox=null, endAt=0; const lasting=d=>!d.mute&&!d.inside&&!d.at&&!d.nextAtk&&!d.bySrc&&!d.srcStart&&!d.stand&&!d.pose&&d.n!==1;
 function flushEnds(){ const zs=ends.filter(x=>x.z), l=ends.filter(x=>!quiet.has(x.id)&&!quiet.has(x.id+':'+x.w)&&!(x.w!==undefined&&zs.some(z=>zones[z.id].st===x.id))); ends=[]; quiet=new Set(); if(!l.length||S.over!==null) return;
   const by=new Map(); for(const x of l){ const d=x.z?zones[x.id]:statuses[x.id], who=by.get(d.name)||[]; if(!x.z&&!d.grant&&!d.foeTick&&!d.endOps) who.push(nameOf(x.w)); by.set(d.name,who); }
   const items=[...by].map(([n,who])=>who.length?T.endedOn(`<bdi>${n}</bdi>`,[...new Set(who)].map(x=>`<bdi>${x}</bdi>`).join(' ו-')):`<bdi>${n}</bdi>`); const told=items.filter((_,i)=>!l.some(x=>x.spent&&zones[x.id].name===[...by.keys()][i])); if(told.length) log('n',T.ended(told));
-  const old=endBox?.isConnected?endBox:null, all=[...(old?.items||[]),...items]; old?.remove(); const n=endBox=el(`<div class="ended" role="status" data-want="0">${icon('hourglass')}<span>${T.ended(all)}</span></div>`,$('.arena')); n.items=all; place(n,0); const at=++endAt; setTimeout(()=>{ if(at===endAt) n.remove(); },2400*Math.max(.2,DC.speed)); }
+  const old=endBox?.isConnected?endBox:null, all=[...(old?.items||[]),...items]; old?.remove(); const n=endBox=el(`<div class="ended" role="status" data-want="0">${icon('hourglass')}<span>${T.ended(all)}</span></div>`,$('.arena')); n.items=all; place(n,0); endFor(n,2400*Math.max(.2,DC.speed)); }
+function endFor(n,ms){ const at=++endAt; n.till=performance.now()+ms; setTimeout(()=>{ if(at===endAt) n.remove(); },ms); }
 function render(){ if(phase!=='main'||!$('.game')) return; if(V.p[FOE].hp<=0&&living().length) FOE=living()[0]; if(TM){ if(V.p[ME].hp<=0&&V.turn!==ME) ME=[...V.p.keys()].find(w=>ours(w)&&V.p[w].hp>0)??ME; if(!asking) BIG=ME; } else { BIG=ME; if(multi()) foesPanel(); else panel(FOE); } if(desk()) DK.size(); if(TM||desk()) DC.duoUI.panels(); const ask0=ME; if(desk()) ME=BIG; panel(ME); const P=V.p[ME], ready=canAct();
   for(const w of V.p.keys()){ const t=tok(w), Q=V.p[w]; dress(w,t,Q); t.classList.toggle('late',late.has(w)||Q.pos<0||swal(w)); { const dn=Q.hp<=0&&multi(), rest=TM&&!classes[Q.cls].monster; t.classList.toggle('fell',dn&&rest); t.classList.toggle('down',dn&&!rest); } t.classList.toggle('now',V.turn===w&&Q.hp>0); t.style.left=cx(Q.pos)+'%'; { const r=rowOf(Q.pos); t.style.top=r.t+'%'; t.style.height=desk()?r.b-r.t+'%':''; } t.style.zIndex=4+(vis(Q.pos)/E.W|0); t.classList.toggle('prone',Q.st.some(s=>statuses[s.id].stand)); t.classList.toggle('hush',Q.st.some(s=>statuses[s.id].hush)); t.classList.toggle('held',E.has(Q,'noMove')); t.classList.toggle('bind',Q.st.some(s=>statuses[s.id].look==='bind')); t.dataset.pose=Q.st.map(s=>statuses[s.id].pose).filter(Boolean).at(-1)||''; const cv=w===ME?coverNow():Q.hp>0?E.soft(V,ME,V.p[ME].pos,Q.pos):0; t.querySelector('.cv').innerHTML=cv?cvIc(cv):''; const cn=t.querySelector('.cn'), cc=Q.conc&&concCard(Q.conc.id); cn.hidden=!cc; if(cc&&cn.dataset.id!==cc.id){ cn.dataset.id=cc.id; cn.innerHTML=icon(cc.icon); cn.setAttribute('aria-label',`${nameOf(w)}, ${T.concOn(cc.name)}`); } cn.onclick=()=>concInfo(w); t.classList.toggle('edge',vis(Q.pos)%E.W===E.W-1); t.classList.toggle('edgel',vis(Q.pos)%E.W===0); plate(w); }
   document.querySelectorAll('.cell').forEach(c=>{ const p=+c.dataset.p; for(const z in zones) c.classList.toggle('z-'+z,V.zones.some(q=>q.id===z&&q.cells>>p&1)); });
@@ -4138,7 +4169,7 @@ function render(){ if(phase!=='main'||!$('.game')) return; if(V.p[FOE].hp<=0&&li
   { const ok=ready&&!E.moveBlocked(S,ME), b=el(`<button class="ab ${ok?'ok':'off'}" data-x="move"><span class="tp">${costIc('m')}<bdi class="stp">${stepsOf(P)}/${E.speed(P)}</bdi></span><span>${T.move}</span></button>`); b.setAttribute('aria-label',`${T.move}, ${T.left(stepsOf(P),E.speed(P))}`); b.onclick=e=>pick({k:'m'},e.currentTarget); abs.push(b); }
   for(const a of list){ const r=blockedMe(a), ok=ready&&!r; if(a.once&&E.spent(P,a)) continue; const b=el(`<button class="ab ${ok?'ok':'off'}" data-x="${a.id}"><span class="tp">${costIc(a.cost)}${a.lift?`<small dir="rtl">${ready&&r==='b'?T.duo.bonusOff:T.duo.bonus}</small>`:`<span class="k">${icon(a.icon,'k')}</span>`}${plusOf(a)}</span><span>${a.name}</span></button>`); b.onclick=e=>pick({k:'x',id:a.id},e.currentTarget); abs.push(b); }
   // Cantrips בשורה משלהם, צמודה מעל היד. hascan = יש שורה כזאת. במחשב הלוח שומר לה מקום לאורך כל הקרב (DK.size)
-  const can=new Set(list.filter(a=>a.cantrip).map(a=>a.id)), cans=$('.cans'); keyed(box,abs.filter(n=>!can.has(n.dataset.x)),n=>n.dataset.x); keyed(cans,abs.filter(n=>can.has(n.dataset.x)),n=>n.dataset.x); cans.hidden=!can.size; $('.game').classList.toggle('hascan',!!can.size);
+  const can=new Set(list.filter(a=>a.cantrip).map(a=>a.id)), cans=$('.cans'); keyed(box,abs.filter(n=>!can.has(n.dataset.x)),n=>n.dataset.x); keyed(cans,abs.filter(n=>can.has(n.dataset.x)),n=>n.dataset.x); cans.hidden=!can.size; { const g=$('.game'); g.classList.toggle('hascan',!!can.size||!desk()&&g.classList.contains('cw')); } /* קרב הדרקון בטלפון: המקום שלה שמור תמיד */
   box.classList.remove('packed','over'); box.classList.toggle('tight',box.children.length>5); box.classList.toggle('packed',box.scrollWidth>box.clientWidth+1); // over: גם צפוף לא נכנס (Cleric עם 8 כפתורים). שתי שורות, והיד מתקצרת במקום הלוח
   box.classList.toggle('over',box.scrollWidth>box.clientWidth+1);
   hand(); ME=ask0;
@@ -4149,8 +4180,8 @@ let marked=null; // סומן בתור הזה. סימון ישן בתור היר�
 // הגיבור האחרון שעוד ישחק לפני שהמהלך המסומן יורד
 const lastOf=src=>{ const n=V.p.length; for(let i=1;i<n;i++){ const w=(src-i+n)%n; if(ours(w)&&V.p[w].hp>0) return w; if(w===V.turn) break; } return V.turn; };
 // אש של דרקון: הסימון אומר אחרי איזה תור היא נופלת, וכשהיא נופלת את השם שלה
-const fire=z=>zones[z.id].fall==='fire';
-function warns(){ document.querySelectorAll('.wi,.wl').forEach(x=>x.remove()); for(const z of V.zones){ if(!zones[z.id].warn) continue; const l=E.cellsOf(z.cells).sort((a,b)=>vis(a)-vis(b)), free=l.filter(q=>V.p.every(Q=>Q.hp<=0||Q.pos!==q)), clear=free.find(q=>V.p.every(Q=>Q.pos!==q+(ME===0?E.W:-E.W))), at=clear??free[0]; for(const p of l) cell(p).append(el(`<i class="wi">${icon(zones[z.id].icon)}</i>`)); if(at!==undefined) cell(at).append(el(`<b class="wl${clear===undefined?' up':''}">${ours(V.turn)&&lastOf(z.src)===V.turn?fire(z)?T.fireNow:T.warnNow:fire(z)?V.turn===z.src&&marked!==z.id?zones[z.id].name:T.fireAfter(nameOf(lastOf(z.src))):ours(V.turn)?T.warnAfter(nameOf(lastOf(z.src))):marked===z.id?T.warnSoon:T.warnGo}</b>`)); } }
+const bdi=t=>`<bdi>${t}</bdi>`, fire=z=>zones[z.id].fall==='fire';
+function warns(){ document.querySelectorAll('.wi,.wl').forEach(x=>x.remove()); for(const z of V.zones){ if(!zones[z.id].warn) continue; const l=E.cellsOf(z.cells).sort((a,b)=>vis(a)-vis(b)), free=l.filter(q=>V.p.every(Q=>Q.hp<=0||Q.pos!==q)), clear=free.find(q=>V.p.every(Q=>Q.pos!==q+(ME===0?E.W:-E.W))), at=clear??free[0]; for(const p of l) cell(p).append(el(`<i class="wi">${icon(zones[z.id].icon)}</i>`)); if(at!==undefined) cell(at).append(el(`<b class="wl${clear===undefined?' up':''}" dir="rtl">${ours(V.turn)&&lastOf(z.src)===V.turn?fire(z)?T.fireNow:T.warnNow:fire(z)?V.turn===z.src&&marked!==z.id?zones[z.id].name:T.fireAfter(bdi(nameOf(lastOf(z.src)))):ours(V.turn)?T.warnAfter(bdi(nameOf(lastOf(z.src)))):marked===z.id?T.warnSoon:T.warnGo}</b>`)); } }
 // משפט כל עוד סימון של בוס מחכה: מה אפשר לעשות עכשיו. בטלפון מעל הלוח, ובמחשב בעמודה הימנית, מחוץ ללוח
 function markNote(){ $('.mnote')?.remove(); if(TM||!canAct()) return; const z=V.zones.find(x=>zones[x.id].warn&&V.p[x.src].side!==V.p[ME].side); if(!z||!DC.monsters) return; const P=S.p[ME], inside=z.cells>>P.pos&1, can=!E.moveBlocked(S,ME);
   const all=P.a&&DC.monsters.hitLeave(S,E,ME,z.src,z.cells,can?E.left(P):0).ok, k=all?'hitLeave':!inside?'end':!can?'stay':P.a?'out':'now';
@@ -4377,11 +4408,25 @@ async function summary(){ const l=turnSums, D=T.duo, all=new Map(); turnSums=[];
   const m=el(`<div class="dmgs ${me?'m':'f'}${one?'':' many'}" role="status" data-want=".5">${h}</div>`,$('.arena')); place(m); await wait(1000+(one?0:350*(l.length-1))); setTimeout(()=>m.remove(),1400*Math.max(.2,DC.speed)); }
 // מספר נזק של ההתקפה הקודמת לא נשאר מעל הקובייה הבאה
 const clearFls=()=>document.querySelectorAll('.fls .fl').forEach(f=>f.remove());
-async function dice(e,big,eq,res,ok,head=''){ clearFls(); const why=T.edgeText(e.ed); if(why) eq+=`<small class="why">${why}</small>`; const D=$('.dice'), mine=ours(e.w); D.className='dice on '+(big?'':'sm ')+(mine?'':'foe'); D.innerHTML=`<div class="hd">${head}</div>${showOdds&&e.need!==undefined?`<div class="nd">${e.ac===undefined?T.odds.dieNeed(e.need):T.odds.need(e.need)}</div>`:''}<div class="ds">${e.d.map(()=>`<div class="d ${calm?'':'spin'}">${DC.die()}<b></b></div>`).join('')}</div><div class="eq"></div><div class="rs"></div>`;
+// כשקובייה על המסך אין שום הודעה איתה. מה שכבר נקרא יורד, והודעה על אפקט שנגמר מחכה (parked) ומוצגת שוב בסוף הפעולה, לזמן שנשאר לה
+let parked=null; function hushAll(fls=1){ if(fls) clearFls(); if(endBox?.isConnected){ endAt++; const left=endBox.till-performance.now(); if(left>500) parked={ n:endBox, left }; endBox.remove(); } document.querySelectorAll('.arena>:is(.toast,.dmgs,.oan)').forEach(x=>x.remove()); }
+function unpark(){ const p=parked; parked=null; if(!p||S.over!==null||!$('.arena')) return; if(endBox?.isConnected&&endBox!==p.n) return; endBox=p.n; $('.arena').append(p.n); place(p.n,0); endFor(p.n,p.left); }
+// chain = ההטלות שבאות מיד אחרי זו (האש על שני גיבורים, הטלה חוזרת). החלון נשאר פתוח ביניהן, ורק התוכן מתחלף
+let chain=[]; const rolls1=e=>e?.t==='roll'||e?.t==='save'&&!e.quiet;
+// מה כתוב בחלון: מי מטיל, החישוב והתוצאה. אותו מבנה להתקפה ול-Save
+function face(e){ if(e.t==='roll'){ const tot=e.r+e.b, ok=(ours(e.w))===e.hit; return { big:!!(e.big||e.of>1||e.r===20||e.r===1), ok, res:e.crit?T.crit:e.r===1?`${T.nat1}. ${T.miss}`:e.hit?T.hit:T.miss, head:(TM?`<span>${T.duo.vs(nameOf(e.w),nameOf(e.on))}</span>`:'')+seriesHead(e), eq:`<bdi>${e.r} ${sign(e.b)} = ${tot}</bdi> ${T.vs} AC ${e.ac}${e.cov?`<small>${T.cover}</small>`:''}` }; }
+  const [res,ok]=outcome(e); return { big:true, ok, res, head:`<span>${bdi(nameOf(e.w))}: ${bdi(saveName(e))}</span>`, eq:`<bdi>${e.r+e.b}</bdi> ${T.vs} DC ${e.dc}${e.cov?`<small>${T.half2}</small>`:''}` }; }
+const saveName=e=>`${e.stat.toUpperCase()} ${e.check?'Check':'Save'}`;
+const ROWS=['.hd','.nd','.eq','.rs'];
+// end = איך החלון ייראה בסוף. הגובה של כל שורה נמדד לפיו מראש, בכל ההטלות שברצף, אז כשהחישוב והתוצאה מופיעים שום דבר לא זז
+function lay(D,e,f,end){ const why=T.edgeText(e.ed); D.className='dice on '+(f.big?'':'sm ')+(ours(e.w)?'':'foe')+(end?landed(e):''); D.innerHTML=`<div class="hd">${f.head}</div>${showOdds&&e.need!==undefined?`<div class="nd">${e.ac===undefined?T.odds.dieNeed(e.need):T.odds.need(e.need)}</div>`:''}<div class="ds">${e.d.map(()=>`<div class="d ${calm||end?'':'spin'}">${DC.die()}<b></b></div>`).join('')}</div><div class="eq"></div><div class="rs"></div>`; if(end) told2(D,e,f); return why; }
+const told2=(D,e,f)=>{ const why=T.edgeText(e.ed), R=D.querySelector('.rs'); D.querySelector('.eq').innerHTML=f.eq+(why?`<small class="why">${why}</small>`:''); R.innerHTML=f.res; R.classList.add(good(f.ok)); };
+const landed=e=>(e.r===20?' n20':'')+(e.r===1?' n1':'')+(e.crit?' crit':e.hit===false||e.ok?' miss':'');
+let rowsAt=null; async function dice(e,f){ hushAll(); const D=$('.dice'), all=[e,...chain]; $('.game').classList.add('rolling'); if(!rowsAt){ rowsAt={}; for(const x of all){ lay(D,x,x===e?f:face(x),1); for(const q of ROWS){ const r=D.querySelector(q); if(r) rowsAt[q]=Math.max(rowsAt[q]||0,r.getBoundingClientRect().height); } } }
+  const why=lay(D,e,f), big=f.big, more=chain.length>0; for(const q of ROWS) if(D.querySelector(q)) D.querySelector(q).style.minHeight=rowsAt[q]+'px';
   const ds=[...D.querySelectorAll('.d')], bs=ds.map(x=>x.querySelector('b')); const n=calm?1:big?8:4; for(let i=0;i<n&&!hurry;i++){ bs.forEach(b=>b.textContent=1+Math.floor(Math.random()*20)); tell('rattle',{big}); await wait(big?62:50); }
   ds.forEach((x,i)=>{ x.classList.remove('spin'); bs[i].textContent=e.d[i]; }); if(e.d.length>1) ds[e.d[0]===e.r?1:0].classList.add('x');
-  if(e.r===20) D.classList.add('n20'); if(e.r===1) D.classList.add('n1'); if(e.crit) D.classList.add('crit'); else if(e.hit===false||e.ok) D.classList.add('miss');
-  clearFls(); tell('land',{r:e.r,w:e.w,crit:e.crit,big}); D.querySelector('.eq').innerHTML=eq; const R=D.querySelector('.rs'); R.innerHTML=res; R.classList.add(good(ok)); const ms=e.r===20||e.r===1?1250:big?800:520; await wait(why?Math.max(ms,calm?1600:1200):ms); D.className='dice'; }
+  clearFls(); D.className+=landed(e); told2(D,e,f); tell('land',{r:e.r,w:e.w,crit:e.crit,big}); const ms=e.r===20||e.r===1?1250:big?800:520; await wait(why?Math.max(ms,calm?1600:1200):ms); if(more) return; rowsAt=null; D.className='dice'; $('.game')?.classList.remove('rolling'); }
 // ---------- הטלות נזק ----------
 // הכול מהאירוע pool של המנוע. formula = הפירוט המלא, גם ליומן. cuts = מה שהוריד Reaction
 let hitNow=null, reacted='', reactor=null; const minus=n=>n<0?' − ':' + ';
@@ -4393,7 +4438,7 @@ const isCut=p=>p.k==='half'||p.k==='evasion'||p.k==='cap'||p.k==='lim';
 function formula(e,cuts=[]){ let x='', all=0; for(const [i,p] of e.parts.entries()){ if(isMax(p)){ all+=p.n; x+=(x?' + ':'')+`${p.of==='sneak'?'<em>':''}${partName(p,p.of)}<b class="mx">${p.half?'½ ':''}max ${p.d[0]}d${p.d[1]} (${p.n})</b>${p.of==='sneak'?'</em>':''}`; continue; } if(isCut(p)){ x+=` = ${all} → ${p.k==='half'?'½':p.k==='cap'?p.ph?T.capPhase:T.capCut:p.k==='lim'?T.healLim[p.lim]:T.evasion}`; all=p.n; continue; } const v=p.r?p.r.reduce((a,b)=>a+b,0):p.n; all+=v; x+=(x?minus(p.r?1:v):v<0?'− ':'')+(p.r?`${p.k==='sneak'?'<em>':''}${i&&isMax(e.parts[i-1])?'':partName(p)}${p.d[0]}d${p.d[1]} (${p.r.join(', ')})${p.k==='sneak'?'</em>':''}`:`${p.stat?p.stat.toUpperCase()+' ':p.k==='min'?'min ':''}${Math.abs(v)}`); } x+=` = ${all}`;
   for(const c of cuts){ all-=c.n; x+=` → ${c.name} ${sign(-c.n)} = ${all}`; } return x; }
 const nDice=e=>e.parts.reduce((n,p)=>n+(p.r?p.r.length:0),0);
-async function rollPool(e,big){ const mine=ours(e.by), n=nDice(e), last=e.parts.at(-1), cut=isCut(last), mx=maxOf(e), add=e.parts.reduce((s,p)=>s+(p.r||isCut(p)||isMax(p)?0:p.n),0), full=e.parts.reduce((s,p)=>s+(p.r?p.r.reduce((a,b)=>a+b,0):0),add+mx);
+async function rollPool(e,big){ hushAll(big); const mine=ours(e.by), n=nDice(e), last=e.parts.at(-1), cut=isCut(last), mx=maxOf(e), add=e.parts.reduce((s,p)=>s+(p.r||isCut(p)||isMax(p)?0:p.n),0), full=e.parts.reduce((s,p)=>s+(p.r?p.r.reduce((a,b)=>a+b,0):0),add+mx);
   const sn=e.parts.find(p=>p.k==='sneak'), pd=p=>(p.r||[]).map(v=>`<i class="pd s${p.d[1]} p-${p.k}"><b>${v}</b></i>`).join('');
   const m=el(`<div class="pool ${big?'big':'sm'} ${e.heal?'heal ':''}${mine?'':'foe'} ${n>8?'many':''} ${calm?'':'spin'}"><div class="ds">${mx?`<span class="mxc"><small>${e.parts.some(p=>p.half)?T.critHalf:T.critMax}</small><b>${mx}</b></span><span class="ad pl">+</span>`:''}${e.parts.map(p=>p===sn?'':pd(p)).join('')}${add?`<span class="ad">${sign(add)}</span>`:''}</div>${sn?`<div class="ds snr"><small>${T.sneak.name}</small>${pd(sn)}<b class="ad">+${sn.r.reduce((a,b)=>a+b,0)}</b></div>`:''}${big?`<div class="eq">${formula(e)}</div>`:''}<div class="to">${cut?`<s>${full}</s> `:''}${e.heal?'+':''}${e.n}${last.k==='lim'&&!big?`<small class="lim">${T.healLim[last.lim]}</small>`:''}</div></div>`,big?$('.arena'):floats());
   if(!big) onBody(m,bodyOf(e.w));
@@ -4412,6 +4457,8 @@ function outcome(e){ const mine=ours(e.w), n=e.name;
 const logWhy=e=>{ const t=T.edgeText(e.ed); return t?`<small class="wy">${e.d.length>1?T.edge.dice(e.d,e.r)+'. ':''}${t}</small>`:''; };
 // במחשב הקלף של היריב נשאר בצד עד המהלך הבא, כדי שיהיה זמן לקרוא. נגיעה בו סוגרת
 
+// הלחש או האש בדרך למי שהטיל Save. בכמה הטלות ברצף הכול יוצא יחד, אחרי שהחלון נסגר
+let after1=[]; async function sent(e){ const k=DC.cues.kind(e.name); if(e.name&&!e.free&&!e.re&&!k.zone&&(e.dmg||!e.ok)&&!(TM&&(TM.blast||foeOf(e.w)===e.w))) await fly(foeOf(e.w),e.name,{to:V.p[e.w].pos}); }
 const H={
   async turn(e){ if(!ours(e.w)||TM) closePop(); if(arrived===e.w){ arrived=null; const c=cell(V.p[e.w].pos); c.classList.add('ent'); await J?.joined?.(e.w); c.classList.remove('ent'); } $('.shown.stay')?.remove(); marked=null; pair=null; if(TM&&ours(e.w)){ ME=e.w; TM.peek(null); } V.turn=e.w; V.p[e.w].a=V.p[e.w].b=V.p[e.w].m=V.p[e.w].r=1; V.p[e.w].mu=0; V.p[e.w].tused={}; series=[]; if(e.round&&e.round!==told) log('h',T.round(e.round)); if(e.round===DC.rules.critFull) log('n',T.critFull); if(TM) render(); if(!E.fixed(V.p[e.w])) await toast(TM?(ours(e.w)?T.duo.turn:T.unitTurn)(nameOf(e.w)):ours(e.w)?T.yourTurn:multi()?T.unitTurn(nameOf(e.w)):T.foeTurn,ours(e.w)?620:480); if(e.round===DC.rules.clear-1&&V.wall){ log('n',T.clearSoon); await toast(`<small>${T.clearSoon}</small>`,1300); } },
   // דמות שנכנסת באמצע קרב. כל מי שבאותו גל כבר ב-S, אז כולם נכנסים ל-V יחד ומופיעים אחד אחרי השני
@@ -4427,10 +4474,10 @@ const H={
   async play(e){ if(TM) TM.blast=0; $('.shown.stay')?.remove(); $('.dmgs')?.remove(); cur={by:e.w,name:cards[e.id].name}; const P=V.p[e.w], c=cards[e.id]; E.take(P.hand,e.id,e.i); if(c.s) P.slots--; for(const x of c.cost) P[x]=Math.max(0,P[x]-1); log('n',`${nameOf(e.w)}: ${c.name}${c.burn?`. ${T.burned(c.name)}`:''}`,e.w); render(); if(c.s) spendMark(e.w); const n=el(`<div class="shown ${ours(e.w)?'':'f'}"><div class="cap">${T.duo.plays(nameOf(e.w))}</div>${cardHTML(e.id,P,{big:1,tag:'div',open:1})}</div>`,$('.arena')); await wait(ours(e.w)?420:1000); n.remove(); },
   async use(e){ const P=V.p[e.w], d=E.defOf(P,{k:'x',id:e.id}); $('.shown.stay')?.remove(); $('.dmgs')?.remove(); cur={by:e.w,name:d.name}; for(const c of d.cost) P[c]=Math.max(0,P[c]-1); if(d.once) P.used[d.id]=(P.used[d.id]||0)+1; if(d.perTurn) P.tused[d.id]=1; log('n',d.say||`${nameOf(e.w)}: ${d.name}`,e.w); render(); if(!ours(e.w)||!d.basic) await toast(d.say||d.name,ours(e.w)?420:620); },
   async react(e){ const P=V.p[e.w], c=cards[e.id]; reacted=c.name; reactor=e.w; P.hand.splice(P.hand.indexOf(e.id),1); P.r=0; if(c.s) P.slots--; log('n',`${nameOf(e.w)}, Reaction: ${c.name}`,e.w); render(); if(c.s) spendMark(e.w); const n=el(`<div class="shown ${ours(e.w)?'':'f'}"><div class="cap">${T.duo.plays(nameOf(e.w))}</div>${cardHTML(e.id,P,{big:1,tag:'div',open:1})}</div>`,$('.arena')); await wait(ours(e.w)?450:900); n.remove(); },
-  async roll(e){ if(TM){ pair=[e.w,e.on]; const b=bag(e.w,e.name); b.all++; if(e.hit){ b.hit++; if(e.crit) b.crit++; } b.last=e; lastBag=b; } const tot=e.r+e.b, ok=(ours(e.w))===e.hit, eq=`<bdi>${e.r} ${sign(e.b)} = ${tot}</bdi> ${T.vs} AC ${e.ac}${e.cov?`<small>${T.cover}</small>`:''}`, head=(TM?`<span>${T.duo.vs(nameOf(e.w),nameOf(e.on))}</span>`:'')+seriesHead(e); shot=[E.spot(V,e.w,V.p[e.on].pos),E.spot(V,e.on,V.p[e.w].pos),!ours(e.w)]; ray(); await dice(e,e.big||e.of>1||e.r===20||e.r===1,eq,e.crit?T.crit:e.r===1?`${T.nat1}. ${T.miss}`:e.hit?T.hit:T.miss,ok,head); if(shot){ shot=null; ray(); } mark(e,ok,e.hit?'✓':'✕');
+  async roll(e){ if(TM){ pair=[e.w,e.on]; const b=bag(e.w,e.name); b.all++; if(e.hit){ b.hit++; if(e.crit) b.crit++; } b.last=e; lastBag=b; } const tot=e.r+e.b, f=face(e), ok=f.ok; shot=[E.spot(V,e.w,V.p[e.on].pos),E.spot(V,e.on,V.p[e.w].pos),!ours(e.w)]; ray(); await dice(e,f); if(shot){ shot=null; ray(); } mark(e,ok,e.hit?'✓':'✕');
     log(good(ok),`${e.name||''}${e.of>1?`, ${T.atkOf(e.i,e.of)}`:''}: ${e.crit?T.crit:e.hit?T.hit:T.miss} <span class="nb">(<bdi>${tot}</bdi> ${T.vs} AC ${e.ac})</span>${e.saved?`. ${T.savedBy}${giver(e.by)}`:''}${logWhy(e)}`); crit=e.crit; if(e.hit) await fly(e.w,e.name); else if(e.saved){ if(unitOn(e.by)>=0){ fly(e.w,e.name,{miss:1}); await unitSaved(e.on,e.by); } else { await fly(e.w,e.name,{to:e.by}); await pillarHit(e.on,e.by); } } else fly(e.w,e.name,{miss:1}); },
   // Save שקט הוא Concentration אחרי פגיעה. נכשל: האירוע lost מגיע מיד אחריו
-  async save(e){ if(e.free&&e.ok) for(const x of V.p[e.w].st) if(statuses[x.id].name===e.name) quiet.add(x.id+':'+e.w); if(TM&&!e.quiet) pair=TM.source(e.w,reactor); if(e.quiet){ if(!e.ok||!V.p[e.w].conc) return; tell('hold',e); float(e.w,T.held,'txt'); log(good(ours(e.w)),T.heldLog(concCard(V.p[e.w].conc.id).name)+logWhy(e)); await wait(480); return; } const n=`${e.stat.toUpperCase()} ${e.check?'Check':'Save'}`, [t,ok]=outcome(e); await dice(e,true,`${nameOf(e.w)}: ${n} <bdi>${e.r+e.b}</bdi> ${T.vs} DC ${e.dc}${e.cov?`<small>${T.half2}</small>`:''}`,t,ok); log(good(ok),`${e.name&&!e.free?e.name+': ':''}${t} (${nameOf(e.w)}, ${n} <bdi>${e.r+e.b}</bdi> ${T.vs} DC ${e.dc})${e.saved?`. ${T.savedBy}${giver(e.by)}`:''}${logWhy(e)}`); if(e.saved&&e.by>=0) await (unitOn(e.by)>=0?unitSaved:pillarHit)(e.w,e.by); const k=DC.cues.kind(e.name); if(e.name&&!e.free&&!e.re&&!k.zone&&(e.dmg||!e.ok)&&!(TM&&(TM.blast||foeOf(e.w)===e.w))) await fly(foeOf(e.w),e.name,{to:V.p[e.w].pos}); },
+  async save(e){ if(e.free&&e.ok) for(const x of V.p[e.w].st) if(statuses[x.id].name===e.name) quiet.add(x.id+':'+e.w); if(TM&&!e.quiet) pair=TM.source(e.w,reactor); if(e.quiet){ if(!e.ok||!V.p[e.w].conc) return; tell('hold',e); float(e.w,T.held,'txt'); log(good(ours(e.w)),T.heldLog(concCard(V.p[e.w].conc.id).name)+logWhy(e)); await wait(480); return; } const n=saveName(e), f=face(e), t=f.res, ok=f.ok, more=chain.length>0; await dice(e,f); log(good(ok),`${e.name&&!e.free?e.name+': ':''}${t} (${nameOf(e.w)}, ${n} <bdi>${e.r+e.b}</bdi> ${T.vs} DC ${e.dc})${e.saved?`. ${T.savedBy}${giver(e.by)}`:''}${logWhy(e)}`); if(more){ after1.push(e); return; } const l=[...after1.splice(0),e]; for(const x of l) if(x.saved&&x.by>=0) await (unitOn(x.by)>=0?unitSaved:pillarHit)(x.w,x.by); await Promise.all(l.map(x=>sent(x))); },
   async auto(e){ if(TM){ pair=[e.w,e.on]; lastBag=null; } await fly(e.w,e.name,{n:e.count}); },
   async sneak(e){ V.p[e.w].tused.sneak=1; render(); if(rolls[ours(e.w)?'me':'foe']!=='off') return wait(160); float(e.on,`${T.sneak.name} +${e.n}`,'txt snk'); await wait(520); },
   // ההטלה באה אחרי שהפגיעה ודאית, ולפני שה-HP יורד. גדולה: Critical Hit, ‏Sneak Attack או 4 קוביות ומעלה
@@ -4486,7 +4533,11 @@ const unpillar=p=>{ const c=cell(p); c.classList.remove('pil','blk','hlf','falle
 async function pillarHit(w,by){ tell('pillar',{w,by}); const c=cell(by); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); setTimeout(()=>c.classList.remove('bump'),700); float(w,T.savedBy,'txt sv',by); await wait(720); }
 // דמות בקו הצילה את המטרה: הדגשה שלה, והטקסט מעל מי שניצל
 async function unitSaved(w,by){ const t=tok(unitOn(by)); t.classList.add('lit'); float(w,T.savedByWho(nameOf(unitOn(by))),'txt sv'); await wait(720); t.classList.remove('lit'); }
-async function play(g){ const list=S.ev.splice(0); for(const e of list){ if(g!==game) return; hurry=false; const p=H[e.t]&&H[e.t](e); tell(e.t,e); await p; } }
+// כמה דמויות מטילות Save מול אותו דבר: קודם כל ההטלות ברצף, ואז הנזק של כל אחת
+const PART=new Set(['pool','dmg','cut','blocked','st','unst','ward','lost','conc','unzone','down','alone','absorb','immune','noreact']), kin=(a,b)=>a?.t==='save'&&b.t==='save'&&!a.quiet&&!b.quiet&&!a.free&&!b.free&&a.name===b.name&&a.stat===b.stat&&a.dc===b.dc;
+function flock(l){ const o=[...l]; for(let i=0;i<o.length;i++){ if(!rolls1(o[i])||o[i].t!=='save') continue; let k=i+1; while(kin(o[k],o[i])) k++; for(let j=k;j<o.length&&(PART.has(o[j].t)||o[j].t==='save'&&(o[j].quiet||kin(o[j],o[i])));j++) if(kin(o[j],o[i])){ o.splice(k,0,o.splice(j,1)[0]); k++; } i=k-1; } return o; }
+async function play(g){ const list=flock(S.ev.splice(0)); try{ await run(list,g); } finally { if(g===game){ chain=[]; after1=[]; rowsAt=null; unpark(); } } }
+async function run(list,g){ for(const [i,e] of list.entries()){ if(g!==game) return; hurry=false; chain=[]; if(rolls1(e)) for(let j=i+1;rolls1(list[j]);j++) chain.push(list[j]); const p=H[e.t]&&H[e.t](e); tell(e.t,e); await p; } }
 // ---------- התחלה ----------
 // בלי סימון, בלי גרירה ובלי התפריט של לחיצה ארוכה. באנדרואיד לחיצה ארוכה מבטלת את הלחיצה הרגילה, אז הקלף נפתח מכאן. באייפון היא נפתחת לבד
 for(const k of ['selectstart','dragstart']) document.addEventListener(k,e=>{ if(!e.target.closest?.('textarea')) e.preventDefault(); });

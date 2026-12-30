@@ -470,3 +470,10 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* העברת התקדמות. רק בתיבת הקוד מותר לסמן ולהדביק */
 .pset{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:320px}.modal .pset .chip{min-height:46px;padding-inline:6px;font-size:15px;border:2px solid var(--edge)}.perr{color:#ffb35c;font-weight:700}.perr:empty{display:none}
 .pcode{width:100%;box-sizing:border-box;resize:none;border-radius:12px;padding:10px;border:2px solid var(--edge);background:var(--inset);color:var(--ink);font:16px/1.35 monospace;word-break:break-all;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:pan-y}.pcode::placeholder{font-family:var(--f);text-align:center;direction:rtl}
+
+/* כשהקובייה על המסך בטלפון, גם המשפט של הסימון לא נראה מתחתיה */
+@media (max-width:899px){.game.rolling .wl{visibility:hidden}}
+.wl{direction:rtl;unicode-bidi:isolate}.tset{grid-template-columns:1fr 1fr}
+@media (max-width:899px) and (max-height:620px){.modal .bx{gap:7px;padding-block:10px}}
+/* תפריט הקרב בטלפון: השם ליד הכפתורים, והכול בלי גלילה */
+@media (max-width:899px){.menum{padding:8px}.menum .bx{padding:10px 12px;gap:7px;max-width:420px}.menum .rset{max-width:none;gap:6px;align-items:center;grid-template-columns:104px repeat(3,1fr)}.menum :is(.oset,.tset){grid-template-columns:104px 1fr 1fr}.menum .rset h3{grid-column:1;margin:0;font-size:15.5px;line-height:1.1;text-align:start}.menum .rset button{min-height:44px;font-size:16px;padding:0 4px}}

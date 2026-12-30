@@ -47,19 +47,21 @@ const spikes=l=>P(l.map(([x,y,r,k])=>{ const c=Math.cos(r), s=Math.sin(r), q=(u,
 const glow=(id,x,y,rx,ry,o=1)=>`<defs><radialGradient id="${id}"><stop offset="0" stop-color="#fff2a8"/><stop offset=".4" stop-color="#ffb02e" stop-opacity=".85"/><stop offset="1" stop-color="#ff6a1c" stop-opacity="0"/></radialGradient></defs><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id})" opacity="${o}"/>`;
 const big=()=>innerWidth>=900;
 // wd = חצי רוחב המסך ביחידות שלנו. הציורים נבנו לשורה עליונה שנגמרת ב-y0, ומוקטנים לגובה שיש באמת (k). הכנפיים תמיד מקצה לקצה
+// צללית של ציור, בצבע אחד (currentColor), בלי הזוהר ובלי הפה הפתוח
+const FLAT=s=>s.replace(/<!--o-->.*?<!--\/o-->/gs,'').replace(/<g class="gl[^"]*">.*?<\/g>/gs,'').replace(/(fill|stroke)="(?!none)[^"]*"/g,'$1="currentColor"');
 const wrap=(wd,s)=>`<svg viewBox="${-wd} 0 ${2*wd} 100" aria-hidden="true">${s}</svg>`;
 const wings=(wd,b,k,w,dy=0)=>`<g class="wngs" transform="translate(0 ${dy}) scale(${(wd/(b?720:195)).toFixed(3)} ${k.toFixed(3)})">${both(wing(w))}</g>`, fit=(k,s,dy=0)=>`<g transform="translate(0 ${dy.toFixed(1)}) scale(${k.toFixed(3)})">${s}</g>`;
 // ---------- הכניסה: כפות על שפת הלוח (rim), ואז הראש מעליה. back = מאחורי הלוח ----------
 const PEEK={ back:(wd,rim)=>{ const b=big(), k=Math.max(.7,rim/112); return wrap(wd,wings(wd,b,k,b?{ S:[70,120],K:[262,12],T:[706,84],a:[596,190],b:[420,190],B:[110,240],th:38 }:{ S:[44,96],K:[104,10],T:[194,70],a:[178,132],b:[134,132],B:[60,170],th:24 })+fit(k,F(R,b?'M-150 90C-110 44 110 44 150 90L150 300L-150 300Z':'M-88 70C-64 34 64 34 88 70L88 240L-88 240Z'))); },
   feet:(wd,rim)=>{ const b=big(); return wrap(wd,both(at(b?300:128,rim+(b?2:4),b?1.7:1.02,foot))); },
   head:(wd,rim)=>{ const b=big(); return wrap(wd,at(0,rim+(b?14:8),b?2.1:1.7,HEADS)); } };
-// ---------- שלב 1: יושב על 3 המשבצות. open = הפה נפתח כשהאש מסומנת ----------
-const SIT=(wd,y,open)=>{ const b=big(), y0=b?170:172, k=y/y0, s=b?2.05:1.08, X=n=>n*s, f=y0-34, Y=y0, w=b?{ S:[96,104],K:[250,12],T:[706,84],a:[584,186],b:[392,104],B:[110,118],th:34 }:{ S:[42,92],K:[94,12],T:[193,62],a:[176,112],b:[130,110],B:[62,120],th:20 };
+// ---------- שלב 1: יושב על 3 המשבצות. שני הראשים באותו ציור: ‏.open מוצג כשהאש מסומנת (‎.opn), אז פה שנפתח לא בונה ציור חדש ----------
+const SIT=(wd,y)=>{ const b=big(), y0=b?170:172, k=y/y0, s=b?2.05:1.08, X=n=>n*s, f=y0-34, Y=y0, w=b?{ S:[96,104],K:[250,12],T:[706,84],a:[584,186],b:[392,104],B:[110,118],th:34 }:{ S:[42,92],K:[94,12],T:[193,62],a:[176,112],b:[130,110],B:[62,120],th:20 };
   const hind=P([[D,`M${X(40)} ${Y-82}C${X(84)} ${Y-96} ${X(112)} ${Y-70} ${X(104)} ${Y-34}L${X(100)} ${Y-14}L${X(60)} ${Y-14}Z`]],3.6)+at(X(98),Y-24,b?1.1:.76,foot);
   const arm=P([[R,`M${X(30)} ${Y-104}C${X(66)} ${Y-112} ${X(82)} ${Y-86} ${X(74)} ${Y-58}L${X(68)} ${f+6}L${X(40)} ${f+6}L${X(42)} ${Y-60}C${X(30)} ${Y-74} ${X(24)} ${Y-90} ${X(30)} ${Y-104}Z`]],3.6)+F(RL,`M${X(44)} ${Y-100}C${X(62)} ${Y-102} ${X(72)} ${Y-84} ${X(66)} ${Y-66}C${X(60)} ${Y-84} ${X(54)} ${Y-90} ${X(44)} ${Y-100}Z`,.8)+P([[WD,`M${X(74)} ${Y-66}l${X(16)} -12 ${X(-13)} 26Z`]],2.6)+at(X(56),f+8,b?1.36:.96,foot);
   return wrap(wd,wings(wd,b,k,w)+fit(k,taper(D,X(70),Y-30,X(b?160:132),Y-2,X(b?150:124),Y-66,b?26:20,7)+P([[O,`M${X(b?150:124)-7} ${Y-60}l8 -26 14 20 -9 12Z`]],3)+both(hind)
    +P([[R,`M${X(-46)} ${Y-100}C${X(-62)} ${Y-60} ${X(-54)} ${Y-20} ${X(-34)} ${Y-6}L${X(34)} ${Y-6}C${X(54)} ${Y-20} ${X(62)} ${Y-60} ${X(46)} ${Y-100}Z`],[O,`M${X(-24)} ${Y-100}C${X(-34)} ${Y-60} ${X(-30)} ${Y-24} ${X(-20)} ${Y-6}L${X(20)} ${Y-6}C${X(30)} ${Y-24} ${X(34)} ${Y-60} ${X(24)} ${Y-100}Z`]],3.6)+plates(0,Y-62,Y-16,4,X(22),X(27))+`<g class="gl">${glow('dgs',0,Y-34,b?120:62,48)}</g>`
-   +spikes([[X(-34),Y-104,-.7,1],[X(34),Y-104,.7,1]])+both(arm)+P([[R,`M-34 60L34 60L${X(30)} ${Y-76}C14 ${Y-66} -14 ${Y-66} ${X(-30)} ${Y-76}Z`]],3.6)+`<g class="hd">${at(0,b?68:74,b?1.32:1.16,open?HEADV:HEADS)}</g>`)); };
+   +spikes([[X(-34),Y-104,-.7,1],[X(34),Y-104,.7,1]])+both(arm)+P([[R,`M-34 60L34 60L${X(30)} ${Y-76}C14 ${Y-66} -14 ${Y-66} ${X(-30)} ${Y-76}Z`]],3.6)+`<g class="hd"><g class="shut">${at(0,b?68:74,b?1.32:1.16,HEADS)}</g><!--o--><g class="open">${at(0,b?68:74,b?1.32:1.16,HEADV)}</g><!--/o--></g>`)); };
 // ---------- שלב 2: צולל אל השחקן. הראש והטפרים קרובים וגדולים, הגוף מתרחק מאחור ----------
 const DIVE=(wd,y)=>{ const b=big(), k=y/(b?172:176), w=b?{ S:[40,72],K:[250,20],T:[704,176],a:[540,190],b:[372,110],B:[60,116],th:44 }:{ S:[28,60],K:[100,14],T:[193,120],a:[160,112],b:[112,100],B:[36,92],th:26 }, ax=b?196:104, ay=b?132:126, tk=b?1.24:.9;
   const arm=taper(R,b?46:30,b?84:72,ax*.86,b?62:58,ax,ay-14,b?40:28,b?56:42,3.6);
@@ -85,11 +87,12 @@ const winch=()=>`<svg class="pl wnc" viewBox="0 0 120 112" aria-hidden="true">${
 // ---------- המובס, למסך הסיום: שוכב, עיניים עצומות, קולר ברזל עם שרשרת קרועה, והאבן סדוקה לפניו ----------
 const lid=both(F(L,'M13 24C16 17 27 17 29 25C25 31 16 31 13 24Z')+'<path d="M31 -3C25 5 15 7 9 2" fill="none" stroke="#160608" stroke-width="4" stroke-linecap="round"/>'+P([[D,'M36 -14L6 -3L8 3L34 -5Z']],2.2));
 const SLAIN=()=>{ const head=HEADS.replace(FACE,lid), iron='#8c96aa', ring=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="10" transform="rotate(${r} ${x} ${y})" fill="none" stroke="${L}" stroke-width="8.5"/><ellipse cx="${x}" cy="${y}" rx="7" ry="10" transform="rotate(${r} ${x} ${y})" fill="none" stroke="${iron}" stroke-width="4"/>`;
-  return `<svg viewBox="-215 0 430 218" aria-hidden="true"><ellipse cx="0" cy="196" rx="205" ry="20" fill="#0007"/>`+both(wing({ S:[56,96],K:[112,26],T:[208,176],a:[168,170],b:[122,176],B:[64,168],th:22 }))
-   +P([[D,'M150 190C206 196 214 156 184 142L176 154C190 162 182 176 150 172Z'],[O,'M188 146L176 122L204 132Z']],3.4)+spikes([[20,40,-.25,1.2],[62,32,0,1.4],[102,46,.35,1.2]])
+  return `<svg viewBox="-252 -4 484 224" aria-hidden="true"><ellipse cx="0" cy="196" rx="205" ry="20" fill="#0007"/>`+both(wing({ S:[56,96],K:[112,26],T:[208,176],a:[168,170],b:[122,176],B:[64,168],th:22 }))
+   +P([[D,'M150 190C206 196 214 156 184 142L176 154C190 162 182 176 150 172Z'],[O,'M188 146L176 122L204 132Z']],3.4)+spikes([[6,72,-.72,1.25],[36,49,-.42,1.4],[72,42,.06,1.5],[108,56,.52,1.35],[134,86,.86,1.15]])
    +P([[R,'M-34 188C-44 110 6 40 66 40C128 40 164 104 156 188Z'],[O,'M-8 190C-8 160 20 140 56 140C94 140 118 160 120 190Z']],3.8)+F(RL,'M-14 128C2 82 34 58 70 58C44 74 18 100 8 140Z',.7)+at(132,190,1.05,foot)+at(26,192,1.05,foot)
-   +taper(R,34,104,-22,66,-72,128,62,44)+P([[iron,'M-38 72L-8 118L-22 130L-54 86Z']],3.6)+`<path d="M-44 86L-19 121" stroke="#c4ccda" stroke-width="3.5" stroke-linecap="round"/><g fill="#3b4252"><circle cx="-41" cy="82" r="2.8"/><circle cx="-31" cy="96" r="2.8"/><circle cx="-20" cy="112" r="2.8"/></g>`+ring(-10,134,-20)+ring(-3,149,35)+ring(2,166,-10)
-   +at(-98,138,1.16,head,-9)+`<g transform="translate(-22 196)">${P([['#3a2a33','M-19 8C-27 -8 -15 -31 2 -31C18 -31 27 -8 19 8C10 14 -10 14 -19 8Z']],3.2)}<path d="M2 -29L-5 -16L5 -7L-3 8M5 -7L14 -2M-5 -16L-14 -12" fill="none" stroke="#ff9a4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></svg>`; };
-DC.dragonArt={ SLAIN, PEEK, SIT, DIVE, LEAN, LAIR, HEAD:()=>HEADS };
+   +taper(R,56,112,-28,26,-96,132,70,46)+F(R,'M34 46L62 54L94 88L36 143L20 126Z')+spikes([[-6,50,-.5,1.05],[-34,58,-.8,.95]].map(([x,y,q,k])=>[x,y+1,q,k]))
+   +`<g transform="translate(-20 77) rotate(-20)">${P([[iron,'M-17 -36Q-7 0 -17 38L15 38Q25 0 15 -36Z'],['#5c6578','M7 -36Q17 0 7 38L15 38Q25 0 15 -36Z']],3.8)}<path d="M-11 -31Q-2 0 -11 32" fill="none" stroke="#d5dbe6" stroke-width="3.5" stroke-linecap="round"/><g fill="#2b3040"><circle cx="0" cy="-25" r="3.4"/><circle cx="6" cy="-2" r="3.4"/><circle cx="1" cy="22" r="3.4"/></g></g>`+ring(0,124,-12)+ring(6,142,30)+ring(3,160,-14)
+   +at(-122,146,1.12,head,13)+`<g transform="translate(-22 196)">${P([['#3a2a33','M-19 8C-27 -8 -15 -31 2 -31C18 -31 27 -8 19 8C10 14 -10 14 -19 8Z']],3.2)}<path d="M2 -29L-5 -16L5 -7L-3 8M5 -7L14 -2M-5 -16L-14 -12" fill="none" stroke="#ff9a4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></svg>`; };
+DC.dragonArt={ FLAT, SLAIN, PEEK, SIT, DIVE, LEAN, LAIR, HEAD:()=>HEADS };
 Object.assign(DC.j2art.props,{ winch }); DC.addFigure('cinderwing',DC.j2art.dragon,'0 -40 400 370','104 -30 194 194');
 })();
