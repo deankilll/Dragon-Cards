@@ -8,6 +8,7 @@
 - גרסה 0.21.1 ב-main ובקישור הקבוע (29.12.2026): אתר ב-GitHub Pages שעובד אופליין, והעברת התקדמות. בלי שינוי בחוקים. בדיקה: https://claude.ai/artifact/ENsy3qN6Z7DZ3X86Gv3tTn.
 - גרסה 0.22 ב-main ובקישור הקבוע (30.12.2026): קרב 6 "Cinderwing", שיפור לצוות, סוף ההרפתקה, ותיקונים לקרבות 4 ו-5. בדיקה של 0.22: https://claude.ai/artifact/VE6T7n6epTTsmATaezbsE5 (הראשונה: https://claude.ai/artifact/QHqv8dTMBVEHu2aPTgjUjY).
 - גרסה 0.23 ב-main ובקישור הקבוע (30.12.2026): גרירת קלפים, פעולות חינם בזהב, שאלה בסיום תור, מקום ההסברים. בלי שינוי בחוקים. בדיקה: https://claude.ai/artifact/RoZDRzJ9pwnACS4NwerNcg.
+- גרסה 0.23.1 (30.12.2026) בענף, מחכה ל"תמזג". שינוי בחוקים רק בקרבות 2 (Shield of Faith תמיד ביד) ו-4 (עמודים, ‏258 HP).
 - שלב 2 (אב טיפוס). ב-main מ-28.12.2026, כולל מסע 2 חלק ראשון (מפה, סיפור, קרב 1, שמירה). 1 נגד 1 על לוח 4×5 עם מחסה, 4 מקצועות: Fighter, Wizard, Rogue, Cleric (Life בלבד), מסע 1 שלם (4 קרבות), ו-2 נגד 2 על 5×6 עם מסך לטלפון ומסך למחשב. דין שיחק ב-0.3: הבסיס נחמד. **לא עוברים לשלב 3 ולא לתלת-ממד לפני שהוא אומר.**
 - קישורי בדיקה ישנים (לא מעדכנים): 0.14.2 ‏https://claude.ai/artifact/XteWuhuo3UBH58zs2ut69h, ‏0.16 ו-0.16.1 ‏https://claude.ai/artifact/1NmLPbnXoAbzscisEV8FQu, ‏0.16.2 ‏https://claude.ai/artifact/XrtSiqwu2qMY5cg3bimRia, ‏0.16.3 ‏https://claude.ai/artifact/MXnN6ErSUT2mVUaxSAFAqf, ‏0.16.4 ‏https://claude.ai/artifact/JiKGYmKwhmRwU2SCzA17Yz, ‏0.16.5 ‏https://claude.ai/artifact/QWzosRbwudXJ9VVuGM66FD. ‏0.16.6 ‏https://claude.ai/artifact/6Hb3XkWBTNLTG9BHRvEE9D. בדיקה של 0.16.7: ‏https://claude.ai/artifact/AaMFWPLmxLVw7fxMpeNrus. בדיקה של 0.17: ‏https://claude.ai/artifact/EneoSo27KGRkhjpZGLyf1q. בדיקה של 0.18: ‏https://claude.ai/artifact/DZLgGdf2DTzbL23y53kPT5. בדיקה של 0.19: ‏https://claude.ai/artifact/M5K9tzWuyFtuXxtSR8Lm59. בדיקה של 0.20: ‏https://claude.ai/artifact/B3UaU2iRM1EbDX4DMP5QQt.
 - לא ממזגים ל-main בלי "תמזג" מדין.
@@ -86,15 +87,15 @@
 
 ### מבנה חדש ב-0.23
 - גרירה: `src/drag.js` (`DC.drag`: ‏`init`, ‏`cut`, ‏`on`). אין בו כללים: הוא קורא ל-`pick`, ל-`retarget` ול-`commit` של `ui.js`. מתחילה אחרי 10 פיקסלים למעלה. `cut` = ביטול, ונקרא מ-`closePop`. ‏`hurtsUs` ב-`ui.js` = שטח שפוגע בצוות שלי, אז השחרור משאיר את החלונית פתוחה.
-- פעולת חינם = `cost` ריק. המחלקה `free` על `.ab` ועל קלף, הצבעים `--free` ב-`look.css`.
-- סיום תור: `leftovers` (מה אפשר באמת), ‏`endHint` (‏`.endb[data-mv]`) ו-`askEnd` (‏`.endq`) ב-`ui.js`. ההגדרה: `dragon-cards-save-ends`. פעולה חדשה שלא עושה כלום לפעמים: לבדוק שם.
+- פעם במשחק: `once` על פעולה או `uniq` על קלף. המחלקות `uq` (צהוב) ו-`uqh` (ריפוי), רק כשזה יעשה משהו עכשיו (`uqOf` ב-`ui.js`), הצבעים `--uq` ו-`--uqh` ב-`look.css`.
+- סיום תור: `leftovers` (מה אפשר באמת, בלי פעם במשחק ובלי קלף שרק מזיז), ‏`endHint` (‏`.endb[data-mv]`, לא כשיריב צמוד) ו-`askEnd` (‏`.endq`) ב-`ui.js`. ההגדרה: `dragon-cards-save-ends`. פעולה חדשה שלא עושה כלום לפעמים: לבדוק שם.
 - הסברים בהרפתקה: `top:1` ב-`DC.guide.say` = `above` ב-`guide.js`. מנסה כמה צורות (`wide`, ‏`slim`, ‏`thin`, ‏`bare`) ובוחר את הגבוהה ביותר שלא מכסה כלום. בטלפון מותר לכסות את שורת התורות, כי ה-HP כתוב גם על הלוח. אסור `transition` על `.guide`: המידות נמדדות מיד.
 - בדיקות: `node dragtest.mjs [גדלים] [תיקייה|-]` ו-`node endtest.mjs [גדלים] [תיקייה|-]` (כחצי דקה), ‏`node tipplace.mjs [גדלים] [תיקייה|-] [seeds=5,11]` (כל 16 ההסברים, כדקה לגודל), ‏`xvfb-run -a /usr/bin/python3.12 dragwebkit.py 390x844|1280x800` (גרירה ב-WebKit, אירועים מלאכותיים).
 - בדיקה חדשה בלחיצות: `chromium` מ-`pw.mjs`, שמכבה את תזכורת סיום התור. לא לקרוא ל-localStorage מתוך `addInitScript` לפני reload: ב-Chromium זה מאבד שמירות.
 
 ### החלטות שהתקבלו לבד ב-0.23 (דין עוד לא אישר)
-- פעולת חינם שנוצלה נשארת במקום ככפתור כבוי, כדי ששום כפתור לא יזוז. גם ההתקפה החינמית של Haste בזהב.
-- בשאלה נספרים גם Misty Step ו-Shadow Step. לא נספרים Hide ו-Steady Aim בלי התקפה אפשרית, Caltrops, ו-Action Surge כשאין מה לעשות איתו.
+- פעולה שנוצלה נשארת במקום ככפתור כבוי, כדי ששום כפתור לא יזוז.
+- לא נספרים Hide ו-Steady Aim בלי התקפה אפשרית, Caltrops.
 - גם משבצת מסוכנת (Opportunity Attack או שטח) נשארת פתוחה לאישור אחרי שחרור. החלפת ריכוז כתובה ליד הקלף, והשחרור מאשר אותה.
 - חזרה בטלפון, Escape ולחיצה מחוץ לחלון = "חזרה".
 - הבועות בטלפון צרות יותר ולפעמים בלי הפרצוף, כדי להיכנס למשבצות ריקות. במסכים נמוכים ההגדרות מסודרות כמו התפריט של הקרב.
@@ -190,7 +191,7 @@
 - `rev` על שורה ב-`FIGHTS`: להעלות כשהמהלך של קרב משתנה. שמירה מאמצע הקרב עם `rev` אחר מתחילה אותו מחדש עם משפט אחד.
 - `won`, ‏`bye:{cls,text}` = הכותרת והפרידה במסך הניצחון. הקלפים בו = החפיסה של הקרב הבא פחות מה שכבר היה.
 - מצב `held` (Hold Person): `noMove`, ‏`endSave:'wis'`, ריכוז של ה-Fanatic. ה-`brain` של `armor` ו-`fanatic` ב-`monsters.js`.
-- Cantrips: ‏`.cans` מעל היד (`ui.js`), ‏`.hascan` על `.game`, והלוח במחשב משאיר לה מקום (`size` ב-`desk.js`). הקלף הגדול: `zoom` ו-`fitZoom` ב-`desk.js`.
+- שתי שורות פעולה לכל דמות, מתחלקות ב-`low` שב-`render` (`ui.js`): `.acts` = Move, נשק וכפתורים זמניים, ‏`.cans` = שאר היכולות, אף פעם לא ריקה. המקום של `.cans` קבוע (`size` ב-`desk.js`). בדיקה: `rowtest.mjs`. הקלף הגדול: `zoom` ו-`fitZoom` ב-`desk.js`.
 - בדיקות: `node templeui.mjs [390x844,360x640,1280x800] [תיקייה|-] [seed]` (קרב 3 בלחיצות, כחצי דקה. seed ‏5 ו-11 = נפילה והרמה), ‏`node zoomtest.mjs [תיקייה|-]` (הקלף הגדול ושורת ה-Cantrips לכל קלף, 7 גדלים, בלי הבהוב, כ-25 שניות).
 
 ### החלטות של דין ל-0.19
@@ -204,7 +205,7 @@
 - ה-Kobolds נכנסים מכל קצה חוץ מהתחתון, ששמור ל-Cleric. גופה של מפלצת נעלמת מהלוח.
 - קרב 3: ‏Armor ‏40 HP, ‏2d6+12 פעמיים, Move 1, ‏DEX ‎−1. ‏Fanatic ‏36 HP, נזק +16, ריפוי 2d8+1 עד 3 פעמים, Hold Person בטווח 3 ולכל היותר פעם בשני סבבים. סדר: Fighter, ‏Armor, ‏Cleric, ‏Fanatic. ה-Fanatic מתחיל במקום אקראי בשורה העליונה. כשהוא מת, ה-Armor רודף.
 - מסך הניצחון של המקדש בלי קלפים, כי לקרב 4 עוד אין חפיסה.
-- הלוח נמוך מעט יותר למי שיש Cantrips. ב-360x640 משבצת כ-41px גובה.
+- הלוח נמוך מעט בגלל השורה השנייה, לכולם. ב-360x640 משבצת כ-41px גובה.
 
 ### החלטות של דין ל-0.18
 - המארב: Fighter מול 2, בסבב 3 תמיד עוד 2 ו-Cleric. הרמה לא עולה באמצע, ואחרי ניצחון שניהם ברמה 4. הניסוחים שלו מילה במילה. יעד 90-93% ו-70% לפחות, ו-Fighter נופל לפני Cleric בפחות מ-3%.
@@ -244,7 +245,7 @@
 - `keyed` מחליף ילד אחרי ילד (`kids`) ולא `innerHTML`: ריקון של קלף באמצע לחיצה מבטל אותה בדפדפן.
 - תג ADV או DIS: ‏`edgeOf` ו-`edgeMarks` ב-`ui.js` (בכל `paint`), ועל יריב בלוח `tags` ב-`duo-ui.js` (`.ed`). הסימן הוא `m` מ-`E.odds`, כלומר `edgeWhy`. צבעים: `--adv`, ‏`--dis`.
 - זירה: `src/arena.js` (`DC.arena`: ‏`html`, ‏`bind`, ‏`pillars`), השמות ב-`T.arena.names` לפי הסדר של `rules.layouts`. נשמר הסידור עצמו ב-`dragon-cards-arena`. אקראי = `pillars` לא נשלח למנוע, אז אותו seed נותן אותו משחק. המסע לא קורא משם.
-- כפתורים בטלפון: `tight`, אז `packed`, אז `over` (שתי שורות, היד מתקצרת ולא הלוח). הקלף הגדול במחשב (`.zc`) שוכב בגובה היד: אסור שיעלה מעל הלוח.
+- כפתורים בטלפון: `tight`, אז `packed`. הקלף הגדול במחשב (`.zc`) שוכב בגובה היד: אסור שיעלה מעל הלוח.
 - `node fittest.mjs [תיקייה|-] [390x560,...]` (כ-30 שניות לגודל): כל מסך בלי גלילה, כפתורים 44px, בלי סימון, לחיצה ארוכה. ‏`node mulltest.mjs [תיקייה|-]`: יד הפתיחה אחרי החלפה. ‏`node bosstest.mjs [תיקייה|-] [גדלים]`: גודל הבוס בכל משבצת ובתנועה.
 - `node arenatest.mjs [תיקייה|-] [390x844,...]` (כדקה, 6 גדלים): תגים מול `edgeWhy`, זירות, Move ושמות, דילוג בשיעור, קלף גדול במחשב. ‏`node arenasim.mjs [1000] [200] [300] [reports/x.md]`: אחוזי ניצחון לפי מקצוע בכל זירה (רגיל, קשה, 2 נגד 2).
 - `node looktest.mjs [תיקייה|-] [390x844,1440x900]` (כדקה, 5 גדלים): מספרים על הדמות שנפגעה, Move אחרי Charge, חלונות אטומים, אזהרה מחוץ ללוח, "רמה" על קלף נעול, אותם חומרים בכל מצב, שינוי גודל ב-1 נגד 1.

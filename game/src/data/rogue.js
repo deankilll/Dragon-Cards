@@ -42,6 +42,6 @@ DC.addCards('rogue', [
   { id:'smokebottle', level:7, name:'Eversmoking Bottle', cost:'b', icon:'mist', text:'התקפות שלך ב-Advantage עד סוף התור שלך. התקפות נגדך ב-Disadvantage עד תחילת התור הבא שלך.', ops:[{ op:'st', id:'unseen', who:'self' },{ op:'st', id:'smoke', who:'self' }] },
   { id:'outdark', level:8, name:'Out of the Dark', cost:'a', icon:'hide', range:2, needsSt:'hidden', text:'Ranged: ‏{d} נזק. רק אם אתה ב-Hide.', more:'גם Hide מ-Shadow Step.', ops:[{ op:'atk', kind:'ranged', by:'weapon', d:[4,8], mod:1, type:'piercing' }] },
   { id:'greaterinv', level:9, name:'Greater Invisibility', cost:'b', icon:'mirror', text:'התקפות שלך ב-Advantage והתקפות נגדך ב-Disadvantage, עד סוף התור הבא שלך.', ops:[{ op:'st', id:'invisible', who:'self' }] },
-  { id:'reflexes', level:10, name:'Thief’s Reflexes', cost:'', needsUsed:'a', icon:'speed', text:'אחרי שהשתמשת ב-Action, מקבלים עוד אחד, ו-Sneak Attack זמין שוב.', ops:[{ op:'gain', a:1, sneak:1 }] },
+  { id:'reflexes', level:10, uniq:1, name:'Thief’s Reflexes', cost:'', needsUsed:'a', icon:'speed', text:'אחרי שהשתמשת ב-Action, מקבלים עוד אחד, ו-Sneak Attack זמין שוב.', ops:[{ op:'gain', a:1, sneak:1 }] },
   { id:'slaying', level:10, name:'Arrow of Slaying', cost:'a', icon:'arrow', range:4, text:'Ranged: ‏{d} נזק. אם פגעת: עוד 6d10 נזק, או חצי אם היריב הצליח ב-CON Save (DC 17).', ops:[{ op:'atk', kind:'ranged', by:'weapon', d:[1,6], mod:1, type:'piercing', on:[{ op:'save', stat:'con', dc:17, d:[6,10], half:1, type:'piercing' }] }] },
 ]);

@@ -4,7 +4,8 @@
 const START=10; let K=null, wait=null, live=null, own=false, eat=0;
 const inside=f=>{ const o=own; own=true; try{ return f(); } finally { own=o; } };
 // חלון פתוח, בועת הסבר או שאלה: בלי גרירה. חלון הצד במחשב (יומן) לא חוסם
-const shut=()=>K.phase!=='main'||!!K.S?.les||!!document.querySelector('.guide,.unl,.modal:not(.side),.pop,.react,.stepbar');
+// הסבר שמלמד קלף מסוים (data-card) לא חוסם אותו
+const shut=id=>K.phase!=='main'||K.closed()||!!K.S?.les||[...document.querySelectorAll('.guide,.unl,.modal:not(.side),.pop,.react,.stepbar')].some(x=>!x.dataset.card||x.dataset.card!==id);
 const node=()=>K.$(`.hand .card[data-i="${live.i}"][data-id="${live.id}"]`);
 const box=l=>l.reduce((a,b)=>({ l:Math.min(a.l,b.left), t:Math.min(a.t,b.top), r:Math.max(a.r,b.right), b:Math.max(a.b,b.bottom) }),{l:1e9,t:1e9,r:-1e9,b:-1e9});
 const has=(r,x,y,m=0)=>x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m;
@@ -37,7 +38,7 @@ function begin(e){ const n=wait.n, r=n.getBoundingClientRect(), a={k:'c',id:n.da
   // אי אפשר לשחק: זז מעט, חוזר, והסיבה הקיימת נפתחת בחלונית הרגילה
   if(!s||!s.ok){ const k=node()||n; live=null; K.mute(false); if(s) K.sheet(); if(!K.calm) k.animate([{translate:'0 0'},{translate:'0 -16px'},{translate:'0 0'}],{duration:220,easing:'ease-out'}); return; }
   if(s.kind==='zone'||s.kind==='go'){ s.to=undefined; } live.h=layer(node()||n,c); move(e); }
-function move(e){ if(!K.sel||!K.canAct()||shut()) return cancel(); live.x=e.clientX; live.y=e.clientY; const h=aim(live.x,live.y); if(!K.sel) return cancel(); if(h!==live.hit||!live.drawn){ live.hit=h; live.drawn=1; K.paint(); K.panels(); } mark(); draw(); }
+function move(e){ if(!K.sel||!K.canAct()||shut(live.id)) return cancel(); live.x=e.clientX; live.y=e.clientY; const h=aim(live.x,live.y); if(!K.sel) return cancel(); if(h!==live.hit||!live.drawn){ live.hit=h; live.drawn=1; K.paint(); K.panels(); } mark(); draw(); }
 function clear(){ const l=live; live=null; K.mute(false); K.$('.game')?.classList.remove('dragging','dhit'); document.querySelectorAll('.card.lift').forEach(x=>x.classList.remove('lift')); return l; }
 // הקלף חוזר ליד
 function cancel(){ if(!live) return; const n=node(), l=clear(); inside(()=>K.closePop()); if(!l.h) return; const g=l.h.querySelector('.ghost'); l.h.querySelectorAll(':scope>:not(.ghost)').forEach(x=>x.remove()); if(K.calm||!n){ l.h.remove(); return; } n.classList.add('lift'); g.classList.add('home'); g.style.transform='none'; setTimeout(()=>{ l.h.remove(); n.classList.remove('lift'); },170); }
@@ -46,8 +47,8 @@ function drop(e){ move(e); if(!live) return; if(!live.hit) return cancel(); cons
   if(s.kind==='zone'?K.hurtsUs(s):s.kind==='go'&&(spot.oa||spot.z.length)){ if(s.kind==='zone') s.tap=cellAt(l.x,l.y); K.paint(); return K.sheet(); }
   K.commit(); }
 const now=()=>performance.now();
-function bind(){ document.addEventListener('pointerdown',e=>{ if(live||wait){ if(live) cancel(); wait=null; return; } eat=0; if(!e.isPrimary||e.button) return; const n=e.target.closest?.('.hand .in:not(.see) .card[data-i]'); if(!n||shut()||K.cardOf(n.dataset.id).react) return; wait={ n, id:e.pointerId, x:e.clientX, y:e.clientY }; },true);
-  document.addEventListener('pointermove',e=>{ if(wait&&e.pointerId===wait.id){ if(e.pointerType==='mouse'&&!(e.buttons&1)) wait=null; else if(wait.y-e.clientY>=START){ if(shut()||!wait.n.isConnected) wait=null; else begin(e); } return; } if(!live||e.pointerId!==live.pid) return; if(e.pointerType==='mouse'&&(e.buttons&2||!(e.buttons&1))) return cancel(); move(e); },true);
+function bind(){ document.addEventListener('pointerdown',e=>{ if(live||wait){ if(live) cancel(); wait=null; return; } eat=0; if(!e.isPrimary||e.button) return; const n=e.target.closest?.('.hand .in:not(.see) .card[data-i]'); if(!n||shut(n.dataset.id)||K.cardOf(n.dataset.id).react) return; wait={ n, id:e.pointerId, x:e.clientX, y:e.clientY }; },true);
+  document.addEventListener('pointermove',e=>{ if(wait&&e.pointerId===wait.id){ if(e.pointerType==='mouse'&&!(e.buttons&1)) wait=null; else if(wait.y-e.clientY>=START){ if(shut(wait.n.dataset.id)||!wait.n.isConnected) wait=null; else begin(e); } return; } if(!live||e.pointerId!==live.pid) return; if(e.pointerType==='mouse'&&(e.buttons&2||!(e.buttons&1))) return cancel(); move(e); },true);
   document.addEventListener('pointerup',e=>{ wait=null; if(eat===Infinity) eat=now(); if(live&&e.pointerId===live.pid) drop(e); },true);
   document.addEventListener('pointercancel',e=>{ wait=null; eat=0; if(live) cancel(); },true);
   // הלחיצה שהדפדפן שולח בסוף גרירה בעכבר היא לא לחיצה

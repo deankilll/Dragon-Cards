@@ -81,7 +81,8 @@ const start=()=>{ cur=null; allow=null; fight=null; DC.guide.hide(); };
 function hooks(fi,F,replay){ fight={ fi, F, replay }; return { open:J.LEVELS[fi], keep:F.keep?.length||0, mull:!F.deck,
   save:x=>{ const y=x?{ ...copy(x), fi }:null; if(replay) data.replay=y; else data.run.snap=y; save(); },
   // התוצאה נשמרת מיד, והמסך מתחלף אחרי רגע כדי שרואים את הסוף
-  end:win=>{ const run=data.run; start(); if(replay) data.replay=null; else if(win) J.won(run); else { J.lost(run); if(!fi) run.noLesson=1; } save(); const at=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===at) !win?defeat(fi,replay):replay?rewon(F,J.LEVELS[fi],map):J.FIGHTS[fi+1]?victory(fi):ending(); },1100*DC.speed); },
+  result:win=>{ const run=data.run; start(); if(replay) data.replay=null; else if(win) J.won(run); else { J.lost(run); if(!fi) run.noLesson=1; } save(); },
+  end:win=>{ const at=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===at) !win?defeat(fi,replay):replay?rewon(F,J.LEVELS[fi],map):J.FIGHTS[fi+1]?victory(fi):ending(); },1100*DC.speed); },
   quit:()=>{ start(); map(); }, rows, bind, render:c=>render(F,c), ask:(m,q)=>ask(F,m,q), acted, before, after,
   brain:S=>J.scripted(S)?J.goblinScript:null }; }
 // ---------- נפתח לך ----------
