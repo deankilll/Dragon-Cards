@@ -1,6 +1,6 @@
 // ריכוז בלחיצות אמיתיות: אזהרה, ביטול, החלפה וסימן ליד הדמות. node conctest.mjs [תיקיית צילומים]
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import assert from 'node:assert/strict';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], P=(x,y)=>y*4+x, dir=process.argv[2], b=await chromium.launch(); let n=0;
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+import { chromium } from './pw.mjs'; const v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], P=(x,y)=>y*4+x, dir=process.argv[2], b=await chromium.launch(); let n=0;
 const NAME={web:'Web',wall:'Wall of Fire',cloudkill:'Cloudkill',handcard:'Arcane Hand',conjure:'Conjure Elemental',slowcard:'Slow'};
 async function scene(dev,name,me,cur,hand,run,pos=[P(1,4),P(2,0)]){ const c=await b.newContext(dev==='phone'?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:800}}), p=await c.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto(new URL(`./dragon-cards-${v}.html`,import.meta.url).href);
   await p.evaluate(([me,cur,hand,pos])=>{ const E=DC.engine,S=E.create({seed:5,first:1,cls:['fighter','wizard'],pillars:[5,14],log:1}); S.round=10; S.p.forEach((Q,i)=>{ Q.started=1; Q.lvl=10; Q.max=Q.hp=120; Q.slots=9; Q.pos=pos[i]; Q.hand=[]; }); S.turn=1; S.p[1].hand=cur?[cur]:[]; if(cur){ const z=DC.cards[cur].zone, me1=S.p[1].pos, a=E.legal(S,1).filter(x=>x.id===cur&&!(z&&E.area(S,DC.zones[z].shape,x.to)>>me1&1)); const g=E.act(S,a[0]); let r=g.next(); while(!r.done) r=g.next(null); if(!S.p[1].conc) throw Error('אין ריכוז'); }

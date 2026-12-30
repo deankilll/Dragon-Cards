@@ -1,7 +1,6 @@
 // שמירה מגרסה קודמת: כל הגרסאות עולות לאותו קישור, אז ההתקדמות חייבת לעבור. node journeysave.mjs [הגרסה הקודמת]
-import { createRequire } from 'module';
 import { readFileSync } from 'fs';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import { chromium } from './pw.mjs'; 
 const prev=process.argv[2]||'0.11', ver=readFileSync(new URL('./src/registry.js',import.meta.url),'utf8').match(/version:'([^']+)'/)[1];
 const url=v=>new URL(`./dragon-cards-${v}.html`,import.meta.url).href;
 const b=await chromium.launch(), p=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'})).newPage();

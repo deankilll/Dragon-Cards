@@ -45,7 +45,7 @@
 .wk{position:absolute;z-index:3;top:3px;right:3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#0b2a24;font:800 14px/1 var(--f)}
 @media (prefers-reduced-motion:reduce){.drg3>.in,.drg3 .zap,.bhp .bar{animation:none!important}.wnc .hnd,.bhp i,.drg3 .gl{transition:none}}
 /* המשבצות באותו גובה כמו בשאר הקרבות: שורת היכולות נמוכה מעט */
-@media (max-width:899px){.game.cw .strip{height:92px}.game.cw .pan.me{height:60px}.cw .pan.me .slots.k-sneak small{display:none}.game.cw .acts:not(.over){height:56px;min-height:0}.game.cw .acts:not(.over) .ab{min-height:0;padding-block:1px}}
+@media (max-width:899px){.game.cw .strip{height:92px}.game.cw .pan.me{height:60px}.cw .pan.me .slots.k-sneak small{font-size:12px;white-space:nowrap}.game.cw .acts:not(.over){height:56px;min-height:0}.game.cw .acts:not(.over) .ab{min-height:0;padding-block:1px}}
 @media (max-width:899px) and (max-height:720px){.game.cw .pan.me{height:58px}.game.cw .pan.me .pl8{padding-block:2px!important;gap:2px!important}.game.cw .acts:not(.over){height:54px}}
 .game .strip .bhp.hint{outline:0!important}.bhp.hint .bar{outline:3px solid var(--gold);outline-offset:4px}
 /* ---------- שיפור לצוות, מסך הסיום, ומפה שהושלמה ---------- */

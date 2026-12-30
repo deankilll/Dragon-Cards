@@ -1,5 +1,5 @@
 // 0.16.6: תגי ADV ו-DIS, בחירת זירה, כפתור Move, דילוג בשיעור, והקלף הגדול במחשב: node arenatest.mjs [תיקייה|-] [360x740,...] (כדקה)
-import fs from 'node:fs'; import { createRequire } from 'node:module'; const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs'; import { chromium } from './pw.mjs'; 
 const dir=process.argv[2]&&process.argv[2]!=='-'?process.argv[2]:null, only=process.argv[3]?.split(','), v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], file=new URL(`./dragon-cards-${v}.html`,import.meta.url).href; if(dir) fs.mkdirSync(dir,{recursive:true});
 let bad=0, n=0, seen={ ADV:0, DIS:0, none:0 }; const b=await chromium.launch();
 // מצב מוכן. st = מצבים לכל דמות, pos = מיקום

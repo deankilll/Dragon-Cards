@@ -1,6 +1,6 @@
 // סיכום הנזק: אחרי Fire Breath ואז Bite חלון אחד עם שורה לכל התקפה וסך הכול, ביומן שתיהן, וכשהוא כבוי אין חלון ואין המתנה. node sumtest.mjs [390x844,...] [תיקייה|-]
-import { createRequire } from 'module'; import fs from 'node:fs';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs';
+import { chromium } from './pw.mjs'; 
 const [,,sz='390x844,360x640,1280x800,1440x900',dir='-']=process.argv, ver=/version:'([^']+)'/.exec(fs.readFileSync('src/registry.js','utf8'))[1], url='file://'+process.cwd()+`/dragon-cards-${ver}.html`; if(dir!=='-') fs.mkdirSync(dir,{recursive:true});
 const b=await chromium.launch(); let bad=0,n=0;
 await Promise.all(sz.split(',').map(async s=>{ const [w,h]=s.split('x').map(Number), c=await b.newContext({viewport:{width:w,height:h},isMobile:w<900,hasTouch:w<900,deviceScaleFactor:dir==='-'?1:2}), p=await c.newPage(); p.setDefaultTimeout(15000); const ok=(x,t)=>{ n++; if(!x){ bad++; console.log('✗',s,t); } }; p.on('pageerror',e=>ok(0,e.message));

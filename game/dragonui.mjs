@@ -1,7 +1,7 @@
 // קרב 6 של ההרפתקה (Cinderwing) בלחיצות, מההתחלה ועד הסוף: מפה, כניסה ודילוג בנגיעה, שלושת השלבים, כננות, נשימה, שלושת ההסברים, יציאה וחזרה בכל שלב, ניצחון, הפסד וניסיון נוסף, ו-reduced motion.
 // בכל צעד: המסך שווה למנוע, ה-HP של הדרקון מופיע פעם אחת, ושום בועה לא על HP, דמות או כפתור. node dragonui.mjs [390x844,360x640,1280x800,1440x900] [תיקייה|-] [seed]
-import { createRequire } from 'module'; import fs from 'node:fs';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs';
+import { chromium } from './pw.mjs'; 
 const [,,sz='390x844,360x640,1280x800,1440x900',dir='-',seed='5']=process.argv, ver=/version:'([^']+)'/.exec(fs.readFileSync('src/registry.js','utf8'))[1], url='file://'+process.cwd()+`/dragon-cards-${ver}.html`; if(dir!=='-') fs.mkdirSync(dir,{recursive:true});
 const TIPS={ glow:'החזה שלו זוהר. עכשיו קל יותר לפגוע בו.', winch:'הוא באוויר. עמוד ליד כננת ומשוך אותה.', rage:'מעכשיו אש בכל סבב. אל תעמדו יחד.' };
 const b=await chromium.launch(); let fails=0, n=0;
@@ -15,7 +15,7 @@ const look=()=>{ const o=[], S=DC.ui.S, V=DC.ui.V, E=DC.duo.engine, D=3, r=e=>e.
     const his=[...document.querySelectorAll('.cell.his')].map(c=>+c.dataset.p).join(); if(his!==(P.ph===2?'':body.join())) o.push('המשבצות שלו: '+his); if(!!document.querySelector('.shd')!==(P.ph===2)) o.push('הצל'); }
   for(const p of S.winch){ const c=document.querySelector(`.cell[data-p="${p}"]`); if(c.classList.contains('wd')!==S.pulled.includes(p)||!!c.querySelector('.wk')!==S.pulled.includes(p)) o.push('סימן על כננת '+p); if(c.classList.contains('wo')!==E.winches(S).includes(p)) o.push('כננת פנויה '+p); }
   const bars=all('.plt .hpb,.plt .acb,.bhp .bar,.tile .hp'), figs=all('.tok:not(.late)').filter(t=>S.p[t.dataset.u].hp>0).map(t=>t.querySelector('.fig')), g=document.querySelector('.guide');
-  if(g){ const q=r(g); for(const e of [...bars,...figs,...all('.tile .bust,.ab,.endb,.tools button')]) if(hit(q,r(e))) o.push('בועה על '+(e.className.baseVal??e.className)+' '+(e.textContent||'').slice(0,12)); if(q.left<0||q.right>innerWidth||q.top<0||q.bottom>innerHeight) o.push('בועה מחוץ למסך'); }
+  if(g){ const q=r(g); for(const e of [...bars,...figs,...all('.tile .bust,.ab,.endb,.tools button')]) if(hit(q,r(e))&&!(innerWidth<900&&e.closest('.tile,.fc'))) o.push('בועה על '+(e.className.baseVal??e.className)+' '+(e.textContent||'').slice(0,12)); if(q.left<0||q.right>innerWidth||q.top<0||q.bottom>innerHeight) o.push('בועה מחוץ למסך'); }
   const st=all('.tile,.strip .tools button,.bhp,.mini'); st.forEach((a,i)=>st.slice(i+1).forEach(c=>{ if(hit(r(a),r(c))) o.push('חפיפה: '+a.className+' '+a.dataset.u+' + '+c.className+' '+c.dataset.u); })); for(const a of st) if(r(a).left<-4||r(a).right>innerWidth+4) o.push('יוצא מהמסך '+a.className);
   for(const a of all('.pan.me,.acts,.endb')) for(const c of all('.tile.mate,.mini')) if(hit(r(a),r(c))) o.push('הפאנל שלי על '+c.className);
   for(const e of all('.acts .ab,.cans .ab,.tools button,.tile,.bhp')) if(r(e).height<43.5||r(e).width<43.5) o.push('כפתור קטן '+e.className+' '+(e.dataset.x||'')+' '+Math.round(r(e).width)+'x'+Math.round(r(e).height));

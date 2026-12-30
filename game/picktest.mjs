@@ -1,6 +1,6 @@
 // נגיעה בקלף או ביכולת בתור היריב: כשהתור שלי מתחיל הבחירה פעילה, ונגיעה ממש בהחלפת התור עובדת. node picktest.mjs <phone|desk>
-import { createRequire } from 'node:module'; import fs from 'node:fs';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs';
+import { chromium } from './pw.mjs'; 
 const dev=process.argv[2]||'phone', v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1];
 const b=await chromium.launch(), p=await b.newPage(dev==='phone'?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:800}}), errs=[]; p.on('pageerror',e=>errs.push(e.message));
 await p.goto(new URL(`./dragon-cards-${v}.html`,import.meta.url).href); await p.evaluate(()=>localStorage.clear()); await p.reload();

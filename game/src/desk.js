@@ -40,7 +40,7 @@ function fitZoom(z,n,H){ const u=unit(), h=H.getBoundingClientRect(), c=n.getBou
   while(!full()){ if(w<most) w=Math.min(most,w+12); else if(f>13) f-=.5; else break; }
   z.style.left=Math.max(8,Math.min(innerWidth-w-8,c.left+c.width/2-w/2))-h.left+'px'; z.style.bottom=h.bottom-top+'px'; }
 // רק תזוזה אמיתית של העכבר: קלף שנכנס מתחת לעכבר עומד כשהיד מסתדרת מחדש לא קופץ
-let mx=-1, my=-1; document.addEventListener('pointermove',e=>{ if(!K||e.pointerType!=='mouse'||!on()||e.clientX===mx&&e.clientY===my) return; mx=e.clientX; my=e.clientY; zoom(e.target.closest?.('.hand .in .card[data-id]')||null); });
+let mx=-1, my=-1; document.addEventListener('pointermove',e=>{ if(!K||e.pointerType!=='mouse'||!on()||DC.drag?.on||e.clientX===mx&&e.clientY===my) return; mx=e.clientX; my=e.clientY; zoom(e.target.closest?.('.hand .in .card[data-id]')||null); });
 document.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'&&K&&on()) zoom(null); });
 // ---------- פינות ----------
 // היד של החבר: שורה קטנה מתחת לדמות שלו. לחיצה פותחת אותה גדולה, מעל היד

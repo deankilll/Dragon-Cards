@@ -1,7 +1,6 @@
 // המדריך בקרב 2 בלחיצות עכבר, ו"נפתח לך" עם שמות ארוכים: node guidetest.mjs phone|small|desk [תיקייה]
 // עליית רמה ו-Action Surge: כל הסבר פעם אחת, ברגע הנכון, הבועה לא מסתירה, ו"בלי הסברים" מכבה ההסברים של 0.14.2 (Opportunity Attack, Stamina) מסומנים כאן כמי שכבר נראו, אחרת הם תופסים את 3 המקומות.
-import { createRequire } from 'module';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import { chromium } from './pw.mjs'; 
 import { readFileSync } from 'fs';
 const size=process.argv[2]||'phone', dir=process.argv[3], V={ phone:[390,844], small:[360,740], desk:[1440,860] }[size];
 const ver=readFileSync('src/registry.js','utf8').match(/version\s*[:=]\s*'([^']+)'/)[1], url='file://'+process.cwd()+`/dragon-cards-${ver}.html`;

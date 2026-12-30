@@ -79,7 +79,9 @@ TIP.mend={ want:c=>{ const w=fan(c.V); return w>=0&&c.V.p[w].used.mended>0&&c.V.
 // המנהרות: מי שבלוע בקובייה, ו-Sneak Attack בתור הראשון של Rogue
 const eaten=V=>V.p.findIndex(P=>P.hp>0&&DC.duo.engine.within(P));
 TIP.inside={ want:c=>c.V.p[c.ME].cls!=='rogue'&&eaten(c.V)>=0, at:()=>{ const V=DC.ui.V, w=eaten(V); return w<0?[]:[body(DC.duo.engine.host(V,w))]; } };
-TIP.sneak={ want:c=>c.V.p[c.ME].cls==='rogue', at:()=>$$('.pan.me .slots') };
+// ההסבר מצביע על יריב שאפשר לתקוף עכשיו: קודם מי שבמוקד, אחר כך הקרוב. אין כזה: על ה-Rogue
+const prey=()=>{ const { V, foe }=DC.ui, E=DC.duo.engine, me=DC.ui.state().me, P=V.p[me], acts=DC.duo.classes[P.cls].actions.filter(a=>a.range&&!a.pick&&!a.aid&&!a.lift&&a.lvl<=P.lvl), l=V.p.map((Q,i)=>i).filter(i=>V.p[i].side!==P.side&&V.p[i].hp>0&&acts.some(a=>!E.blocked(V,me,a,i))); return l.includes(foe)?foe:l.sort((a,b)=>E.dist(P.pos,V.p[a].pos)-E.dist(P.pos,V.p[b].pos))[0]??me; };
+TIP.sneak={ want:c=>c.V.p[c.ME].cls==='rogue', at:()=>[body(prey())] };
 TIP.rogue={ want:c=>c.V.p[c.ME].cls==='rogue', at:()=>[body(DC.ui.state().me)] };
 // הקן: חרוט מסומן, ושיר שתפס גיבור
 const flame=V=>V.zones.some(z=>z.id==='breath'), harp=V=>V.p.findIndex(P=>P.cls==='harpy'&&P.hp>0);
@@ -110,7 +112,7 @@ function render(c){ marks(c.V); DC.dragonUI.draw(); if(data.tips.off) return unh
   if(cur&&!TIP[cur].want(c)) done();
   if(c.ready&&!cur&&!DC.ui.picked){ cur=(fight?.tips||[]).find(id=>!data.tips.seen[id]&&TIP[id].want(c))||null; if(cur) since=performance.now(); }
   const to=cur&&!DC.ui.picked?TIP[cur].at():[]; if(!to.length) return unhint(); $$('.hint').forEach(x=>x.classList.remove('hint')); (cur==='adv'?$$('.fadv'):to).forEach(x=>x.classList.add('hint'));
-  const t=N.tip[cur], odds=DC.ui.odds; DC.guide.say({ key:'j2:'+cur+(odds?'':'-'), text:typeof t==='function'?t(odds,TIP[cur].name?.()):t, at:to, keep, quiet:cur==='adv', clean:1, wide:['adv','axe','slots','cover','inside','rogue','sneak','breath','song'].includes(cur), btn:[L.gotIt,()=>{ /* לחיצה כפולה על ההסבר הקודם לא סוגרת גם את זה */ if(performance.now()-shut<GAP) return; shut=performance.now(); close(1); DC.ui.redraw(); }], side:[L.noTips,off] }); }
+  const t=N.tip[cur], odds=DC.ui.odds; DC.guide.say({ key:'j2:'+cur+(odds?'':'-'), text:typeof t==='function'?t(odds,TIP[cur].name?.()):t, at:to, keep, quiet:cur==='adv', clean:1, top:1, wide:['adv','axe','slots','cover','inside','rogue','sneak','breath','song'].includes(cur), btn:[L.gotIt,()=>{ /* לחיצה כפולה על ההסבר הקודם לא סוגרת גם את זה */ if(performance.now()-shut<GAP) return; shut=performance.now(); close(1); DC.ui.redraw(); }], side:[L.noTips,off] }); }
 // ההסבר על ADV בלי חץ: התגים עצמם מודגשים, וחץ היה עובר על HP
 // בחירה שנפתחה או נסגרה משנה את ההסבר
 const again=()=>setTimeout(()=>{ if(cur&&$('.game.th')) DC.ui.redraw(); },0);

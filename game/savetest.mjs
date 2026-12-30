@@ -1,6 +1,6 @@
 // סדר ההצגה של Save עם נזק: תוצאה, קוביות, מספר ו-HP. כל קלף, פעולה, מצב ושטח שיש בו Save ונזק. node savetest.mjs [תיקיית צילומים]
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import assert from 'node:assert/strict';
-const { chromium }=createRequire(import.meta.url)('playwright'), v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], url=new URL(`./dragon-cards-${v}.html`,import.meta.url).href, dir=process.argv[2], at=(x,y)=>y*4+x, N=[at(1,3),at(1,2)], F=[at(1,4),at(1,1)];
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+import { chromium } from './pw.mjs'; const v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], url=new URL(`./dragon-cards-${v}.html`,import.meta.url).href, dir=process.argv[2], at=(x,y)=>y*4+x, N=[at(1,3),at(1,2)], F=[at(1,4),at(1,1)];
 // איך מגיעים לכל מקור. c קלף, x פעולה, to משבצת, end סיום תור, st מצב שיושב על [מי, מצב], z שטח ביריב, foe הפעולה של היריב
 const SRC={
   'cards.necklace':{cls:'fighter',c:'necklace',pos:F}, 'cards.trip':{cls:'fighter',c:'trip',pos:N}, 'granted.ram':{cls:'wizard',st:[0,'sphere'],x:'ram',pos:N},

@@ -1,6 +1,6 @@
 // כמה זמן לוקח סבב בלי זמן חשיבה, במהירות אמיתית. node pacetest.mjs [קובץ html]. אותם משחקים בכל גרסה
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1];
+import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
+import { chromium } from './pw.mjs'; const v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1];
 const file=process.argv[2]?pathToFileURL(path.resolve(process.argv[2])).href:new URL(`./dragon-cards-${v}.html`,import.meta.url).href, b=await chromium.launch(), rows=[];
 await Promise.all([['fighter',11,.2],['wizard',12,.2],['fighter',13,.8],['wizard',14,.8]].map(async([cls,seed,r])=>{ const p=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})).newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto(file);
   await p.evaluate(([cls,seed,r])=>{ const R=Math.random; Math.random=()=>r; DC.ui.start(cls,seed); Math.random=R; document.querySelector('#ok').click(); window.T0=performance.now(); window.IDLE=0;

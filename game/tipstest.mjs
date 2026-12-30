@@ -1,6 +1,6 @@
 // ההסברים החדשים של 0.14.2 בלחיצות: Opportunity Attack (שלו ושלי), Stamina ו-Spell Slots, המשפט על סימון, והפסד שחוזר למפה. node tipstest.mjs <phone|small|desk> [shots]
-import { createRequire } from 'node:module'; import fs from 'node:fs';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs';
+import { chromium } from './pw.mjs'; 
 const [,,dev='phone',dir='']=process.argv, v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], V={ phone:[390,844], small:[360,740], desk:[1280,720] }[dev];
 const b=await chromium.launch(), p=await b.newPage({ viewport:{width:V[0],height:V[1]}, isMobile:V[0]<900, hasTouch:V[0]<900 }), errs=[]; p.on('pageerror',e=>errs.push(e.message));
 const ok=(c,m)=>{ if(!c) errs.push('✗ '+m); }, shot=async n=>dir&&p.screenshot({ path:`${dir}/${dev}-${n}.png` });

@@ -1,6 +1,6 @@
 // Stamina ו"Shield לא הוצע" בלחיצות, שני הגדלים. node staminatest.mjs [תיקיית צילומים]
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import assert from 'node:assert/strict';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], dir=process.argv[2], b=await chromium.launch(); let n=0, all=0;
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+import { chromium } from './pw.mjs'; const v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], dir=process.argv[2], b=await chromium.launch(); let n=0, all=0;
 async function scene(dev,name,me,o,run){ all++; const c=await b.newContext(dev==='phone'?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:800}}), p=await c.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto(new URL(`./dragon-cards-${v}.html`,import.meta.url).href);
   await p.evaluate(([me,o])=>{ const S=DC.engine.create({seed:5,first:me,cls:['fighter','wizard'],pillars:[],log:1}); S.round=10; S.turn=me; S.p.forEach((Q,i)=>{ Q.started=1; Q.lvl=o.lvl||10; Q.max=Q.hp=o.hp||9000; Q.slots=o.slots??7; Q.pos=[13,9][i]; Q.hand=[]; Q.a=Q.b=Q.m=Q.r=1; }); S.p[me].hand=o.hand||[]; S.p[1-me].hand=o.foe||[]; localStorage.setItem('dragon-cards-save',JSON.stringify({v:DC.version,S:{...S,ev:[],stat:null},ME:me,logs:[]})); },[me,o]);
   await p.reload(); await p.click('#duel'); await p.click('#wold'); await p.evaluate(()=>{ DC.speed=.02; }); const ready=async()=>{ await p.waitForTimeout(30); await p.waitForFunction(()=>DC.ui.state().ready&&!DC.ui.state().busy); }; await ready();

@@ -1,7 +1,7 @@
 // המד והמגן על הדמויות, קובייה מעל הכול, וראשים שלמים. node hudtest.mjs [תיקיית צילומים|-] [phone,small,low,desk,wide] [גרסה]
 // קובייה: בזמן הטלה (d20, שתי קוביות, Save, ‏Critical Hit, קובייה קטנה, קוביות נזק) שום דמות, מד, מגן, תגית או מספר נזק לא מעל הקובייה או הטקסט שלה.
 // ראש: כל נקודה בציור הראש נמצאת בתוך העיגול, והתגית "עכשיו"/"הבא" לא עליו.
-import fs from 'node:fs'; import { createRequire } from 'node:module'; const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs'; import { chromium } from './pw.mjs'; 
 const [,,dir='-',only='',ver=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1]]=process.argv, url=new URL(`./dragon-cards-${ver}.html`,import.meta.url).href; if(dir!=='-') fs.mkdirSync(dir,{recursive:true});
 const SIZE=[['phone',390,844],['small',360,740],['low',390,664],['desk',1280,800],['wide',1440,900]].filter(s=>!only||only.split(',').includes(s[0])); let fail=0, n=0;
 const b=await chromium.launch();

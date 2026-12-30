@@ -1,7 +1,6 @@
 // בדיקה בלחיצות של המסע: מסע שלם, ארבעת הקרבות, בלחיצות אמיתיות (בלי force), ושמירה וחזרה באמצע כל קרב. node journeyui.mjs phone|small|desk|lap [תיקייה לצילומים]
 // השחקן הוא היריב הרגיל, ורואה משבצות מסומנות כמו ב-journeysim.mjs. מסע שנגמר בהפסד ממשיך מאותו קרב, ונכתב בסוף
-import { createRequire } from 'module';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import { chromium } from './pw.mjs'; 
 import { readFileSync } from 'fs';
 const size=process.argv[2]||'phone', dir=process.argv[3], V={ phone:[390,844], small:[360,740], desk:[1440,860], lap:[1280,720] }[size];
 const ver=readFileSync('src/registry.js','utf8').match(/version\s*[:=]\s*'([^']+)'/)[1], url='file://'+process.cwd()+`/dragon-cards-${ver}.html`;

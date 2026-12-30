@@ -1,8 +1,7 @@
 // השיעור של קרב 1 בלחיצות עכבר אמיתיות: node journeylesson.mjs phone|small|desk [תיקייה לצילומים] [גרסה]
 // לוחצים רק במקום שבו האלמנט באמת גלוי, בלי force ובלי click() מהקוד. עם גרסה (0.12) רק עוברים על השלבים, כדי לראות שהבדיקה תופסת את הבאג של Handaxe
 // בכל שלב: דבר אחד מסומן, ובתוך המסגרת. הבועה במסך ולא מסתירה מטרה, דמויות או אחוז. נגיעה אחרת לא עושה כלום. סגירה ופתיחה חוזרות לאותו שלב
-import { createRequire } from 'module';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import { chromium } from './pw.mjs'; 
 import { readFileSync } from 'fs';
 const size=process.argv[2]||'phone', dir=process.argv[3]==='-'?'':process.argv[3], old=process.argv[4], V={ phone:[390,844], small:[360,740], desk:[1440,860] }[size];
 const ver=old||readFileSync('src/registry.js','utf8').match(/version\s*[:=]\s*'([^']+)'/)[1], url='file://'+process.cwd()+`/dragon-cards-${ver}.html`;

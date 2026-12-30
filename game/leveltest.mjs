@@ -1,6 +1,6 @@
 // רמת היריב בלחיצות: ברירת מחדל, שמירה בין משחקים, והמשך משחק ברמה שבה התחיל. node leveltest.mjs [תיקייה]
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import assert from 'node:assert/strict';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], b=await chromium.launch(); let n=0;
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+import { chromium } from './pw.mjs'; const v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], b=await chromium.launch(); let n=0;
 const url=new URL(`./dragon-cards-${v}.html`,import.meta.url).href;
 for(const [dev,o] of [['phone',{viewport:{width:390,height:844},isMobile:true,hasTouch:true}],['desk',{viewport:{width:1280,height:800}}]]){ const c=await b.newContext(o), p=await c.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message));
   const on=()=>p.getAttribute('.lvls [aria-pressed=true]','data-l'), open=async()=>{ await p.goto(url); await p.click('#duel'); if(await p.$('#wnew')) await p.click('#wnew'); await p.click('#next'); await p.waitForSelector('.lvls'); }, foe=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('dragon-cards-save')).foe);

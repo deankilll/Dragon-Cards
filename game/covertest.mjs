@@ -1,6 +1,6 @@
 // מחסה ופיצול Move בלחיצות אמיתיות, על לוחות קבועים: node covertest.mjs
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import assert from 'node:assert/strict';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], P=(x,y)=>y*4+x, b=await chromium.launch(); let n=0;
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+import { chromium } from './pw.mjs'; const v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], P=(x,y)=>y*4+x, b=await chromium.launch(); let n=0;
 async function scene(dev,name,me,pil,pos,hand,run){ const c=await b.newContext(dev==='phone'?{viewport:{width:390,height:844},deviceScaleFactor:process.env.SHOT?2:1,isMobile:true,hasTouch:true}:{viewport:{width:1280,height:800}}), p=await c.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto(new URL(`./dragon-cards-${v}.html`,import.meta.url).href);
   await p.evaluate(([me,pil,pos,hand])=>{ const E=DC.engine,S=E.create({seed:5,first:me,cls:['fighter','wizard'],pillars:pil,log:1}); S.round=6; S.p.forEach((Q,i)=>{ Q.started=1; Q.lvl=6; Q.max=Q.hp=90; Q.slots=4; Q.pos=pos[i]; Q.hand=i===me?hand:[]; }); S.turn=me; localStorage.setItem('dragon-cards-save',JSON.stringify({v:DC.version,S:{...S,ev:[],stat:null},ME:me,logs:[]})); },[me,pil,pos,hand]);
   await p.reload(); await p.click('#duel'); await p.click('#wold'); await p.evaluate(()=>{ DC.speed=.25; }); await p.waitForFunction(()=>DC.ui.state().ready);

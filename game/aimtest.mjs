@@ -1,6 +1,6 @@
 // הקו של ההתקפה בכל מצב, ב-390 וב-1280: ישר, אותו מצב ואותם עוביים יחסית למשבצת. ‏node aimtest.mjs [תיקייה|-]
-import { createRequire } from 'module'; import { readFileSync } from 'fs';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), v=readFileSync(new URL('./src/registry.js',import.meta.url),'utf8').match(/version:'([^']+)'/)[1], url=new URL(`./dragon-cards-${v}.html`,import.meta.url).href, dir=process.argv[2]||'-';
+import { readFileSync } from 'fs';
+import { chromium } from './pw.mjs'; const v=readFileSync(new URL('./src/registry.js',import.meta.url),'utf8').match(/version:'([^']+)'/)[1], url=new URL(`./dragon-cards-${v}.html`,import.meta.url).href, dir=process.argv[2]||'-';
 let n=0,bad=0; const ok=(x,t)=>{ n++; if(!x){ bad++; console.log('✕',t); } }, b=await chromium.launch();
 // [שם, מצב הלוח, מה בוחרים, המצב הצפוי]. st: ring, ok, half, no, far
 const near={cls:['fighter','wizard'],pos:[13,9],pil:[1,2,17,18]}, CASES=[
