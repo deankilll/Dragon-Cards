@@ -1,7 +1,7 @@
 // חלון הקובייה בקרב 5 (וגם בקרב 6, באימון וב-1 נגד 1), במהירות רגילה: כל שורה באותו מקום מהפריים הראשון ועד שהחלון נסגר, יש כותרת מההתחלה, שום הודעה אחרת לא על המסך, והאש על שני גיבורים היא חלון אחד.
 // node dicewin.mjs [390x844,1440x900] [seed]. כדקה
-import { createRequire } from 'module'; import fs from 'node:fs'; import { FAST, PLAY, WINDOW } from './flickcase.mjs';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs'; import { FAST, PLAY, WINDOW } from './flickcase.mjs';
+import { chromium } from './pw.mjs'; 
 const [,,sz='390x844,1440x900',seed='5']=process.argv, ver=/version:'([^']+)'/.exec(fs.readFileSync('src/registry.js','utf8'))[1], url='file://'+process.cwd()+`/dragon-cards-${ver}.html`;
 const b=await chromium.launch(); let fails=0, n=0;
 await Promise.all(sz.split(',').flatMap(s=>[4,5,'duel'].map(async f=>{ const [w,h]=s.split('x').map(Number), c=await b.newContext({viewport:{width:w,height:h},isMobile:w<900,hasTouch:w<900}), p=await c.newPage(); p.setDefaultTimeout(20000); const N=`${s} ${f==='duel'?'1 נגד 1':'קרב '+(f+1)}`, ok=(x,t)=>{ n++; if(!x){ fails++; console.log('✗',N,t); } }; p.on('pageerror',e=>ok(0,e.message));

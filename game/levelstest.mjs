@@ -1,6 +1,6 @@
 // מסך הרמות בלחיצות: אצלי, אצל היריב ובמסך הבחירה, מול הנתונים של המקצוע. node levelstest.mjs [תיקייה]
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import assert from 'node:assert/strict';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], b=await chromium.launch(), dir=process.argv[2]; let n=0;
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+import { chromium } from './pw.mjs'; const v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], b=await chromium.launch(), dir=process.argv[2]; let n=0;
 // מה שהמסך מציג, ומה שהמנוע באמת נותן בעליית רמה
 const shown=p=>p.evaluate(()=>[...document.querySelectorAll('.lvs li')].map(li=>({ l:+li.querySelector('.n').textContent, f:[...li.querySelectorAll('h3')].map(h=>h.textContent), t:[...li.querySelectorAll('p')].map(h=>h.textContent.length>3), up:[...li.querySelectorAll('.up bdi')].map(x=>+x.textContent), c:li.className })));
 const real=(p,c)=>p.evaluate(c=>{ const E=DC.engine, S=E.create({seed:3,first:0,cls:[c,c==='fighter'?'wizard':'fighter'],log:1}), K=DC.classes[c], o=[]; let m=K.hp; for(let l=1;l<=E.MAXLVL;l++){ const e=[]; for(let i=0;i<2&&S.over===null;i++){ S.ev.length=0; DC.ai.drive(E.begin(S),S); e.push(...S.ev.filter(x=>x.t==='level'&&x.w===0)); for(const P of S.p) P.hp=P.max; DC.ai.drive(E.finish(S),S); } const x=e[0]; o.push({ l, f:K.features.filter(f=>f.lvl===l).map(f=>f.name), up:l===1?[K.hp,...(K.slots?[K.slots.start]:[])]:[x.up,...(x.sl?[x.sl]:[])] }); } return o; },c);

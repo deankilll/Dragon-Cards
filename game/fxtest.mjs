@@ -1,6 +1,6 @@
 // אפקטים, צלילים, צבעי הקובייה, הודעת הריכוז, השתקה, קיצור בנגיעה ו-reduced motion. node fxtest.mjs [תיקיית צילומים]
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import assert from 'node:assert/strict';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], dir=process.argv[2], b=await chromium.launch(), url=new URL(`./dragon-cards-${v}.html`,import.meta.url).href; let n=0, all=0; const jobs=[];
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+import { chromium } from './pw.mjs'; const v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], dir=process.argv[2], b=await chromium.launch(), url=new URL(`./dragon-cards-${v}.html`,import.meta.url).href; let n=0, all=0; const jobs=[];
 const SIZE={ phone:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}, desk:{viewport:{width:1280,height:800}} };
 const t=(name,dev,run,o={})=>jobs.push(async()=>{ all++; const c=await b.newContext({...SIZE[dev],...o}), p=await c.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>m.type()==='error'&&errs.push(m.text())); await p.goto(url); try{ await run(p); assert.deepEqual(errs,[]); n++; }catch(e){ console.log('✕',dev,name,e.message.slice(0,600)); process.exitCode=1; } await c.close(); });
 // משחק שמור במצב נתון, התור שלי

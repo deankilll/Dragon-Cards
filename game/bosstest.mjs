@@ -1,5 +1,5 @@
 // בוס בגודל אחד: בכל משבצת, ליד כל שכן ובאמצע תנועה. הראש לא נחתך למעלה והמדים לא מוסתרים. node bosstest.mjs [תיקייה|-] [390x844,...]
-import fs from 'node:fs'; import { createRequire } from 'node:module'; const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs'; import { chromium } from './pw.mjs'; 
 const [,,dir='-',only='']=process.argv, ver=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], url=new URL(`./dragon-cards-${ver}.html`,import.meta.url).href; if(dir!=='-') fs.mkdirSync(dir,{recursive:true});
 const SIZE=(only||'390x844,360x740,360x640,390x664,1280x800,1440x900').split(',').map(s=>s.split('x').map(Number)), b=await chromium.launch(); let bad=0, n=0;
 await Promise.all(SIZE.flatMap(([w,h])=>[2,3].map(async fi=>{ const c=await b.newContext({viewport:{width:w,height:h},isMobile:w<900,hasTouch:w<900,deviceScaleFactor:dir==='-'?1:2}), p=await c.newPage(), nm=`${w}x${h} ${['','','Basilisk','Ogre'][fi]}`, ok=(x,t)=>{ n++; if(!x){ bad++; console.log('✕',nm,t); } }; p.on('pageerror',e=>ok(0,e.message));

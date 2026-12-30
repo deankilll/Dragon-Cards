@@ -1,6 +1,6 @@
 // מראה אחד ושלושת התיקונים של 0.16.5: node looktest.mjs [תיקייה|-] [גדלים, למשל 390x844,1440x900] (כדקה)
 // מספר נזק והחטאה על הדמות שנפגעה, Move אחרי Charge מראה 0, חלונות אטומים במחשב, האזהרה מחוץ ללוח, "רמה" על קלף נעול, אותם חומרים בכל המצבים, שינוי גודל באמצע קרב
-import fs from 'node:fs'; import { createRequire } from 'node:module'; const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs'; import { chromium } from './pw.mjs'; 
 const dir=process.argv[2]&&process.argv[2]!=='-'?process.argv[2]:null, only=process.argv[3]?.split(','), v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], file=new URL(`./dragon-cards-${v}.html`,import.meta.url).href; if(dir) fs.mkdirSync(dir,{recursive:true});
 let bad=0, n=0; const b=await chromium.launch(), LOOK={};
 const duel=o=>{ const S=DC.engine.create({seed:3,first:0,cls:['fighter',o.foe||'wizard'],pillars:[],log:1}); S.round=6; S.turn=0; S.fix=o.fix; S.p.forEach((Q,i)=>{ Q.started=1; Q.lvl=6; Q.max=93; Q.hp=[70,80][i]; Q.pos=o.pos[i]; Q.used={reroll:1}; Q.a=Q.b=Q.m=Q.r=1; Q.hand=i?[]:o.hand; }); localStorage.setItem('dragon-cards-save',JSON.stringify({v:DC.version,S:{...S,ev:[],stat:null},ME:0,logs:[]})); };

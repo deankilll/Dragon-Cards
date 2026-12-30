@@ -1,7 +1,7 @@
 // השיפור לצוות לפני קרב הדרקון, והסוף של ההרפתקה, בלחיצות: אחרי קרב 5, מי שכבר ניצח בו ב-0.21.1, החלפה מהמפה, אחרי הפסד ובשידור חוזר, מה הוא עושה בקרב, ניצחון, מסך הסיום, מפה שהושלמה ולשחק שוב.
 // node boontest.mjs [390x844,360x640,1280x800,1440x900] [תיקייה|-]
-import { createRequire } from 'module'; import fs from 'node:fs';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs';
+import { chromium } from './pw.mjs'; 
 const [,,sz='390x844,360x640,1280x800,1440x900',dir='-']=process.argv, ver=/version:'([^']+)'/.exec(fs.readFileSync('src/registry.js','utf8'))[1], url='file://'+process.cwd()+`/dragon-cards-${ver}.html`; if(dir!=='-') fs.mkdirSync(dir,{recursive:true});
 const TEXT={ hp:'עוד 4 HP לכל אחד', card:'עוד קלף ביד הפתיחה לכל אחד', ac:'AC +1 לכל אחד' }, END='Cinderwing נופל, והאבן נסדקת. על צווארו קולר ברזל. מישהו החזיק אותו, ויש עוד שש גחלים.';
 const b=await chromium.launch(); let fails=0, n=0;

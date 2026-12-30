@@ -1,5 +1,5 @@
 // Cleric בלחיצות, בשני הגדלים: ריפוי, Reaction, שטחים, Death Ward, ריכוז ואודות. node clericui.mjs [תיקיית צילומים]
-import fs from 'node:fs'; import assert from 'node:assert/strict'; import { createRequire } from 'node:module'; const { chromium }=createRequire(import.meta.url)('playwright');
+import fs from 'node:fs'; import assert from 'node:assert/strict'; import { chromium } from './pw.mjs'; 
 const v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], dir=process.argv[2], url=new URL(`./dragon-cards-${v}.html`,import.meta.url).href, L=[], t=(n,f)=>L.push([n,f]), at=(x,y)=>y*4+x; if(dir) fs.mkdirSync(dir,{recursive:true});
 const ready=async p=>{ await p.waitForTimeout(30); await p.waitForFunction(()=>DC.ui.state().ready||DC.ui.state().phase==='end'); }, txt=(p,q)=>p.locator(q).first().innerText(), shot=async(p,n)=>{ if(dir) await p.screenshot({path:`${dir}/${p.dev}-${n}.png`}); };
 // מצב מוכן: ה-Cleric הוא השחקן, או היריב כש-foeTurn

@@ -1,6 +1,6 @@
 // שני עותקים של אותו קלף ביד, בלחיצות אמיתיות, בשני הגדלים ובשני הצדדים: node copytest.mjs [תיקייה לצילומים]
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import assert from 'node:assert/strict';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], dir=process.argv[2], b=await chromium.launch(); let n=0;
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+import { chromium } from './pw.mjs'; const v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], dir=process.argv[2], b=await chromium.launch(); let n=0;
 async function page(dev,name,run){ const c=await b.newContext(dev==='phone'?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:800}}), p=await c.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>m.type()==='error'&&errs.push(m.text())); await p.goto(new URL(`./dragon-cards-${v}.html`,import.meta.url).href);
   try{ await run(p,async t=>{ if(dir) await p.screenshot({path:`${dir}/copy-${dev}-${t}.png`}); }); assert.deepEqual(errs,[]); n++; }catch(e){ console.log('✕',dev,name,e.message); process.exitCode=1; } await c.close(); }
 const hand=p=>p.evaluate(()=>[...document.querySelectorAll('.hand .card:not(.big)')].map(c=>c.dataset.id)), sel=p=>p.evaluate(()=>[...document.querySelectorAll('.hand .card.sel')].map(c=>+c.dataset.i)), ready=p=>p.waitForFunction(()=>DC.ui.state().ready&&!DC.ui.state().busy);

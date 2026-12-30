@@ -1,6 +1,6 @@
 // הטלות נזק על המסך, בלחיצות: אותן קוביות כמו במנוע, גודל, זמן, דילוג, Save ו-Reaction, יומן והגדרה. node rollstest.mjs [תיקייה]
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import assert from 'node:assert/strict';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], b=await chromium.launch(), dir=process.argv[2]; let n=0,all=0; const jobs=[];
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+import { chromium } from './pw.mjs'; const v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], b=await chromium.launch(), dir=process.argv[2]; let n=0,all=0; const jobs=[];
 const SIZE={phone:{viewport:{width:390,height:844},isMobile:true,hasTouch:true},desk:{viewport:{width:1280,height:800}}}, at=(x,y)=>y*4+x;
 const t=(name,run)=>{ for(const dev of ['phone','desk']) jobs.push(async()=>{ all++; const c=await b.newContext(SIZE[dev]), p=await c.newPage(), errs=[]; p.setDefaultTimeout(15000); p.on('pageerror',e=>errs.push(e.message)); p.on('console',m=>m.type()==='error'&&errs.push(m.text())); await p.goto(new URL(`./dragon-cards-${v}.html`,import.meta.url).href); try{ await run(p,dev); assert.deepEqual(errs,[]); n++; }catch(e){ console.log('✕',dev,name,e.message.slice(0,700)); if(dir) await p.screenshot({path:`${dir}/fail-${dev}-${all}.png`}); process.exitCode=1; } await c.close(); }); };
 // SEEN = מה הופיע על המסך, EV = מה המנוע שלח

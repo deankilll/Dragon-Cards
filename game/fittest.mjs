@@ -1,6 +1,6 @@
 // כל מסך נכנס שלם, בלי גלילה ובלי קפיצה, ואי אפשר לסמן כלום. node fittest.mjs [תיקייה|-] [390x844,...]
 // נמדד: שום דבר לא נגלל חוץ מיומן, רמות ורשימת המידע של "אודות". כל כפתור כולו על המסך, ולפחות 44px
-import fs from 'node:fs'; import { createRequire } from 'node:module'; const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs'; import { chromium } from './pw.mjs'; 
 const [,,dir='-',only='']=process.argv, ver=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], url=new URL(`./dragon-cards-${ver}.html`,import.meta.url).href; if(dir!=='-') fs.mkdirSync(dir,{recursive:true});
 // 390x660 ו-390x560: בתוך חלון של artifact באייפון
 const SIZE=(only||'390x844,360x640,390x660,390x560,1280x800,1280x720').split(',').map(s=>s.split('x').map(Number)), b=await chromium.launch(); let bad=0, n=0;

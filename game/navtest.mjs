@@ -1,6 +1,6 @@
 // ניווט: המסך הראשי, שני מסכי ההכנה, כפתור החזרה של הטלפון, והבחירה האחרונה. ‏node navtest.mjs
-import { createRequire } from 'module'; import { readFileSync } from 'fs';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), v=readFileSync(new URL('./src/registry.js',import.meta.url),'utf8').match(/version:'([^']+)'/)[1], url=new URL(`./dragon-cards-${v}.html`,import.meta.url).href;
+import { readFileSync } from 'fs';
+import { chromium } from './pw.mjs'; const v=readFileSync(new URL('./src/registry.js',import.meta.url),'utf8').match(/version:'([^']+)'/)[1], url=new URL(`./dragon-cards-${v}.html`,import.meta.url).href;
 let n=0,bad=0; const b=await chromium.launch();
 await Promise.all([[390,844],[1280,800]].map(async([w,h])=>{ const p=await (await b.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'})).newPage(); p.setDefaultTimeout(6000); p.on('pageerror',e=>{ bad++; console.log('✕',w,e.message); }); const ok=(x,t)=>{ n++; if(!x){ bad++; console.log('✕',w,t); } }, has=s=>p.$(s).then(Boolean), back=async()=>{ await p.goBack(); await p.waitForTimeout(60); }, ready=()=>p.waitForFunction(()=>DC.ui.state().ready);
   await p.goto(url); await p.evaluate(()=>{ DC.speed=.05; });

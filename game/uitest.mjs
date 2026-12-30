@@ -1,6 +1,6 @@
 // FOE=fighter|wizard|rogue בוחר את היריב. LVL=normal|hard בוחר את רמת היריב. משחק מלא בלחיצות אמיתיות: node uitest.mjs <phone|desk> <fighter|wizard> <speed> [shots dir] [stop round]
-import { createRequire } from 'node:module'; import fs from 'node:fs';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs';
+import { chromium } from './pw.mjs'; 
 const [,,dev='phone',cls='fighter',speed='0.05',dir='',stop='99']=process.argv, v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1];
 const b=await chromium.launch(), H=+(process.env.H||0), ctx=await b.newContext(dev==='phone'?{viewport:{width:390,height:H||844},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:H||800}});
 const p=await ctx.newPage(), errs=[]; p.on('pageerror',e=>errs.push('PAGE '+e.message)); p.on('console',m=>m.type()==='error'&&errs.push(m.text()));

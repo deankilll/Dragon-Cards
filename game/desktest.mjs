@@ -1,6 +1,6 @@
 // מסך המחשב של 2 נגד 2: node desktest.mjs [תיקייה|-] [hd,desk,wide,full,ultra,pad] (כחצי דקה)
 // ההטיה (כל משבצת מול החישוב, והאפקטים על הדמות הנכונה), שום דבר לא זז כשנפתח חלון, אחד בכל פעם, ריחוף, קלף חסום ונעול, Reaction, הקלף של היריב, יומן, סוף, מגע בלי ריחוף, ושינוי גודל באמצע קרב.
-import { createRequire } from 'node:module'; import fs from 'node:fs'; const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs'; import { chromium } from './pw.mjs'; 
 const out=process.argv[2]||'-', only=process.argv[3]?.split(','), ver=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], URLG=new URL(`./dragon-cards-${ver}.html`,import.meta.url).href; if(out!=='-') fs.mkdirSync(out,{recursive:true});
 let bad=0, n=0; const b=await chromium.launch(), SZ={ hd:[1280,720], desk:[1280,800], wide:[1440,900], full:[1920,1080], ultra:[2560,1080], pad:[1180,820,1] };
 const setup=o=>{ const D=DC.duo,E=D.engine,S=E.create({seed:o.seed||3,teams:o.teams||[['fighter','wizard'],['rogue','cleric']],pillars:[6,13,16,23],log:1}); S.ev=[]; S.round=o.round||7; S.n=20; for(const P of S.p){ const K=D.classes[P.cls]; P.lvl=o.lvl||7; P.max=K.hp+(P.lvl-1)*K.hpUp; P.hp=Math.round(P.max*.7); P.slots=K.slots?4:0; P.started=1; P.a=P.b=P.m=P.r=1; Object.assign(P,(o.put||{})[(P.side?'x':'')+P.cls]||{}); } S.turn=S.p.findIndex(P=>(P.side?'x':'')+P.cls===o.turn); DC.ui.team(S,{...DC.duoUI.hooks,save(){}},{logs:[]}); };

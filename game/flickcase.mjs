@@ -1,5 +1,5 @@
 // משותף ל-dragonflicker.mjs ול-dicewin.mjs (Chromium) ול-flickwebkit.py (WebKit). הפונקציות רצות בתוך הדף
-export const FAST=next=>{ localStorage.clear(); localStorage.setItem('dragon-cards-j2',JSON.stringify({ tips:{ off:1, seen:{} }, note:null, run:{ ...DC.journey2.newRun(), boon:next===5?'hp':null, v:DC.version, next, snap:null } })); };
+export const FAST=next=>{ localStorage.clear(); localStorage.setItem('dragon-cards-save-ends','off'); localStorage.setItem('dragon-cards-j2',JSON.stringify({ tips:{ off:1, seen:{} }, note:null, run:{ ...DC.journey2.newRun(), boon:next===5?'hp':null, v:DC.version, next, snap:null } })); };
 // לחיצות על המסך, אחת בכל קריאה: מה שהיריב הרגיל היה עושה עם הגיבור הזה. הגיבורים מתרפאים, והדרקון נחלש עד קרוב לגבול, אז הקרב עובר את כל השלבים בזמן קצר
 export const PLAY=seed=>{ const J=DC.journey2, mk=J.create, $=q=>document.querySelector(q); J.create=(r,f,_,o)=>mk(r,f,seed,o); let stuck=0, at=''; const ph={};
   window.play1=heal=>{ if($('.screen')) return 'end'; const y=$('.react .card,.react .yes'); if(y){ y.click(); return 'react'; } if($('.stepbar .no')){ $('.stepbar .no').click(); return 'step'; } if(DC.dragonUI.stage||!DC.ui.state?.().ready) return 'wait';

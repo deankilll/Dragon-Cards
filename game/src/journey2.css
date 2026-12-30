@@ -67,3 +67,10 @@
 .w-temple .in2>svg:not(.pr){flex:none;max-width:none;height:85%;margin-inline:-7px}.w-temple .in2>svg:nth-last-child(2){height:78%}.w-temple .in2>.pr{max-width:15%;height:60%;align-self:flex-end}.w-temple .in2 .party .fig{height:80%}
 
 .m2row .chip[aria-pressed=true]{color:var(--good);border-color:var(--good)}@media (max-width:899px){.m2row{gap:6px}.m2row .chip{padding-inline:10px;font-size:15px}}
+/* ההסברים של ההרפתקה (above ב-guide.js): צורות צרות וגבוהות, כשהשורות העליונות לא פנויות לכל הרוחב */
+.guide.wide:is(.slim,.thin){max-width:230px;padding:6px 8px;grid-template-columns:auto minmax(0,1fr)}.guide.wide.thin{max-width:200px}.guide.wide:is(.slim,.thin) .gf{width:32px;height:32px;grid-row:1}.guide.wide:is(.slim,.thin) p{font-size:15px;line-height:1.2}.guide.wide:is(.slim,.thin) button{grid-column:1/-1;grid-row:auto}
+@media (max-width:374px){.guide.wide:is(.slim,.thin){padding:4px 7px}.guide.wide:is(.slim,.thin) p{font-size:14px;line-height:1.16}.guide.wide:is(.slim,.thin) button{min-height:38px;padding-block:4px}}
+/* המוצא האחרון: בלי הפרצוף */
+.guide.wide.thin.bare{max-width:126px;padding-inline:6px}.guide.wide.bare:is(.slim,.thin){grid-template-columns:minmax(0,1fr)}.guide.wide.bare:is(.slim,.thin) p,.guide.wide.bare:is(.slim,.thin) button{grid-column:1}.guide.wide.bare:is(.slim,.thin) p{grid-row:1}.guide.wide.bare:is(.slim,.thin) button{grid-row:2}.guide.wide.bare .gf{display:none}@media (max-width:374px){.guide.wide.thin.bare{max-width:112px;padding-inline:4px}}
+/* above מודד כל צורה מיד אחרי שהיא נבחרת. ב-reduced motion הכלל הכללי נותן לכל דבר מעבר קצר, והמידה יוצאת ישנה */
+.guide,.guide *{transition:none!important}

@@ -1,7 +1,7 @@
 // הדרקון לא מהבהב: קרב דרקון מלא במהירות רגילה, מהכניסה ועד הסוף, בלחיצות. סופר כמה פעמים .drg3.main ו-.lair3 נוספו לעמוד (מותר רק בכניסה, בהחלפת תנוחה ובשינוי גודל אמיתי),
 // ובודק בכל פריים שהוא לא קופץ ביותר מ-3 פיקסלים כשאין אנימציה. node dragonflicker.mjs [390x844,360x640,1440x900] [seed]. כדקה וחצי, כל הגדלים יחד
-import { createRequire } from 'module'; import fs from 'node:fs'; import { FAST, PLAY, WATCH } from './flickcase.mjs';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs'; import { FAST, PLAY, WATCH } from './flickcase.mjs';
+import { chromium } from './pw.mjs'; 
 const [,,sz='390x844,360x640,1440x900',seed='5']=process.argv, ver=/version:'([^']+)'/.exec(fs.readFileSync('src/registry.js','utf8'))[1], url='file://'+process.cwd()+`/dragon-cards-${ver}.html`;
 const b=await chromium.launch(); let fails=0, n=0;
 await Promise.all(sz.split(',').map(async s=>{ const [w,h]=s.split('x').map(Number), c=await b.newContext({viewport:{width:w,height:h},isMobile:w<900,hasTouch:w<900}), p=await c.newPage(); p.setDefaultTimeout(20000); const ok=(x,t)=>{ n++; if(!x){ fails++; console.log('✗',s,t); } }; p.on('pageerror',e=>ok(0,e.message));

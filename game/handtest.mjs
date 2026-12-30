@@ -1,6 +1,6 @@
 // היד, בכל המצבים: סדר השליפה, הימני גלוי כולו ולמעלה, שמות לרוחב ובלי חיתוך, הציור הרמה והעלות גלויים.
 // node handtest.mjs [תיקייה|-] [גרסה]. ידיים של 4 עד 8 קלפים בכל מקצוע, עם השמות הארוכים, ב-390, 360 ובמחשב. 2 נגד 2, הצצה, 1 נגד 1 ומסע.
-import { createRequire } from 'node:module'; import fs from 'node:fs'; const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs'; import { chromium } from './pw.mjs'; 
 const out=process.argv[2]||'-', ver=process.argv[3]||/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], file=new URL(`./dragon-cards-${ver}.html`,import.meta.url).href;
 let bad=0, seen=0; const say=(ok,t)=>{ seen++; if(!ok){ bad++; console.log('FAIL',t); } }; if(out!=='-') fs.mkdirSync(out,{recursive:true});
 const b=await chromium.launch(), SIZES={ 390:[390,844], 360:[360,740], 1280:[1280,800], 900:[900,700] };

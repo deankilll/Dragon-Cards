@@ -1,6 +1,6 @@
 // המשבצות המסומנות ב-Move וב-Charge מול חישוב נפרד, בלחיצות, בכל סידורי העמודים ובשני הגדלים: node movetest.mjs [תיקייה לצילומים]
-import { createRequire } from 'node:module'; import fs from 'node:fs'; import assert from 'node:assert/strict';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], dir=process.argv[2], b=await chromium.launch(); let n=0, seenMove=0, seenCharge=0;
+import fs from 'node:fs'; import assert from 'node:assert/strict';
+import { chromium } from './pw.mjs'; const v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1], dir=process.argv[2], b=await chromium.launch(); let n=0, seenMove=0, seenCharge=0;
 const LAY=[[5,9,10,14],[6,9,10,13],[4,6,13,15],[5,7,12,14]], STEP=[[0,-1],[1,0],[0,1],[-1,0]], at=(x,y)=>x<0||x>3||y<0||y>4?-1:y*4+x, near=(a,b)=>Math.max(Math.abs(a%4-b%4),Math.abs((a>>2)-(b>>2)))===1, num=l=>[...l].sort((a,b)=>a-b);
 const step=(p,[x,y],k=1)=>at(p%4+x*k,(p>>2)+y*k);
 const walk=(me,foe,pil,n)=>{ const seen=new Set([me]); let cur=[me]; for(let k=0;k<n;k++){ const nx=[]; for(const p of cur) for(const d of STEP){ const q=step(p,d); if(q<0||q===foe||pil.includes(q)||seen.has(q)) continue; seen.add(q); nx.push(q); } cur=nx; } seen.delete(me); return num(seen); };

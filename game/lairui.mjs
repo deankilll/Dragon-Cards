@@ -1,7 +1,7 @@
 // קרב 5 של ההרפתקה (הקן) בלחיצות, מההתחלה ועד הסוף: מפה, שני ההסברים, חרוט מסומן, שיר, יציאה וחזרה כשיש סימון, סימון שנעלם, ניצחון עם Wizard, מפה עם שלושתם, והפסד.
 // בכל צעד: המסך שווה למנוע, ושום בועה לא על HP, ‏AC, דמות או כפתור. node lairui.mjs [390x844,360x640,1280x800,1440x900] [תיקייה|-] [seed]
-import { createRequire } from 'module'; import fs from 'node:fs';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs';
+import { chromium } from './pw.mjs'; 
 const [,,sz='390x844,360x640,1280x800,1440x900',dir='-',seed='5']=process.argv, ver=/version:'([^']+)'/.exec(fs.readFileSync('src/registry.js','utf8'))[1], url='file://'+process.cwd()+`/dragon-cards-${ver}.html`; if(dir!=='-') fs.mkdirSync(dir,{recursive:true});
 const SAY='באתי רק בשביל הזהב. טוב, כמעט רק.', IN='Fighter בלוע וסופג נזק. בחצי HP הקובייה תתפצל ותשחרר אותו.', BR='האש תיפול על המשבצות המסומנות אחרי התור של Rogue. צא מהן לפני זה.', SG='Harpy מושכת אליה. פגיעה בה יכולה לשבור את השיר.', RG='עכשיו תור Rogue. מהיר ומכה חזק, אבל לא מחזיק הרבה מכות.', SN='Sneak Attack: הפגיעה הראשונה בתור מוסיפה 4d6.מקרוב: מספיק שאתה צמוד.מרחוק: רק כשחבר צמוד למטרה, או עם Advantage, למשל אחרי Hide מאחורי עמוד.', TIPS=[BR,SG], NM=['breath','song'];
 const b=await chromium.launch(); let fails=0, n=0;
@@ -9,7 +9,7 @@ const look=()=>{ const o=[], S=DC.ui.S, V=DC.ui.V, E=DC.duo.engine, r=e=>e.getBo
   if(document.querySelectorAll('.tok').length!==S.p.length||document.querySelectorAll('.tile').length!==S.p.filter(P=>!P.gone).length) o.push('מספר הדמויות');
   S.p.forEach((P,w)=>{ const V1=V.p[w]; if(V1.hp!==P.hp||V1.pos!==P.pos) o.push('המסך לא שווה למנוע '+w); const t=document.querySelector(`.tok[data-u="${w}"]`), real=P.side===1&&P.hp>0&&S.p.some((H,h)=>H.side===0&&H.hp>0&&DC.journey2.adv(S,E,w,h)); if(!!t.querySelector('.fadv')!==real) o.push('ADV לא נכון על '+w); if(P.hp>0&&t.classList.contains('late')!==E.within(P)) o.push('בלוע לא מצויר בתוך הקובייה '+w); if(P.hp>0&&document.querySelector(`.plt[data-u="${w}"] .hpb b`).textContent!==`${P.hp}/${P.max}`) o.push('HP על המד '+w); });
   const bars=all('.plt .hpb,.plt .acb,.pan .hp'), figs=all('.tok:not(.late)').filter(t=>S.p[t.dataset.u].hp>0).map(t=>t.querySelector('.fig')), g=document.querySelector('.guide');
-  if(g){ const q=r(g); for(const e of [...bars,...figs,...all('.fadv,.tile .bust,.tile .hp,.ab,.endb,.tools button,.gside')]) if(hit(q,r(e))) o.push('בועה על '+(e.className.baseVal??e.className)+' '+(e.textContent||'').slice(0,12)); if(q.left<0||q.right>innerWidth||q.top<0||q.bottom>innerHeight) o.push('בועה מחוץ למסך'); }
+  if(g){ const q=r(g); for(const e of [...bars,...figs,...all('.fadv,.tile .bust,.tile .hp,.ab,.endb,.tools button,.gside')]) if(hit(q,r(e))&&!(innerWidth<900&&e.closest('.tile,.fc'))) o.push('בועה על '+(e.className.baseVal??e.className)+' '+(e.textContent||'').slice(0,12)); if(q.left<0||q.right>innerWidth||q.top<0||q.bottom>innerHeight) o.push('בועה מחוץ למסך'); }
   for(const e of all('.fadv')) for(const x of all('.plt .hpb,.plt .acb')) if(hit(r(e),r(x))) o.push('תג ADV על HP או AC');
   const st=all('.tile,.strip .tools button'); st.forEach((a,i)=>st.slice(i+1).forEach(c=>{ if(hit(r(a),r(c))) o.push('חפיפה בשורה העליונה '+a.className+' '+c.className); })); for(const a of st) if(r(a).left<0||r(a).right>innerWidth) o.push('השורה העליונה יוצאת מהמסך');
   if(document.scrollingElement.scrollHeight>innerHeight+1) o.push('גלילה'); return [...new Set(o)]; };

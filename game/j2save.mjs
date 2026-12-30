@@ -1,6 +1,6 @@
 // שמירה של מסע 2 מגרסה קודמת, באמצע קרב 1 ואחרי ניצחון בו, ממשיכה בגרסה הזאת. node j2save.mjs [הגרסה הקודמת]
-import { createRequire } from 'module'; import fs from 'node:fs';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright'), prev=process.argv[2]||'0.17.1', ver=/version:'([^']+)'/.exec(fs.readFileSync('src/registry.js','utf8'))[1];
+import fs from 'node:fs';
+import { chromium } from './pw.mjs'; const prev=process.argv[2]||'0.17.1', ver=/version:'([^']+)'/.exec(fs.readFileSync('src/registry.js','utf8'))[1];
 const b=await chromium.launch(), p=await (await b.newContext({ viewport:{ width:390,height:844 }, isMobile:true, hasTouch:true })).newPage(); let n=0, bad=0; const ok=(x,t)=>{ n++; if(!x){ bad++; console.log('✗ '+t); } }; p.setDefaultTimeout(15000); p.on('pageerror',e=>ok(0,e.message));
 const go=async v=>{ await p.goto('file://'+process.cwd()+`/dragon-cards-${v}.html`); await p.evaluate(()=>{ DC.speed=.08; }); await p.click('#j2'); }, ready=()=>p.waitForFunction(()=>{ document.querySelector('.react .card,.react .yes')?.click(); return DC.ui.state?.().ready; }), end=async()=>{ await p.waitForTimeout(150); await p.evaluate(()=>{ document.querySelector('.guide .nx')?.click(); DC.ui.S.p.forEach(P=>{ if((P.side??1)===0) P.hp=P.max; }); /* לא תוקפים, אז שלא יפסיד באמצע */ document.querySelector('.endb').click(); }); await p.waitForTimeout(80); }, st=()=>p.evaluate(()=>JSON.stringify([DC.ui.S.round,DC.ui.S.pillars,DC.ui.S.p.map(q=>[q.cls,q.pos,q.hp,q.hand,q.deck])]));
 await go(prev); await p.click('.story .fight'); await ready(); for(let i=0;i<2;i++){ await end(); await ready(); } await p.waitForTimeout(200); const was=await st(), r0=await p.evaluate(()=>DC.journey2.FIGHTS[0].rev||0);

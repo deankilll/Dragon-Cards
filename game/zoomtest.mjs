@@ -1,4 +1,4 @@
-import { createRequire } from 'module'; const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import { chromium } from './pw.mjs'; 
 import fs from 'node:fs';
 // הקלף הגדול במחשב (לאורך, כולו במסך, כל הטקסט נכנס, הסיבה נשארת) ושורת ה-Cantrips (44px, לא על הלוח ולא על היד), לכל קלף בכל מקצוע ברמות 2 ו-10. node zoomtest.mjs [תיקייה|-] (כ-25 שניות)
 const dir=process.argv[2]||'-', url='file://'+process.cwd()+`/dragon-cards-${/version:'([^']+)'/.exec(fs.readFileSync('src/registry.js','utf8'))[1]}.html`; let fails=0; if(dir!=='-') fs.mkdirSync(dir,{recursive:true}); const b=await chromium.launch();

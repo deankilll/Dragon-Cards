@@ -1,7 +1,6 @@
 // "נפתח לך" בקרב 2: עליות רמה באמצע הקרב. node unlocktest.mjs phone|desk [תיקייה]
 // חלון אחד לכל עליית רמה, עם כל היכולות והקלפים של הרמה, סגירה באמצע אנימציה ממשיכה, ו"בלי הסברים" מכבה
-import { createRequire } from 'module';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import { chromium } from './pw.mjs'; 
 import { readFileSync } from 'fs';
 const size=process.argv[2]||'phone', dir=process.argv[3], V={ phone:[390,844], desk:[1440,900] }[size];
 const ver=readFileSync('src/registry.js','utf8').match(/version\s*[:=]\s*'([^']+)'/)[1], url='file://'+process.cwd()+`/dragon-cards-${ver}.html`;

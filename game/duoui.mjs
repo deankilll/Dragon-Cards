@@ -1,8 +1,8 @@
 // 2 נגד 2 בלחיצות: node duoui.mjs [phone|low|small|desk|all] [תיקייה|-] [games=6] [seed=1]
 // משחקים שלמים, אחד לכל צוות מתוך 6 (הצוות שלי), והיריבים מתחלפים. מה לעשות בוחר היריב הרגיל, והבדיקה לוחצת על זה ומוודאת שזה בדיוק מה שהמנוע קיבל.
 // בודק: כל מספר בשורת הדמויות והסיכויים על הלוח מול המנוע, צבעי מסגרת, גודל מגע, חפיפות וטקסט חתוך, הצצה ביד של החבר, שמירה וחזרה באמצע קרב, נפילה והרמה, וסוף.
-import { createRequire } from 'node:module'; import fs from 'node:fs';
-const { chromium }=createRequire('/opt/node22/lib/node_modules/')('playwright');
+import fs from 'node:fs';
+import { chromium } from './pw.mjs'; 
 const arg=(k,d)=>+(process.argv.find(x=>x.startsWith(k+'='))?.slice(k.length+1)??d), dev=process.argv[2]||'all', dir=(process.argv[3]||'-').includes('=')?'-':process.argv[3]||'-', N=arg('games',6), seed0=arg('seed',1);
 const SIZE={ phone:[390,844], low:[390,664], small:[360,740], desk:[1280,800], hd:[1280,720], wide:[1440,900], full:[1920,1080], ultra:[2560,1080] }, v=/version:'([^']+)'/.exec(fs.readFileSync(new URL('./src/registry.js',import.meta.url),'utf8'))[1];
 const T=[['fighter','wizard'],['fighter','rogue'],['fighter','cleric'],['wizard','rogue'],['wizard','cleric'],['rogue','cleric']], jobs=[];
