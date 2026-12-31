@@ -1,0 +1,20 @@
+/* הלוח בתלת-ממד: הלוח הרגיל שקוף ונשאר מעל ה-canvas, בשביל נגיעות, גרירה ואייקונים */
+.game.in3d .board{display:block;border-radius:9px;background:#17111f}
+.game.in3d .board>.d3c{position:absolute;inset:0;width:100%;height:100%;z-index:0;border-radius:inherit;pointer-events:none}
+.game.in3d .floor{display:contents}
+.game.in3d .cell{position:absolute;background:none!important;box-shadow:none!important;outline:0!important;filter:none!important;animation:none!important;border-radius:0}
+.game.in3d .cell::before,.game.in3d .cell::after{content:none!important}.game.in3d .cell .pl{display:none}
+.game.in3d .cell .mk{bottom:14%}
+.game.in3d .tok .in{height:var(--fh)!important;max-height:none!important;bottom:var(--fb)!important;width:var(--fw);transition:none}
+.game.in3d .tok .in::before,.game.in3d .tok .in::after,.game.in3d .tok .bnd{display:none!important;content:none!important}
+.game.in3d .tok .fig{opacity:0!important;animation:none!important;transform:none!important;filter:none!important;width:100%;height:100%}
+.game.in3d .plt{transform:translate(calc(-50% + var(--dx,0px)),var(--up,0px));transition:left .24s ease-out,top .24s ease-out,transform .24s ease-out}
+/* מצבים ליד הדמות */
+.d3st{position:absolute;bottom:calc(var(--bz) + 28px);right:calc(var(--o)*-1 + 1px);display:flex;flex-direction:column-reverse;gap:3px;z-index:2;font-size:clamp(13px,calc(var(--u)*.2),19px)}
+.d3st i{display:flex;align-items:center;justify-content:center;gap:1px;min-width:1em;padding:3px;border-radius:99px;background:#170f12e6;box-shadow:0 0 0 1.5px #74efc9;color:#c9fff0;font:800 11px/1 var(--f);font-style:normal;direction:ltr}.d3st i.bad{box-shadow:0 0 0 1.5px #ff8f80;color:#ffd0c8}.d3st i .ic{font-size:clamp(13px,calc(var(--u)*.18),18px)}
+.d3st i:nth-child(n+4){display:none}
+/* מד הקצב של הניסיון */
+.d3m{position:absolute;top:0;left:8px;z-index:21;min-width:44px;height:24px;padding:0 6px;display:flex;align-items:center;gap:8px;border-radius:0 0 9px 9px;background:#170f12d9;color:#cbb8a0;font:700 12px/1 var(--f);direction:rtl}
+.d3m b{color:#74efc9;min-width:1.4em;text-align:center}.d3m span{display:none}.d3m.open span{display:flex;gap:10px}.d3m i{font-style:normal;white-space:nowrap}.d3m.open b{display:none}
+@media (min-width:900px){.game.in3d .board{box-shadow:0 0 0 calc(2.5*var(--z)) var(--brass),0 0 0 calc(5*var(--z)) #2a1712,0 calc(8*var(--z)) calc(18*var(--z)) #0009;border-radius:calc(12*var(--z))}.d3m{top:auto;bottom:calc(20*var(--z));left:calc(26*var(--z));border-radius:9px;height:32px}}
+@media (prefers-reduced-motion:reduce){.game.in3d .plt{transition:none}}
