@@ -68,7 +68,7 @@ les:{ next:'המשך', skip:'לדלג על ההדרכה',
     team:{ title:'מי בא איתך לדרקון?', swap:'להחליף צוות', go:'לקרב', rogue:'נזק גבוה, ומתחמק', wizard:'לחשים מרחוק', cleric:'מרפא ומגן' },
     // הודעה כשנכנסים באמצע קרב (call על join ב-journey2.js)
     call:{ kobolds:'<bdi>Kobolds!</bdi> האש שלו פוגעת גם בהם.' },
-    end:{ title:'ההרפתקה הושלמה', text:'Cinderwing נופל, והאבן נסדקת. על צווארו קולר ברזל. מישהו החזיק אותו, ויש עוד שש גחלים.' },
+    end:{ title:'ההרפתקה הושלמה', text:'Cinderwing הובס, והאבן חזרה אליך.<br>אבל על צווארו קולר ברזל. מי שם אותו?' },
     // odds = הצגת האחוזים דלוקה בהגדרות
     tip:{ adv:'שני Kobolds לידך? הם תוקפים ב-Advantage: שתי קוביות, והגבוהה קובעת. זוז או חסל אחד.', axe:odds=>'זריקה כשיריב צמוד היא ב-Disadvantage: שתי קוביות, '+(odds?'והנמוכה קובעת. אחוז הפגיעה כבר כולל את זה, ולפעמים עדיין משתלם לזרוק.':'והנמוכה קובעת. התרחק או תקוף ב-Melee.'),
       cleric:'עכשיו תור Cleric. הוא מרפא, מגן ותוקף מרחוק.', faith:'לחץ על <bdi>Shield of Faith</bdi>. הוא נותן <bdi dir="ltr">AC +2</bdi> ועולה <bdi>Bonus Action</bdi>.', faith2:'עכשיו כוון על ה-Fighter. אפשר גם על עצמך.', down:(odds,n)=>`${n} נפל. עמוד לידו ולחץ להרים. זה עולה Bonus Action.`,
@@ -76,6 +76,6 @@ les:{ next:'המשך', skip:'לדלג על ההדרכה',
       inside:'<bdi>Fighter</bdi> בלוע וסופג נזק. בחצי HP הקובייה תתפצל ותשחרר אותו.', rogue:'עכשיו תור <bdi>Rogue</bdi>. מהיר ומכה חזק, אבל לא מחזיק הרבה מכות.', sneak:'<bdi>Sneak Attack</bdi>: הפגיעה הראשונה בתור מוסיפה <bdi>4d6</bdi>.<br>מקרוב: מספיק שאתה צמוד.<br>מרחוק: רק כשחבר צמוד למטרה, או עם <bdi>Advantage</bdi>, למשל אחרי <bdi>Hide</bdi> מאחורי עמוד.',
       breath:(odds,n)=>`האש תיפול על המשבצות המסומנות אחרי התור ${n?`של <bdi>${n}</bdi>`:'שלך'}. צא מהן לפני זה.`, song:'<bdi>Harpy</bdi> מושכת אליה. פגיעה בה יכולה לשבור את השיר.',
       hold:'פגעו ב-Fanatic. נזק יכול לשבור את הריכוז ולשחרר.', mend:'הוא מרפא את ה-Armor. כדאי להפיל אותו קודם.',
-      glow:'החזה שלו זוהר. עכשיו קל יותר לפגוע בו.', winch:'הוא באוויר. עמוד ליד כננת ומשוך אותה.', rage:'מעכשיו אש בכל סבב. אל תעמדו יחד.' } },
+      glow:'הקשקשים שלו נסדקו. עכשיו קל יותר לפגוע בו.', winch:'הוא באוויר. עמוד ליד כננת ומשוך אותה.', rage:'מעכשיו אש בכל סבב. אל תעמדו יחד.' } },
   aboutBody:`<p dir="ltr" lang="en">This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.</p><p dir="ltr" lang="en">This work includes material from the System Reference Document 5.2.1 (“SRD 5.2.1”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2.1 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.</p><p>מ-SRD 5.2.1 לקוחים: Steady Aim, Healing Word, Cure Wounds, Mass Cure Wounds, Flame Strike, Blessed Strikes ו-Divine Spark.</p><p>החומר מה-SRD שונה: מספרים, סוגי פעולה ומשך של לחשים, יכולות וחפצים הותאמו למשחק קלפים.</p><p>5E compatible.</p><p>גופנים: Assistant ו-Frank Ruhl Libre, ברישיון SIL Open Font License 1.1.</p>`,
 };

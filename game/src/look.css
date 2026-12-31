@@ -5,6 +5,8 @@
  --ink:#f4ecdb;--dim:#cbb8a0;--gold:#e2b04f;--good:#3ecfae;--bad:#ef5b5b;--act:#3ecfae;--bon:#f2a33a;--mov:#63aeff;--rea:#c79bff;--slot:#b06bff;--stamina:#ff7f9d;
  --bg:#2a1812;--plate:#1a1420;--panel:#1a1420;--inset:#170f12;--edge:#7d5c30;--brass:#a67c3d;--btn2:#4a3020;--btn2-low:#21130b;--pick:#3a2b17;
  --paper:#f3e6cb;--paper-ink:#2a1a10;
+ --slate:#2a2c33d9; /* לוח אפור כהה חצי שקוף, מאחורי טקסט שמוצג על הלוח בטלפון */
+ --rimline:#ffe9c4;
  --cell:#6b5f55;--cell2:#7b6e62;--cell-pil:#433932;
  --plank:98px;
  --wood:radial-gradient(ellipse at 50% 42%,#ffcf8a1f 0,#0000 50%),radial-gradient(ellipse at 50% 45%,#0000 45%,#000a 100%),repeating-linear-gradient(90deg,#0005 0 2px,#ffffff08 2px 4px,#0000 4px var(--plank)),repeating-linear-gradient(91deg,#ffffff06 0 3px,#0000 3px 11px,#0000000f 11px 17px),linear-gradient(#573626,#3a231b);

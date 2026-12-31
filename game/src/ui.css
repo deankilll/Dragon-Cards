@@ -422,8 +422,8 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 @media (max-width:899px) and (max-height:620px){.jwin .jup{display:none}.jgains{gap:4px}}
 /* טלפון: האזהרה של הבוס מעל המסגרת של הלוח, ליד הסימנים של היריב, כי בשורה העליונה הראש שלו מגיע עד קצה הלוח */
 @media (max-width:899px){.mnote{top:-22px;left:0;translate:none;padding:1px 10px}
-/* ההסבר הפתוח של קלף גדל למטה, מעל היד, ולא נגלל. הלוח לא מכוסה ולא זז */
-.sheet.open{margin-bottom:calc(-5px - var(--more,0px))}.sheet.open .bt{padding-bottom:var(--more,0px)}}
+/* חלונית ארוכה (--ov) וההסבר הפתוח של קלף (--more) גדלים למטה, מעל היד, ולא נגללים. הלוח לא מכוסה ולא זז */
+.sheet{margin-bottom:calc(-5px - var(--ov,0px))}.sheet.open{margin-bottom:calc(-5px - var(--ov,0px) - var(--more,0px))}.sheet.open .bt{padding-bottom:var(--more,0px)}}
 
 /* השורה השנייה של היכולות, מעל היד, תמיד שם: אייקון ליד השם */
 @media (max-width:899px){.cans{display:flex;gap:6px;direction:ltr;min-width:0}.cans .ab{flex:1 1 0;flex-direction:row;gap:6px;min-width:44px;min-height:44px;font-size:13px;padding:2px 6px}.cans .ab .tp{flex:none}.cans:has(.ab:nth-child(3)) .ab{font-size:12px;gap:3px;padding:2px 3px}.cans:has(.ab:nth-child(3)) .k{display:none}.game.see>.cans{visibility:hidden}}
@@ -508,4 +508,14 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 @media (max-width:899px){.hand .card:not(.big,.l3):is(:not(.cov),.sel,.hint) .rg{bottom:calc(max(var(--nh,0px),var(--w)*.34) + 6px)}}
 @media (max-width:899px) and (max-height:720px){.hand .need{gap:2px}.hand .need b{font-size:12px;letter-spacing:-.3px}.hand .need .ic{font-size:12px}}
 /* התגים של השורה השנייה בולטים מעל הכפתורים, וחלונית פתוחה לא חותכת אותם */
-@media (max-width:899px){.game:has(>.sheet)>.cans{position:relative;z-index:26}}
+@media (max-width:899px){.game:has(>.sheet:not(.tall))>.cans{position:relative;z-index:26}}
+/* טלפון: חלון הקובייה, חלון הנזק הגדול וכיתוב שצף מעל דמות יושבים על לוח אפור כהה, רק מאחורי הטקסט. הרוחב קבוע, והגובה נקבע לכל הרצף מראש (dice ב-ui.js) */
+@media (max-width:899px){
+ .dice,.pool.big{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(92%,284px);max-height:100%;box-sizing:border-box;padding:7px 10px 8px;border-radius:16px;background:var(--slate)}
+ .dice{gap:3px}.dice .d{width:min(98px,27cqh)}.dice .d b{font-size:min(32px,9cqh)}.dice.sm .d{width:min(72px,24cqh)}.dice.sm .d b{font-size:min(23px,8cqh)}
+ .dice .hd{flex-direction:column;gap:2px;font-size:16px;line-height:1.15;white-space:nowrap}.dice .sr i{min-width:22px;height:20px;font-size:13px}.dice .nd{line-height:1.2}
+ .dice .eq{font-size:16px;line-height:1.25;min-height:20px}.dice .rs{font-size:23px;min-height:25px}.dice.n20 .rs{font-size:29px}.dice.n1 .rs{font-size:27px}.dice.ser .rs{min-height:33px}
+ .fl.txt{padding:2px 9px 3px;border-radius:9px;background:var(--slate)}
+}
+/* לוח נמוך במיוחד (320x568): אותן שורות, קטנות יותר */
+@media (max-width:899px){@container (max-height:230px){.dice,.pool.big{padding:3px 8px 4px}.dice{gap:1px}.dice .d{width:22cqh}.dice .d b{font-size:7.6cqh}.dice .hd{font-size:14px;gap:1px;line-height:1.1}.dice .sr i{min-width:18px;height:16px;font-size:11.5px}.dice .nd{font-size:14px;line-height:1.1}.dice .eq{font-size:14px;line-height:1.15;min-height:16px}.dice .rs,.dice.ser .rs,.dice.n20 .rs,.dice.n1 .rs{font-size:19px;min-height:20px}}}

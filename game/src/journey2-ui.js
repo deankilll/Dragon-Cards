@@ -33,11 +33,11 @@ function story(){ const run=data.run, F=J.FIGHTS[sel], done=sel<run.next, now=se
   $('.story').innerHTML=`<div><h2>${F.name}</h2><p>${done||free?F.story:now?F.soon?L.soon:F.story:N.lock}</p>${F.seats&&((done||free)&&!mid||now&&!run.snap)?swap():''}</div>${now&&!F.soon?`<button class="btn fight">${run.snap?L.resume:L.fight}</button>`:done?`<div class="dn2"><b class="ok2">✓ ${L.done}</b><button class="btn alt re">${mid?L.resume:L.re}</button></div>`:free?`<button class="btn re">${mid?L.resume:L.fight}</button>`:''}`;
   const b=$('.story .fight'); if(b) b.onclick=()=>play(sel); const re=$('.story .re'); if(re) re.onclick=()=>replay(F); if($('#bnsw')) $('#bnsw').onclick=()=>now?teams(()=>play(sel)):replay(F); }
 // ---------- מי בא לדרקון: ה-Fighter ושניים מתוך שלושה. נגיעה בשלישי מחליפה את מי שנבחר ראשון. נשמר ב-run.team ----------
-// go = מה "לקרב" פותח. חזרה בטלפון: אל המפה, עם מה שמסומן
+// go = מה "לקרב" פותח. "למפה" וגם החזרה של הטלפון: אל המפה, עם מה שמסומן
 const swap=()=>`<button class="chip teamb" id="bnsw">${N.team.swap}</button>`;
-function teams(go){ start(); const keep=t=>{ data.run.team=t; save(); }, now=()=>J.teamOf(data.run), nm=c=>DC.classes[c].name;
+function teams(go){ start(); const keep=t=>{ data.run.team=t; save(); }, now=()=>J.teamOf(data.run), nm=c=>DC.classes[c].name, back=()=>{ keep(now()); map(); };
   const one=c=>`<button class="mopt" data-c="${c}">${DC.figure(c)}<b>${nm(c)}</b><span>${N.team[c]}</span><i class="ok3">✓</i></button>`;
-  U.screen('teams',`<h1>${N.team.title}</h1>${noteHTML()}<div class="mlist"><div class="mopt lock" data-c="${J.HERO}" role="img" aria-label="${nm(J.HERO)}, ${N.lock}">${DC.figure(J.HERO)}<b>${nm(J.HERO)}</b><span>&nbsp;</span><i class="ok3">${icon('lock')}</i></div>${J.MATES.map(one).join('')}</div><button class="btn" id="tgo">${N.team.go}</button>`,()=>{ keep(now()); map(); }); noteOk();
+  U.screen('teams',`<h1>${N.team.title}</h1>${noteHTML()}<div class="mlist"><div class="mopt lock" data-c="${J.HERO}" role="img" aria-label="${nm(J.HERO)}, ${N.lock}">${DC.figure(J.HERO)}<b>${nm(J.HERO)}</b><span>&nbsp;</span><i class="ok3">${icon('lock')}</i></div>${J.MATES.map(one).join('')}</div><button class="btn" id="tgo">${N.team.go}</button><button class="chip teamb" id="tback">${L.toMap}</button>`,back); $('#tback').onclick=back; noteOk();
   const mark=()=>$$('button.mopt').forEach(b=>b.setAttribute('aria-pressed',now().includes(b.dataset.c))); mark();
   $$('button.mopt').forEach(b=>b.onclick=()=>{ const t=now(), c=b.dataset.c; if(!t.includes(c)) keep([t[1],c]); mark(); }); $('#tgo').onclick=()=>{ keep(now()); go(); }; }
 // סוף ההרפתקה: הדרקון המובס ושלושת הגיבורים. גם אחרי ניצחון חוזר

@@ -20,9 +20,11 @@ const art=()=>$('.board>.drg3.main');
 const off=e=>{ if(!e) return; e.classList.remove('main'); e.classList.add('gone'); requestAnimationFrame(()=>requestAnimationFrame(()=>e.remove())); };
 // הציור נבנה מחדש רק כשהתנוחה מתחלפת או כשהמסך באמת משנה גודל: רוחב אחר, או שהשורה העליונה זזה ביותר מ-SLACK פיקסלים. שינוי קטן יותר (שורת הכתובת של Safari) רק מזיז את אותו ציור
 const SLACK=20;
+// המשבצות שהראש והכפות שלו מגיעים אליהן. מי שעומד בהן מקבל קו מתאר (‎.rim), כי הצבעים נבלעים בציור
+const UNDER=[1,2,3,6,7,8];
 function draw(){ const w=who(); if(w<0) return; const g=game(), P=K.V.p[w], s=spotOf(w), px=s.y*s.u, held=entering()||busy===g;
   if(base?.g!==g||!held&&(base.w!==innerWidth||Math.abs(base.px-px)>SLACK)){ base={ g, w:innerWidth, px, k:(base?.k||0)+1 }; const old=$('.lair3'), d=document.createElement('div'); d.className='lair3'; d.innerHTML=A().LAIR(Math.round(innerWidth/s.u),Math.round(innerHeight/s.u),s.rim); g.prepend(d); if(old){ old.classList.add('gone'); requestAnimationFrame(()=>requestAnimationFrame(()=>old.remove())); } }
-  g.classList.toggle('pre',entering()); frame(w,P); cranks(); if(held) return;
+  g.classList.toggle('pre',entering()); frame(w,P); cranks(); K.V.p.forEach((Q,i)=>$(`.tok[data-u="${i}"]`)?.classList.toggle('rim',i!==w&&UNDER.includes(Q.pos))); if(held) return;
   const pose=poseOf(P), key=base.k+pose; let d=art(); if(pose==='down'&&d) return;
   if(d?.dataset.k!==key){ const old=d; d=put(layer('main p-'+pose,drawn(pose,s)),1); d.dataset.k=key; d.dataset.y=px; $('.in',d).style.transformOrigin=`50% ${px}px`; off(old); }
   if(!$('.sheet')||!d.style.top){ /* חלונית פתוחה מקצרת את הלוח לרגע, והוא נשאר במקומו */ const B=still($('.board')), c=rect(2), top=(px-d.dataset.y-B.top).toFixed(1)+'px', left=(c.left+c.width/2-B.left).toFixed(1)+'px'; if(d.style.top!==top) d.style.top=top; if(d.style.left!==left) d.style.left=left; } d.classList.toggle('opn',K.V.zones.some(z=>z.src===w));
@@ -35,8 +37,8 @@ function sides(BIG){ if(who()<0) return 0; const s=BIG===1?2:1, rest=K.V.p.map((
 function frame(w,P){ $$('.strip .tile').forEach(t=>t.classList.toggle('mee',+t.dataset.u===K.ME)); let b=$('.strip>.bhp'); const t=$('.strip .tools'); if(!t) return; if(!b){ b=K.el(`<button class="bhp"><span class="bar"><i></i><b dir="ltr"></b><span class="acb">${SH}<em></em></span></span></button>`); b.onclick=()=>DC.duoUI.card(w); t.before(b); }
   const hp=Math.max(0,P.hp), v=`${hp}/${P.max}`, n=$('b',b), was=n.textContent, low=P.st.some(x=>x.id==='glow'); n.textContent=v; $('i',b).style.width=hp/P.max*100+'%'; $('em',b).textContent=K.E.AC(P); b.setAttribute('aria-label',`${K.nameOf(w)}, ${v} HP, AC ${K.E.AC(P)}`); b.classList.toggle('soft',low); $(`.tile[data-u="${w}"]`)?.classList.toggle('soft',low);
   if(was&&was!==v){ const r=$('.bar',b); r.classList.remove('hop'); void r.offsetWidth; r.classList.add('hop'); } }
-// כננות: פתוחה למשיכה, או כבר משוכה (סימן ירוק, והידית למטה)
-function cranks(){ const V=K.V, free=K.E.winches(V); for(const p of V.winch||[]){ const c=$(`.cell[data-p="${p}"]`), on=V.pulled.includes(p); if(!c) continue; c.classList.toggle('wd',on); c.classList.toggle('wo',free.includes(p)); if(on&&!$('.wk',c)) c.append(K.el('<b class="wk">✓</b>')); } }
+// כננות: פתוחה למשיכה, או כבר משוכה (סימן ירוק, והידית למטה). כננת שנשרפה: המשבצת ריקה, בלי סימן
+function cranks(){ const V=K.V, free=K.E.winches(V); for(const p of V.winch||[]){ const c=$(`.cell[data-p="${p}"]`); if(!c) continue; if(!V.pillars.includes(p)){ c.classList.remove('wd','wo'); $('.wk',c)?.remove(); continue; } const on=V.pulled.includes(p); c.classList.toggle('wd',on); c.classList.toggle('wo',free.includes(p)); if(on&&!$('.wk',c)) c.append(K.el('<b class="wk">✓</b>')); } }
 // ---------- תנועה ----------
 // כל תנועה קצרה, ונגיעה מקצרת אותה (K.wait). במצב רגוע רק הופעה והיעלמות
 const calm=()=>K.calm, T=ms=>ms*Math.max(.02,DC.speed);

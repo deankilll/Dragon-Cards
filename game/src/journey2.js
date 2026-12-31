@@ -15,10 +15,11 @@ const FIGHTS=[
     // הגדרות בצדדים: מכל מקום פתיחה כל Kobold מגיע אל ה-Fighter כבר בתור הראשון (נבדק ב-partytest.mjs)
     arena:'pen', pillars:[15,19,20,24], props:{ 15:'fence', 19:'fence', 20:'fence', 24:'fence' },
     units:[{ cls:'fighter', at:17, deck:times(5,SMALL), keep:['handaxe'] },{ cls:'kobold2', at:[6,7,8,10,14] },{ cls:'kobold2', at:[6,7,8,10,14] }],
+    // door = הכניסה של ה-Cleric: מופיע במשבצת הראשונה ברשימה שפנויה ולא צמודה לאויב, בלי ללכת
     // rev = גרסת הקרב. שמירה באמצע קרב עם rev אחר מתחילה אותו מחדש
-    rev:3, join:[{ round:2, fill:3, units:[{ cls:'cleric', deck:times(2,['gbolt','healword','faithcard','cure']), keep:['faithcard'], say:'הפיח על המקדש שלי לא יירד לבד. אני איתך.' },...times(3,[{ cls:'kobold2' }])] }] },
+    rev:4, join:[{ round:2, fill:3, units:[{ cls:'cleric', door:[27,26,28,25,29], deck:times(2,['gbolt','healword','faithcard','cure']), keep:['faithcard'], say:'הפיח על המקדש שלי לא יירד לבד. אני איתך.' },...times(3,[{ cls:'kobold2' }])] }] },
   // bye = מי נשאר אחרי הניצחון ומה הוא אומר, ו-won = הכותרת במקום "ניצחת את". heroes = מי עולה רמה
-  { id:'temple', name:'המקדש', story:'הקירות שחורים מפיח. מישהו כאן מתפלל לאש.', room:'temple', look:'fanatic', lvl:4, cap:4, after:5, heroes:['fighter'], won:'המקדש ניצל', bye:{ cls:'cleric', say:'יש לי עוד עבודה כאן.' }, tips:['hold','mend','slots','cover'],
+  { id:'temple', name:'המקדש', story:'הקירות שחורים מפיח. מישהו כאן מתפלל לאש.', room:'temple', look:'fanatic', lvl:4, cap:4, after:5, heroes:['fighter'], won:'המקדש ניצל', rev:1, bye:{ cls:'cleric', say:'יש לי עוד עבודה כאן.' }, tips:['hold','mend','slots','cover'],
     arena:'temple', pillars:[5,9,16,18], props:{ 5:'column', 9:'column', 16:'column', 18:'column' },
     units:[{ cls:'fighter', at:22, deck:times(4,[...SMALL,'net','javelins']) },{ cls:'armor', at:12 },{ cls:'cleric', at:26, deck:times(2,['gbolt','healword','faithcard','cure','command','rebuke','inflict','spiritcard']) },{ cls:'fanatic', at:[1,2,3] }] },
   // המיני בוס. wait = הקובייה השנייה, שמופיעה רק כשהראשונה מתפצלת
