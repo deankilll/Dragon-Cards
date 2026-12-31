@@ -80,7 +80,7 @@ function* cubeBrain(S,E){ const w=S.turn, F=()=>E.foesOf(S,w).filter(t=>!E.withi
   const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; t=one(); if(t!==undefined&&can(S,E,w,'pseudo',t)) yield { k:'x', id:'pseudo', t }; }
 const CUBE={ str:5, dex:-4, con:5, int:-5, wis:-2, cha:-5 };
 const cube=(id,o)=>DC.addClass({ ...base, id, name:'Gelatinous Cube', main:'str', ac:6, mods:CUBE, opp:[{ lvl:1, use:'pseudo' }], actions:[{ id:'pseudo', lvl:1, basic:1, attack:1, name:'Pseudopod', icon:'fist', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] }], brain:cubeBrain, ...o });
-cube('cube',{ short:'Cube', boss:1, look:'cube', speed:2, hp:246, mods:{ ...CUBE, str:1 }, weapon:{ name:'Pseudopod', d:[3,6], plus:30, type:'acid' }, engulf:{ round:1, st:'engulfed' }, split:{ into:'cubelet' } });
+cube('cube',{ short:'Cube', boss:1, look:'cube', speed:2, hp:258, mods:{ ...CUBE, str:1 }, weapon:{ name:'Pseudopod', d:[3,6], plus:30, type:'acid' }, engulf:{ round:1, st:'engulfed' }, split:{ into:'cubelet' } });
 cube('cubelet',{ name:'Cube', look:'cubelet', speed:2, hp:103, mods:{ ...CUBE, str:2 }, weapon:{ name:'Pseudopod', d:[2,6], plus:22, type:'acid' } });
 const engulfed={ name:'בלוע', icon:'cube', bad:1, inside:1, noMove:1, startHurt:{ d:[1,6], plus:8, type:'acid' }, worth:0, text:'בתוך הקובייה. בלי Move, ו-1d6+8 נזק acid בתחילת כל תור שלך. אפשר לתקוף אותה מבפנים.', more:'בחצי HP היא מתפצלת ומשחררת אותך.' };
 DC.statuses.engulfed=engulfed; if(DC.duo) DC.duo.statuses.engulfed=engulfed;
@@ -141,7 +141,7 @@ DC.addClass({ ...base, id:'wyrmling', name:'Red Dragon Wyrmling', short:'Wyrmlin
     { id:'inhale', lvl:1, name:'מסמן Fire Breath', say:'Wyrmling מסמן Fire Breath', icon:'fire', cost:'', ops:[{ op:'mark', id:'breath', cells:breathCells },{ op:'st', id:'inhaling', who:'self' }] },
     { id:'breath', lvl:1, name:'Fire Breath', icon:'fire', cost:'b', ops:[{ op:'clear', ids:['inhaling'] },{ op:'fall', id:'breath', all:1, on:[{ op:'save', stat:'dex', dc:13, d:[5,6], half:1, type:'fire' }] }] } ], brain:breathBrain });
 if(DC.duo){ const N={ lured:{ name:'Luring Song', icon:'voice', bad:1, endSave:'wis', bySrc:1, n:2, look:'psychic', worth:5, text:'בתור הבא של Harpy היא מושכת אותך שוב, עד 2 משבצות. ‏WIS Save מוצלח בסוף התור שלך משחרר, וגם נזק ששובר את הריכוז של Harpy.' },
-    inhaling:{ name:'מכין Fire Breath', icon:'fire', mute:1, noReact:1, n:999, worth:0, text:'בלי Reaction עד שהאש נופלת.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' } };
+    inhaling:{ name:'מכין Fire Breath', icon:'fire', mute:1, noReact:1, prep:1, n:999, worth:0, text:'בלי Reaction עד שהאש נופלת.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' } };
   Object.assign(DC.statuses,N); Object.assign(DC.duo.statuses,N); Object.assign(DC.zones,Z); Object.assign(DC.duo.zones,Z); for(const id of ['harpy','wyrmling']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; } }
 // ---------- הדרקון (מסע 2, קרב 6). המספרים כוונו ב-journeysim.mjs j2 fights=6 ----------
 // Cinderwing הוא חלק מהזירה: body = המשבצות שלו, fixed = לא זז, לא נדחף ולא נופל. phases = השלב הבא מתחיל כשנשאר החלק הזה מה-HP: ‏1 על הקרקע, 2 באוויר (air), 3 זעם. fallDmg = הנזק כשהכננות מפילות אותו

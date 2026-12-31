@@ -7,14 +7,14 @@ const T=DC.str, icon=DC.icon; let K=null;
 // size קובע את המידות לפי הלוח (5x6 ב-2 נגד 2, 4x5 בשאר) ולפי גובה הקלף, ומעביר אותן ל-CSS: ‎--gw רוחב, ‎--gh גובה, ‎--gf אורך הלוח לפני ההטיה, ‎--cw רוחב קלף
 const PAD=7, GAP=4, PER=1900, DEG=15*Math.PI/180, SIN=Math.sin(DEG), COS=Math.cos(DEG), LIFT=.6; let COL=5, ROW=6, BW=812, BH=718, FH=778, OY=BH*LIFT, CW=0, CH=0, CARD=106, WIDE=816, SIDE=296;
 // בקרב בוס הלוח מתחיל נמוך יותר, כדי שהראש של הבוס ייכנס מעל השורה העליונה בלי להקטין אותו
-const HEAD=50;
+const HEAD=66;
 const unit=()=>Math.min(innerWidth/1440,innerHeight/900);
 // הקצה העליון של הלוח נשאר באותו מקום (2.8 מעל המסגרת) בכל גובה
 const long=h=>PER*(h+2.8)/(PER*COS-((1-LIFT)*h+2.8)*SIN);
 function size(){ const g=K.$('.game'), z=unit(), W=K.E.W, H=K.E.H; COL=W; ROW=H; SIDE=K.team?296:330; BW=K.team?812:700;
   // הקלף לא קטן מ-0.16.4: ב-1 נגד 1 ובמסע לפחות 124 פיקסלים (104 בחלון נמוך). הלוח מתקצר מעט כדי שהיד לא תכסה את השורה התחתונה
-  CARD=K.team?106:Math.max(106,(innerHeight<=760?104:124)/z); const bt=g.classList.contains('bossf')?HEAD:0; // שורת ה-Cantrips מעל היד: מקום קבוע לאורך כל הקרב, אם למישהו מהצוות שלי יש כאלה (גם למי שעוד לא נכנס)
-  const can=[...K.V.p.filter((P,w)=>K.ours(w)),...(K.S?.join||[]).flatMap(j=>j.units).filter(u=>!K.classOf(u.cls).monster)].some(P=>K.classOf(P.cls).actions.some(a=>a.cantrip)); BH=(K.team?718:Math.min(718,innerHeight/z-CARD/.7-31))-bt-(can?Math.max(44,44/z)+20:0); FH=long(BH); OY=BH*LIFT; CW=(BW-2*PAD-(W-1)*GAP)/W; CH=(FH-2*PAD-(H-1)*GAP)/H;
+  CARD=K.team?106:Math.max(106,(innerHeight<=760?104:124)/z); const bt=g.classList.contains('bossf')?HEAD:0; // השורה השנייה של היכולות, מעל היד: מקום קבוע בכל הקרבות
+  BH=(K.team?718:Math.min(718,innerHeight/z-CARD/.7-31))-bt-Math.max(44,44/z)-20; FH=long(BH); OY=BH*LIFT; CW=(BW-2*PAD-(W-1)*GAP)/W; CH=(FH-2*PAD-(H-1)*GAP)/H;
   const rim=Math.max(18,innerWidth/z/2-800); WIDE=K.team?816:Math.min(940,innerWidth/z-2*(rim+SIDE)-8); for(const [k,v] of Object.entries({bt,gw:BW,gh:BH,gf:FH,cw:CARD,hw:WIDE})) g.style.setProperty('--'+k,v.toFixed(2)); }
 // נקודה במשבצת p, באחוזים מהלוח. fx, fy = איפה בתוך המשבצת, מ-0 עד 1
 // נקודה על הרשת: מרכז המשבצת (gx, gy), וגם באמצע הדרך בין שתיים
@@ -34,7 +34,7 @@ function dress(b,r,P,small){ const [s,t]=lack(r,P); b.append(K.el(`<span class="
 // ריחוף: קלף גדול לאורך, מעל הקלף שביד, באותן פרופורציות. הוא לא תופס עכבר ולא מזיז את השכנים, אז אפשר לעבור עליהם ברצף. בנגיעה אין ריחוף, והטקסט בחלונית
 let hov=null;
 function zoom(n){ const H=K.$('.hand'), old=H?.querySelector('.zc'); hov=n&&on()&&n.isConnected&&!n.classList.contains('sel')&&K.phase==='main'?n:null; if(!hov){ old?.remove(); return; } const P=K.V.p[K.ME], id=n.dataset.id, c=K.cardOf(id), r=K.blockedMe(c), key=[id,n.dataset.i,r,P.lvl].join(); if(old?.dataset.k===key) return; old?.remove();
-  const z=K.el(`<div class="zc" data-k="${key}">${K.cardHTML(id,P,{big:1,tag:'div',open:1,cls:c.level>P.lvl?'shut':r&&!c.react?'lack':''})}</div>`); const why=c.level>P.lvl?T.why.lvl(c.level):r&&(K.canAct()||r!=='wait')?K.whyText(r,c):''; if(why) z.firstChild.append(K.el(`<span class="whyb">${icon(c.level>P.lvl?'lock':c.react?'r':lack(r,P)[0])}<b>${why}</b></span>`)); H.append(z); fitZoom(z,n,H); }
+  const z=K.el(`<div class="zc" data-k="${key}">${K.cardHTML(id,P,{big:1,tag:'div',open:1,cls:c.level>P.lvl?'shut':r&&(!c.react||r==='slot')?'lack':''})}</div>`); const why=c.level>P.lvl?T.why.lvl(c.level):r&&(K.canAct()||r!=='wait')?K.whyText(r,c):''; if(why) z.firstChild.append(K.el(`<span class="whyb">${icon(c.level>P.lvl?'lock':c.react&&r!=='slot'?'r':lack(r,P)[0])}<b>${why}</b></span>`)); H.append(z); fitZoom(z,n,H); }
 // הגודל: הקלף גדל (באותן פרופורציות) עד שכל הטקסט נכנס בגופן הנוח, ורק אחר כך הגופן קטן. המקום: מעל הקלף שביד, וכולו בתוך המסך
 function fitZoom(z,n,H){ const u=unit(), h=H.getBoundingClientRect(), c=n.getBoundingClientRect(), tx=z.querySelector('.tx'), top=c.top-6, room=top-8, most=Math.min(room*.7,420*u); let f=Math.max(15,18*u), w=Math.min(most,290*u); const full=()=>{ z.style.setProperty('--zw',w+'px'); z.style.setProperty('--tf',f+'px'); return tx.scrollHeight<=tx.clientHeight+1; };
   while(!full()){ if(w<most) w=Math.min(most,w+12); else if(f>13) f-=.5; else break; }
@@ -45,7 +45,7 @@ document.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'&&K&&on()
 // ---------- פינות ----------
 // היד של החבר: שורה קטנה מתחת לדמות שלו. לחיצה פותחת אותה גדולה, מעל היד
 const mini=(w)=>{ const P=K.V.p[w], n=P.hand.length; return P.hand.map((id,i)=>`<i style="--i:${i-(n-1)/2};--n:${n}">${DC.glass(K.cardOf(id).icon,id)}</i>`).join(''); };
-const big=w=>{ const P=K.V.p[w]; return P.hand.map(id=>{ const c=K.cardOf(id); return K.cardHTML(id,P,{big:1,tag:'div',open:1,cls:c.level>P.lvl?'shut':''}); }).join(''); };
+const big=w=>{ const P=K.V.p[w]; return P.hand.map(id=>{ const c=K.cardOf(id); const l=K.lockOf(P,c); return K.cardHTML(id,P,{big:1,tag:'div',open:1,cls:l==='lvl'?'shut':l?'lack':''}).replace(/<\/div>$/,l==='slot'?`<span class="whyb">${icon(lack(l,P)[0])}<b>${K.resOf(P.cls).none}</b></span></div>`:'</div>'); }).join(''); };
 // כמה מקום יש לחלונית בטור השמאלי, עד מה שעומד בפינה למטה. ב-1 נגד 1 ובמסע אין שם דמות, רק היומן
 function fit(){ const g=K.$('.game'); if(!g||!on()) return; const z=unit(), low=K.team&&g.querySelector('.tile.m[data-row="2"]'), t=low?low.getBoundingClientRect().top-154*z:innerHeight-112*z; g.parentNode.style.setProperty('--room',Math.max(230,t)+'px'); }
 // ---------- סוף: קרני ויטראז' ----------

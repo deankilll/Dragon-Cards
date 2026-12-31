@@ -7,7 +7,7 @@ async function open(w,h,tag){ const p=await (await b.newContext({viewport:{width
   const go=async(v,m)=>{ await p.goto(url(v)); await p.evaluate(()=>{ DC.speed=.05; }); await p.click('#'+m); }, data=m=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEYS[m]);
   const edit=(m,f,a)=>p.evaluate(([k,f,a])=>{ const x=JSON.parse(localStorage.getItem(k)); (0,eval)(f)(x,a); localStorage.setItem(k,JSON.stringify(x)); },[KEYS[m],f.toString(),a]);
   const ready=()=>p.waitForFunction(()=>{ document.querySelector('.react .no')?.click(); document.querySelector('#ok')?.click(); return DC.ui.state?.().ready; });
-  const end=win=>p.evaluate(win=>{ document.querySelector('.guide .nx')?.click(); const S=DC.ui.S; delete S.join; delete S.les; S.over=win?0:1; document.querySelector('.endb').click(); },win);
+  const end=win=>p.evaluate(win=>{ document.querySelector('.guide .nx')?.click(); const S=DC.ui.S; document.querySelector('.endb').click(); /* קודם סיום התור: אחרי ש-over נקבע הכפתור נעול */ delete S.join; delete S.les; S.over=win?0:1;; },win);
   // מצב הקרב: מה שצריך להישאר זהה אחרי סגירה
   const state=()=>p.evaluate(()=>JSON.stringify([DC.ui.S.round,DC.ui.S.p.map(q=>[q.cls,q.pos,q.hp,q.lvl,q.hand,q.deck])]));
   return { p,ok,go,data,edit,ready,end,state }; }

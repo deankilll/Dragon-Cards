@@ -6,9 +6,9 @@ const ART=`<svg class="gf" viewBox="0 0 120 120" aria-hidden="true">${part('#5d6
 let box=null, arrow=null, cur=null;
 const PAD=6, GAP=20, app=()=>document.querySelector('#app');
 function hide(){ box?.remove(); arrow?.remove(); box=arrow=cur=null; document.querySelectorAll('.gside').forEach(x=>x.remove()); }
-// o: key, text, at = על מה מצביעים, keep = מה אסור להסתיר, btn:[טקסט, פעולה], side:[טקסט, פעולה], quiet = בלי חץ, clean = חץ רק כשהוא לא עובר על שום דבר מ-keep, wide = טקסט ארוך: בטלפון בועה רחבה ונמוכה, שמעדיפה לכסות קלפים (גם את הקלף שמצביעים עליו) ולא את מה שב-keep
+// o: card = קלף שאפשר לגרור גם כשהבועה פתוחה, key, text, at = על מה מצביעים, keep = מה אסור להסתיר, btn:[טקסט, פעולה], side:[טקסט, פעולה], quiet = בלי חץ, clean = חץ רק כשהוא לא עובר על שום דבר מ-keep, wide = טקסט ארוך: בטלפון בועה רחבה ונמוכה, שמעדיפה לכסות קלפים (גם את הקלף שמצביעים עליו) ולא את מה שב-keep
 function say(o){ if(!box?.isConnected||cur.key!==o.key){ const calm=!!box?.isConnected; hide(); arrow=document.createElementNS('http://www.w3.org/2000/svg','svg'); arrow.setAttribute('class','garr'); arrow.setAttribute('aria-hidden','true');
-    box=document.createElement('div'); box.className='guide'+(calm?' next':'')+(o.wide?' wide':''); box.setAttribute('role','status'); box.innerHTML=`${ART}<p>${o.text.replace(/<bdi>[^<]*<\/bdi>[.,:](?!<\/span>)/g,x=>`<span class="nw">${x}</span>`)}</p>${o.btn?`<button class="nx">${o.btn[0]}</button>`:''}`;
+    box=document.createElement('div'); box.className='guide'+(calm?' next':'')+(o.wide?' wide':''); box.setAttribute('role','status'); if(o.card) box.dataset.card=o.card; box.innerHTML=`${ART}<p>${o.text.replace(/<bdi>[^<]*<\/bdi>[.,:](?!<\/span>)/g,x=>`<span class="nw">${x}</span>`)}</p>${o.btn?`<button class="nx">${o.btn[0]}</button>`:''}`;
     if(o.btn) box.querySelector('.nx').onclick=e=>{ e.stopPropagation(); o.btn[1](); }; app().append(arrow,box); }
   cur=o; side(o.side); place(); const n=box; for(const t of [80,280,520]) setTimeout(()=>box===n&&place(),t); }
 // הדילוג: קטן, מחוץ לבועה. בטלפון ליד התפריט, ובמחשב בתחתית היומן
@@ -31,12 +31,14 @@ function above(at){ const G=document.querySelector('.game .board')?.getBoundingC
   const L=Math.max(PAD,Math.min(G.left,W/2-170)), Rt=Math.min(W-PAD,Math.max(G.right,W/2+176)), bot=Math.min(H-PAD,G.bottom-4), dups=keep.filter(dup).map(e=>R(e)), dress=f=>{ box.classList.remove('wide','slim','thin','bare'); if(f) box.classList.add(...f.split(' ')); }; let best=null, low=Infinity, form=''; box.style.left=box.style.top='0px'; /* הרוחב נמדד תמיד מאותו מקום */
   for(const f of cur.wide?['wide','','wide slim','wide thin','wide slim bare','wide thin bare']:['','wide','wide slim','wide thin','wide slim bare','wide thin bare']){ dress(f); const w=box.offsetWidth, h=box.offsetHeight; for(let y=PAD;y<=bot-h;y+=5) for(let x=L;x<=Rt-w;x+=5){ const B={ l:x, r:x+w, t:y, b:y+h }; let s=(y+h/2)*.9; if(s>=low) continue; for(const k of hard){ const o=over(B,k); if(o) s+=600+o*4; if(s>=low) break; } if(s>=low) continue; for(const k of dups) if(over(B,k)) s+=25; for(const k of soft) s+=over(B,k)*.15; for(const k of T) s+=apart(B,k)*.12; if(s<low){ low=s; best=B; form=f; } } }
   dress(form); if(best){ best.r=best.l+box.offsetWidth; best.b=best.t+box.offsetHeight; } if(!best) best={ l:L, r:L+box.offsetWidth, t:PAD, b:PAD+box.offsetHeight }; box.style.left=best.l+'px'; box.style.top=best.t+'px'; arrow.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const mine=new Set(at), rest=keep.filter(e=>!mine.has(e)).map(e=>R(e,0,5)); arrow.innerHTML=cur.quiet?'':T.filter(k=>!over(best,k)&&apart(best,k)>6&&!crosses(line(best,k),k,rest)).slice(0,1).map(k=>tail(best,k)).join(''); }
+  const mine=new Set(at), rest=keep.filter(e=>!mine.has(e)).map(e=>R(e,0,5)); arrow.innerHTML=cur.quiet?'':T.filter(k=>!over(best,k)&&apart(best,k)>6&&!sides(line(best,k)).some(l=>crosses(l,k,rest,40))).slice(0,1).map(k=>tail(best,k)).join(''); }
 // החץ: מהצד של הבועה שפונה למטרה, עד שפת המטרה. גם הוא לא עובר על דמויות
 function line(B,k){ const cl=(v,a,b)=>Math.max(a,Math.min(b,v)), kx=(k.l+k.r)/2, ky=(k.t+k.b)/2, dx=Math.max(k.l-B.r,B.l-k.r), dy=Math.max(k.t-B.b,B.t-k.b), flat=dy>=dx;
   const bx=flat?cl(kx,B.l+26,B.r-26):kx>B.r?B.r-3:B.l+3, by=flat?(ky>B.b?B.b-3:B.t+3):cl(ky,B.t+20,B.b-20), ex=flat?cl(bx,k.l+8,k.r-8):kx>B.r?k.l+2:k.r-2, ey=flat?(ky>B.b?k.t+2:k.b-2):cl(by,k.t+8,k.b-8); return [bx,by,ex,ey]; }
 const inside=(x,y,r,m)=>x>r.l-m&&x<r.r+m&&y>r.t-m&&y<r.b+m;
-function crosses([bx,by,ex,ey],k,list){ let n=0; for(const r of list) for(let i=0;i<8;i++){ const x=bx+(ex-bx)*i/8, y=by+(ey-by)*i/8; if(inside(x,y,r,0)&&!inside(x,y,k,2)){ n++; break; } } return n; }
+function crosses([bx,by,ex,ey],k,list,N=8){ let n=0; for(const r of list) for(let i=0;i<N;i++){ const x=bx+(ex-bx)*i/N, y=by+(ey-by)*i/N; if(inside(x,y,r,0)&&!inside(x,y,k,2)){ n++; break; } } return n; }
+// קו האמצע של החץ ושתי הצלעות שלו
+function sides([bx,by,ex,ey]){ const d=Math.hypot(ex-bx,ey-by)||1, nx=-(ey-by)/d*11, ny=(ex-bx)/d*11; return [[bx,by,ex,ey],[bx+nx,by+ny,ex,ey],[bx-nx,by-ny,ex,ey]]; }
 function tail(B,k){ const [bx,by,ex,ey]=line(B,k), d=Math.hypot(ex-bx,ey-by)||1, nx=-(ey-by)/d*11, ny=(ex-bx)/d*11; return `<path d="M${bx+nx} ${by+ny}L${ex} ${ey}L${bx-nx} ${by-ny}Z"/>`; }
 addEventListener('resize',()=>box&&place()); addEventListener('scroll',()=>box&&place(),true);
 DC.guide={ say, hide, place, ART };

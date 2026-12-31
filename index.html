@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dragon Cards 0.23</title>
+<title>Dragon Cards 0.23.1</title>
 <meta name="claude:search" content="משחק קלפים בעברית נגד המחשב, קרב טקטי על לוח משבצות עם d20. בוחרים Fighter, Wizard, Rogue או Cleric, משחקים 1 נגד 1, צוות 2 נגד 2 או מסע של ארבעה קרבות. עיצוב כהה עם קלפי ויטראז'. Card game, tactical battler, deck, dice.">
 <meta name="claude:search" content="Dragon Cards: a card battle against the computer on a 4x5 dungeon board, as a one-on-one duel or a short journey of fights against monsters, with fifth-edition style dice rules. Pick a Fighter, Wizard, Rogue or Cleric, play cards, move behind pillars for cover, roll a d20 and level up from 1 to 10. Hebrew right-to-left interface, stained-glass cards on a dark purple board. A turn-based tactical card game.">
 <meta name="description" content="משחק קלפים מהיר עם קרב לפי כללי 5e: Fighter, Wizard, Rogue ו-Cleric, מול המחשב.">
@@ -30,7 +30,7 @@
  --wood:radial-gradient(ellipse at 50% 42%,#ffcf8a1f 0,#0000 50%),radial-gradient(ellipse at 50% 45%,#0000 45%,#000a 100%),repeating-linear-gradient(90deg,#0005 0 2px,#ffffff08 2px 4px,#0000 4px var(--plank)),repeating-linear-gradient(91deg,#ffffff06 0 3px,#0000 3px 11px,#0000000f 11px 17px),linear-gradient(#573626,#3a231b);
  --wood-lid:linear-gradient(#4a2d20,#331e17);
  --groove:repeating-linear-gradient(91deg,#0000 0 9px,#00000014 9px 14px),#5b3a28;
- --disc:radial-gradient(#3a3050,#15101f);--coin:radial-gradient(circle at 35% 25%,#fbdd92,#d79f3c 60%,#a87324);--coin-off:radial-gradient(circle at 35% 25%,#8b7c74,#5c4c46);--able:linear-gradient(#41365c,#2b233f);--able-edge:#6a5a50;--free:linear-gradient(#5e4822,#3a2b14);--free-edge:#b48a42;--drag-foe:#ff6a5c;--drag-aid:#5df5c0;--drag-spot:#ffd27a;--mov-fill:linear-gradient(#3b86d8,#1c4c8c);--mov-edge:#a8d4ff;--mov-ink:#fff;--adv:#6ff0cb;--adv-ink:#0b2a24;--dis:#ffa336;--dis-ink:#331600;
+ --disc:radial-gradient(#3a3050,#15101f);--coin:radial-gradient(circle at 35% 25%,#fbdd92,#d79f3c 60%,#a87324);--coin-off:radial-gradient(circle at 35% 25%,#8b7c74,#5c4c46);--able:linear-gradient(#41365c,#2b233f);--able-edge:#6a5a50;--uq:linear-gradient(#453a18,#2b2410);--uq-edge:#ffd23c;--uqh:linear-gradient(#2c4420,#1b2b14);--uqh-edge:#8fe04a;--drag-foe:#ff6a5c;--drag-aid:#5df5c0;--drag-spot:#ffd27a;--mov-fill:linear-gradient(#3b86d8,#1c4c8c);--mov-edge:#a8d4ff;--mov-ink:#fff;--adv:#6ff0cb;--adv-ink:#0b2a24;--dis:#ffa336;--dis-ink:#331600;
  --felt:radial-gradient(#5d1f29,#36121b);--felt-miss:radial-gradient(#3c3440,#221b26);--felt-gold:radial-gradient(#a4661a,#4c2310);
  --stone-t:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22400%22%3E%3Cfilter%20id%3D%22a%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.018%20.024%22%20numOctaves%3D%225%22%20seed%3D%224%22%20stitchTiles%3D%22stitch%22%20result%3D%22n%22%2F%3E%3CfeDiffuseLighting%20in%3D%22n%22%20surfaceScale%3D%223.2%22%20diffuseConstant%3D%221.05%22%20lighting-color%3D%22%23fff%22%3E%3CfeDistantLight%20azimuth%3D%22235%22%20elevation%3D%2258%22%2F%3E%3C%2FfeDiffuseLighting%3E%3C%2Ffilter%3E%3Crect%20width%3D%22400%22%20height%3D%22400%22%20filter%3D%22url%28%23a%29%22%2F%3E%3C%2Fsvg%3E");
  --f:'Assistant',system-ui,sans-serif;--h:'Frank Ruhl Libre',serif}
@@ -99,7 +99,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .card.big .ty{display:flex;gap:10px;justify-content:center;margin-top:auto;padding:4px 6px 10px;font-size:13px;color:#ddcdb8;align-items:center}.card .ty{display:none}.card .ty span{display:flex;gap:4px;align-items:center}
 .card.big.long{aspect-ratio:auto;min-height:300px}
 /* ---- משחק ---- */
-.game{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(170px,1fr) auto auto auto;padding:max(6px,env(safe-area-inset-top)) 8px max(4px,env(safe-area-inset-bottom));gap:6px;max-width:1280px;margin:auto}
+.game{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(170px,1fr) auto auto auto auto;padding:max(6px,env(safe-area-inset-top)) 8px max(4px,env(safe-area-inset-bottom));gap:6px;max-width:1280px;margin:auto}
 /* שורת היריב והפאנל שלי: עיגול פרצוף, ולוחית שיוצאת ממנו. אותו מבנה בכל המצבים. במחשב desk.css מסדר את אותם חלקים אחרת */
 .pan{display:flex;align-items:center;position:relative;min-width:0}
 .pan>.bust{width:66px;height:66px;z-index:1;border:3px solid var(--good);background:var(--disc);box-shadow:0 0 0 2px #2a1712,0 0 0 3.5px var(--brass),0 3px 7px #000a}.pan.foe>.bust{width:58px;height:58px;border-color:var(--bad)}.pan.on>.bust{box-shadow:0 0 0 3px var(--gold),0 0 15px 3px #e2b04fcc}
@@ -193,8 +193,9 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .sts{position:relative;display:flex;gap:3px;flex:none}.sts:empty{display:none}.sts::after{content:'';position:absolute;inset:-13px -6px}.sts i{height:19px;min-width:19px;padding:0 2px;border-radius:5px;display:flex;align-items:center;justify-content:center;gap:1px;background:#2b3c4a;color:#bfeadf;font:700 12px/1 var(--f)}.sts i.bad{background:#5a2432;color:#ffc3bd}.sts i.cc{background:#2c1746;color:#e3b8ff}.sts .ic{font-size:13px}
 .pan.me .meta{display:block}.eco{display:flex;gap:4px}.eco .chip{flex:1;min-width:0;min-height:32px;border-radius:9px;background:var(--inset);box-shadow:inset 0 0 0 1.5px var(--brass);font:800 16px/1 var(--f)}.eco .chip.no{opacity:.38;filter:grayscale(1)}.eco .ic{font-size:17px}
 .endb{width:70px;height:70px;min-height:0;flex:none;z-index:1;margin-inline-start:5px;padding:0 9px;border-radius:50%;background:var(--coin);color:#2a1a04;box-shadow:0 0 0 3px #3a2017,0 0 0 5px var(--brass),0 4px 9px #000a;font:800 18px/1.02 var(--h);text-align:center}.endb[disabled]{opacity:1;background:var(--coin-off);color:#f1e6dc}
-.endb.done{animation:glow 1.200s infinite alternate}@keyframes glow{to{box-shadow:0 0 0 3px #3a2017,0 0 0 5px #ffd98a,0 0 18px 6px #ffd26799}}
-.acts{display:flex;gap:6px;min-height:50px;overflow-x:auto;scrollbar-width:none;padding:1px}.acts::-webkit-scrollbar{display:none}
+/* הכפתור, הטבעת, הזוהר והתווית: תמיד לפחות 4 פיקסלים בתוך המסך (8 של המסגרת ועוד 6), אז הזוהר נגמר 10 פיקסלים מהכפתור */
+@media (max-width:899px){.pan.me .endb{margin-inline-end:6px}}.endb.done{animation:glow 1.200s infinite alternate}@keyframes glow{to{box-shadow:0 0 0 3px #3a2017,0 0 0 5px #ffd98a,0 0 4px 6px #ffd267,inset 0 0 12px #fff6}}
+.acts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}.acts::-webkit-scrollbar{display:none}
 .ab{flex:1 0 67px;min-height:48px;border-radius:11px;background:var(--able);border:2px solid var(--able-edge);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;line-height:1.1;gap:3px;padding:3px 4px;direction:ltr;text-align:center}
 .ab .tp{display:flex;gap:4px;align-items:center;font-size:15px}.ab .tp .ic.k{color:#f3e7c9}
 .ab .stp{color:var(--mov);font-size:15px;line-height:1;font-variant-numeric:tabular-nums}.ab.off{color:#a79c9c;background:#251c25}.ab.off .tp{opacity:.5}.ab.ok{border-color:#d0a24c}
@@ -236,7 +237,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .lvs li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#ffffff0d;border:2px solid transparent}.lvs .n{font:800 24px var(--h);text-align:center;color:var(--gold)}.lvs .ft{display:grid;gap:6px;min-width:0}.lvs h3{font-size:17px;display:flex;gap:6px;align-items:center;justify-content:flex-start;text-align:start}.lvs p{font-size:14px;line-height:1.35}.lvs .up{display:grid;gap:3px;justify-items:end;font-weight:700;font-size:14px;color:#8fe6cd;white-space:nowrap;font-variant-numeric:tabular-nums}.lvs .up span{display:flex;gap:4px;align-items:center;direction:ltr}.lvs .up .k-slot{color:var(--slot)}.lvs .up .k-stamina{color:var(--stamina)}
 .lvs .got{background:#24443f}.lvs .now{border-color:var(--gold);background:#4a3c1c}.lvs .next{background:none;border-color:#ffffff14}.lvs .next>*{opacity:.68}
 .tools{display:flex;gap:4px;flex:none;margin-inline-start:6px}.tools button,.jrn header button{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;background:#1d1520;border:2px solid var(--brass);color:var(--ink);font-size:19px;box-shadow:0 2px 5px #0008}.jrn{display:none}
-@media (max-width:899px){.mono .strip{display:none}.pan.foe{grid-row:1}.arena{grid-row:2}.pan.me{grid-row:3}.acts{grid-row:4}.hand{grid-row:5}.game>*{grid-column:1}}
+@media (max-width:899px){.mono .strip{display:none}.pan.foe{grid-row:1}.arena{grid-row:2}.pan.me{grid-row:3}.acts{grid-row:4;height:54px}.acts .ab{min-height:0;padding-block:1px;gap:1px;line-height:1.04}.cans{grid-row:5}.hand{grid-row:6}.game>*{grid-column:1}}
 .card .rg{position:absolute;z-index:1;left:calc(var(--w)*.03);bottom:calc(var(--w)*.37);display:flex;align-items:center;gap:2px;background:#0e1222;border-radius:99px;padding:calc(var(--w)*.02) calc(var(--w)*.055);font:700 calc(var(--w)*.145)/1.1 var(--f);color:#dfe9ff;direction:ltr}.card.big .rg,.card.locked .rg{display:none}.dice .eq small{display:block;font-size:14px;color:#ffd9a0;text-align:center}
 /* חלונית הבחירה: מעל הפאנל והיכולות שלי, לא מעל הלוח ולא מעל היד */
 .sheet{grid-column:1;grid-row:3/5;z-index:25;background:#1a1420;border:2px solid var(--gold);border-radius:12px;padding:7px 10px;display:flex;gap:10px;min-height:0;overflow:hidden;animation:pop .15s}
@@ -266,9 +267,9 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .shown.drop{display:grid;justify-items:center;gap:8px}.shown.drop .card{animation:drop 1.1s both}.shown .cap{font:800 21px var(--h);background:#150d0be6;border:1px solid #ffd267;border-radius:10px;padding:4px 14px;white-space:nowrap}
 @keyframes drop{0%{transform:translateY(-14px) rotate(-7deg)}18%,70%{transform:none}100%{transform:translateY(26px) rotate(9deg);opacity:.25}}
 @media (max-width:899px){.acts.tight{gap:5px}.acts.tight .ab{flex:1 0 auto;min-width:46px;font-size:12px;padding:3px 3px}.acts.packed{gap:3px}.acts.packed .ab{flex:1 0 min-content;min-width:44px;font-size:11px;padding:2px 1px}}
-@media (max-width:899px){.acts.tight .ab[data-x=move]{flex:1.5 0 76px;font-size:13px}.acts.packed{margin-inline:-6px;gap:2px}.acts.packed .ab[data-x=move]{flex:1.4 0 59px;font-size:12px}.acts.packed .ab[data-x=move] .tp{font-size:20px;gap:3px}.acts.packed .ab[data-x=move] .stp{font-size:17px}.acts.over{margin-inline:0;flex-wrap:wrap;gap:4px;overflow:visible}.acts.over .ab,.duo .acts.over .ab{flex:1 0 66px;min-height:44px;font-size:12px;padding:1px 2px;letter-spacing:0}.acts.over .ab[data-x=move]{flex:1.5 0 90px}.acts.over .ab .tp{font-size:13px}.acts.over .ab{gap:1px;line-height:1.02}.acts.over .ab[data-x=move] .tp{font-size:20px}.game:has(.acts.over) .hand{height:102px}.game:has(.acts.over) .hand .rg{display:none}.game:has(.acts.over) :is(.hand,.hand .card:not(.big)){--w:66px}.game:has(.acts.over) .fan .card:not(.sel){top:7px}.game:has(.acts.over) .fan .card.r0.ok:not(.sel){top:3px}}
-@media (max-width:899px) and (max-height:720px){.game{gap:4px}.hand{height:134px}.hand,.hand .card:not(.big){--w:min(78px,calc((100vw - 38px)/4))}}
-@media (max-width:374px){.acts.packed:not(.over) .ab[data-x=move]{flex-basis:52px;padding-inline:0}.acts.packed:not(.over) .ab[data-x=move] .tp{font-size:18px;gap:2px}.acts.packed:not(.over) .ab[data-x=move] .stp{font-size:16px}.r1{gap:4px}.r1 .who{font-size:16px}.lvb{padding:4px 5px;font-size:12px}.pan.foe>.bust{width:52px;height:52px}.pan.foe .pl8{margin-inline-start:-25px;padding-inline:30px 7px}.slots{gap:4px;font-size:12.5px}.tools{margin-inline-start:4px;gap:3px}}
+@media (max-width:899px){.acts.tight .ab[data-x=move]{flex:1.5 0 76px;font-size:13px}.acts.packed{margin-inline:-6px;gap:2px}.acts.packed .ab[data-x=move]{flex:1.4 0 59px;font-size:12px}.acts.packed .ab[data-x=move] .tp{font-size:20px;gap:3px}.acts.packed .ab[data-x=move] .stp{font-size:17px}}
+@media (max-width:899px) and (max-height:720px){.game{gap:4px}}
+@media (max-width:374px){.acts.packed .ab[data-x=move]{flex-basis:52px;padding-inline:0}.acts.packed .ab[data-x=move] .tp{font-size:18px;gap:2px}.acts.packed .ab[data-x=move] .stp{font-size:16px}.r1{gap:4px}.r1 .who{font-size:16px}.lvb{padding:4px 5px;font-size:12px}.pan.foe>.bust{width:52px;height:52px}.pan.foe .pl8{margin-inline-start:-25px;padding-inline:30px 7px}.slots{gap:4px;font-size:12.5px}.tools{margin-inline-start:4px;gap:3px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.fl{animation:none}.dice.n20::before{animation:none}}
 /* ---- כמה צריך להוציא ---- */
 .sheet{display:grid;grid-template:"od od" auto "tx bt" minmax(0,1fr)/minmax(0,1fr) 88px;gap:0 10px}.sheet .tx{grid-area:tx}.sheet .bt{grid-area:bt}
@@ -286,6 +287,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .hp i{transition:width .14s}.hp u{background:#fff1c4;transition:width .45s .42s}
 @media (min-width:900px){.sheet{grid-template:"od" auto "tx" minmax(0,1fr) "bt" auto/minmax(0,1fr);gap:8px}.sheet .od{white-space:normal;font-size:16.5px;margin:0;padding:6px 8px;text-wrap:balance}.ab .hb{font-size:15px}.ab .av{left:auto;right:8px;transform:none}}
 @media (max-width:899px){.acts.packed .k:has(+.hb){display:none}.acts.packed .hb{font-size:11.5px}}
+@media (max-width:899px){.acts .ab.tall{gap:0;padding-block:0;align-content:center}.acts .ab.tall .tp{font-size:13px;line-height:1}.acts .ab.tall>:last-child{font-size:12px;line-height:1}}
 .sheet .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.sheet .top h3{margin-inline-end:auto}
 @media (max-width:899px){.sheet{contain:size;margin:-5px 0 -5px}.sheet h3{font-size:18px}.sheet p{font-size:14px;line-height:1.22}.sheet .nt{font-size:13.5px;gap:1px 10px}.sheet .mt{font-size:13px;gap:0 8px}.sheet .tx{gap:1px}}
 .sheet .od small{display:block;font-size:.93em;color:#e6d8c2}.sheet .ph{font-size:12.5px;line-height:1.15;font-weight:600;color:#e6d8c2;text-align:center}
@@ -346,7 +348,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* ---------- שיעור, ונפתח לך ---------- */
 .game.les :is(.ab,.hand .card,.endb):not(.hint){opacity:.35}
 .game.les .hand .card.hint{z-index:30!important;opacity:1}
-.game[data-h~=move] .ab[data-x=move],.game[data-h~=sword] .ab[data-x=sword],.game[data-h~=wind] .ab[data-x=wind],.game[data-h~=charge] .ab[data-x=charge],.game[data-h~=hand] .hand{visibility:hidden}
+.game[data-h~=move] .ab[data-x=move],.game[data-h~=sword] .ab[data-x=sword],.game[data-h~=charge] .ab[data-x=charge],.game[data-h~=hand] .hand{visibility:hidden}.game[data-h~=wind] .ab[data-x=wind]{opacity:.4;filter:grayscale(1)}
 .game.les .sheet :is(.x,.go,.oi){visibility:hidden}.game.les .sheet .nt{display:none}
 /* בכל רגע מודגש דבר אחד: מה שלוחצים עליו עכשיו */
 .game.les :is(.ab,.hand .card).sel{outline:none}.game.les :is(.fresh,.card.ok,.endb.done):not(.hint),.game.tipon .fresh:not(.hint){box-shadow:none;outline:none;animation:none}
@@ -479,10 +481,10 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* ההסבר הפתוח של קלף גדל למטה, מעל היד, ולא נגלל. הלוח לא מכוסה ולא זז */
 .sheet.open{margin-bottom:calc(-5px - var(--more,0px))}.sheet.open .bt{padding-bottom:var(--more,0px)}}
 
-/* שורת ה-Cantrips בטלפון: מעל היד, אייקון ליד השם. hascan = יש שורה כזאת */
-@media (max-width:899px){.cans{grid-row:5;display:flex;gap:6px;direction:ltr;min-width:0}.cans[hidden]{display:none}.game.hascan>.hand{grid-row:6}.cans .ab{flex:1 1 0;flex-direction:row;gap:6px;min-width:44px;min-height:44px;font-size:13px;padding:2px 6px}.cans .ab .tp{flex:none}.cans:has(.ab:nth-child(3)) .ab{font-size:12px;gap:3px;padding:2px 3px}.cans:has(.ab:nth-child(3)) .k{display:none}.game.see>.cans{visibility:hidden}}
+/* השורה השנייה של היכולות, מעל היד, תמיד שם: אייקון ליד השם */
+@media (max-width:899px){.cans{display:flex;gap:6px;direction:ltr;min-width:0}.cans .ab{flex:1 1 0;flex-direction:row;gap:6px;min-width:44px;min-height:44px;font-size:13px;padding:2px 6px}.cans .ab .tp{flex:none}.cans:has(.ab:nth-child(3)) .ab{font-size:12px;gap:3px;padding:2px 3px}.cans:has(.ab:nth-child(3)) .k{display:none}.game.see>.cans{visibility:hidden}}
 .cans .ab>*{pointer-events:none}.ab small{font:700 .92em/1.05 var(--f);font-size:max(11.5px,.78em);color:var(--bon)}.ab[data-x=raise] .tp{white-space:nowrap}.game .ab[data-x=raise].off{color:#f1e6dc;background:#251c25;border-color:#6a5a50}.game .ab[data-x=raise].off .tp{opacity:1}.ab[data-x=raise].off small{color:#ffd9a0}
-@media (max-width:899px) and (max-height:720px){.game.hascan .hand{height:110px}.game.hascan .hand .rg{display:none}.game.hascan :is(.hand,.hand .card:not(.big)){--w:min(70px,calc((100vw - 38px)/4))}.game.hascan .fan .card:not(.sel){top:7px}.game.hascan .fan .card.r0.ok:not(.sel){top:3px}}
+@media (max-width:899px) and (max-height:720px){.hand{height:110px}.hand,.hand .card:not(.big){--w:min(70px,calc((100vw - 38px)/4))}.hand .card .rg{font-size:11.5px}.fan .card:not(.sel){top:7px}.fan .card.r0.ok:not(.sel){top:3px}}
 
 /* Spell Slot או Stamina שנוצל עכשיו: היהלום מהבהב ונכבה, ולידו 1- */
 .spent{position:fixed;z-index:22;translate:-50% -50%;pointer-events:none;display:block;line-height:1;color:var(--slot);animation:spent 1.2s ease-out forwards}.spent.k-stamina{color:var(--stamina)}.spent .ic{display:block;filter:brightness(1.7) drop-shadow(0 0 5px currentColor)}.spent b{position:absolute;left:50%;bottom:calc(100% + 1px);translate:-50% 0;padding:2px 6px 3px;border-radius:8px;background:var(--panel);border:1.5px solid currentColor;color:var(--ink);font:800 15px/1 var(--f);direction:ltr}.fl.slt{direction:ltr}
@@ -536,10 +538,11 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* ארבע שורות ומעלה: במסך נמוך גם ההגדרות כמו התפריט, השם ליד הכפתורים, ולא נגלל */
 @media (max-width:899px) and (max-height:760px){.msets{padding:8px}.msets .bx{padding:10px 12px;gap:7px;max-width:420px}.msets .rset{max-width:none;gap:6px;align-items:center;grid-template-columns:104px repeat(3,1fr)}.msets :is(.oset,.tset){grid-template-columns:104px 1fr 1fr}.msets .rset h3{grid-column:1;margin:0;font-size:15.5px;line-height:1.1;text-align:start}.msets .rset button{min-height:44px;font-size:16px;padding:0 4px}}
 /* ---- פעולת חינם שאפשר עכשיו: זהב עמום. ADV ו-DIS גוברים, וכשאי אפשר הכפתור כבוי כמו כל כפתור. רק צבע, בלי גודל ---- */
-.game .ab.free.ok:not(.adv,.dis,.sel){background:var(--free);border-color:var(--free-edge)}
-.game:not(.les) .hand .card.free.ok:not(.adv,.dis,.sel){border-color:var(--free-edge);box-shadow:0 0 0 2px var(--free-edge),0 0 9px #b48a4266}.game .hand .card.free.ok:not(.adv,.dis)>.nm{background:var(--free)}
+/* פעם במשחק: צהוב, וריפוי בירוק. רק כשזה יעשה משהו עכשיו. זוהר קבוע */
+.game .uq.ok:not(.adv,.dis){--u:var(--uq);--ue:var(--uq-edge)}.game .uqh.ok:not(.adv,.dis){--u:var(--uqh);--ue:var(--uqh-edge)}.game .ab:is(.uq,.uqh).ok{background:var(--u);border-color:var(--ue);box-shadow:0 0 7px 1px color-mix(in srgb,var(--ue) 50%,transparent)}
+.game:not(.les) .hand .in .card.uq.ok{border-color:var(--ue);box-shadow:0 0 0 1px var(--ue),0 0 9px color-mix(in srgb,var(--ue) 50%,transparent)}.game .hand .card.uq.ok>.nm{background:var(--u)}.ab .lv{color:#ffd9a0;white-space:nowrap}
 /* ---- סיום תור: "נשארה תנועה" על הכפתור, והשאלה ---- */
-.endb{position:relative}.endb[data-mv]::after{content:attr(data-mv);position:absolute;left:50%;bottom:calc(-3*var(--z));transform:translateX(-50%);white-space:nowrap;padding:1px 4px 2px;border-radius:8px;background:var(--plate);color:var(--mov-edge);box-shadow:0 0 0 1.5px var(--mov);font:700 max(11px,calc(14*var(--z)))/1.15 var(--f);letter-spacing:-.2px;direction:rtl;pointer-events:none}
+.endb{position:relative}.endb[data-mv]{padding-bottom:calc(13*var(--z))}.endb[data-mv]::after{content:attr(data-mv);position:absolute;left:50%;bottom:calc(-3*var(--z));transform:translateX(-50%);white-space:nowrap;padding:1px 4px 2px;border-radius:8px;background:var(--plate);color:var(--mov-edge);box-shadow:0 0 0 1.5px var(--mov);font:700 max(11px,calc(14*var(--z)))/1.15 var(--f);letter-spacing:-.2px;direction:rtl;pointer-events:none}
 .endq{z-index:55}.endq .bx{gap:12px;max-width:380px}.endq ul{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:8px}.endq li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;align-items:center;padding:9px 12px;border-radius:10px;background:var(--inset);font-size:16px;line-height:1.25;text-align:start}.endq li b{display:flex;align-items:center;gap:6px;white-space:nowrap}.endq li .ic{font-size:18px}.endq .q-a b{color:var(--act)}.endq .q-b b{color:var(--bon)}.endq .q-free b{color:var(--drag-spot)}.endq .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.endq .row .btn{min-height:48px;margin:0;width:auto;min-width:0;padding-inline:8px}
 .tipbox .now{color:var(--dim)}.tipbox .now.yes{color:var(--good)}.tipbox .now.no{color:#ffb199}
 /* ---- גרירה: שכבה מעל הכול שלא מקבלת נגיעות (drag.js). pan-x: יד ארוכה ממשיכה לגלול לצדדים ---- */
@@ -552,6 +555,16 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .dlab{position:absolute;z-index:2;display:grid;justify-items:center;gap:2px;width:max-content;max-width:min(230px,56vw);padding:5px 11px;border-radius:10px;background:var(--plate);box-shadow:0 0 0 2px var(--dc),0 4px 12px #000a;color:var(--ink);font:700 16px/1.2 var(--f);text-align:center;direction:rtl}.dlab .pc{color:var(--dc)}.dlab span{color:var(--bon);font-size:14px}
 /* האצבע לא על מי שאפשר לתקוף: אף אחד עוד לא נבחר, אז כולם מסומנים אותו דבר ובלי קו */
 .game.dragging:not(.dhit) :is(.rayt,.snk-t){visibility:hidden}.game.dragging .ray{visibility:hidden}.game.dragging:not(.dhit) .cell.tgt{background-color:#b04a50;box-shadow:inset 0 0 0 calc(3*var(--z)) #ff8a86}.game.dragging:not(.dhit) .cell.aidt{background-color:#35695f;box-shadow:inset 0 0 0 calc(3*var(--z)) #6fbfae}
+/* רוחב 320: הכול בפאנל נקרא בלי שהוא גדל. הסמלים של המשאב מצטמצמים, המספרים לא. אצל היריב ה-AC והקלפים יורדים לשורה של ה-HP */
+@media (max-width:374px){.pips{overflow:hidden}.pips i{min-width:0}.pips .ic{font-size:11px}}
+@media (max-width:345px){.pan .r1 .who{font-size:15px}.pan .lvb{padding:4px 3px;font-size:11.5px}.pan.me .r1{gap:3px;margin-inline:-6px -7px}.pan.me .r1 .hp b{font-size:12px;word-spacing:-2px}.pan .slots{font-size:12px;gap:3px}.pips .ic{font-size:10px}
+ .pan.foe .pl8{grid-template-columns:minmax(0,1fr) auto}.pan.foe .r1{display:contents}.pan.foe .r1 .who{grid-area:1/1}.pan.foe .lvb{grid-area:1/2;justify-self:end}.pan.foe .meta{grid-area:2/2}.pan.foe .pl8>.hp{grid-area:2/1;align-self:center}.pan.foe .r3{grid-area:3/1/4/3}
+ .cw .pan.me .r1{margin-inline-start:-2px}.cw .pan.me .r3{left:33px;gap:2px}.cw .pan.me .slots.k-sneak{gap:2px;font-size:11px;letter-spacing:-.2px}.cw .pan.me .slots.k-sneak small{font-size:11px}}
+/* סימון הטווח עומד מעל השם, גם כשהשם בשתי שורות */
+@media (max-width:899px){.hand .card:not(.big,.l3):is(:not(.cov),.sel,.hint) .rg{bottom:calc(max(var(--nh,0px),var(--w)*.34) + 6px)}}
+@media (max-width:899px) and (max-height:720px){.hand .need{gap:2px}.hand .need b{font-size:12px;letter-spacing:-.3px}.hand .need .ic{font-size:12px}}
+/* התגים של השורה השנייה בולטים מעל הכפתורים, וחלונית פתוחה לא חותכת אותם */
+@media (max-width:899px){.game:has(>.sheet)>.cans{position:relative;z-index:26}}
 /* ---------- 2 נגד 2. רק מה ששונה מ-ui.css, והכול תחת .duo או .teamsc ----------
    אותו HTML בטלפון ובמחשב. כל הסידור של המחשב ב-desk.css.
    צבעי מסגרת: ירוק = שלי, אדום = יריב. זהב רק לתג "עכשיו" ולזוהר של מי שבתור. */
@@ -579,7 +592,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* ה-HP שלי כבר על הלוח ובשורה למעלה */
 .duo .pan.me .r1 .hp{display:none}
 .duo .sheet{border-color:#a67c3d}.sheet .nt .risk{color:#ffe0c2;background:#7a2f12;border-radius:8px;padding:3px 9px;font-size:15px}.sheet .nt .vic{display:flex;flex-wrap:wrap;gap:4px}.nt .vic b{padding:2px 8px;border-radius:7px;background:#5c2450;color:#fff}.nt .vic b.m{background:#8a2c0a}.sheet .nt .alt{color:#e6d8c2;font-weight:600}
-.duo .ab[data-x=raise]{color:#fff;border-color:#6ff0cb;background:#14594b;flex-grow:1.6}@media (max-width:899px){.duo .acts.packed:not(.over) .ab[data-x=raise]{flex-grow:.6}.duo .acts.over .ab[data-x=move]{flex:2.2 0 96px}.duo.hascan .acts:not(.tight) .ab{padding-block:1px;gap:1px;line-height:1.02}.duo.hascan .acts:not(.tight) .ab .tp{line-height:1}}
+.duo .ab[data-x=raise]{color:#fff;border-color:#6ff0cb;background:#14594b;flex-grow:1.6}@media (max-width:899px){.duo .acts.packed .ab[data-x=raise]{flex-grow:.6}}
 /* ---- הצצה ביד של החבר ---- */
 .peek{display:flex;align-items:center;gap:9px;background:#22304d;border:2px solid #8fb8ff;border-radius:12px;padding:8px 10px;min-height:0;overflow:hidden}.peek[hidden]{display:none}.peek>div{flex:1;min-width:0;display:grid;gap:2px}.peek b{font:800 18px/1.1 var(--h)}.peek small{font-size:14px;line-height:1.2}.peek .sts{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.peek .btn{padding:0 12px;font-size:16px;white-space:nowrap}
 .duo.see>:is(.pan.me,.acts){visibility:hidden}.hand .in.see:not(.fan) .card{border-color:#8fb8ff;filter:none}.mini,.hc{display:none}.floor{display:contents}
@@ -678,8 +691,8 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .game .hand .in .r1.rx{box-shadow:0 0 0 calc(1.5*var(--z)) var(--rea)}.game .hand .in .card :is(.lock,.need){inset:calc(var(--w)*.45) auto auto 0;height:max(20px,calc(28*var(--z)));font-size:max(13px,calc(16*var(--z)));gap:calc(5*var(--z))}.game .hand .in .cov:not(.sel,.hint){width:var(--w)}.game .hand .in .cov:not(.sel,.hint) .nm{box-sizing:border-box;padding-inline:4px 9px;direction:ltr}.game .hand .card:not(.big) .rg{bottom:calc(max(var(--nh,0px),var(--w)*.36) + 5px)}
 .game:has(.react) .hand,.game.asks:not(:has(.stepbar)) .hand{visibility:hidden}
 /* הקלף הגדול בריחוף: שוכב, בגובה של היד, כדי שלא יכסה את הלוח */
-/* שורת ה-Cantrips: צמודה מעל היד. הלוח קצר יותר בגובה הזה (size ב-desk.js) */
-.game .cans{position:absolute;z-index:19;left:50%;transform:translateX(-50%);bottom:calc(var(--cw)/.7*var(--z) + 25*var(--z));width:max-content;max-width:calc(var(--hw)*var(--z));display:flex;gap:calc(8*var(--z))}.game .cans[hidden]{display:none}.game .cans .ab{min-height:max(44px,calc(44*var(--z)));min-width:calc(150*var(--z));padding:0 calc(14*var(--z))}.game:has(.react) .cans,.game.asks:not(:has(.stepbar)) .cans{visibility:hidden}.game:has(.endb.wait) .cans{opacity:.55}
+/* השורה השנייה של היכולות: צמודה מעל היד. הלוח קצר יותר בגובה הזה (size ב-desk.js) */
+.game .cans{position:absolute;z-index:19;left:50%;transform:translateX(-50%);bottom:calc(var(--cw)/.7*var(--z) + 25*var(--z));width:max-content;max-width:calc(var(--hw)*var(--z));display:flex;gap:calc(8*var(--z))}.game .cans .ab{min-height:max(44px,calc(44*var(--z)));min-width:calc(150*var(--z));padding:0 calc(14*var(--z))}.game:has(.react) .cans,.game.asks:not(:has(.stepbar)) .cans{visibility:hidden}.game:has(.endb.wait) .cans{opacity:.55}
 .zc{position:absolute;z-index:60;pointer-events:none;direction:rtl}.zc .card.big{--w:var(--zw);width:var(--zw);aspect-ratio:.7;min-height:0;box-shadow:0 0 0 calc(3*var(--z)) var(--gold),0 calc(6*var(--z)) calc(20*var(--z)) #000d}.zc .card.big .glass{flex:1 1 0;min-height:36%;max-height:50%}.zc .card.big .nm{flex:none;font-size:max(17px,calc(var(--w)*.08));line-height:1.05;padding:calc(8*var(--z)) 6px calc(2*var(--z))}.zc .card.big .tx{flex:0 1 auto;min-height:0;overflow:hidden;font:600 var(--tf,16px)/1.28 var(--f);padding:calc(3*var(--z)) calc(13*var(--z)) 0}.zc .card.big .ty{flex:none;order:2;margin:0;font-size:max(13px,calc(15*var(--z)));padding:calc(2*var(--z)) calc(6*var(--z))}.zc .card.big .tx{order:3;padding-bottom:calc(8*var(--z))}.zc .whyb{order:4;flex:none;margin:auto calc(8*var(--z)) calc(9*var(--z))}
 .game .hand .zc .card.big{position:relative;height:auto;top:auto;bottom:auto;left:auto;transform:none;transition:none}.zc .card.shut{border-color:#6c6480}.card.shut .glass{filter:grayscale(1) brightness(.45)}.zc .card.lack .glass{filter:brightness(.75) saturate(.75)}.zc .card:is(.shut,.lack){box-shadow:0 0 0 calc(3*var(--z)) #8d7fa8,0 calc(14*var(--z)) calc(40*var(--z)) #000d}
 :is(.zc,.shown) .card.big .ty{flex-wrap:wrap;gap:0 calc(9*var(--z));white-space:nowrap}
@@ -687,6 +700,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* ---- העמודה השמאלית: מה שבחרתי, הסבר, פרטי דמות, יומן או תפריט. תמיד אחד, מעל הכפתורים ולא מעל הלוח ---- */
 .game .sheet{position:absolute;z-index:25;left:var(--rim);top:var(--win);width:var(--side);min-height:var(--cover);max-height:var(--room,calc(326*var(--z)));box-sizing:border-box;grid-area:auto;margin:0!important;padding:calc(8*var(--z)) calc(12*var(--z)) calc(12*var(--z));gap:calc(6*var(--z));border:calc(3*var(--z)) solid var(--brass);border-radius:calc(16*var(--z));background:var(--plate);box-shadow:0 14px 34px #000b;contain:none;animation:none}
 .game .sheet .hd{min-height:44px;padding-inline-end:46px;position:relative}.game .sheet .x{position:absolute;left:calc(-4*var(--z));top:0;border-radius:50%}.game .sheet h3{font-size:max(18px,calc(23*var(--z)))}.game .sheet h3 small{font-size:max(13px,calc(15*var(--z)))}.game .sheet p{font-size:max(13.5px,calc(16*var(--z)));line-height:1.28}.game .sheet :is(.mt,.nt){font-size:max(13px,calc(15.5*var(--z)))}.game .sheet .hd .od{margin-inline-end:-46px;width:calc(100% + 46px);min-height:44px}.game .sheet .hd .od.nob{order:0;width:auto;margin:0;flex:none}.game .ov .pc{font-size:max(24px,calc(32*var(--z)))}.game .sheet .bt{width:100%}.game .sheet .btn{min-height:max(44px,calc(48*var(--z)));font-size:max(15px,calc(18*var(--z)))}.game .sheet .ph{font-size:max(13px,calc(14.5*var(--z)))}.game .sheet .ex{font-size:max(13px,calc(15*var(--z)))}
+.sheet .od:has(.wh){position:relative}.sheet .od:has(.wh) :is(.ov,.oi svg){translate:0 -8px}.sheet .od .wh{position:absolute;inset:auto 0 1px;font-size:max(12px,calc(14*var(--z)));line-height:1.15;color:#ffd9a0;pointer-events:none}.sheet.open .od .wh{visibility:hidden}
 .app>.pop,#app>.pop{inset:var(--win) auto auto var(--rim);width:var(--side);z-index:30;padding:0;background:none;display:block}#app:has(.game)>.pop .tipbox{box-sizing:border-box;width:100%;min-height:var(--cover);max-width:none;border:calc(3*var(--z)) solid var(--brass);border-radius:calc(16*var(--z));background:var(--plate);box-shadow:0 14px 34px #000b;font-size:max(14px,calc(17*var(--z)));cursor:pointer}
 .modal.side{inset:var(--win) auto auto var(--rim);width:var(--side);z-index:30;display:block;padding:0;background:none;overflow:visible;flex:none;text-align:center;border:0}
 .modal.side .bx{align-content:start;min-height:var(--cover);position:relative;box-sizing:border-box;max-width:none;max-height:calc(var(--room,calc(326*var(--z))) + calc(0*var(--z)));overflow:auto;gap:calc(8*var(--z));padding:calc(6*var(--z)) calc(13*var(--z)) calc(13*var(--z));border:calc(3*var(--z)) solid var(--brass);border-radius:calc(16*var(--z));background:var(--plate);box-shadow:0 14px 34px #000b;scrollbar-width:thin}
@@ -815,7 +829,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .guide.wide:is(.slim,.thin){max-width:230px;padding:6px 8px;grid-template-columns:auto minmax(0,1fr)}.guide.wide.thin{max-width:200px}.guide.wide:is(.slim,.thin) .gf{width:32px;height:32px;grid-row:1}.guide.wide:is(.slim,.thin) p{font-size:15px;line-height:1.2}.guide.wide:is(.slim,.thin) button{grid-column:1/-1;grid-row:auto}
 @media (max-width:374px){.guide.wide:is(.slim,.thin){padding:4px 7px}.guide.wide:is(.slim,.thin) p{font-size:14px;line-height:1.16}.guide.wide:is(.slim,.thin) button{min-height:38px;padding-block:4px}}
 /* המוצא האחרון: בלי הפרצוף */
-.guide.wide.thin.bare{max-width:126px;padding-inline:6px}.guide.wide.bare:is(.slim,.thin){grid-template-columns:minmax(0,1fr)}.guide.wide.bare:is(.slim,.thin) p,.guide.wide.bare:is(.slim,.thin) button{grid-column:1}.guide.wide.bare:is(.slim,.thin) p{grid-row:1}.guide.wide.bare:is(.slim,.thin) button{grid-row:2}.guide.wide.bare .gf{display:none}@media (max-width:374px){.guide.wide.thin.bare{max-width:112px;padding-inline:4px}}
+.guide.wide.thin.bare{max-width:121px;padding-inline:4px}.guide.wide.bare:is(.slim,.thin){grid-template-columns:minmax(0,1fr)}.guide.wide.bare:is(.slim,.thin) p,.guide.wide.bare:is(.slim,.thin) button{grid-column:1}.guide.wide.bare:is(.slim,.thin) p{grid-row:1}.guide.wide.bare:is(.slim,.thin) button{grid-row:2}.guide.wide.bare .gf{display:none}@media (max-width:374px){.guide.wide.thin.bare{max-width:112px;padding-inline:4px}}
 /* above מודד כל צורה מיד אחרי שהיא נבחרת. ב-reduced motion הכלל הכללי נותן לכל דבר מעבר קצר, והמידה יוצאת ישנה */
 .guide,.guide *{transition:none!important}
 /* קרב הדרקון: הקן שמאחור, הדרקון מתחת לדמויות, ה-HP שלו על המסגרת, והכננות. המידות מהמוקאפ המאושר (design/mockups-journey2-0.3) */
@@ -831,7 +845,9 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .game.cw .cell.his{background-color:#5a2a2c!important;box-shadow:inset 0 0 0 2.5px #e2453f!important}
 .game.cw .cell.his.tgt{box-shadow:inset 0 0 0 3px #fff!important}
 .board>.shd{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#000d 35%,#0009 65%,#0000);z-index:1;pointer-events:none}
-.drg3 .gl{opacity:.35;transition:opacity .3s}.drg3.glo .gl,.drg3 .gl.on{opacity:1}
+/* "החזה זוהר": אור מעל הראש והכפות, והמסגרת של המשבצות שלו צהובה. רק opacity משתנה, אז הציור לא נבנה מחדש */
+.drg3 .gl{opacity:0;transition:opacity .45s}.drg3.glo .gl{opacity:1}.drg3.glo .gl>.pu{animation:chest 2.6s ease-in-out infinite alternate}@keyframes chest{from{opacity:.72}to{opacity:1}}
+.game.cw .cell.his{transition:box-shadow .45s,background-color .45s}.game.cw .cell.his.lit{background-color:#8a6a1c!important;box-shadow:inset 0 0 0 3px #fff07a,0 0 12px 3px #ffd23c!important;z-index:1}.game.cw .cell.his.lit.tgt{box-shadow:inset 0 0 0 3px #fff,0 0 12px 3px #ffd23c!important}
 .drg3.hurt>.in{animation:dhurt .4s}@keyframes dhurt{0%,100%{transform:none}20%{transform:translateX(-7px)}60%{transform:translateX(6px)}}.drg3.hurt .zap{animation:dzap .4s}@keyframes dzap{0%,100%{opacity:0}20%{opacity:.5}}
 .drg3.act>.in{animation:dact .42s}@keyframes dact{40%{transform:translateY(12px) scale(1.03)}}
 /* ה-HP בטלפון: באמצע השורה העליונה, מעל הראש. במחשב הוא באריח שלו */
@@ -863,10 +879,9 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* הכננות */
 .game.th .cell .wnc{height:auto;width:88%;overflow:visible}.game.th .cell.wo{background-color:#3b8f7d!important;box-shadow:inset 0 0 0 3px #7fe6cd!important}.cell.wd .wnc{filter:brightness(.62)}.wnc .hnd{transform-origin:94px 50px;transition:transform .35s}.cell.wd .wnc .hnd{transform:rotate(95deg)}
 .wk{position:absolute;z-index:3;top:3px;right:3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#0b2a24;font:800 14px/1 var(--f)}
-@media (prefers-reduced-motion:reduce){.drg3>.in,.drg3 .zap,.bhp .bar{animation:none!important}.wnc .hnd,.bhp i,.drg3 .gl{transition:none}}
-/* המשבצות באותו גובה כמו בשאר הקרבות: שורת היכולות נמוכה מעט */
-@media (max-width:899px){.game.cw .strip{height:92px}.game.cw .pan.me{height:60px}.cw .pan.me .slots.k-sneak small{font-size:12px;white-space:nowrap}.game.cw .acts:not(.over){height:56px;min-height:0}.game.cw .acts:not(.over) .ab{min-height:0;padding-block:1px}}
-@media (max-width:899px) and (max-height:720px){.game.cw .pan.me{height:58px}.game.cw .pan.me .pl8{padding-block:2px!important;gap:2px!important}.game.cw .acts:not(.over){height:54px}}
+@media (prefers-reduced-motion:reduce){.drg3>.in,.drg3 .zap,.bhp .bar{animation:none!important}.wnc .hnd,.bhp i,.drg3 .gl{transition:none}.drg3.glo .gl>.pu{animation:none}}
+@media (max-width:899px){.game.cw .strip{height:92px}.game.cw .pan.me{height:60px}.cw .pan.me .slots.k-sneak small{font-size:12px;white-space:nowrap}}
+@media (max-width:899px) and (max-height:720px){.game.cw .pan.me{height:58px}.game.cw .pan.me .pl8{padding-block:2px!important;gap:2px!important}}
 .game .strip .bhp.hint{outline:0!important}.bhp.hint .bar{outline:3px solid var(--gold);outline-offset:4px}
 /* ---------- שיפור לצוות, מסך הסיום, ומפה שהושלמה ---------- */
 .trio{display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,3vw,34px)}.trio .fig{height:clamp(84px,17dvh,170px);width:auto;overflow:visible}
@@ -876,8 +891,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .screen.jend2{gap:clamp(8px,1.8dvh,18px);justify-content:center}.slain{width:min(100%,calc(36dvh*2.16));flex:none}.slain svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 20px #ff7a3c55)}.jend2 .jh{max-width:560px;margin:0;font-size:clamp(17px,2.3dvh,23px);line-height:1.4;text-align:center;text-wrap:balance}
 .m2all{flex:none;color:var(--good);font:800 17px/1.1 var(--f);text-align:center;margin-top:-4px}.m2.alldone .cut{box-shadow:0 0 0 2px var(--gold),0 0 0 4px #2a1712,inset 0 0 26px #000c}
 @media (min-width:900px){.blist{grid-template-columns:repeat(3,1fr);width:min(100%,960px);gap:18px}.bopt{flex-direction:column;justify-content:center;text-align:center;min-height:150px;font-size:21px}.bopt .ic{font-size:46px}.boonb{font-size:17px}.trio .fig{height:clamp(110px,20dvh,190px)}.slain{width:min(100%,calc(39dvh*2.16))}.m2all{font-size:22px}}
-/* הלוח, השורה העליונה והיד באותו מקום בתור של כל הגיבורים: השורה של ה-Cantrips שמורה גם כשהיא ריקה */
-@media (max-width:899px){.game.cw .cans[hidden]{display:flex;visibility:hidden;min-height:44px}}
+
 </style>
 </head>
 <body>
@@ -885,7 +899,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 <script>// copies במקצוע = כמה עותקים מכל קלף בחפיסה. קלף שלא כתוב שם נמצא פעם אחת, ו-0 = נשאר בקוד ולא בחפיסה.
 // saves = גרסאות שמשחק שמור מהן עדיין נפתח.
 // רישום נתונים. קלף או מקצוע חדש נכנס דרך כאן, בלי לגעת במנוע.
-var DC = globalThis.DC = { version:'0.23', saves:['0.8','0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.10','0.10.1','0.10.2','0.10.3','0.10.4','0.10.5','0.10.6','0.11','0.11.1','0.11.2','0.12','0.13','0.14','0.14.1','0.14.2','0.15','0.16','0.16.1','0.16.2','0.16.3','0.16.4','0.16.5','0.16.6','0.16.7','0.17','0.17.1','0.18','0.19','0.20','0.21','0.21.1','0.22','0.23'],  classes:{}, cards:{}, decks:{}, statuses:{}, zones:{}, granted:{},
+var DC = globalThis.DC = { version:'0.23.1', saves:['0.8','0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.10','0.10.1','0.10.2','0.10.3','0.10.4','0.10.5','0.10.6','0.11','0.11.1','0.11.2','0.12','0.13','0.14','0.14.1','0.14.2','0.15','0.16','0.16.1','0.16.2','0.16.3','0.16.4','0.16.5','0.16.6','0.16.7','0.17','0.17.1','0.18','0.19','0.20','0.21','0.21.1','0.22','0.23','0.23.1'],  classes:{}, cards:{}, decks:{}, statuses:{}, zones:{}, granted:{},
   addClass(c){ DC.classes[c.id]=c; DC.decks[c.id]=DC.decks[c.id]||[]; },
   addCards(cls,list){ for(const c of list){ c.cls=cls; DC.cards[c.id]=c; for(let n=DC.classes[cls].copies?.[c.id]??1;n-->0;) DC.decks[cls].push(c.id); } } };
 
@@ -1097,7 +1111,7 @@ DC.addCards('rogue', [
   { id:'smokebottle', level:7, name:'Eversmoking Bottle', cost:'b', icon:'mist', text:'התקפות שלך ב-Advantage עד סוף התור שלך. התקפות נגדך ב-Disadvantage עד תחילת התור הבא שלך.', ops:[{ op:'st', id:'unseen', who:'self' },{ op:'st', id:'smoke', who:'self' }] },
   { id:'outdark', level:8, name:'Out of the Dark', cost:'a', icon:'hide', range:2, needsSt:'hidden', text:'Ranged: ‏{d} נזק. רק אם אתה ב-Hide.', more:'גם Hide מ-Shadow Step.', ops:[{ op:'atk', kind:'ranged', by:'weapon', d:[4,8], mod:1, type:'piercing' }] },
   { id:'greaterinv', level:9, name:'Greater Invisibility', cost:'b', icon:'mirror', text:'התקפות שלך ב-Advantage והתקפות נגדך ב-Disadvantage, עד סוף התור הבא שלך.', ops:[{ op:'st', id:'invisible', who:'self' }] },
-  { id:'reflexes', level:10, name:'Thief’s Reflexes', cost:'', needsUsed:'a', icon:'speed', text:'אחרי שהשתמשת ב-Action, מקבלים עוד אחד, ו-Sneak Attack זמין שוב.', ops:[{ op:'gain', a:1, sneak:1 }] },
+  { id:'reflexes', level:10, uniq:1, name:'Thief’s Reflexes', cost:'', needsUsed:'a', icon:'speed', text:'אחרי שהשתמשת ב-Action, מקבלים עוד אחד, ו-Sneak Attack זמין שוב.', ops:[{ op:'gain', a:1, sneak:1 }] },
   { id:'slaying', level:10, name:'Arrow of Slaying', cost:'a', icon:'arrow', range:4, text:'Ranged: ‏{d} נזק. אם פגעת: עוד 6d10 נזק, או חצי אם היריב הצליח ב-CON Save (DC 17).', ops:[{ op:'atk', kind:'ranged', by:'weapon', d:[1,6], mod:1, type:'piercing', on:[{ op:'save', stat:'con', dc:17, d:[6,10], half:1, type:'piercing' }] }] },
 ]);
 
@@ -2252,7 +2266,7 @@ function* cubeBrain(S,E){ const w=S.turn, F=()=>E.foesOf(S,w).filter(t=>!E.withi
   const m=approach(S,E,w,t); if(m!==null) yield { k:'m', to:m }; t=one(); if(t!==undefined&&can(S,E,w,'pseudo',t)) yield { k:'x', id:'pseudo', t }; }
 const CUBE={ str:5, dex:-4, con:5, int:-5, wis:-2, cha:-5 };
 const cube=(id,o)=>DC.addClass({ ...base, id, name:'Gelatinous Cube', main:'str', ac:6, mods:CUBE, opp:[{ lvl:1, use:'pseudo' }], actions:[{ id:'pseudo', lvl:1, basic:1, attack:1, name:'Pseudopod', icon:'fist', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] }], brain:cubeBrain, ...o });
-cube('cube',{ short:'Cube', boss:1, look:'cube', speed:2, hp:246, mods:{ ...CUBE, str:1 }, weapon:{ name:'Pseudopod', d:[3,6], plus:30, type:'acid' }, engulf:{ round:1, st:'engulfed' }, split:{ into:'cubelet' } });
+cube('cube',{ short:'Cube', boss:1, look:'cube', speed:2, hp:258, mods:{ ...CUBE, str:1 }, weapon:{ name:'Pseudopod', d:[3,6], plus:30, type:'acid' }, engulf:{ round:1, st:'engulfed' }, split:{ into:'cubelet' } });
 cube('cubelet',{ name:'Cube', look:'cubelet', speed:2, hp:103, mods:{ ...CUBE, str:2 }, weapon:{ name:'Pseudopod', d:[2,6], plus:22, type:'acid' } });
 const engulfed={ name:'בלוע', icon:'cube', bad:1, inside:1, noMove:1, startHurt:{ d:[1,6], plus:8, type:'acid' }, worth:0, text:'בתוך הקובייה. בלי Move, ו-1d6+8 נזק acid בתחילת כל תור שלך. אפשר לתקוף אותה מבפנים.', more:'בחצי HP היא מתפצלת ומשחררת אותך.' };
 DC.statuses.engulfed=engulfed; if(DC.duo) DC.duo.statuses.engulfed=engulfed;
@@ -2313,7 +2327,7 @@ DC.addClass({ ...base, id:'wyrmling', name:'Red Dragon Wyrmling', short:'Wyrmlin
     { id:'inhale', lvl:1, name:'מסמן Fire Breath', say:'Wyrmling מסמן Fire Breath', icon:'fire', cost:'', ops:[{ op:'mark', id:'breath', cells:breathCells },{ op:'st', id:'inhaling', who:'self' }] },
     { id:'breath', lvl:1, name:'Fire Breath', icon:'fire', cost:'b', ops:[{ op:'clear', ids:['inhaling'] },{ op:'fall', id:'breath', all:1, on:[{ op:'save', stat:'dex', dc:13, d:[5,6], half:1, type:'fire' }] }] } ], brain:breathBrain });
 if(DC.duo){ const N={ lured:{ name:'Luring Song', icon:'voice', bad:1, endSave:'wis', bySrc:1, n:2, look:'psychic', worth:5, text:'בתור הבא של Harpy היא מושכת אותך שוב, עד 2 משבצות. ‏WIS Save מוצלח בסוף התור שלך משחרר, וגם נזק ששובר את הריכוז של Harpy.' },
-    inhaling:{ name:'מכין Fire Breath', icon:'fire', mute:1, noReact:1, n:999, worth:0, text:'בלי Reaction עד שהאש נופלת.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' } };
+    inhaling:{ name:'מכין Fire Breath', icon:'fire', mute:1, noReact:1, prep:1, n:999, worth:0, text:'בלי Reaction עד שהאש נופלת.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' } };
   Object.assign(DC.statuses,N); Object.assign(DC.duo.statuses,N); Object.assign(DC.zones,Z); Object.assign(DC.duo.zones,Z); for(const id of ['harpy','wyrmling']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; } }
 // ---------- הדרקון (מסע 2, קרב 6). המספרים כוונו ב-journeysim.mjs j2 fights=6 ----------
 // Cinderwing הוא חלק מהזירה: body = המשבצות שלו, fixed = לא זז, לא נדחף ולא נופל. phases = השלב הבא מתחיל כשנשאר החלק הזה מה-HP: ‏1 על הקרקע, 2 באוויר (air), 3 זעם. fallDmg = הנזק כשהכננות מפילות אותו
@@ -2488,19 +2502,19 @@ const FIGHTS=[
     arena:'pen', pillars:[0,1,3,16,19], props:{ 0:'barrel', 1:'barrel', 3:'barrel', 16:'fence', 19:'fence' }, at:13, rev:1,
     STARTS:[[2,4,5],[4,5,6],[4,5,7],[4,5,11],[4,6,11]], foes:(S,E,add)=>{ const L=FIGHTS[0].STARTS; E.shuffle(S,L[Math.floor(E.rnd(S)*L.length)].slice()).forEach(p=>add('kobold',p)); } },
   // קרב לצוות: units ו-join במקום at ו-foes (makeTeam ב-journey.js). after = הרמה של שתי הדמויות אחרי הניצחון. say = מה אומר מי שנכנס
-  { id:'ambush', name:'המארב', story:'צל ענק עובר מעל העצים, וה-Kobolds משתחווים לו. ואז הם רואים אותך.', room:'wood', look:'kobold', lvl:3, cap:3, after:4, heroes:['fighter','cleric'], win:'Kobolds', tips:['cleric','slots','down','cover'],
+  { id:'ambush', name:'המארב', story:'צל ענק עובר מעל העצים, וה-Kobolds משתחווים לו. ואז הם רואים אותך.', room:'wood', look:'kobold', lvl:3, cap:3, after:4, heroes:['fighter','cleric'], win:'Kobolds', tips:['cleric','faith','down','slots','cover'],
     // הגדרות בצדדים: מכל מקום פתיחה כל Kobold מגיע אל ה-Fighter כבר בתור הראשון (נבדק ב-partytest.mjs)
     arena:'pen', pillars:[15,19,20,24], props:{ 15:'fence', 19:'fence', 20:'fence', 24:'fence' },
     units:[{ cls:'fighter', at:17, deck:times(5,SMALL), keep:['handaxe'] },{ cls:'kobold2', at:[6,7,8,10,14] },{ cls:'kobold2', at:[6,7,8,10,14] }],
     // rev = גרסת הקרב. שמירה באמצע קרב עם rev אחר מתחילה אותו מחדש
-    rev:3, join:[{ round:2, fill:3, units:[{ cls:'cleric', deck:times(2,['gbolt','healword','faithcard','cure']), say:'הפיח על המקדש שלי לא יירד לבד. אני איתך.' },...times(3,[{ cls:'kobold2' }])] }] },
+    rev:3, join:[{ round:2, fill:3, units:[{ cls:'cleric', deck:times(2,['gbolt','healword','faithcard','cure']), keep:['faithcard'], say:'הפיח על המקדש שלי לא יירד לבד. אני איתך.' },...times(3,[{ cls:'kobold2' }])] }] },
   // bye = מי נשאר אחרי הניצחון ומה הוא אומר, ו-won = הכותרת במקום "ניצחת את". heroes = מי עולה רמה
   { id:'temple', name:'המקדש', story:'הקירות שחורים מפיח. מישהו כאן מתפלל לאש.', room:'temple', look:'fanatic', lvl:4, cap:4, after:5, heroes:['fighter'], won:'המקדש ניצל', bye:{ cls:'cleric', say:'יש לי עוד עבודה כאן.' }, tips:['hold','mend','slots','cover'],
     arena:'temple', pillars:[5,9,16,18], props:{ 5:'column', 9:'column', 16:'column', 18:'column' },
     units:[{ cls:'fighter', at:22, deck:times(4,[...SMALL,'net','javelins']) },{ cls:'armor', at:12 },{ cls:'cleric', at:26, deck:times(2,['gbolt','healword','faithcard','cure','command','rebuke','inflict','spiritcard']) },{ cls:'fanatic', at:[1,2,3] }] },
   // המיני בוס. wait = הקובייה השנייה, שמופיעה רק כשהראשונה מתפצלת
-  { id:'tunnels', name:'המנהרות', story:'הדרך להר עוברת מתחתיו. משהו נקי מדי מחכה בחושך.', room:'tunnel', mini:1, look:'cube', lvl:5, cap:5, after:6, heroes:['fighter','rogue'], won:'הדרך להר פתוחה', rev:2, tips:['rogue','sneak','inside'],
-    arena:'tunnel', pillars:[5,8,14,20], props:{ 5:'spike', 8:'spike', 14:'spike', 20:'spike' },
+  { id:'tunnels', name:'המנהרות', story:'הדרך להר עוברת מתחתיו. משהו נקי מדי מחכה בחושך.', room:'tunnel', mini:1, look:'cube', lvl:5, cap:5, after:6, heroes:['fighter','rogue'], won:'הדרך להר פתוחה', rev:3, tips:['rogue','sneak','inside'],
+    arena:'tunnel', pillars:[8,11,18,21], props:{ 8:'spike', 11:'spike', 18:'spike', 21:'spike' },
     units:[{ cls:'fighter', at:22, deck:[...times(4,[...SMALL,'net','javelins']),...times(2,['flametongue','heroism'])] },{ cls:'cube', at:7 },{ cls:'cubelet', wait:1 }],
     join:[{ round:2, units:[{ cls:'rogue', deck:times(2,['bolt','trip','hitrun','shadowstep']), say:'באתי רק בשביל הזהב. טוב, כמעט רק.' }] }] },
   // party = מי מצויר במפה כשזה הקרב הבא
@@ -2544,7 +2558,7 @@ DC.str = {
   play:'לשחק', use:'להשתמש',
   split:'הקובייה התפצלה לשתיים', engulfed:(a,b)=>`<bdi>${b}</bdi> נבלע בתוך <bdi>${a}</bdi>`, freed:n=>`<bdi>${n}</bdi> השתחרר`,
   why:{ lvl:n=>`נפתח ברמה ${n}`, a:'ה-Action כבר נוצל', b:'ה-Bonus Action כבר נוצל', m:'ה-Move כבר נוצל', moved:'צריך Move שלם', total:'חסום: עמוד באמצע', stuck:'אין Move בתור הזה', inside:'לא עובד מתוך הקובייה', slow:'Slow: ‏Action או Bonus Action', cap:'ריפוי עובד רק מתחת לחצי מה-HP', air:'הוא באוויר. Melee לא מגיע', winch:'צריך לעמוד ליד כננת', nocover:'צריך Total Cover', nocoverHalf:'צריך Total Cover או Half Cover', needst:'רק אחרי Hide בתור שלך', hasb:'קודם משתמשים ב-Bonus Action', pillar:'אין לידך עמוד שיכול ליפול', far:'היריב מחוץ לטווח', near:'היריב כבר צמוד', line:'אין קו ישר פנוי אל היריב', spot:'אין משבצת פנויה', beside:'אין משבצת פנויה ליד החבר בטווח 3', shade:'אין משבצת עם Total Cover בטווח 2', react:'תופיע שאלה כשאפשר להגיב', used:'כבר נוצל', next:'זמין מהתור הבא שלך', hasa:'קודם משתמשים ב-Action', wait:'תור היריב' },
-  level:'Level Up', lvl:n=>`Level ${n}`, vs:'מול', hit:'פגיעה', miss:'החטאה, 0 נזק', missed:'החטאה', nat20:'Natural 20', crit:'Critical Hit', critMax:'מקסימום', critHalf:'חצי מקסימום', critFull:'מעכשיו Critical Hit מוסיף את כל המקסימום, ולא חצי', nat1:'Natural 1', blocked:'נחסם, 0 נזק', image:'פגע בהעתק', imageMiss:'החטיא את ההעתק', lost:n=>`${n} נשבר`, held:'הריכוז החזיק', heldLog:n=>`הריכוז החזיק: ${n}`, sound:'צלילים', cut:n=>`${n} פחות נזק`, surge:'עוד Action', evasion:'Evasion', healLim:{ half:'עד חצי HP', full:'HP מלא' }, capCut:'מה שנשאר', capPhase:'עד סוף השלב', capLeft:(n,all)=>`${n===1?'נשאר':'נשארו'} ${n} מתוך ${all} נזק`, capDone:(n,all)=>`${n} נעלם: עשה ${all} נזק`,
+  level:'Level Up', once:'פעם במשחק', lvl:n=>`Level ${n}`, vs:'מול', hit:'פגיעה', miss:'החטאה, 0 נזק', missed:'החטאה', nat20:'Natural 20', crit:'Critical Hit', critMax:'מקסימום', critHalf:'חצי מקסימום', critFull:'מעכשיו Critical Hit מוסיף את כל המקסימום, ולא חצי', nat1:'Natural 1', blocked:'נחסם, 0 נזק', image:'פגע בהעתק', imageMiss:'החטיא את ההעתק', lost:n=>`${n} נשבר`, held:'הריכוז החזיק', heldLog:n=>`הריכוז החזיק: ${n}`, sound:'צלילים', cut:n=>`${n} פחות נזק`, surge:'עוד Action', evasion:'Evasion', healLim:{ half:'עד חצי HP', full:'HP מלא' }, capCut:'מה שנשאר', capPhase:'עד סוף השלב', capLeft:(n,all)=>`${n===1?'נשאר':'נשארו'} ${n} מתוך ${all} נזק`, capDone:(n,all)=>`${n} נעלם: עשה ${all} נזק`,
   // תוצאה של Save, מנקודת המבט של מי שתקף
   save:{ fail:'נכשל', failHalf:'נכשל: חצי נזק', half:'הצליח: חצי נזק', none:'הצליח: בלי נזק', resist:'נחסם', free:n=>`השתחרר מ-${n}`, stay:n=>`עדיין ${n}`, again:'Save חוזר' },
   // המשאב של כל מקצוע, לפי slots.kind
@@ -2556,9 +2570,9 @@ DC.str = {
   odds:{ title:'כמה צריך להוציא', on:'דלוק', off:'כבוי', roll:me=>me?'אתה מטיל':'היריב מטיל', need:n=>n<=1?'תמיד מצליח':n>20?'תמיד נכשל':`צריך ${n} ומעלה`, dieNeed:n=>n<=1?'כל תוצאה מצליחה':n>20?'שום תוצאה לא מספיקה':`צריך ${n} ומעלה`, over:n=>`${n} ומעלה`, each:n=>`לכל אחת מ-${n}`, then:'ואז', full:'לנזק מלא', hurt:me=>me?'שתיפגע':'שייפגע', grab:'שיתפוס', auto:'פוגע תמיד',
     now:'עכשיו', nobody:'לא פוגע באף אחד', held:'כבר לכוד', later:'בכניסה או בסוף תור', enter:'בכניסה', alsoMe:'גם אתה', onHit:'בפגיעה', same:'אותו Save', sure:'נזק מלא, בלי Save', again:'הסיכוי כולל Save חוזר', img:n=>`הסיכוי כולל ${n}`, adv:'Advantage', dis:'Disadvantage', vs:'מול', info:'הסבר הסיכוי', fullDmg:'נזק מלא', halfDmg:'חצי נזק', grabs:'יתפוס', notNow:'לא פוגע עכשיו' },
   // למה יש Advantage או Disadvantage
-  edge:{ close:'היריב צמוד', metal:'שריון מתכת', target:n=>`המטרה ${n}`, cancel:'מבטלים זה את זה', dice:(d,r)=>`קוביות ${d[0]} ו-${d[1]}, נבחרה ${r}` },
+  edge:{ close:'היריב צמוד', near:(n,me)=>`${n} צמוד ${me?'אליך':'אליו'}`, metal:'שריון מתכת', target:n=>`המטרה ${n}`, cancel:'מבטלים זה את זה', dice:(d,r)=>`קוביות ${d[0]} ו-${d[1]}, נבחרה ${r}` },
   // ed = {adv,dis} מהמנוע. הטקסט, או '' כשאין סיבה
-  edgeText(ed){ if(!ed) return ''; const E=DC.str.edge, one=y=>y.k?E[y.k]:y.on==='foe'&&y.bad?E.target(y.name):y.name, list=l=>[...new Set(l.map(one))].join(', '), a=list(ed.adv), d=list(ed.dis); return a&&d?`Advantage (${a}) ו-Disadvantage (${d}) ${E.cancel}`:a?`Advantage: ${a}`:d?`Disadvantage: ${d}`:''; },
+  edgeText(ed){ if(!ed) return ''; const E=DC.str.edge, one=y=>y.who?E.near(y.who,y.me):y.k?E[y.k]:y.on==='foe'&&y.bad?E.target(y.name):y.name, list=l=>[...new Set(l.map(one))].join(', '), a=list(ed.adv), d=list(ed.dis); return a&&d?`Advantage (${a}) ו-Disadvantage (${d}) ${E.cancel}`:a?`Advantage: ${a}`:d?`Disadvantage: ${d}`:''; },
   // טקסט של מצב כתוב מצד מי שהוא עליו. כשזה היריב, ״שלך״ ו״של היריב״ מתחלפים
   whose:(x,foe)=>foe?x.replace(/של היריב|שלך|נגדך|בך|במקומך/g,m=>({'של היריב':'שלך','שלך':'של היריב','נגדך':'נגד היריב','בך':'ביריב','במקומך':'במקום היריב'})[m]):x,
   atkOf:(i,n)=>`התקפה ${i} מתוך ${n}`, moreSlots:(n,l)=>`עוד ${n} ב-Level ${l}`,
@@ -2571,7 +2585,7 @@ DC.str = {
     joined:n=>`${n} נכנס לקרב`, handOf:n=>`היד של ${n}`, watch:n=>`עכשיו רק צופים. התור הבא שלו אחרי ${n}.`, back:n=>`ל-${n}`, only:'רק צופים. אפשר לשחק אותו בתור שלו.', cards:n=>n===1?'קלף אחד':`${n} קלפים`, tmp:n=>`${n} HP זמניים, שיורדים קודם.`, fell:'חבר צמוד יכול להרים אותו ב-Bonus Action, פעם אחת.', gone:'כבר הרימו אותו פעם אחת, אז הוא לא יכול לקום שוב.',
     on:n=>` על ${n}`, self:' עליך', me:'אתה', meIn:'גם אתה בתוך השטח ותיפגע', palIn:n=>`${n} בפנים וגם הוא ייפגע`, anyway:'להטיל בכל זאת', move:n=>`לחץ על ${n} כדי לעבור אליו.`, lift:'להרים', rise:(n,h)=>`${n} קם עם ${h} HP.`, rose:(n,h)=>`${n} קם עם ${h} HP`, far:'החבר רחוק. צריך להיות צמוד', farAid:'החבר מחוץ לטווח', farBlast:'אין יריב בטווח של השטח', none:'אין על מי', nope:'שם השטח לא פוגע באף יריב.',
     held:'אותו צד לא משחק פעמיים ברצף בהתחלה',
-    free:'חופשי', flanked:n=>`גם חבר צמוד ל-${n}: יציאה בלי Opportunity Attack`, flankGo:'כשגם חבר צמוד ליריב: יציאה בלי Opportunity Attack', locked:'רמה', sum:(h,n)=>n===1?(h?'פגע':'החטיא'):`${h===1?'פגעה':'פגעו'} ${h} מתוך ${n}`, sumCrit:n=>n===1?'Critical Hit':`${n} ‏Critical Hits`, sumLog:(a,n,h,c,t)=>`סיכום ${n} (${a}): ${[h,c,t].filter(Boolean).map(x=>`<bdi dir="rtl">${x}</bdi>`).join(', ')}`, soak:n=>`HP זמניים −${n}`, soakLog:(n,x)=>`${n}: ירדו ${x} HP זמניים`, vs:(a,b)=>`${a} על ${b}`, guard:(a,b)=>`${a} תוקף את ${b}. לשמור עליו?`, other:'צוות אחר' },
+    free:'חופשי', flanked:n=>`גם חבר צמוד ל-${n}: יציאה בלי Opportunity Attack`, prep:n=>`${n} מכין אש: יציאה בלי Opportunity Attack`, flankGo:'כשגם חבר צמוד ליריב: יציאה בלי Opportunity Attack', locked:'רמה', sum:(h,n)=>n===1?(h?'פגע':'החטיא'):`${h===1?'פגעה':'פגעו'} ${h} מתוך ${n}`, sumCrit:n=>n===1?'Critical Hit':`${n} ‏Critical Hits`, sumLog:(a,n,h,c,t)=>`סיכום ${n} (${a}): ${[h,c,t].filter(Boolean).map(x=>`<bdi dir="rtl">${x}</bdi>`).join(', ')}`, soak:n=>`HP זמניים −${n}`, soakLog:(n,x)=>`${n}: ירדו ${x} HP זמניים`, vs:(a,b)=>`${a} על ${b}`, guard:(a,b)=>`${a} תוקף את ${b}. לשמור עליו?`, other:'צוות אחר' },
   // מסע 1
   j:{ title:'אימון', open:'רמת פתיחה', 
     fight:'להילחם', resume:'להמשיך', skip:'לדלג', soon:'בקרוב', done:'ניצחון', back:'למסך הראשי', replay:'לשחק שוב את ההדרכה', re:'לשחק שוב', retry:'לנסות שוב', other:n=>`הקרב ${n} נשמר באמצע.`, startNew:n=>`להתחיל את ${n}`, reWon:'ניצחת שוב. ההתקדמות לא השתנתה.', restart:'להתחיל מחדש', sure:'כל ההתקדמות תימחק.', yes:'להתחיל מחדש', quit:'יציאה למפה', toMap:'למפה',
@@ -2595,7 +2609,7 @@ les:{ next:'המשך', skip:'לדלג על ההדרכה',
     end:{ title:'ההרפתקה הושלמה', text:'Cinderwing נופל, והאבן נסדקת. על צווארו קולר ברזל. מישהו החזיק אותו, ויש עוד שש גחלים.' },
     // odds = הצגת האחוזים דלוקה בהגדרות
     tip:{ adv:'שני Kobolds לידך? הם תוקפים ב-Advantage: שתי קוביות, והגבוהה קובעת. זוז או חסל אחד.', axe:odds=>'זריקה כשיריב צמוד היא ב-Disadvantage: שתי קוביות, '+(odds?'והנמוכה קובעת. אחוז הפגיעה כבר כולל את זה, ולפעמים עדיין משתלם לזרוק.':'והנמוכה קובעת. התרחק או תקוף ב-Melee.'),
-      cleric:'עכשיו תור Cleric. הוא מרפא, מגן ותוקף מרחוק.', down:(odds,n)=>`${n} נפל. עמוד לידו ולחץ להרים. זה עולה Bonus Action.`,
+      cleric:'עכשיו תור Cleric. הוא מרפא, מגן ותוקף מרחוק.', faith:'לחץ על <bdi>Shield of Faith</bdi>. הוא נותן <bdi dir="ltr">AC +2</bdi> ועולה <bdi>Bonus Action</bdi>.', faith2:'עכשיו כוון על ה-Fighter. אפשר גם על עצמך.', down:(odds,n)=>`${n} נפל. עמוד לידו ולחץ להרים. זה עולה Bonus Action.`,
       slots:'לחש עם ◆ עולה <span class="nw"><bdi>Spell Slot</bdi>.</span> כשהם נגמרים, נשארים <bdi>Sacred Flame</bdi> ו-<bdi>Mace</bdi>.', cover:'מישהו עומד בדרך, אז ליעד יש <span class="nw"><bdi>Half Cover</bdi>:</span> <bdi dir="ltr">+2</bdi> ל-AC. זוז הצידה.',
       inside:'<bdi>Fighter</bdi> בלוע וסופג נזק. בחצי HP הקובייה תתפצל ותשחרר אותו.', rogue:'עכשיו תור <bdi>Rogue</bdi>. מהיר ומכה חזק, אבל לא מחזיק הרבה מכות.', sneak:'<bdi>Sneak Attack</bdi>: הפגיעה הראשונה בתור מוסיפה <bdi>4d6</bdi>.<br>מקרוב: מספיק שאתה צמוד.<br>מרחוק: רק כשחבר צמוד למטרה, או עם <bdi>Advantage</bdi>, למשל אחרי <bdi>Hide</bdi> מאחורי עמוד.',
       breath:(odds,n)=>`האש תיפול על המשבצות המסומנות אחרי התור ${n?`של <bdi>${n}</bdi>`:'שלך'}. צא מהן לפני זה.`, song:'<bdi>Harpy</bdi> מושכת אליה. פגיעה בה יכולה לשבור את השיר.',
@@ -2948,7 +2962,8 @@ const HEADR=both(P([[H,'M18 -24C42 -34 62 -56 98 -50C122 -44 128 -22 122 -4C108 
  +both(F(L,'M9 6C11 0 19 1 21 7C18 11 12 11 9 6Z')+eye('M36 -14L10 -4L13 5L30 3Z')+`<path d="M22 -8l1 9" stroke="#300" stroke-width="3"/>`+P([[D,'M42 -24L6 -9L8 -2L40 -13Z']],2.4));
 const plates=(x0,y0,y1,n,w0,w1)=>[...Array(n)].map((_,i)=>{ const t=i/(n-1), y=y0+(y1-y0)*t, w=w0+(w1-w0)*Math.sin((t*.8+.1)*Math.PI); return `<path d="M${x0-w} ${y}Q${x0} ${y+7} ${x0+w} ${y}" fill="none" stroke="#a34a1c" stroke-width="3"/>`; }).join('');
 const spikes=l=>P(l.map(([x,y,r,k])=>{ const c=Math.cos(r), s=Math.sin(r), q=(u,v)=>`${(x+(u*c-v*s)*k).toFixed(1)} ${(y+(u*s+v*c)*k).toFixed(1)}`; return [WD,`M${q(-9,2)}L${q(0,-24)}L${q(9,2)}Z`]; }),2.6);
-const glow=(id,x,y,rx,ry,o=1)=>`<defs><radialGradient id="${id}"><stop offset="0" stop-color="#fff2a8"/><stop offset=".4" stop-color="#ffb02e" stop-opacity=".85"/><stop offset="1" stop-color="#ff6a1c" stop-opacity="0"/></radialGradient></defs><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id})" opacity="${o}"/>`;
+// "החזה זוהר": אור צהוב לבן וקרניים קצרות, תמיד אחרון בציור, מעל הראש והכפות. מוסתר עד שיש לו glow (dragon.css). בלי g בפנים, בגלל FLAT
+const light=(id,x,y,r)=>{ const ray=[...Array(14)].map((_,i)=>{ const a=(i+.5)/14*Math.PI*2, q=(t,m)=>`${(x+Math.cos(a+t)*r*m*1.5).toFixed(1)} ${(y+Math.sin(a+t)*r*m).toFixed(1)}`, far=i%2?1.28:1.02; return `M${q(-.085,.5)}L${q(0,far)}L${q(.085,.5)}Z`; }).join(''); return `<g class="gl"><defs><radialGradient id="${id}"><stop offset="0" stop-color="#fffef0"/><stop offset=".28" stop-color="#fff3a0" stop-opacity=".96"/><stop offset=".6" stop-color="#ffd23c" stop-opacity=".55"/><stop offset="1" stop-color="#ffc02e" stop-opacity="0"/></radialGradient></defs><ellipse class="pu" cx="${x}" cy="${y}" rx="${r*2}" ry="${r*1.25}" fill="url(#${id})"/><path class="pu" d="${ray}" fill="#fff8c8" opacity=".9"/><ellipse cx="${x}" cy="${y}" rx="${r*.62}" ry="${r*.42}" fill="#fffef2"/></g>`; };
 const big=()=>innerWidth>=900;
 // wd = חצי רוחב המסך ביחידות שלנו. הציורים נבנו לשורה עליונה שנגמרת ב-y0, ומוקטנים לגובה שיש באמת (k). הכנפיים תמיד מקצה לקצה
 // צללית של ציור, בצבע אחד (currentColor), בלי הזוהר ובלי הפה הפתוח
@@ -2964,14 +2979,14 @@ const SIT=(wd,y)=>{ const b=big(), y0=b?170:172, k=y/y0, s=b?2.05:1.08, X=n=>n*s
   const hind=P([[D,`M${X(40)} ${Y-82}C${X(84)} ${Y-96} ${X(112)} ${Y-70} ${X(104)} ${Y-34}L${X(100)} ${Y-14}L${X(60)} ${Y-14}Z`]],3.6)+at(X(98),Y-24,b?1.1:.76,foot);
   const arm=P([[R,`M${X(30)} ${Y-104}C${X(66)} ${Y-112} ${X(82)} ${Y-86} ${X(74)} ${Y-58}L${X(68)} ${f+6}L${X(40)} ${f+6}L${X(42)} ${Y-60}C${X(30)} ${Y-74} ${X(24)} ${Y-90} ${X(30)} ${Y-104}Z`]],3.6)+F(RL,`M${X(44)} ${Y-100}C${X(62)} ${Y-102} ${X(72)} ${Y-84} ${X(66)} ${Y-66}C${X(60)} ${Y-84} ${X(54)} ${Y-90} ${X(44)} ${Y-100}Z`,.8)+P([[WD,`M${X(74)} ${Y-66}l${X(16)} -12 ${X(-13)} 26Z`]],2.6)+at(X(56),f+8,b?1.36:.96,foot);
   return wrap(wd,wings(wd,b,k,w)+fit(k,taper(D,X(70),Y-30,X(b?160:132),Y-2,X(b?150:124),Y-66,b?26:20,7)+P([[O,`M${X(b?150:124)-7} ${Y-60}l8 -26 14 20 -9 12Z`]],3)+both(hind)
-   +P([[R,`M${X(-46)} ${Y-100}C${X(-62)} ${Y-60} ${X(-54)} ${Y-20} ${X(-34)} ${Y-6}L${X(34)} ${Y-6}C${X(54)} ${Y-20} ${X(62)} ${Y-60} ${X(46)} ${Y-100}Z`],[O,`M${X(-24)} ${Y-100}C${X(-34)} ${Y-60} ${X(-30)} ${Y-24} ${X(-20)} ${Y-6}L${X(20)} ${Y-6}C${X(30)} ${Y-24} ${X(34)} ${Y-60} ${X(24)} ${Y-100}Z`]],3.6)+plates(0,Y-62,Y-16,4,X(22),X(27))+`<g class="gl">${glow('dgs',0,Y-34,b?120:62,48)}</g>`
-   +spikes([[X(-34),Y-104,-.7,1],[X(34),Y-104,.7,1]])+both(arm)+P([[R,`M-34 60L34 60L${X(30)} ${Y-76}C14 ${Y-66} -14 ${Y-66} ${X(-30)} ${Y-76}Z`]],3.6)+`<g class="hd"><g class="shut">${at(0,b?68:74,b?1.32:1.16,HEADS)}</g><!--o--><g class="open">${at(0,b?68:74,b?1.32:1.16,HEADV)}</g><!--/o--></g>`)); };
+   +P([[R,`M${X(-46)} ${Y-100}C${X(-62)} ${Y-60} ${X(-54)} ${Y-20} ${X(-34)} ${Y-6}L${X(34)} ${Y-6}C${X(54)} ${Y-20} ${X(62)} ${Y-60} ${X(46)} ${Y-100}Z`],[O,`M${X(-24)} ${Y-100}C${X(-34)} ${Y-60} ${X(-30)} ${Y-24} ${X(-20)} ${Y-6}L${X(20)} ${Y-6}C${X(30)} ${Y-24} ${X(34)} ${Y-60} ${X(24)} ${Y-100}Z`]],3.6)+plates(0,Y-62,Y-16,4,X(22),X(27))
+   +spikes([[X(-34),Y-104,-.7,1],[X(34),Y-104,.7,1]])+both(arm)+P([[R,`M-34 60L34 60L${X(30)} ${Y-76}C14 ${Y-66} -14 ${Y-66} ${X(-30)} ${Y-76}Z`]],3.6)+`<g class="hd"><g class="shut">${at(0,b?68:74,b?1.32:1.16,HEADS)}</g><!--o--><g class="open">${at(0,b?68:74,b?1.32:1.16,HEADV)}</g><!--/o--></g>`+light('dgs',0,Y-12,b?64:40))); };
 // ---------- שלב 2: צולל אל השחקן. הראש והטפרים קרובים וגדולים, הגוף מתרחק מאחור ----------
 const DIVE=(wd,y)=>{ const b=big(), k=y/(b?172:176), w=b?{ S:[40,72],K:[250,20],T:[704,176],a:[540,190],b:[372,110],B:[60,116],th:44 }:{ S:[28,60],K:[100,14],T:[193,120],a:[160,112],b:[112,100],B:[36,92],th:26 }, ax=b?196:104, ay=b?132:126, tk=b?1.24:.9;
   const arm=taper(R,b?46:30,b?84:72,ax*.86,b?62:58,ax,ay-14,b?40:28,b?56:42,3.6);
   return wrap(wd,wings(wd,b,k,w)+fit(k,taper(D,8,58,-6,26,b?74:52,-14,b?48:38,10)
    +P([[D,b?'M-74 78C-70 34 -36 14 0 14C36 14 70 34 74 78C62 118 -62 118 -74 78Z':'M-54 70C-50 32 -26 18 0 18C26 18 50 32 54 70C46 104 -46 104 -54 70Z']],3.6)+F(R,b?'M-58 74C-54 40 -28 22 0 22C28 22 54 40 58 74C40 96 -40 96 -58 74Z':'M-42 66C-38 38 -20 26 0 26C20 26 38 38 42 66C30 88 -30 88 -42 66Z')
-   +spikes(b?[[-46,34,-.75,1.1],[46,34,.75,1.1],[-20,20,-.25,1.2],[20,20,.25,1.2]]:[[-33,34,-.75,.9],[33,34,.75,.9]])+`<g class="gl">${glow('dgd',0,b?118:104,b?150:92,b?70:58)}</g>`
+   +spikes(b?[[-46,34,-.75,1.1],[46,34,.75,1.1],[-20,20,-.25,1.2],[20,20,.25,1.2]]:[[-33,34,-.75,.9],[33,34,.75,.9]])
    +both(arm+at(ax,ay,tk,talon,-8))+`<g class="hd">${at(0,b?110:104,b?1.5:1.26,HEADV)}</g>`)); };
 // ---------- שלב 3: רכון מעל הלוח. הכתפיים גבוהות מהראש, המרפקים בחוץ, והפה פתוח מעל השורה השנייה ----------
 const LEAN=(wd,y)=>{ const b=big(), Y=b?196:183, k=Math.max(y/Y,b?.6:.62), s=b?1.7:1, X=n=>n*s, w=b?{ S:[96,84],K:[310,8],T:[706,30],a:[650,150],b:[420,120],B:[130,112],th:40 }:{ S:[58,78],K:[104,8],T:[194,20],a:[188,100],b:[138,112],B:[74,112],th:22 };
@@ -2979,7 +2994,7 @@ const LEAN=(wd,y)=>{ const b=big(), Y=b?196:183, k=Math.max(y/Y,b?.6:.62), s=b?1
   const arm=crack+P([[R,`M${X(24)} ${Y-140}C${X(64)} ${Y-162} ${X(96)} ${Y-138} ${X(94)} ${Y-108}C${X(118)} ${Y-92} ${X(114)} ${Y-66} ${X(104)} ${Y-34}L${X(74)} ${Y-34}C${X(78)} ${Y-58} ${X(76)} ${Y-72} ${X(58)} ${Y-80}C${X(34)} ${Y-90} ${X(20)} ${Y-112} ${X(24)} ${Y-140}Z`]],3.8)
    +F(RL,`M${X(42)} ${Y-138}C${X(68)} ${Y-148} ${X(86)} ${Y-130} ${X(84)} ${Y-110}C${X(74)} ${Y-126} ${X(62)} ${Y-132} ${X(42)} ${Y-138}Z`,.8)+P([[WD,`M${X(104)} ${Y-100}l${X(20)} -18 ${X(-9)} 32Z`],[WD,`M${X(70)} ${Y-150}l${X(12)} -24 ${X(8)} 32Z`]],2.8)+at(X(88),Y-26,b?1.4:1,foot);
   return wrap(wd,wings(wd,b,k,w)+fit(k,both(P([[D,`M${X(10)} ${Y-150}C${X(40)} ${Y-176} ${X(60)} ${Y-150} ${X(64)} ${Y-60}L${X(10)} ${Y-40}Z`]],3.6))
-   +spikes([[X(-16),Y-154,-.2,b?1.5:1.1],[X(16),Y-154,.2,b?1.5:1.1]])+`<g class="gl on">${glow('dgl',0,Y-30,b?200:100,b?80:54,.95)}</g>`+both(arm)+P([[R,`M${X(-34)} ${Y-140}C${X(-18)} ${Y-156} ${X(18)} ${Y-156} ${X(34)} ${Y-140}L${X(36)} ${Y-60}L${X(-36)} ${Y-60}Z`]],0)+`<g class="hd">${at(b?-6:-3,b?118:114,b?1.44:1.16,HEADR,4)}</g>`,y-Y*k)); };
+   +spikes([[X(-16),Y-154,-.2,b?1.5:1.1],[X(16),Y-154,.2,b?1.5:1.1]])+both(arm)+P([[R,`M${X(-34)} ${Y-140}C${X(-18)} ${Y-156} ${X(18)} ${Y-156} ${X(34)} ${Y-140}L${X(36)} ${Y-60}L${X(-36)} ${Y-60}Z`]],0)+`<g class="hd">${at(b?-6:-3,b?118:114,b?1.44:1.16,HEADR,4)}</g>`+light('dgl',0,Y-2,b?76:46),y-Y*k)); };
 const LAIR=(W2,HH,h)=>{ let z=7; const r=()=>(z=z*16807%2147483647)/2147483647, n=Math.round(W2/46), col=(c,y0,y1,step,j)=>{ let d=`M0 ${HH}L0 ${y0}`; for(let x=0;x<=W2+step;x+=step){ const e=Math.abs(x/W2-.5)*2; d+=`L${(x+r()*step*.4).toFixed(0)} ${(y0+(y1-y0)*(1-e)+r()*j).toFixed(0)}`; } return F(c,d+`L${W2} ${HH}Z`); };
   const st=[...Array(n+2)].map((_,i)=>{ const x=i*W2/n+r()*14, l=(10+r()*34)*(.5+Math.abs(x/W2-.5)*1.7)*(W2>900?1.6:1), w=12+r()*16; return `M${x-w} -4L${x+w} -4L${x+(r()-.5)*8} ${l}Z`; }).join('');
   const fl=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${F('#d8431a','M-20 10C-30 -14 -14 -22 -18 -44C-6 -34 -4 -26 0 -20C2 -40 10 -46 10 -64C24 -44 14 -30 22 -14C27 -4 26 4 20 10Z')}${F('#ff9a2e','M-12 10C-16 -8 -8 -14 -10 -26C-2 -18 0 -12 3 -10C4 -22 8 -26 9 -34C16 -20 10 -14 14 -4C16 4 15 8 12 10Z')}${F('#ffe07a','M-5 10C-7 0 -3 -4 -3 -12C3 -4 7 0 6 10Z')}</g>`;
@@ -3282,9 +3297,9 @@ const ART=`<svg class="gf" viewBox="0 0 120 120" aria-hidden="true">${part('#5d6
 let box=null, arrow=null, cur=null;
 const PAD=6, GAP=20, app=()=>document.querySelector('#app');
 function hide(){ box?.remove(); arrow?.remove(); box=arrow=cur=null; document.querySelectorAll('.gside').forEach(x=>x.remove()); }
-// o: key, text, at = על מה מצביעים, keep = מה אסור להסתיר, btn:[טקסט, פעולה], side:[טקסט, פעולה], quiet = בלי חץ, clean = חץ רק כשהוא לא עובר על שום דבר מ-keep, wide = טקסט ארוך: בטלפון בועה רחבה ונמוכה, שמעדיפה לכסות קלפים (גם את הקלף שמצביעים עליו) ולא את מה שב-keep
+// o: card = קלף שאפשר לגרור גם כשהבועה פתוחה, key, text, at = על מה מצביעים, keep = מה אסור להסתיר, btn:[טקסט, פעולה], side:[טקסט, פעולה], quiet = בלי חץ, clean = חץ רק כשהוא לא עובר על שום דבר מ-keep, wide = טקסט ארוך: בטלפון בועה רחבה ונמוכה, שמעדיפה לכסות קלפים (גם את הקלף שמצביעים עליו) ולא את מה שב-keep
 function say(o){ if(!box?.isConnected||cur.key!==o.key){ const calm=!!box?.isConnected; hide(); arrow=document.createElementNS('http://www.w3.org/2000/svg','svg'); arrow.setAttribute('class','garr'); arrow.setAttribute('aria-hidden','true');
-    box=document.createElement('div'); box.className='guide'+(calm?' next':'')+(o.wide?' wide':''); box.setAttribute('role','status'); box.innerHTML=`${ART}<p>${o.text.replace(/<bdi>[^<]*<\/bdi>[.,:](?!<\/span>)/g,x=>`<span class="nw">${x}</span>`)}</p>${o.btn?`<button class="nx">${o.btn[0]}</button>`:''}`;
+    box=document.createElement('div'); box.className='guide'+(calm?' next':'')+(o.wide?' wide':''); box.setAttribute('role','status'); if(o.card) box.dataset.card=o.card; box.innerHTML=`${ART}<p>${o.text.replace(/<bdi>[^<]*<\/bdi>[.,:](?!<\/span>)/g,x=>`<span class="nw">${x}</span>`)}</p>${o.btn?`<button class="nx">${o.btn[0]}</button>`:''}`;
     if(o.btn) box.querySelector('.nx').onclick=e=>{ e.stopPropagation(); o.btn[1](); }; app().append(arrow,box); }
   cur=o; side(o.side); place(); const n=box; for(const t of [80,280,520]) setTimeout(()=>box===n&&place(),t); }
 // הדילוג: קטן, מחוץ לבועה. בטלפון ליד התפריט, ובמחשב בתחתית היומן
@@ -3307,12 +3322,14 @@ function above(at){ const G=document.querySelector('.game .board')?.getBoundingC
   const L=Math.max(PAD,Math.min(G.left,W/2-170)), Rt=Math.min(W-PAD,Math.max(G.right,W/2+176)), bot=Math.min(H-PAD,G.bottom-4), dups=keep.filter(dup).map(e=>R(e)), dress=f=>{ box.classList.remove('wide','slim','thin','bare'); if(f) box.classList.add(...f.split(' ')); }; let best=null, low=Infinity, form=''; box.style.left=box.style.top='0px'; /* הרוחב נמדד תמיד מאותו מקום */
   for(const f of cur.wide?['wide','','wide slim','wide thin','wide slim bare','wide thin bare']:['','wide','wide slim','wide thin','wide slim bare','wide thin bare']){ dress(f); const w=box.offsetWidth, h=box.offsetHeight; for(let y=PAD;y<=bot-h;y+=5) for(let x=L;x<=Rt-w;x+=5){ const B={ l:x, r:x+w, t:y, b:y+h }; let s=(y+h/2)*.9; if(s>=low) continue; for(const k of hard){ const o=over(B,k); if(o) s+=600+o*4; if(s>=low) break; } if(s>=low) continue; for(const k of dups) if(over(B,k)) s+=25; for(const k of soft) s+=over(B,k)*.15; for(const k of T) s+=apart(B,k)*.12; if(s<low){ low=s; best=B; form=f; } } }
   dress(form); if(best){ best.r=best.l+box.offsetWidth; best.b=best.t+box.offsetHeight; } if(!best) best={ l:L, r:L+box.offsetWidth, t:PAD, b:PAD+box.offsetHeight }; box.style.left=best.l+'px'; box.style.top=best.t+'px'; arrow.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const mine=new Set(at), rest=keep.filter(e=>!mine.has(e)).map(e=>R(e,0,5)); arrow.innerHTML=cur.quiet?'':T.filter(k=>!over(best,k)&&apart(best,k)>6&&!crosses(line(best,k),k,rest)).slice(0,1).map(k=>tail(best,k)).join(''); }
+  const mine=new Set(at), rest=keep.filter(e=>!mine.has(e)).map(e=>R(e,0,5)); arrow.innerHTML=cur.quiet?'':T.filter(k=>!over(best,k)&&apart(best,k)>6&&!sides(line(best,k)).some(l=>crosses(l,k,rest,40))).slice(0,1).map(k=>tail(best,k)).join(''); }
 // החץ: מהצד של הבועה שפונה למטרה, עד שפת המטרה. גם הוא לא עובר על דמויות
 function line(B,k){ const cl=(v,a,b)=>Math.max(a,Math.min(b,v)), kx=(k.l+k.r)/2, ky=(k.t+k.b)/2, dx=Math.max(k.l-B.r,B.l-k.r), dy=Math.max(k.t-B.b,B.t-k.b), flat=dy>=dx;
   const bx=flat?cl(kx,B.l+26,B.r-26):kx>B.r?B.r-3:B.l+3, by=flat?(ky>B.b?B.b-3:B.t+3):cl(ky,B.t+20,B.b-20), ex=flat?cl(bx,k.l+8,k.r-8):kx>B.r?k.l+2:k.r-2, ey=flat?(ky>B.b?k.t+2:k.b-2):cl(by,k.t+8,k.b-8); return [bx,by,ex,ey]; }
 const inside=(x,y,r,m)=>x>r.l-m&&x<r.r+m&&y>r.t-m&&y<r.b+m;
-function crosses([bx,by,ex,ey],k,list){ let n=0; for(const r of list) for(let i=0;i<8;i++){ const x=bx+(ex-bx)*i/8, y=by+(ey-by)*i/8; if(inside(x,y,r,0)&&!inside(x,y,k,2)){ n++; break; } } return n; }
+function crosses([bx,by,ex,ey],k,list,N=8){ let n=0; for(const r of list) for(let i=0;i<N;i++){ const x=bx+(ex-bx)*i/N, y=by+(ey-by)*i/N; if(inside(x,y,r,0)&&!inside(x,y,k,2)){ n++; break; } } return n; }
+// קו האמצע של החץ ושתי הצלעות שלו
+function sides([bx,by,ex,ey]){ const d=Math.hypot(ex-bx,ey-by)||1, nx=-(ey-by)/d*11, ny=(ex-bx)/d*11; return [[bx,by,ex,ey],[bx+nx,by+ny,ex,ey],[bx-nx,by-ny,ex,ey]]; }
 function tail(B,k){ const [bx,by,ex,ey]=line(B,k), d=Math.hypot(ex-bx,ey-by)||1, nx=-(ey-by)/d*11, ny=(ex-bx)/d*11; return `<path d="M${bx+nx} ${by+ny}L${ex} ${ey}L${bx-nx} ${by-ny}Z"/>`; }
 addEventListener('resize',()=>box&&place()); addEventListener('scroll',()=>box&&place(),true);
 DC.guide={ say, hide, place, ART };
@@ -3401,7 +3418,8 @@ const start=()=>{ cur=null; allow=null; fight=null; DC.guide.hide(); };
 function hooks(fi,F,replay){ fight={ fi, F, replay }; return { open:J.LEVELS[fi], keep:F.keep?.length||0, mull:!F.deck,
   save:x=>{ const y=x?{ ...copy(x), fi }:null; if(replay) data.replay=y; else data.run.snap=y; save(); },
   // התוצאה נשמרת מיד, והמסך מתחלף אחרי רגע כדי שרואים את הסוף
-  end:win=>{ const run=data.run; start(); if(replay) data.replay=null; else if(win) J.won(run); else { J.lost(run); if(!fi) run.noLesson=1; } save(); const at=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===at) !win?defeat(fi,replay):replay?rewon(F,J.LEVELS[fi],map):J.FIGHTS[fi+1]?victory(fi):ending(); },1100*DC.speed); },
+  result:win=>{ const run=data.run; start(); if(replay) data.replay=null; else if(win) J.won(run); else { J.lost(run); if(!fi) run.noLesson=1; } save(); },
+  end:win=>{ const at=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===at) !win?defeat(fi,replay):replay?rewon(F,J.LEVELS[fi],map):J.FIGHTS[fi+1]?victory(fi):ending(); },1100*DC.speed); },
   quit:()=>{ start(); map(); }, rows, bind, render:c=>render(F,c), ask:(m,q)=>ask(F,m,q), acted, before, after,
   brain:S=>J.scripted(S)?J.goblinScript:null }; }
 // ---------- נפתח לך ----------
@@ -3577,8 +3595,9 @@ function hooks(fi,F,re){ fight=F; const thing=p=>DC.ui.S?.pillars.includes(p)&&F
   prop:p=>thing(p)?DC.j2art.props[F.props[p]]():'', propName:p=>thing(p)?N.props[F.props[p]]:'',
   save:x=>{ const y=x?{ ...copy(x), f:F.id, rev:F.rev||0 }:null; if(re) data.replay=y; else data.run.snap=y; save(); },
   // התוצאה נשמרת מיד, והמסך מתחלף אחרי רגע כדי שרואים את הסוף
-  end:win=>{ const run=data.run; done(); start(); if(re) data.replay=null; else if(win){ J.won(run); if(J.FIGHTS[run.next]?.boon) run.boon=null; /* שיפור שנבחר קודם ב"לפתוח הכול" לא מדלג על הבחירה */ } else J.lost(run); save(); const now=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===now) !win?U.loseScreen({ look:F.look, again:()=>play(fi,re), go:map, more:F.boon&&{ html:swap(), go:()=>boons(()=>play(fi,re)) } }):re&&fi===J.FIGHTS.length-1?ending(F):re?U.rewon(F,F.lvl,map,{ title:F.won, bye:F.bye }):victory(fi); },1100*DC.speed); },
-  quit:()=>{ start(); map(); }, rows, bind, render, ask(){}, acted(){ if(cur) close(); }, before(){}, after(){}, brain:()=>null }; }
+  result:win=>{ const run=data.run; done(); start(); if(re) data.replay=null; else if(win){ J.won(run); if(J.FIGHTS[run.next]?.boon) run.boon=null; /* שיפור שנבחר קודם ב"לפתוח הכול" לא מדלג על הבחירה */ } else J.lost(run); save(); },
+  end:win=>{ const now=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===now) !win?U.loseScreen({ look:F.look, again:()=>play(fi,re), go:map, more:F.boon&&{ html:swap(), go:()=>boons(()=>play(fi,re)) } }):re&&fi===J.FIGHTS.length-1?ending(F):re?U.rewon(F,F.lvl,map,{ title:F.won, bye:F.bye }):victory(fi); },1100*DC.speed); },
+  quit:()=>{ start(); map(); }, rows, bind, render, ask(){}, acted:a=>{ if(cur) close(!!TIP[cur].card&&a.id===TIP[cur].card); }, before(){}, after(){}, brain:()=>null }; }
 // מי שמצטרף אומר את המשפט שלו (say). הבועה לידו, החץ אליו, ונגיעה מקצרת. המקום לפי המוקאפ: שלוש המשבצות שלידו, באותה שורה
 async function joined(w){ const P=DC.ui.V.p[w], u=fight?.join?.flatMap(j=>j.units).find(u=>u.cls===P.cls&&u.say); if(!u) return; const rect=p=>DC.ui.cell(p).getBoundingClientRect(), W=E().W, x=P.pos%W, y0=P.pos-x, right=x<W/2, a=rect(y0+(right?Math.min(x+1,W-1):Math.max(x-3,0))), z=rect(y0+(right?Math.min(x+3,W-1):Math.max(x-1,0))), b=document.createElement('div');
   b.className='spk'; b.setAttribute('role','status'); b.innerHTML=`<p>${u.say}</p>`; app.append(b); b.style.left=a.left+4+'px'; b.style.width=z.right-a.left-8+'px'; const h=b.offsetHeight, top=Math.min(Math.max((a.top+z.bottom)/2-h/2,a.top+3),innerHeight-h-6); b.style.top=top+'px';
@@ -3594,6 +3613,9 @@ const TIP={ adv:{ at:()=>$$('.fadv').map(x=>x.closest('.tok').querySelector('.fi
 // התור הראשון של Cleric, ודמות ששוכבת ועוד אפשר להרים. החץ אל הדמות עצמה
 const body=w=>DC.ui.tok(w).querySelector('.fig'), fallen=V=>V.p.findIndex(P=>P.side===0&&P.hp<=0&&!P.raised);
 TIP.cleric={ want:c=>c.V.p[c.ME].cls==='cleric', at:()=>[body(DC.ui.state().me)] };
+// Shield of Faith, בשני צעדים: הקלף, ואחרי שנבחר ה-Fighter. נחשב כהוצג רק כשהוטל או נסגר (done). אם אי אפשר להטיל עכשיו על ה-Fighter, הוא מחכה לתור אחר
+const pal=V=>V.p.findIndex(P=>P.cls==='fighter');
+TIP.faith={ card:'faithcard', want:c=>{ const P=c.V.p[c.ME], w=pal(c.V); return P.cls==='cleric'&&P.hand.includes('faithcard')&&w>=0&&!DC.duo.engine.blocked(c.V,c.ME,DC.duo.cards.faithcard,w); }, at:()=>$$('.hand .card[data-id=faithcard]').slice(-1), then:()=>[body(pal(DC.ui.V))] };
 TIP.down={ want:c=>c.V.p[c.ME].hp>0&&fallen(c.V)>=0, at:()=>[body(fallen(DC.ui.V))], name:()=>DC.duo.classes[DC.ui.V.p[fallen(DC.ui.V)].cls].name };
 // Hold Person תפס גיבור, וה-Fanatic ריפא. החץ אל ה-Fanatic
 const fan=V=>V.p.findIndex(P=>P.cls==='fanatic'&&P.hp>0), atFan=()=>{ const w=fan(DC.ui.V); return w<0?[]:[body(w)]; };
@@ -3625,7 +3647,7 @@ TIP.rage={ want:c=>wing3(c.V)?.ph===3, at:()=>$$('.cell .wl').slice(0,1).map(x=>
 TIP.adv.want=()=>TIP.adv.at().length>0;
 // נחשב כהוצג רק כשהוא נסגר: מי שיצא באמצע יראה אותו כשיחזור
 // הסבר שנעלם מהר כי התור נגמר או כי פעלת (ולא בלחיצה עליו) עוד לא נקרא, אז הוא יחזור. SHOWN = כמה זמן מספיק
-let since=0, shut=-1e9; const SHOWN=1500, GAP=400; const done=read=>{ if(cur){ if(read||performance.now()-since>=SHOWN) data.tips.seen[cur]=1; cur=null; save(); } }, close=read=>{ done(read); unhint(); }, unhint=()=>{ DC.guide.hide(); $$('.hint').forEach(x=>x.classList.remove('hint')); };
+let since=0, shut=-1e9; const SHOWN=1500, GAP=400; const done=read=>{ if(cur){ if(read||!TIP[cur].card&&performance.now()-since>=SHOWN) data.tips.seen[cur]=1; cur=null; save(); } }, close=read=>{ done(read); unhint(); }, unhint=()=>{ DC.guide.hide(); $$('.hint').forEach(x=>x.classList.remove('hint')); };
 const off=()=>{ data.tips.off=1; save(); close(1); };
 // מה שהבועה לא מסתירה אף פעם: דמויות, HP, ‏AC, ‏ADV וכפתורים
 const keep=()=>[...$$('.tok').filter(t=>DC.ui.V.p[t.dataset.u].hp>0).map(t=>t.querySelector('.fig')),...$$('.plt .hpb,.plt .acb,.fadv,.pan .hp,.tile .hp,.tile .ac,.pan .bust,.tile .bust,.game .ab,.game .endb,.tools button')].filter(x=>x&&x.getBoundingClientRect().width);
@@ -3634,8 +3656,8 @@ function marks(V){ const mine=V.p.map((P,w)=>w).filter(w=>V.p[w].side===0&&V.p[w
 function render(c){ marks(c.V); DC.dragonUI.draw(); if(data.tips.off) return unhint(); if(c.V.turn!==c.ME){ done(); return unhint(); }
   if(cur&&!TIP[cur].want(c)) done();
   if(c.ready&&!cur&&!DC.ui.picked){ cur=(fight?.tips||[]).find(id=>!data.tips.seen[id]&&TIP[id].want(c))||null; if(cur) since=performance.now(); }
-  const to=cur&&!DC.ui.picked?TIP[cur].at():[]; if(!to.length) return unhint(); $$('.hint').forEach(x=>x.classList.remove('hint')); (cur==='adv'?$$('.fadv'):to).forEach(x=>x.classList.add('hint'));
-  const t=N.tip[cur], odds=DC.ui.odds; DC.guide.say({ key:'j2:'+cur+(odds?'':'-'), text:typeof t==='function'?t(odds,TIP[cur].name?.()):t, at:to, keep, quiet:cur==='adv', clean:1, top:1, wide:['adv','axe','slots','cover','inside','rogue','sneak','breath','song'].includes(cur), btn:[L.gotIt,()=>{ /* לחיצה כפולה על ההסבר הקודם לא סוגרת גם את זה */ if(performance.now()-shut<GAP) return; shut=performance.now(); close(1); DC.ui.redraw(); }], side:[L.noTips,off] }); }
+  const T0=TIP[cur], pk=DC.ui.picked, two=!!(cur&&pk&&T0.card===pk.id), to=cur&&(!pk||two)?(two?T0.then():T0.at()):[]; if(!to.length) return unhint(); $$('.hint').forEach(x=>x.classList.remove('hint')); (cur==='adv'?$$('.fadv'):to).forEach(x=>x.classList.add('hint'));
+  const t=N.tip[cur+(two?2:'')], odds=DC.ui.odds; DC.guide.say({ key:'j2:'+cur+(two?2:'')+(odds?'':'-'), card:T0.card, text:typeof t==='function'?t(odds,TIP[cur].name?.()):t, at:to, keep, quiet:cur==='adv', clean:1, top:1, wide:['adv','axe','slots','cover','inside','rogue','sneak','breath','song'].includes(cur), btn:[L.gotIt,()=>{ /* לחיצה כפולה על ההסבר הקודם לא סוגרת גם את זה */ if(performance.now()-shut<GAP) return; shut=performance.now(); close(1); DC.ui.redraw(); }], side:[L.noTips,off] }); }
 // ההסבר על ADV בלי חץ: התגים עצמם מודגשים, וחץ היה עובר על HP
 // בחירה שנפתחה או נסגרה משנה את ההסבר
 const again=()=>setTimeout(()=>{ if(cur&&$('.game.th')) DC.ui.redraw(); },0);
@@ -3655,14 +3677,14 @@ const T=DC.str, icon=DC.icon; let K=null;
 // size קובע את המידות לפי הלוח (5x6 ב-2 נגד 2, 4x5 בשאר) ולפי גובה הקלף, ומעביר אותן ל-CSS: ‎--gw רוחב, ‎--gh גובה, ‎--gf אורך הלוח לפני ההטיה, ‎--cw רוחב קלף
 const PAD=7, GAP=4, PER=1900, DEG=15*Math.PI/180, SIN=Math.sin(DEG), COS=Math.cos(DEG), LIFT=.6; let COL=5, ROW=6, BW=812, BH=718, FH=778, OY=BH*LIFT, CW=0, CH=0, CARD=106, WIDE=816, SIDE=296;
 // בקרב בוס הלוח מתחיל נמוך יותר, כדי שהראש של הבוס ייכנס מעל השורה העליונה בלי להקטין אותו
-const HEAD=50;
+const HEAD=66;
 const unit=()=>Math.min(innerWidth/1440,innerHeight/900);
 // הקצה העליון של הלוח נשאר באותו מקום (2.8 מעל המסגרת) בכל גובה
 const long=h=>PER*(h+2.8)/(PER*COS-((1-LIFT)*h+2.8)*SIN);
 function size(){ const g=K.$('.game'), z=unit(), W=K.E.W, H=K.E.H; COL=W; ROW=H; SIDE=K.team?296:330; BW=K.team?812:700;
   // הקלף לא קטן מ-0.16.4: ב-1 נגד 1 ובמסע לפחות 124 פיקסלים (104 בחלון נמוך). הלוח מתקצר מעט כדי שהיד לא תכסה את השורה התחתונה
-  CARD=K.team?106:Math.max(106,(innerHeight<=760?104:124)/z); const bt=g.classList.contains('bossf')?HEAD:0; // שורת ה-Cantrips מעל היד: מקום קבוע לאורך כל הקרב, אם למישהו מהצוות שלי יש כאלה (גם למי שעוד לא נכנס)
-  const can=[...K.V.p.filter((P,w)=>K.ours(w)),...(K.S?.join||[]).flatMap(j=>j.units).filter(u=>!K.classOf(u.cls).monster)].some(P=>K.classOf(P.cls).actions.some(a=>a.cantrip)); BH=(K.team?718:Math.min(718,innerHeight/z-CARD/.7-31))-bt-(can?Math.max(44,44/z)+20:0); FH=long(BH); OY=BH*LIFT; CW=(BW-2*PAD-(W-1)*GAP)/W; CH=(FH-2*PAD-(H-1)*GAP)/H;
+  CARD=K.team?106:Math.max(106,(innerHeight<=760?104:124)/z); const bt=g.classList.contains('bossf')?HEAD:0; // השורה השנייה של היכולות, מעל היד: מקום קבוע בכל הקרבות
+  BH=(K.team?718:Math.min(718,innerHeight/z-CARD/.7-31))-bt-Math.max(44,44/z)-20; FH=long(BH); OY=BH*LIFT; CW=(BW-2*PAD-(W-1)*GAP)/W; CH=(FH-2*PAD-(H-1)*GAP)/H;
   const rim=Math.max(18,innerWidth/z/2-800); WIDE=K.team?816:Math.min(940,innerWidth/z-2*(rim+SIDE)-8); for(const [k,v] of Object.entries({bt,gw:BW,gh:BH,gf:FH,cw:CARD,hw:WIDE})) g.style.setProperty('--'+k,v.toFixed(2)); }
 // נקודה במשבצת p, באחוזים מהלוח. fx, fy = איפה בתוך המשבצת, מ-0 עד 1
 // נקודה על הרשת: מרכז המשבצת (gx, gy), וגם באמצע הדרך בין שתיים
@@ -3682,7 +3704,7 @@ function dress(b,r,P,small){ const [s,t]=lack(r,P); b.append(K.el(`<span class="
 // ריחוף: קלף גדול לאורך, מעל הקלף שביד, באותן פרופורציות. הוא לא תופס עכבר ולא מזיז את השכנים, אז אפשר לעבור עליהם ברצף. בנגיעה אין ריחוף, והטקסט בחלונית
 let hov=null;
 function zoom(n){ const H=K.$('.hand'), old=H?.querySelector('.zc'); hov=n&&on()&&n.isConnected&&!n.classList.contains('sel')&&K.phase==='main'?n:null; if(!hov){ old?.remove(); return; } const P=K.V.p[K.ME], id=n.dataset.id, c=K.cardOf(id), r=K.blockedMe(c), key=[id,n.dataset.i,r,P.lvl].join(); if(old?.dataset.k===key) return; old?.remove();
-  const z=K.el(`<div class="zc" data-k="${key}">${K.cardHTML(id,P,{big:1,tag:'div',open:1,cls:c.level>P.lvl?'shut':r&&!c.react?'lack':''})}</div>`); const why=c.level>P.lvl?T.why.lvl(c.level):r&&(K.canAct()||r!=='wait')?K.whyText(r,c):''; if(why) z.firstChild.append(K.el(`<span class="whyb">${icon(c.level>P.lvl?'lock':c.react?'r':lack(r,P)[0])}<b>${why}</b></span>`)); H.append(z); fitZoom(z,n,H); }
+  const z=K.el(`<div class="zc" data-k="${key}">${K.cardHTML(id,P,{big:1,tag:'div',open:1,cls:c.level>P.lvl?'shut':r&&(!c.react||r==='slot')?'lack':''})}</div>`); const why=c.level>P.lvl?T.why.lvl(c.level):r&&(K.canAct()||r!=='wait')?K.whyText(r,c):''; if(why) z.firstChild.append(K.el(`<span class="whyb">${icon(c.level>P.lvl?'lock':c.react&&r!=='slot'?'r':lack(r,P)[0])}<b>${why}</b></span>`)); H.append(z); fitZoom(z,n,H); }
 // הגודל: הקלף גדל (באותן פרופורציות) עד שכל הטקסט נכנס בגופן הנוח, ורק אחר כך הגופן קטן. המקום: מעל הקלף שביד, וכולו בתוך המסך
 function fitZoom(z,n,H){ const u=unit(), h=H.getBoundingClientRect(), c=n.getBoundingClientRect(), tx=z.querySelector('.tx'), top=c.top-6, room=top-8, most=Math.min(room*.7,420*u); let f=Math.max(15,18*u), w=Math.min(most,290*u); const full=()=>{ z.style.setProperty('--zw',w+'px'); z.style.setProperty('--tf',f+'px'); return tx.scrollHeight<=tx.clientHeight+1; };
   while(!full()){ if(w<most) w=Math.min(most,w+12); else if(f>13) f-=.5; else break; }
@@ -3693,7 +3715,7 @@ document.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'&&K&&on()
 // ---------- פינות ----------
 // היד של החבר: שורה קטנה מתחת לדמות שלו. לחיצה פותחת אותה גדולה, מעל היד
 const mini=(w)=>{ const P=K.V.p[w], n=P.hand.length; return P.hand.map((id,i)=>`<i style="--i:${i-(n-1)/2};--n:${n}">${DC.glass(K.cardOf(id).icon,id)}</i>`).join(''); };
-const big=w=>{ const P=K.V.p[w]; return P.hand.map(id=>{ const c=K.cardOf(id); return K.cardHTML(id,P,{big:1,tag:'div',open:1,cls:c.level>P.lvl?'shut':''}); }).join(''); };
+const big=w=>{ const P=K.V.p[w]; return P.hand.map(id=>{ const c=K.cardOf(id); const l=K.lockOf(P,c); return K.cardHTML(id,P,{big:1,tag:'div',open:1,cls:l==='lvl'?'shut':l?'lack':''}).replace(/<\/div>$/,l==='slot'?`<span class="whyb">${icon(lack(l,P)[0])}<b>${K.resOf(P.cls).none}</b></span></div>`:'</div>'); }).join(''); };
 // כמה מקום יש לחלונית בטור השמאלי, עד מה שעומד בפינה למטה. ב-1 נגד 1 ובמסע אין שם דמות, רק היומן
 function fit(){ const g=K.$('.game'); if(!g||!on()) return; const z=unit(), low=K.team&&g.querySelector('.tile.m[data-row="2"]'), t=low?low.getBoundingClientRect().top-154*z:innerHeight-112*z; g.parentNode.style.setProperty('--room',Math.max(230,t)+'px'); }
 // ---------- סוף: קרני ויטראז' ----------
@@ -3731,7 +3753,7 @@ function draw(){ const w=who(); if(w<0) return; const g=game(), P=K.V.p[w], s=sp
   const pose=poseOf(P), key=base.k+pose; let d=art(); if(pose==='down'&&d) return;
   if(d?.dataset.k!==key){ const old=d; d=put(layer('main p-'+pose,drawn(pose,s)),1); d.dataset.k=key; d.dataset.y=px; $('.in',d).style.transformOrigin=`50% ${px}px`; off(old); }
   if(!$('.sheet')||!d.style.top){ /* חלונית פתוחה מקצרת את הלוח לרגע, והוא נשאר במקומו */ const B=still($('.board')), c=rect(2), top=(px-d.dataset.y-B.top).toFixed(1)+'px', left=(c.left+c.width/2-B.left).toFixed(1)+'px'; if(d.style.top!==top) d.style.top=top; if(d.style.left!==left) d.style.left=left; } d.classList.toggle('opn',K.V.zones.some(z=>z.src===w));
-  d.classList.toggle('glo',P.st.some(x=>x.id==='glow')); const up=pose==='dive'; $$('.cell').forEach(c=>c.classList.toggle('his',!up&&pose!=='down'&&cellsOf(w).includes(+c.dataset.p)));
+  const lit=P.st.some(x=>x.id==='glow'); d.classList.toggle('glo',lit); const up=pose==='dive'; $$('.cell').forEach(c=>{ const on=!up&&pose!=='down'&&cellsOf(w).includes(+c.dataset.p); c.classList.toggle('his',on); c.classList.toggle('lit',on&&lit); });
   let h=$('.board>.shd'); if(!up) return h?.remove(); if(!h){ h=document.createElement('span'); h.className='shd'; $('.board').insertBefore(h,d); } const B=still($('.board')), a=rect(6), z=rect(8); h.style.cssText=`left:${a.left-B.left-a.width*.35}px;top:${a.top-B.top}px;width:${z.right-a.left+a.width*.7}px;height:${a.height}px`; }
 // ה-HP שלו: בטלפון על המסגרת העליונה, ובמחשב באריח שלו. אף פעם לא גם על הלוח
 const SH='<svg viewBox="0 0 28 32" aria-hidden="true"><path d="M14 1.200c3.600 2.500 7.600 3.500 12.600 3.600v10c0 8-5 12.900-12.600 16C6.400 27.700 1.400 22.800 1.400 14.800v-10C6.400 4.700 10.400 3.700 14 1.200z"/></svg>';
@@ -3750,7 +3772,7 @@ const live=new WeakMap(), go=(e,fr,ms,{ free, ...o }={})=>{ live.get(e)?.cancel(
 const rest=async ms=>{ await K.wait(ms); for(const a of runs.splice(0)) try{ a.finish(); }catch(e){} };
 const quake=n=>{ const b=$('.board'); if(calm()||!b) return; b.jolt?.cancel(); b.jolt=b.animate([{translate:'0 0'},{translate:`${n}px ${n*.7}px`},{translate:`${-n}px ${-n*.4}px`},{translate:`${n*.5}px 0`},{translate:'0 0'}],{ duration:Math.max(1,T(340)) }); }; // jolt = הרעידה האחרונה של הלוח, גם זו של fx.js
 // הכניסה: כפות על שפת הלוח, הראש עולה ומציץ, ואז הוא נכנס ומתיישב. alive = אותו קרב עדיין על המסך
-async function enter(alive){ const w=who(); if(w<0) return; const mine=stage=game(); art()?.remove(); $$('.cell.his').forEach(c=>c.classList.remove('his')); const B=$('.board'), low=big()?84*unit():0; B.style.translate=`0 ${low}px`; draw(); const s=spotOf(w), h=innerHeight, bk=put(layer('back',A().PEEK.back(s.wd,s.rim+low/s.u)),0), ft=put(layer('feet',A().PEEK.feet(s.wd,s.rim)),1), hd=put(layer('face',A().PEEK.head(s.wd,s.rim)),1), all=[bk,ft,hd]; hd.style.opacity=0;
+async function enter(alive){ const w=who(); if(w<0) return; const mine=stage=game(); art()?.remove(); $$('.cell.his').forEach(c=>c.classList.remove('his','lit')); const B=$('.board'), low=big()?84*unit():0; B.style.translate=`0 ${low}px`; draw(); const s=spotOf(w), h=innerHeight, bk=put(layer('back',A().PEEK.back(s.wd,s.rim+low/s.u)),0), ft=put(layer('feet',A().PEEK.feet(s.wd,s.rim)),1), hd=put(layer('face',A().PEEK.head(s.wd,s.rim)),1), all=[bk,ft,hd]; hd.style.opacity=0;
   const over=async f=>{ if(!alive()) throw 0; await f(); if(!alive()) throw 0; };
   try{ go(bk,[{translate:`0 ${h*.3}px`,opacity:0},{translate:'0 0',opacity:1}],520); go(ft,[{translate:'0 -40px',opacity:0},{translate:'0 6px',opacity:1,offset:.7},{translate:'0 0',opacity:1}],320); DC.cues.tell('thud',{ big:1 },K.view); await over(()=>rest(420));
     // עד שהוא מעל השפה רואים רק את מה שמעליה
@@ -3860,7 +3882,7 @@ function picked(sel){ if(look!==null){ look=null; bar(); } const { V,ME }=K, d=s
 // איזה שטח נגיעה במשבצת p בוחרת. בחרוט ובקו: הכיוון, ומי שכבר נבחר נשאר אם p בתוכו
 function spotAt(sel,p){ const d=sel.def; if(E.isPlaced(d)){ const a=E.anchor(d.shape,p); if(sel.spots.has(a)) return a; return [...sel.spots.values()].filter(s=>s.cells>>p&1).sort((x,y)=>E.dist(x.to,p)-E.dist(y.to,p))[0]?.to; } if(sel.spots.has(p)) return p; if(sel.spots.get(sel.to)?.cells>>p&1) return sel.to; return [...sel.spots.values()].find(s=>s.cells>>p&1)?.to; }
 const on=sel=>sel.kind==='target'?D.on(K.nameOf(K.FOE)):sel.kind==='ally'?(sel.def.lift?`: ${nm(K.V.p[sel.t].cls)}`:sel.t===K.ME?D.self:D.on(nm(K.V.p[sel.t].cls))):'';
-function notes(sel){ const { V,ME }=K, o=[]; if(!sel.ok) return o; if(sel.a.k==='m'){ for(const {f} of freed()) o.push(['fkn',icon('flank')+D.flanked(K.nameOf(f))]); if(sel.to===undefined&&K.$('.cell.fk')) o.push(['fkn dim',icon('flank')+D.flankGo]); } if(sel.nope) o.push(['alt',D.nope]); const h=hits(sel); for(const x of h) if(K.ours(x.w)) o.push(['risk',icon('warn')+(x.w===ME?D.meIn:D.palIn(nm(V.p[x.w].cls)))]);
+function notes(sel){ const { V,ME }=K, o=[]; if(!sel.ok) return o; if(sel.a.k==='m'){ const F=freed().map(x=>x.f); for(const f of F) o.push(['fkn',icon('flank')+D.flanked(K.nameOf(f))]); for(const f of foes()) if(!F.includes(f)&&E.beside(V,f,V.p[ME].pos)&&V.p[f].st.some(s=>K.statusOf(s.id).prep)) o.push(['fkn',icon('flank')+D.prep(K.classOf(V.p[f].cls).short||K.nameOf(f))]); if(sel.to===undefined&&K.$('.cell.fk')) o.push(['fkn dim',icon('flank')+D.flankGo]); } if(sel.nope) o.push(['alt',D.nope]); const h=hits(sel); for(const x of h) if(K.ours(x.w)) o.push(['risk',icon('warn')+(x.w===ME?D.meIn:D.palIn(nm(V.p[x.w].cls)))]);
   if(sel.kind==='zone'&&h.length&&K.odds) o.push(['vic',h.map(x=>`<b class="${K.ours(x.w)?'m':'f'}">${x.w===ME?D.me:nm(V.p[x.w].cls)}${x.p===undefined?'':` <bdi>${whole(x.p)}</bdi>`}</b>`).join('')]);
   const other=sel.kind==='target'?K.targets(sel.def).find(i=>i!==K.FOE):sel.kind==='ally'?sel.al.find(i=>i!==sel.t):undefined; if(other!==undefined) o.push(['alt',D.move(K.nameOf(other))]);
   if(sel.kind==='ally'&&sel.def.lift) o.push(['',D.rise(nm(V.p[sel.t].cls),Math.ceil(V.p[sel.t].max*DS.rules.raise))]); return o; }
@@ -3927,7 +3949,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|clau
 const START=10; let K=null, wait=null, live=null, own=false, eat=0;
 const inside=f=>{ const o=own; own=true; try{ return f(); } finally { own=o; } };
 // חלון פתוח, בועת הסבר או שאלה: בלי גרירה. חלון הצד במחשב (יומן) לא חוסם
-const shut=()=>K.phase!=='main'||!!K.S?.les||!!document.querySelector('.guide,.unl,.modal:not(.side),.pop,.react,.stepbar');
+// הסבר שמלמד קלף מסוים (data-card) לא חוסם אותו
+const shut=id=>K.phase!=='main'||K.closed()||!!K.S?.les||[...document.querySelectorAll('.guide,.unl,.modal:not(.side),.pop,.react,.stepbar')].some(x=>!x.dataset.card||x.dataset.card!==id);
 const node=()=>K.$(`.hand .card[data-i="${live.i}"][data-id="${live.id}"]`);
 const box=l=>l.reduce((a,b)=>({ l:Math.min(a.l,b.left), t:Math.min(a.t,b.top), r:Math.max(a.r,b.right), b:Math.max(a.b,b.bottom) }),{l:1e9,t:1e9,r:-1e9,b:-1e9});
 const has=(r,x,y,m=0)=>x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m;
@@ -3960,7 +3983,7 @@ function begin(e){ const n=wait.n, r=n.getBoundingClientRect(), a={k:'c',id:n.da
   // אי אפשר לשחק: זז מעט, חוזר, והסיבה הקיימת נפתחת בחלונית הרגילה
   if(!s||!s.ok){ const k=node()||n; live=null; K.mute(false); if(s) K.sheet(); if(!K.calm) k.animate([{translate:'0 0'},{translate:'0 -16px'},{translate:'0 0'}],{duration:220,easing:'ease-out'}); return; }
   if(s.kind==='zone'||s.kind==='go'){ s.to=undefined; } live.h=layer(node()||n,c); move(e); }
-function move(e){ if(!K.sel||!K.canAct()||shut()) return cancel(); live.x=e.clientX; live.y=e.clientY; const h=aim(live.x,live.y); if(!K.sel) return cancel(); if(h!==live.hit||!live.drawn){ live.hit=h; live.drawn=1; K.paint(); K.panels(); } mark(); draw(); }
+function move(e){ if(!K.sel||!K.canAct()||shut(live.id)) return cancel(); live.x=e.clientX; live.y=e.clientY; const h=aim(live.x,live.y); if(!K.sel) return cancel(); if(h!==live.hit||!live.drawn){ live.hit=h; live.drawn=1; K.paint(); K.panels(); } mark(); draw(); }
 function clear(){ const l=live; live=null; K.mute(false); K.$('.game')?.classList.remove('dragging','dhit'); document.querySelectorAll('.card.lift').forEach(x=>x.classList.remove('lift')); return l; }
 // הקלף חוזר ליד
 function cancel(){ if(!live) return; const n=node(), l=clear(); inside(()=>K.closePop()); if(!l.h) return; const g=l.h.querySelector('.ghost'); l.h.querySelectorAll(':scope>:not(.ghost)').forEach(x=>x.remove()); if(K.calm||!n){ l.h.remove(); return; } n.classList.add('lift'); g.classList.add('home'); g.style.transform='none'; setTimeout(()=>{ l.h.remove(); n.classList.remove('lift'); },170); }
@@ -3969,8 +3992,8 @@ function drop(e){ move(e); if(!live) return; if(!live.hit) return cancel(); cons
   if(s.kind==='zone'?K.hurtsUs(s):s.kind==='go'&&(spot.oa||spot.z.length)){ if(s.kind==='zone') s.tap=cellAt(l.x,l.y); K.paint(); return K.sheet(); }
   K.commit(); }
 const now=()=>performance.now();
-function bind(){ document.addEventListener('pointerdown',e=>{ if(live||wait){ if(live) cancel(); wait=null; return; } eat=0; if(!e.isPrimary||e.button) return; const n=e.target.closest?.('.hand .in:not(.see) .card[data-i]'); if(!n||shut()||K.cardOf(n.dataset.id).react) return; wait={ n, id:e.pointerId, x:e.clientX, y:e.clientY }; },true);
-  document.addEventListener('pointermove',e=>{ if(wait&&e.pointerId===wait.id){ if(e.pointerType==='mouse'&&!(e.buttons&1)) wait=null; else if(wait.y-e.clientY>=START){ if(shut()||!wait.n.isConnected) wait=null; else begin(e); } return; } if(!live||e.pointerId!==live.pid) return; if(e.pointerType==='mouse'&&(e.buttons&2||!(e.buttons&1))) return cancel(); move(e); },true);
+function bind(){ document.addEventListener('pointerdown',e=>{ if(live||wait){ if(live) cancel(); wait=null; return; } eat=0; if(!e.isPrimary||e.button) return; const n=e.target.closest?.('.hand .in:not(.see) .card[data-i]'); if(!n||shut(n.dataset.id)||K.cardOf(n.dataset.id).react) return; wait={ n, id:e.pointerId, x:e.clientX, y:e.clientY }; },true);
+  document.addEventListener('pointermove',e=>{ if(wait&&e.pointerId===wait.id){ if(e.pointerType==='mouse'&&!(e.buttons&1)) wait=null; else if(wait.y-e.clientY>=START){ if(shut(wait.n.dataset.id)||!wait.n.isConnected) wait=null; else begin(e); } return; } if(!live||e.pointerId!==live.pid) return; if(e.pointerType==='mouse'&&(e.buttons&2||!(e.buttons&1))) return cancel(); move(e); },true);
   document.addEventListener('pointerup',e=>{ wait=null; if(eat===Infinity) eat=now(); if(live&&e.pointerId===live.pid) drop(e); },true);
   document.addEventListener('pointercancel',e=>{ wait=null; eat=0; if(live) cancel(); },true);
   // הלחיצה שהדפדפן שולח בסוף גרירה בעכבר היא לא לחיצה
@@ -4012,7 +4035,9 @@ const targets=def=>living().filter(t=>!E.blocked(V,ME,def,t)), weakest=l=>l.slic
 const aimed=def=>multi()&&def.range&&!def.pick&&!ally(def);
 // אין אף יריב עומד (בין גלים בקרב של מסע): מי שנפל הוא לא מטרה
 const mark1=()=>living().length?FOE:undefined;
-const blockedMe=def=>aimed(def)&&targets(def).length?null:multi()&&def.range&&!def.pick&&!ally(def)?E.blocked(V,ME,def,mark1()):E.blocked(V,ME,def);
+// lockOf = נעול תמיד, בכל תור ואצל כל דמות: רמה, ואז משאב. blockedMe = כל הסיבות, והנעילות האלה קודמות. myTurn: אחרי שה-Action וה-Bonus התחדשו (האירוע turn), כי בתחילת התור V עוד מחזיק את מה שנוצל
+let begun=-1; const lockOf=(P,d)=>(d.level??d.lvl)>P.lvl?'lvl':d.s&&P.slots<1?'slot':null, myTurn=()=>V.turn===ME&&begun===ME, whyNow=d=>lockOf(V.p[ME],d)||(myTurn()||d.react?blockedMe(d):null);
+const blockedMe=def=>lockOf(V.p[ME],def)||(aimed(def)&&targets(def).length?null:multi()&&def.range&&!def.pick&&!ally(def)?E.blocked(V,ME,def,mark1()):E.blocked(V,ME,def));
 // מי נמצא מול w: בשביל אפקטים והתקפות בדרך
 const foeOf=w=>pair&&pair.includes(w)&&pair[0]!==pair[1]?pair[pair[0]===w?1:0]:isFoe(w)?ME:isFoe(V.turn)?V.turn:FOE;
 // ---------- שמירה ----------
@@ -4045,7 +4070,7 @@ const fullText=s=>s.text+(s.more?' '+s.more:'');
 const costIc=c=>[...c].map(x=>`<span class="c-${x}">${icon(x)}</span>`).join('');
 function cardHTML(id,P,o={}){ const c=cards[id], locked=c.level>P.lvl;
   return `<${o.tag||'button'} class="card ${o.big?'big':''} ${locked&&!o.open?'locked':''} ${c.name.length>19?'l3':''} ${o.cls||''}" data-id="${id}" ${o.at||''} aria-label="${c.name}, Level ${c.level}, ${T.cost[c.cost]}${locked?', '+T.why.lvl(c.level):''}">${DC.glass(c.icon,id)}<span class="nm">${c.name}</span>${o.big?`<span class="tx">${describe(P,c)}</span><span class="ty"><span>${costIc(c.cost)}</span>${T.cost[c.cost]}${c.s?`<span class="c-s k-${kindOf(c.cls)}">${icon(kindOf(c.cls))}</span>${resOf(c.cls).cost}`:''}${c.conc?`<span>${icon('conc')}</span>`:''}${c.range?`<span>${T.range(c.range)}</span>`:''}</span>`:''}<span class="lv">${c.level}</span>${c.range?`<span class="rg">${icon('range')}${c.range}</span>`:''}<span class="co">${costIc(c.cost)}${c.s?`<span class="c-s sl k-${kindOf(c.cls)}">1${icon(kindOf(c.cls))}</span>`:''}</span><span class="lock">${icon('lock')}<em>${T.duo.locked}</em><b>${c.level}</b></span></${o.tag||'button'}>`; }
-const whyText=(r,def)=>TM&&(r==='target'||r==='nomate')?T.duo.none:TM&&r==='far'&&(ally(def)||def?.pick==='blast')?(def.pick?T.duo.farBlast:def.range>1?T.duo.farAid:T.duo.far):r==='lvl'?T.why.lvl(def.level):r==='slot'?`${resOf(V.p[ME].cls).none}${moreSlots(V.p[ME],'. ')}`:r==='full'?resOf(V.p[ME].cls).full:r==='nocover'&&E.has(V.p[ME],'sneakHalf')?T.why.nocoverHalf:T.why[r]||T.why.wait;
+const whyText=(r,def)=>TM&&(r==='target'||r==='nomate')?T.duo.none:TM&&r==='far'&&(ally(def)||def?.pick==='blast')?(def.pick?T.duo.farBlast:def.range>1?T.duo.farAid:T.duo.far):r==='lvl'?T.why.lvl(def.level??def.lvl):r==='slot'?`${resOf(V.p[ME].cls).none}${moreSlots(V.p[ME],'. ')}`:r==='full'?resOf(V.p[ME].cls).full:r==='nocover'&&E.has(V.p[ME],'sneakHalf')?T.why.nocoverHalf:T.why[r]||T.why.wait;
 // המשאב של המקצוע: slot = Spell Slots, stamina = Stamina. אותו שם לאייקון, לצבע ולטקסטים
 const kindOf=cls=>classes[cls].slots.kind||'slot', resOf=cls=>T.res[kindOf(cls)];
 // מתי מקבלים עוד
@@ -4165,7 +4190,7 @@ const late=new Set(); let told=0, arrived=null; // arrived = גיבור שסיי
 function build(){ asking=false; shot=null; nav(()=>phase==='main'&&openQuit()); const cells=[...Array(E.N)].map((_,v)=>{ const p=vis(v), x=v%E.W, y=v/E.W|0, pl=S.pillars.includes(p); return `<button class="cell ${(x+y)%2?'alt':''} ${pl?'pil':''}" data-p="${p}" aria-label="${pl?propName(p):T.cell(x,y)}">${pl?J?.prop?.(p)||DC.pillar():''}<span class="mk"></span></button>`; }).join('');
   BIG=ME;
   // אותו HTML לכל המצבים ולשני המסכים: duo = 2 נגד 2, mono = 1 נגד 1 והמסע, bossf = קרב בוס. jrn = היומן הקבוע של המחשב
-  app.innerHTML=`<div class="game ${J?.cls||''} ${TM?'duo':'mono'}${!TM&&enemies().some(w=>classes[V.p[w].cls].boss)?' bossf':''}" data-big="1"><section class="strip"></section>${TM?'':'<section class="pan foe"></section>'}<section class="arena"><div class="board"><div class="floor">${cells}</div><div class="ray"></div><div class="rayt"></div>${[...S.p.keys()].sort((a,b)=>(a===ME)-(b===ME)).map(tokHTML).join('')}<div class="plates">${[...S.p.keys()].map(pltHTML).join('')}</div></div><div class="dice"></div></section><section class="pan me"></section><section class="acts"></section><section class="cans" hidden></section>${TM?'<section class="peek" hidden></section>':''}<section class="hand"><div class="in"></div></section>${TM?'<div class="side-log"></div>':`<aside class="jrn"><header>${sndBtn()}<b>${T.log}</b><button class="mn" aria-label="${T.gameMenu}">☰</button></header><div class="side-log"></div></aside>`}</div>`;
+  app.innerHTML=`<div class="game ${J?.cls||''} ${TM?'duo':'mono'}${!TM&&enemies().some(w=>classes[V.p[w].cls].boss)?' bossf':''}" data-big="1"><section class="strip"></section>${TM?'':'<section class="pan foe"></section>'}<section class="arena"><div class="board"><div class="floor">${cells}</div><div class="ray"></div><div class="rayt"></div>${[...S.p.keys()].sort((a,b)=>(a===ME)-(b===ME)).map(tokHTML).join('')}<div class="plates">${[...S.p.keys()].map(pltHTML).join('')}</div></div><div class="dice"></div></section><section class="pan me"></section><section class="acts"></section><section class="cans"></section>${TM?'<section class="peek" hidden></section>':''}<section class="hand"><div class="in"></div></section>${TM?'<div class="side-log"></div>':`<aside class="jrn"><header>${sndBtn()}<b>${T.log}</b><button class="mn" aria-label="${T.gameMenu}">☰</button></header><div class="side-log"></div></aside>`}</div>`;
   if(!TM){ bindSnd(); $('.jrn .mn').onclick=openQuit; }
   app.querySelectorAll('.cell').forEach(c=>c.onclick=()=>tapCell(+c.dataset.p));
   render(); if(logs.length){ const s=$('.side-log'); s.innerHTML=logs.join(''); s.scrollTop=s.scrollHeight; } }
@@ -4230,7 +4255,8 @@ function panel(w){ const P=V.p[w], K=classes[P.cls], me=w===ME, max=E.slotMax(P)
 function tip(k){ let t,x; if(k.startsWith('st:')){ const [,id,w]=k.split(':'), s=statuses[id]; t=s.name; x=num(T.whose(fullText(s),isFoe(+w))); } else if(k.startsWith('sneak:')){ const w=+k.slice(6), y=ours(w)&&sneakNow(w); t=T.sneak.name; x=(y?`<b class="now ${y[0]}">${y[1]}. ${y[2]}</b><br>`:'')+num(T.sneak.tip(dice6(V.p[+k.slice(6)]),!!TM)); } else if(k.startsWith('res:')){ const c=k.slice(4), q=resOf(c), n=classes[c].slots.note; t=q.name; x=num((classes[c].slots.tip||q.tip)+(n?' '+n:''))+moreSlots(V.p.find(P=>P.cls===c),'<br>'); } else { x=k==='m'?T.tip.m(E.speed(V.p[ME])):T.tip[k]; t={ac:'AC',hand:T.foe,a:'Action',b:'Bonus Action',m:'Move',r:'Reaction'}[k]; } if(k.startsWith('ac')&&coverNow()) x+=`<br>${num(T.coverTip[coverNow()])}`; if(k==='hand') x=`${T.tip.hand}: ${V.p[FOE].hand.length}`;
   info(t,x); }
 function info(t,x){ closePop(); const p=el(`<div class="pop"><div class="tipbox"><h3>${t}</h3>${x}</div></div>`,app); p.onclick=()=>p.remove(); }
-const canAct=()=>resolveTurn&&!busy;
+// closed = הקרב נגמר, או שהגיבור שמשחק נפל: מאותו רגע שום דבר לא פתוח, גם לא לצפייה מוקדמת
+const closed=()=>!S||S.over!==null||ours(S.turn)&&S.p[S.turn].hp<=0, canAct=()=>resolveTurn&&!busy&&!closed();
 // ---------- HP ו-AC על הדמויות ----------
 // מד מתחת לרגליים עם HP בצורה 36/48, ומגן קטן בקצה השמאלי שלו, בכל המצבים. שכבה מעל כל הדמויות. HP נמוך: קו ענבר סביב המד. HP שהשתנה: קפיצה קצרה.
 // snug = יש דמות מעליה או שזו השורה העליונה: הדמות נמוכה יותר, כדי שהמד של השכן לא יעלה לה על הראש. בוס אף פעם לא: גודל אחד בכל הלוח (bosstest.mjs), ומי שמעליו עומד מאחוריו (over). nar = בוס עם שכן בצד: מד ברוחב משבצת אחת
@@ -4264,13 +4290,13 @@ function render(){ if(phase!=='main'||!$('.game')) return; if(V.p[FOE].hp<=0&&li
   // כמה נזק נשאר לשטח עם תקרה: מספר על משבצת אחת שלו, רצוי בלי דמות ובלי עמוד
   document.querySelectorAll('.zl').forEach(x=>x.remove()); for(const z of V.zones){ const cap=zones[z.id].cap; if(!cap) continue; const l=E.cellsOf(z.cells).sort((a,b)=>vis(a)-vis(b)), p=l.find(q=>!V.pillars.includes(q)&&V.p.every(Q=>Q.pos!==q))??l[0], n=cap-(z.dealt||0); $(`.cell[data-p="${p}"]`).append(el(`<b class="zl" aria-label="${zones[z.id].name}: ${T.capLeft(n,cap)}">${n}</b>`)); }
   // יכולות. Move ראשון
-  const list=E.extras(V,ME).map(id=>granted[id]).concat((TM?TM.order(classes[P.cls].actions):classes[P.cls].actions).filter(a=>a.lvl<=P.lvl)).concat(P.st.map(s=>granted[statuses[s.id].grant]).filter(Boolean)), box=$('.acts'), abs=[];
+  const list=E.extras(V,ME).map(id=>granted[id]).concat((TM?TM.order(classes[P.cls].actions):classes[P.cls].actions).filter(a=>a.lvl<=P.lvl)).concat(P.st.map(s=>granted[statuses[s.id].grant]).filter(Boolean)), box=$('.acts'), abs=[], own=classes[P.cls].actions;
+  // שתי שורות, אותו כלל לכל דמות, ורק כאן. למעלה: Move, התקפות הנשק וכל כפתור זמני (לא ב-actions של המקצוע, או הרמה). למטה: שאר היכולות. אם עוד אין כאלה: הבאות בתור, כבויות, עם הרמה שלהן
+  const low=a=>own.includes(a)&&!a.lift&&(!a.basic||!!a.cantrip); if(!list.some(low)){ const l=own.filter(low), n=Math.min(...l.map(a=>a.lvl)); list.push(...l.filter(a=>a.lvl===n)); }
   { const ok=ready&&!E.moveBlocked(S,ME), b=el(`<button class="ab ${ok?'ok':'off'}" data-x="move"><span class="tp">${costIc('m')}<bdi class="stp">${stepsOf(P)}/${E.speed(P)}</bdi></span><span>${T.move}</span></button>`); b.setAttribute('aria-label',`${T.move}, ${T.left(stepsOf(P),E.speed(P))}`); b.onclick=e=>pick({k:'m'},e.currentTarget); abs.push(b); }
-  for(const a of list){ const r=blockedMe(a), ok=ready&&!r; if(a.once&&E.spent(P,a)&&a.cost) continue; /* פעולת חינם שנוצלה נשארת, כבויה, כדי שהכפתורים לא יזוזו */ const b=el(`<button class="ab ${ok?'ok':'off'}${a.cost?'':' free'}" data-x="${a.id}"><span class="tp">${costIc(a.cost)}${a.lift?`<small dir="rtl">${ready&&r==='b'?T.duo.bonusOff:T.duo.bonus}</small>`:`<span class="k">${icon(a.icon,'k')}</span>`}${plusOf(a)}</span><span>${a.name}</span></button>`); b.onclick=e=>pick({k:'x',id:a.id},e.currentTarget); abs.push(b); }
-  // Cantrips בשורה משלהם, צמודה מעל היד. hascan = יש שורה כזאת. במחשב הלוח שומר לה מקום לאורך כל הקרב (DK.size)
-  const can=new Set(list.filter(a=>a.cantrip).map(a=>a.id)), cans=$('.cans'); keyed(box,abs.filter(n=>!can.has(n.dataset.x)),n=>n.dataset.x); keyed(cans,abs.filter(n=>can.has(n.dataset.x)),n=>n.dataset.x); cans.hidden=!can.size; { const g=$('.game'); g.classList.toggle('hascan',!!can.size||!desk()&&g.classList.contains('cw')); } /* קרב הדרקון בטלפון: המקום שלה שמור תמיד */
-  box.classList.remove('packed','over'); box.classList.toggle('tight',box.children.length>5); box.classList.toggle('packed',box.scrollWidth>box.clientWidth+1); // over: גם צפוף לא נכנס (Cleric עם 8 כפתורים). שתי שורות, והיד מתקצרת במקום הלוח
-  box.classList.toggle('over',box.scrollWidth>box.clientWidth+1);
+  for(const a of list){ const r=blockedMe(a), ok=ready&&!r; soon=a.lvl>P.lvl; /* מי שנוצל נשאר במקומו, כבוי */ const b=el(`<button class="ab ${ok?'ok':'off'}${ok?uqOf(a):''}" data-x="${a.id}"><span class="tp">${soon?`<small class="lv">${T.lvl(a.lvl)}</small>`:costIc(a.cost)}${soon?'':a.lift?`<small dir="rtl">${ready&&r==='b'?T.duo.bonusOff:T.duo.bonus}</small>`:`<span class="k">${icon(a.icon,'k')}</span>`}${plusOf(a)}</span><span>${a.name}</span></button>`); if(a.once) b.setAttribute('aria-label',`${a.name}${soon?', '+T.lvl(a.lvl):''}, ${T.once}`); b.onclick=e=>pick({k:'x',id:a.id},e.currentTarget); abs.push(b); }
+  const two=new Set(list.filter(low).map(a=>a.id)); keyed(box,abs.filter(n=>!two.has(n.dataset.x)),n=>n.dataset.x); keyed($('.cans'),abs.filter(n=>two.has(n.dataset.x)),n=>n.dataset.x);
+  box.classList.remove('packed'); box.classList.toggle('tight',box.children.length>5); box.classList.toggle('packed',box.scrollWidth>box.clientWidth+1); /* שם בשתי שורות, למשל Spiritual Weapon */ const tall=[...box.children].filter(x=>{ const t=x.lastElementChild; return !desk()&&t.offsetHeight>parseFloat(getComputedStyle(t).fontSize)*1.8; }); for(const x of box.children) x.classList.toggle('tall',tall.includes(x));
   hand(); ME=ask0;
   const more=ready&&E.legal(S,ME).some(a=>a.k!=='m'); $('.endb').disabled=!ready; $('.endb').classList.toggle('done',ready&&!more); endHint(); markNote(); if(sel&&!sel.ready&&ready) revive(); paint(); DC.duoUI.after(); J?.render({ V, ME, FOE, ready, targets }); }
 // מהלך מסומן של בוס: אייקון בכל משבצת, ומתי זה קורה, על משבצת אחת בלי דמות. נגיעה במשבצת מסבירה
@@ -4288,6 +4314,8 @@ function markNote(){ $('.mnote')?.remove(); if(TM||!canAct()) return; const z=V.
 // ילד אחרי ילד ולא innerHTML: ריקון של קלף באמצע לחיצה מבטל את הלחיצה בדפדפן
 function kids(o,n){ const a=[...o.childNodes], b=[...n.childNodes]; b.forEach((y,i)=>{ if(!a[i]) o.append(y); else if(!a[i].isEqualNode(y)) a[i].replaceWith(y); }); for(const x of a.slice(b.length)) x.remove(); }
 function keyed(box,nodes,key){ const old=new Map([...box.children].map(n=>[key(n),n])); nodes.forEach((n,i)=>{ let o=old.get(key(n)); if(o){ old.delete(key(n)); for(const a of [...o.attributes]) if(!n.hasAttribute(a.name)) o.removeAttribute(a.name); for(const a of n.attributes) if(o.getAttribute(a.name)!==a.value) o.setAttribute(a.name,a.value); kids(o,n); o.onclick=n.onclick; } else o=n; if(box.children[i]!==o) box.insertBefore(o,box.children[i]||null); }); for(const n of old.values()) n.remove(); }
+// פעם במשחק (once), או קלף שמסומן uniq: צבע משלו, רק כשזה יעשה משהו עכשיו. uq צהוב, uqh ריפוי
+const uqOf=d=>{ if(!d.once&&!d.uniq) return ''; const h=d.ops.find(o=>o.op==='heal'); return !h?' uq':d.aid||E.healRoom(V.p[ME],h)>0?' uqh':''; };
 // ---------- היד ----------
 // בכל המצבים: הסדר הוא סדר השליפה (P.hand), הישן משמאל והחדש מימין. הימני מעל כולם וגלוי כולו, והשאר חופפים ורואים את הצד השמאלי שלהם.
 // desk = המסך של המחשב, בכל המצבים (desk.js, desk.css)
@@ -4296,20 +4324,20 @@ const desk=()=>innerWidth>=900;
 const cardW=()=>{ const x=el('<i class="card" style="visibility:hidden"></i>',$('.hand .in')), w=x.getBoundingClientRect().width; x.remove(); return w; };
 // שם על קלף מכוסה: הגופן הכי גדול (11 עד 13) שבו כל מילה נכנסת ברוחב w, עד 3 שורות. אין כזה: 0, ומציגים ציור בלי שם
 const inkW=new Map(), ink=(t,s)=>{ if(!inkW.has(t)){ const g=ink.g??=document.createElement('canvas').getContext('2d'); g.font='800 100px Assistant'; inkW.set(t,g.measureText(t).width/100); } return inkW.get(t)*s; };
-function nameFit(name,w,top=13){ for(let s=top;s>=11;s-=.5){ let n=1, x=0; for(const t of name.split(' ')){ const q=ink(t,s); if(q>w){ n=9; break; } if(x&&x+ink(' ',s)+q>w){ n++; x=q; } else x+=(x?ink(' ',s):0)+q; } if(n<=3) return {s,n}; } return null; }
+function nameFit(name,w,top=13,low=11){ for(let s=top;s>=low;s-=.5){ let n=1, x=0; for(const t of name.split(' ')){ const q=ink(t,s); if(q>w){ n=9; break; } if(x&&x+ink(' ',s)+q>w){ n++; x=q; } else x+=(x?ink(' ',s):0)+q; } if(n<=3) return {s,n}; } return null; }
 document.fonts?.ready.then(()=>{ inkW.clear(); if(phase==='main') render(); });
 const STEP=35; // כמה רואים לכל הפחות מקלף מכוסה בטלפון. מעבר לזה היד נגללת, והחדש תמיד במסך
 function hand(){ const big=desk(), look=TM&&!big?TM.look():null, P=V.p[look??ME], box=$('.hand .in'), n=P.hand.length, ready=canAct()&&look===null; box.className='in fan'+(look!==null?' see':'');
   const W=$('.hand').clientWidth, G=big&&DK.fan(n), cw=big?G.w:cardW(), gap=n<2?0:big?G.step:Math.min(cw+5,Math.max(STEP,(W-cw)/(n-1))), tot=cw+gap*(n-1);
-  // r0 אפשר עכשיו, r1 פתוח, r2 נעול. רק המראה, לא הסדר. בתור של אחר ובהצצה: פתוח או נעול
-  const why=P.hand.map(id=>look!==null?null:blockedMe(cards[id])), mine=look===null&&V.turn===ME, rank=i=>cards[P.hand[i]].level>P.lvl?2:mine&&why[i]?1:0;
+  // r0 אפשר עכשיו, r1 פתוח, r2 נעול. רק המראה, לא הסדר. רמה ומשאב נעולים תמיד, גם בתור של אחר ובהצצה. שאר הסיבות רק בתור שלי
+  const mine=look===null&&myTurn(), lock=P.hand.map(id=>lockOf(P,cards[id])), why=lock.map((l,i)=>l||(mine?blockedMe(cards[P.hand[i]]):null)), rank=i=>lock[i]==='lvl'?2:why[i]?1:0;
   $('.hand').classList.toggle('long',!big&&tot>W+1); box.style.width=big?'':Math.max(tot,0)+'px'; const edge=big?1:parseFloat(getComputedStyle(box.firstElementChild||box).borderLeftWidth)||2, vis=gap-edge, cov=gap<cw-(big?0:4);
   // המפתח: איזה קלף, והעותק הכמה שלו
   const up=TM&&box.querySelector('.card.sel'), seen={}, copy=P.hand.map(id=>seen[id]=(seen[id]||0)+1);
   // hid = מכוסה בחלקו. השם מותאם לרוחב שרואים. thin = צר מדי למנעול ולשם יחד
-  keyed(box,P.hand.map((id,i)=>{ const c=cards[id], r=why[i], k=rank(i), hid=cov&&i<n-1, see=hid?vis:cw-2*edge, f=nameFit(c.name,see-(big?hid?14:4:2),big?Math.max(13,cw*.142):13), thin=see<62, at=`${big?DK.spot(i,n):`left:${(i*gap).toFixed(1)}px;z-index:${i}`};--vis:${see.toFixed(1)}px${f?`;--ns:${f.s}px;--nh:${Math.ceil(f.n*f.s*1.04+5)}px`:''}`;
-    const b=el(cardHTML(id,P,{ cls:(ready&&!r?'ok':r&&!(c.react&&c.level<=P.lvl)&&mine?'off':'')+` r${k}${c.react&&k===1?' rx':''}${c.cost||c.react?'':' free'}`+(hid?` cov${f?f.n>2?' n3':'':' nn'}${vis>=58?' wide':''}`:'')+(!hid&&!f?' nn':'')+(thin?' thin':'')+(fresh===i?' new':''), at:`data-i="${i}" data-n="${copy[i]}" style="${at}"` }));
-    if(k===1&&!c.react) DK.dress(b,r,P,t=>thin&&ink(t,12)>see-3); 
+  keyed(box,P.hand.map((id,i)=>{ const c=cards[id], r=why[i], k=rank(i), hid=cov&&i<n-1, see=hid?vis:cw-2*edge, f=nameFit(c.name,see-(big?hid?14:4:2),big?Math.max(13,cw*.142):13,hid?11:9.5) /* קלף גלוי: מילה אחת ארוכה (Thunderwave) קטנה עוד קצת במקום להישבר */, thin=see<62, at=`${big?DK.spot(i,n):`left:${(i*gap).toFixed(1)}px;z-index:${i}`};--vis:${see.toFixed(1)}px${f?`;--ns:${f.s}px;--nh:${Math.ceil(f.n*f.s*1.04+5)}px`:''}`;
+    const b=el(cardHTML(id,P,{ cls:(ready&&!r?'ok':lock[i]||r&&!c.react?'off':'')+` r${k}${c.react&&k===1&&!lock[i]?' rx':''}${ready&&!r?uqOf(c):''}`+(hid?` cov${f?f.n>2?' n3':'':' nn'}${vis>=58?' wide':''}`:'')+(!hid&&!f?' nn':'')+(thin?' thin':'')+(fresh===i?' new':''), at:`data-i="${i}" data-n="${copy[i]}" style="${at}"` }));
+    if(k===1&&(!c.react||lock[i])) DK.dress(b,r,P,t=>thin&&ink(t,12)>see-3); 
     b.onclick=e=>{ const n=e.currentTarget; if(look!==null) return TM.show(n.dataset.id,look,n); pick({k:'c',id:n.dataset.id,i:+n.dataset.i},n); }; return b; }),n=>n.dataset.id+'#'+n.dataset.n);
   // יד ארוכה מהמסך: קלף חדש (או תחילת קרב) גולל לקצה הימני. כשהאצבע על היד הגלילה מחכה, כדי שהנגיעה לא תלך לאיבוד
   const H=$('.hand'); if(H.dataset.n===undefined||n>+H.dataset.n){ if(H.matches(':active')) addEventListener('pointerup',()=>setTimeout(()=>{ H.scrollLeft=1e4; }),{once:true}); else H.scrollLeft=1e4; } H.dataset.n=n;
@@ -4335,13 +4363,13 @@ const saveText=(s,who=1)=>{ const O=T.odds, me=s.w===ME; return s.sure?O.sure:`$
 const bigSave=s=>s.sure?{say:T.odds.auto}:{p:s.p,word:!s.dmg?T.odds.grabs:s.half&&s.ev?T.odds.halfDmg:T.odds.fullDmg};
 function bigOdds(R){ const O=T.odds, z=R.zone; if(R.atks) return {p:R.atks[0].p}; if(R.save) return bigSave(R.save); if(!z) return {say:O.auto}; return z.enter?{p:z.later.p,word:O.enter}:z.now?bigSave(z.now):{say:O.notNow}; }
 // האחוז עם כפתור המידע, וההסבר שנפתח ממנו. toggle אחד לחלונית ולחלונות השאלה
-const odBox=(o,open)=>`<div class="od${o.big?'':' nob'}">${!o.big?'':`<span class="ov">${o.big.say?`<b class="os">${o.big.say}</b>`:pct(o.big.p)+(o.big.word?`<small>${o.big.word}</small>`:'')}</span>`}<button class="oi" aria-label="${T.odds.info}" aria-expanded="${!!open}">${icon('info')}</button></div>`;
+const odBox=(o,open)=>`<div class="od${o.big?'':' nob'}">${!o.big?'':`<span class="ov">${o.big.say?`<b class="os">${o.big.say}</b>`:pct(o.big.p)+(o.big.word?`<small>${o.big.word}</small>`:'')}</span>`}<button class="oi" aria-label="${T.odds.info}" aria-expanded="${!!open}">${icon('info')}</button>${o.wh?`<small class="wh">${o.wh}</small>`:''}</div>`;
 const exBox=(o,notes)=>`<div class="ex">${o.line?`<div>${o.line}</div>`:''}${o.more.map(x=>`<div>${x}</div>`).join('')}${notes.map(([k,t])=>`<span class="${k}">${t}</span>`).join('')}</div>`;
 document.addEventListener('click',e=>{ const b=e.target.closest?.('.oi'); if(!b) return; const on=b.closest('.sheet,.oq').classList.toggle('open'); b.setAttribute('aria-expanded',on); if(sel&&b.closest('.sheet')) sel.open=on; grow(b.closest('.sheet')); });
 // טלפון: כמה ההסבר הפתוח צריך לגדול כדי שלא ייגלל
 function grow(n){ if(!n||desk()) return; n.style.removeProperty('--more'); const x=n.querySelector('.ex'), d=n.classList.contains('open')&&x?x.scrollHeight-x.clientHeight:0; if(d>0) n.style.setProperty('--more',d+2+'px'); }
 // מחזיר {big, line, more, notes}. line = השורה עצמה, more = הטלה שבאה אחריה (אחרי פגיעה, או בהמשך השטח), notes = סיבות
-function oddsText(R,w=ME){ const O=T.odds, n=[], more=[]; let line=''; const why=s=>{ const t=T.edgeText(s.ed); if(t) n.push(['edge '+(s.m>0?'down':s.m<0?'up':'even'),t]); if(s.again) n.push(['',O.again]); };
+function oddsText(R,w=ME){ const O=T.odds, n=[], more=[]; let line=''; const why=s=>{ const t=T.edgeText(whoNear(V,w,s.ed)); if(t) n.push(['edge '+(s.m>0?'down':s.m<0?'up':'even'),t]); if(s.again) n.push(['',O.again]); };
   if(R.atks){ line=atkText(R.atks,w===ME); if(R.atks[0].img) n.push(['',O.img(Object.values(statuses).find(s=>s.images).name)]); if(R.on) more.push(`${O.onHit}: ${saveText(R.on,0)}`); }
   else if(R.save){ line=saveText(R.save); why(R.save); } else if(R.auto) line=O.auto;
   else if(R.zone){ const z=R.zone; if(z.enter) line=`${O.enter}: ${saveText(z.later)}`; else { line=`${O.now}: ${z.now?saveText(z.now):z.in?O.held:O.nobody}`; if(z.now) why(z.now); if(z.me) more.push(`${O.alsoMe}: ${saveText(z.me,0)}`); const s=z.now, q=z.later; more.push(`${O.later}: ${s&&q.need===s.need&&q.p===s.p?O.same:saveText(q,0)}`); } }
@@ -4358,10 +4386,10 @@ function closePop(){ DC.drag.cut(); $('.pop')?.remove(); $('.sheet:not(.stepbar)
 const foePos=()=>E.spot(V,FOE,V.p[ME].pos), nearFoe=p=>E.beside(V,FOE,p);
 // כננת: בוחרים משבצת כמו ב-Move, אבל לא זזים אליה
 const crank=s=>s?.def?.pick==='winch';
-function pick(a,node,forced){ const key=a.k+(a.id||'')+(a.i??''); if(sel&&sel.key===key){ if(sel.ok&&(sel.kind==='target'||sel.kind==='self'||sel.kind==='ally'||crank(sel)&&sel.to!==undefined||sel.kind==='zone'&&!TM?.hurts(sel))) return commit(); return closePop(); }
+function pick(a,node,forced){ if(closed()) return; const key=a.k+(a.id||'')+(a.i??''); if(sel&&sel.key===key){ if(sel.ok&&(sel.kind==='target'||sel.kind==='self'||sel.kind==='ally'||crank(sel)&&sel.to!==undefined||sel.kind==='zone'&&!TM?.hurts(sel))) return commit(); return closePop(); }
   closePop(); if(desk()) sideOff(); const P=V.p[ME], mv=a.k==='m', def=mv?null:E.defOf(P,a), ready=canAct(); if(def&&aimed(def)&&forced===undefined){ const L=targets(def); if(L.length&&!L.includes(FOE)){ FOE=weakest(L); render(); node=a.k==='c'?$(`.hand .card[data-i="${a.i}"]`):$(`.ab[data-x="${a.id}"]`); } }
-  const r=mv?E.moveBlocked(V,ME):ally(def)?E.blocked(V,ME,def):def.range&&!def.pick?E.blocked(V,ME,def,mark1()):E.blocked(V,ME,def); node?.classList.add('sel');
-  sel={ a, key, def, ready:!!ready, ok:ready&&!r, why:!r||(!ready&&r!=='lvl'&&r!=='react')?T.why.wait:whyText(r,def), kind:mv||(def.pick&&def.pick!=='zone'&&def.pick!=='pillar'&&def.pick!=='blast')?'go':def.pick?'zone':ally(def)?'ally':def.range?'target':'self', spots:new Map() };
+  const r=mv?E.moveBlocked(V,ME):ally(def)?E.blocked(V,ME,def):lockOf(P,def)||(def.range&&!def.pick?E.blocked(V,ME,def,mark1()):E.blocked(V,ME,def)); node?.classList.add('sel');
+  sel={ a, key, def, ready:!!ready, ok:ready&&!r, why:!r||(!ready&&!['lvl','slot','react'].includes(r))?T.why.wait:whyText(r,def), kind:mv||(def.pick&&def.pick!=='zone'&&def.pick!=='pillar'&&def.pick!=='blast')?'go':def.pick?'zone':ally(def)?'ally':def.range?'target':'self', spots:new Map() };
   if(!r||r==='react'){ if(mv) for(const m of E.moves(V,ME)) sel.spots.set(m.to,{to:m.to,oa:m.oa,z:E.moveZones(V,ME,m)}); else if(def.pick) for(const s of E.spots(V,ME,def)) sel.spots.set(s.to,{...s,z:s.cells!==undefined?[]:[...new Set([...(s.path||[]),s.to].flatMap(q=>E.zonesAt(V,q).filter(z=>E.harms(V,z,ME)).map(z=>z.id)))]}); }
   if(crank(sel)&&sel.spots.size===1) sel.to=[...sel.spots.keys()][0];
   if(desk()) setTimeout(DK.rezoom); if(TM) TM.picked(sel);
@@ -4405,21 +4433,24 @@ function paint(){ const B=document.querySelectorAll('.cell'); if(!B.length) retu
     for(const k of MARKS) c.classList.toggle(k,on.has(k)); c.querySelector('.mk').innerHTML=mk; }); ray(); TM?.tags(sel); sneakTag(); edgeMarks(); }
 // למה ההתקפה הזאת ב-Advantage או ב-Disadvantage, עוד לפני שמשחקים אותה
 function edgeNote({def,kind}){ const P=V.p[ME], o=def&&(def.ops||[]).find(x=>x.op==='strike'||x.op==='atk'); if(!o||!(kind==='target'&&E.dist(P.pos,foePos())<=E.rangeOf(P,def)||def.pick==='charge')) return null;
-  const y=E.edgeWhy(V,ME,FOE,o.op==='strike'?E.strikeOp(P):o), m=y.adv.length&&y.dis.length?'even':y.adv.length?'up':'down', t=T.edgeText(y); return t?['edge '+m,t]:null; }
+  const y=E.edgeWhy(V,ME,FOE,o.op==='strike'?E.strikeOp(P):o), m=y.adv.length&&y.dis.length?'even':y.adv.length?'up':'down', t=T.edgeText(whoNear(V,ME,y)); return t?['edge '+m,t,m==='down'&&y.dis.some(x=>x.k==='close')]:null; }
+// ההסבר על יריב צמוד אומר מי צמוד ולמי, כי לא תמיד זה מי שתוקפים. w = התוקף
+const whoNear=(G,w,y)=>{ if(!y?.dis.some(x=>x.k==='close')) return y; const i=G.p.findIndex((Q,j)=>Q.side!==G.p[w].side&&Q.hp>0&&E.beside(G,j,G.p[w].pos)); return i<0?y:{ ...y, dis:y.dis.map(x=>x.k==='close'?{ ...x, who:nameOf(i), me:ours(w) }:x) }; };
 // הסיבה ל-Advantage או Disadvantage של Opportunity Attack של w על t
-const oppWhy=(G,w,t)=>T.edgeText(E.edgeWhy(G,w,t,E.oppOf(G.p[w]).op,1));
+const oppWhy=(G,w,t)=>T.edgeText(whoNear(G,w,E.edgeWhy(G,w,t,E.oppOf(G.p[w]).op,1)));
 const oaText=(G,w,t)=>{ const x=oppWhy(G,w,t); return T.oaWarn(nameOf(w))+(x?` (${x})`:''); };
 // שתי רשימות: מה שתמיד כתוב, ומה שמסביר את הסיכוי (Cover, Advantage)
 function notes(){ const o=[], why=[], P=V.p[ME], s=sel.spots.get(sel.to); if(TM) o.push(...TM.notes(sel)); if(sel.kind==='zone'&&zones[sel.def.zone]?.enter&&s&&s.cells>>foePos()&1) o.push(['safe',T.trapOn]); if(sel.kind==='go'){ const all=s?[s]:[...sel.spots.values()]; if(s){ if(s.oa) o.push(['opp',oaText(V,TM?living().find(i=>s.oa>>i&1)??FOE:FOE,ME)]); if(s.z.length) { const z=zones[s.z[0]]; o.push(['hot',(z.enter?T.trapWarn:T.zoneWarn)(z.name)]); } } else { if(all.some(x=>x.oa)) o.push(['opp',icon('swords')+T.oa]); const z=all.find(x=>x.z.length); if(z) o.push(['hot',icon(zones[z.z[0]].icon)+zones[z.z[0]].name]); }
     if(!crank(sel)) for(const c of [2,1]) if(all.some(x=>softAt(x.to)===c)) o.push(['c'+c,cvIc(c)+(c===2?T.total:T.half)]); }
   if((sel.a.k==='m'||sel.def?.hide)&&document.querySelector('.cell.hid')) o.push(['hdn',icon('hide')+T.hideHere(E.has(V.p[ME],'sneakHalf'))]); if(sel.kind==='target'){ const q=sneakNote(sel.def); if(q) o.push(q); } const hb=holyOf(sel.def); if(hb) o.push(['snk',`${icon('mace')}${T.holy}: <bdi>${hb}</bdi>`]);
-  const L=aimLine(); if(L&&L.st==='no') o.push(['c2',cvIc(2)+T.total]); if(L&&L.st==='half'){ const c=coverNow(); why.push(['c'+c,cvIc(c)+`<bdi>${c===2?T.total:T.half}: ${L.t}${giver(L.by)}</bdi>`]); } const y=edgeNote(sel); if(y) why.push(y); const h=sel.ok&&(sel.def?.ops||[]).find(x=>x.op==='heal'&&x.cap); if(h) o.push(['',icon('heal')+T.healRoom(E.healRoom(sel.kind==='ally'?V.p[sel.t]:P,h))]); return [o,why]; }
+  const L=aimLine(); if(L&&L.st==='no') o.push(['c2',cvIc(2)+T.total]); if(L&&L.st==='half'){ const c=coverNow(); why.push(['c'+c,cvIc(c)+`<bdi>${c===2?T.total:T.half}: ${L.t}${giver(L.by)}</bdi>`]); } const y=edgeNote(sel); if(y) (y[2]?o:why).push(y); const h=sel.ok&&(sel.def?.ops||[]).find(x=>x.op==='heal'&&x.cap); if(h) o.push(['',icon('heal')+T.healRoom(E.healRoom(sel.kind==='ally'?V.p[sel.t]:P,h))]); return [o,why]; }
 // שטח ועמוד: אפשר להזיז בנגיעה. כתוב מעל הכפתור
 const pickHint=()=>sel.kind==='zone'&&sel.ok&&(sel.def.pick==='zone'||sel.spots.size>1)?`<span class="ph">${sel.def.pick!=='pillar'?T.pickZone:T.pickPillar}</span>`:'';
 let muted=false; // בזמן גרירה אין חלונית, כדי שהלוח לא יזוז
-function sheet(){ $('.sheet:not(.stepbar)')?.remove(); if(muted||!sel) return; const od=selOdds(), P=V.p[ME], d=sel.def, mo=d?moreOf(P,d):[], ob=od||(mo.length?{line:'',more:[]}:null), a=sel.a, mv=a.k==='m', go=sel.kind==='go', s=sel.spots.get(sel.to), can=sel.ok&&(!go||s), cw=sel.ok?concWarn(P,d):'', risk=!!TM&&sel.ok&&TM.hurts(sel), [nt,why]=notes(), spans=l=>l.map(([k,t])=>`<span class="${k}">${t}</span>`).join('');
+// wh: במחשב השורה על יריב צמוד יושבת בתוך שורת האחוז, כדי שהחלונית לא תגדל
+function sheet(){ $('.sheet:not(.stepbar)')?.remove(); if(muted||!sel) return; const od=selOdds(), P=V.p[ME], d=sel.def, mo=d?moreOf(P,d):[], ob=od||(mo.length?{line:'',more:[]}:null), a=sel.a, mv=a.k==='m', go=sel.kind==='go', s=sel.spots.get(sel.to), can=sel.ok&&(!go||s), cw=sel.ok?concWarn(P,d):'', risk=!!TM&&sel.ok&&TM.hurts(sel), [nt,why]=notes(), near=desk()&&od?.big?nt.findIndex(x=>x[2]):-1, wh=near<0?'':nt.splice(near,1)[0][1], spans=l=>l.map(([k,t])=>`<span class="${k}">${t}</span>`).join('');
   const meta=mv?`${costIc('m')} ${T.cost.m}`:`${costIc(d.cost)} ${T.cost[d.cost]}${d.range?`<span class="tg">${icon('range')}${T.range(d.range)}</span>`:''}${d.s?`<span class="tg c-s k-${kindOf(d.cls)}">1${icon(kindOf(d.cls))}</span>`:''}${d.conc?`<span class="tg cc" aria-label="Concentration">${icon('conc')}<span>Concentration</span></span>`:''}`;
-  const n=el(`<div class="sheet"><div class="hd"><div class="top"><h3>${mv?T.move:d.name}${TM&&sel.ok?TM.on(sel):''}${d&&d.level?` <small>${T.lvl(d.level)}</small>`:''}</h3></div>${ob?odBox(ob,sel.open):''}<button class="x" aria-label="${T.close}">✕</button></div><div class="nt">${spans(od||!showOdds?nt:nt.concat(why))}</div><div class="tx"><div class="mt">${meta}</div>${cw?`<div class="cwarn">${icon('conc')}${cw}</div>`:''}<p>${mv?T.moveText(stepsOf(P),E.speed(P)):describe(P,d)}</p></div>${ob?exBox({...ob,line:mo.length&&ob.line===`${T.odds.now}: ${T.odds.nobody}`?'':ob.line,more:ob.more.concat(mo)},od?od.notes.concat(why):[]):''}<div class="bt">${pickHint()}${can?`<button class="btn go${cw||risk?' swap':''}">${risk?T.duo.anyway:cw?T.concSwap:go&&!crank(sel)?T.go:a.k==='c'?T.play:T.use}</button>`:`<span class="why">${sel.ok?T.pickCell:sel.why}</span>`}</div></div>`,$('.game'));
+  const n=el(`<div class="sheet"><div class="hd"><div class="top"><h3>${mv?T.move:d.name}${TM&&sel.ok?TM.on(sel):''}${d&&d.level?` <small>${T.lvl(d.level)}</small>`:''}</h3></div>${ob?odBox({...ob,wh},sel.open):''}<button class="x" aria-label="${T.close}">✕</button></div><div class="nt">${spans(od||!showOdds?nt:nt.concat(why))}</div><div class="tx"><div class="mt">${meta}</div>${cw?`<div class="cwarn">${icon('conc')}${cw}</div>`:''}<p>${mv?T.moveText(stepsOf(P),E.speed(P)):describe(P,d)}</p></div>${ob?exBox({...ob,line:mo.length&&ob.line===`${T.odds.now}: ${T.odds.nobody}`?'':ob.line,more:ob.more.concat(mo)},od?od.notes.concat(why):[]):''}<div class="bt">${pickHint()}${can?`<button class="btn go${cw||risk?' swap':''}">${risk?T.duo.anyway:cw?T.concSwap:go&&!crank(sel)?T.go:a.k==='c'?T.play:T.use}</button>`:`<span class="why">${sel.ok?T.pickCell:sel.why}</span>`}</div></div>`,$('.game'));
   // טקסט ארוך מהמקום: במחשב החלונית גולשת מעט למטה, ובטלפון היא מקבלת עד 40px מהלוח
   const ov=Math.max(...['.tx','.bt'].map(q=>n.querySelector(q)).map(x=>x.scrollHeight-x.clientHeight)); if(ov>0&&!desk()){ if(innerWidth>=900) n.style.marginBottom=-Math.min(ov+1,90)+'px'; else n.style.containIntrinsicSize=`0 ${n.offsetHeight+Math.min(ov+1,40)}px`; }
   if(sel.open&&ob) n.classList.add('open');
@@ -4432,42 +4463,42 @@ function commit(){ const s=sel; if(!s||!s.ok||!canAct()) return; const a={...s.a
 const zoneAt=p=>sel.def.pick==='pillar'?(sel.spots.has(p)?p:[...sel.spots.values()].find(s=>s.cells>>p&1)?.to):sel.def.pick==='blast'?TM.spotAt(sel,p):E.anchor(zones[sel.def.zone].shape,p);
 // השטח שנבחר פוגע גם בי או בחבר
 const hurtsUs=s=>{ if(TM) return TM.hurts(s); const q=s.spots.get(s.to), z=zones[s.def.zone]; return !!q&&s.def.pick==='zone'&&!z.foes&&!z.enter&&!!(q.cells>>V.p[ME].pos&1); };
-function tapCell(p){ if(ate) return; if(step){ const z=step.opts.get(p); if(!z) return; if(z.length&&step.at!==p){ const n=zones[z[0]]; step.at=p; step.note(`<span class="hot">${icon(n.icon)}${(n.enter?T.trapWarn:T.zoneWarn)(n.name)}</span>`); return paint(); } return step.end(p); } if(sel&&sel.kind==='target'&&multi()){ const w=foeAt(p); if(w>=0&&w!==FOE) return retarget(w); } if(TM&&TM.tap(p,sel)) return; if(!sel){ if(multi()&&foeAt(p)>=0){ FOE=foeAt(p); return render(); } if(p===V.p[ME].pos){ const b=$('.ab[data-x=move]'); return pick({k:'m'},b); } const z=E.zonesAt(V,p)[0]; if(z) return info(zones[z.id].name,num(zones[z.id].text)+(zones[z.id].cap?`<br>${T.capLeft(zones[z.id].cap-(z.dealt||0),zones[z.id].cap)}.`:'')+(z.left?`<br>${T.turnsLeft(z.left,ours(z.src))}`:'')); if(S.pillars.includes(p)) return info(propName(p),num(T.pillarText)); return; }
+function tapCell(p){ if(ate||closed()) return; if(step){ const z=step.opts.get(p); if(!z) return; if(z.length&&step.at!==p){ const n=zones[z[0]]; step.at=p; step.note(`<span class="hot">${icon(n.icon)}${(n.enter?T.trapWarn:T.zoneWarn)(n.name)}</span>`); return paint(); } return step.end(p); } if(sel&&sel.kind==='target'&&multi()){ const w=foeAt(p); if(w>=0&&w!==FOE) return retarget(w); } if(TM&&TM.tap(p,sel)) return; if(!sel){ if(multi()&&foeAt(p)>=0){ FOE=foeAt(p); return render(); } if(p===V.p[ME].pos){ const b=$('.ab[data-x=move]'); return pick({k:'m'},b); } const z=E.zonesAt(V,p)[0]; if(z) return info(zones[z.id].name,num(zones[z.id].text)+(zones[z.id].cap?`<br>${T.capLeft(zones[z.id].cap-(z.dealt||0),zones[z.id].cap)}.`:'')+(z.left?`<br>${T.turnsLeft(z.left,ours(z.src))}`:'')); if(S.pillars.includes(p)) return info(propName(p),num(T.pillarText)); return; }
   if(sel.ok){ if(sel.kind==='go'){ const s=sel.spots.get(p); if(s){ // משבצת מסוכנת צריכה אישור
         const sure=!(s.oa||s.z.length)||sel.to===p; sel.to=p; if(sure) return commit(); paint(); return sheet(); } }
     else if(sel.kind==='zone'){ const t=zoneAt(p); if(sel.spots.has(t)){ if(sel.tap===p&&sel.to===t&&!TM?.hurts(sel)) return commit(); sel.to=t; sel.tap=p; sel.nope=0; paint(); return sheet(); } if(sel.def.pick==='blast'){ sel.nope=1; return sheet(); } }
-    else if(E.on(V.p[FOE],p)||sel.kind==='self') return commit(); }
+    else if(sel.kind==='ally'?V.p[sel.t]?.pos===p:E.on(V.p[FOE],p)||sel.kind==='self') return commit(); }
   closePop(); }
 async function doAct(a){ if(!canAct()) return; closePop(); busy=true; const g=game; render(); J?.before?.(a); await drive(E.act(S,a),g); if(g!==game) return; delete S.fix; J?.after?.(a); busy=false; sync(); store(snap()); if((S.over!==null||S.p[S.turn].hp<=0)&&resolveTurn){ resolveTurn(); resolveTurn=null; } }
 function endTurn(){ if(!canAct()) return; closePop(); J?.after?.({k:'e'}); const r=resolveTurn; resolveTurn=null; render(); r(); }
 // ---------- מה עוד אפשר לעשות בתור ----------
-// פעולות וקלפים שיש להם עכשיו מהלך חוקי עם השפעה, מהמקום שבו עומדים. לא נספרים: Disengage, תזוזה, ריפוי ב-HP מלא, ומצב שנגמר עם התור כשאין במה להשתמש בו
-function leftovers(G=S,deep=1){ const P=G.p[ME], by=new Map(), foes=[...G.p.keys()].filter(i=>G.p[i].side!==P.side&&G.p[i].hp>0), hitOp=d=>d.ops?.some(o=>o.op==='strike'||o.op==='atk'); for(const a of E.legal(G,ME)){ if(a.k==='m') continue; const d=E.defOf(P,a); if(!d) continue; const q=by.get(d.id)||{d,as:[]}; q.as.push(a); by.set(d.id,q); }
+// פעולות וקלפים שיש להם עכשיו מהלך חוקי עם השפעה, מהמקום שבו עומדים. לא נספרים: פעם במשחק, קלף שרק מזיז אותי, Disengage, תזוזה, ריפוי ב-HP מלא, ומצב שנגמר עם התור כשאין במה להשתמש בו
+function leftovers(G=S){ const P=G.p[ME], by=new Map(), foes=[...G.p.keys()].filter(i=>G.p[i].side!==P.side&&G.p[i].hp>0), hitOp=d=>d.ops?.some(o=>o.op==='strike'||o.op==='atk'); for(const a of E.legal(G,ME)){ if(a.k==='m') continue; const d=E.defOf(P,a); if(!d) continue; const q=by.get(d.id)||{d,as:[]}; q.as.push(a); by.set(d.id,q); }
   const all=[...by.values()], pays=(d,x)=>[...x.cost].every(c=>c==='m'||P[c]>[...d.cost].filter(y=>y===c).length), on=(t,id)=>{ const s=G.p[t].st.find(x=>x.id===id), i=statuses[id].images; return !!s&&!(i&&s.left<i); };
-  const worth=({d,as})=>{ const ops=d.ops||[], conc=ops.find(o=>o.op==='conc'); if(d.cost==='m') return false; if(d.lift||hitOp(d)) return true;
-    const gain=ops.find(o=>o.op==='gain'); if(gain){ if(gain.slots&&P.slots<E.slotMax(P)) return true; if(!deep||!(gain.a||gain.b)) return false; const C=E.clone(G), Q=C.p[ME]; if(gain.a) Q.a+=gain.a; if(gain.b) Q.b+=gain.b; if(gain.slots) Q.slots=Math.min(E.slotMax(Q),Q.slots+gain.slots); if(gain.sneak) delete Q.tused.sneak; const k=gain.a?'a':'b'; return leftovers(C,0).some(x=>x.cost.includes(k)); }
+  const worth=({d,as})=>{ const ops=d.ops||[], conc=ops.find(o=>o.op==='conc'); if(d.cost==='m'||d.once||d.uniq) return false; if(d.lift||hitOp(d)) return true; if(d.pick==='tele'||d.pick==='leap') return false;
+    const gain=ops.find(o=>o.op==='gain'); if(gain) return !!gain.slots&&P.slots<E.slotMax(P);
     const heal=ops.find(o=>o.op==='heal'); if(heal) return heal.all?E.cured(G,ME,heal).length>0:as.some(a=>E.healRoom(G.p[a.t??ME],heal)>0);
     if(d.pick==='zone'){ if(zones[d.zone].enter) return false; const sp=E.spots(G,ME,d); return foes.some(f=>sp.some(s=>E.under(G.p[f],s.cells))); } if(d.pick==='pillar') return E.spots(G,ME,d).some(s=>foes.some(f=>E.under(G.p[f],s.cells)));
     if(d.pick||d.range&&!d.aid) return true;
     const st=conc||ops.find(o=>o.op==='st'&&(statuses[o.id].at!=='end'||statuses[o.id].adv||statuses[o.id].reach)); if(!st) return false; if(conc&&P.conc?.id===d.id&&!d.aid) return false;
     if(statuses[st.id].at==='end'&&!ops.some(o=>o.op==='st'&&statuses[o.id].at!=='end')) return !on(ME,st.id)&&all.some(x=>x.d!==d&&hitOp(x.d)&&pays(d,x.d)); return as.some(a=>!on(a.t??ME,st.id)); };
   return all.filter(worth).map(x=>x.d); }
-// "נשארה תנועה": רק כשאין שום דבר אחר לעשות, ויש צעד בלי Opportunity Attack. הטקסט ב-::after, אז גודל הכפתור לא משתנה
-function endHint(){ const b=$('.endb'); if(!b) return; const on=showEnds&&canAct()&&!S.les&&S.over===null&&!E.moveBlocked(S,ME)&&E.moves(S,ME).some(m=>!m.oa)&&!leftovers().length; if(on){ b.dataset.mv=T.ends.move; b.setAttribute('aria-label',`${T.end}, ${T.ends.move}`); } else { delete b.dataset.mv; b.removeAttribute('aria-label'); } }
+// "נשארה תנועה": רק כשאין שום דבר אחר לעשות, אף יריב לא צמוד אליי, ויש צעד בלי Opportunity Attack. הטקסט ב-::after, אז גודל הכפתור לא משתנה
+function endHint(){ const b=$('.endb'); if(!b) return; const on=showEnds&&canAct()&&!S.les&&!living().some(i=>!E.air(S.p[i])&&E.beside(S,i,S.p[ME].pos))&&!E.moveBlocked(S,ME)&&E.moves(S,ME).some(m=>!m.oa)&&!leftovers().length; if(on){ b.dataset.mv=T.ends.move; b.setAttribute('aria-label',`${T.end}, ${T.ends.move}`); } else { delete b.dataset.mv; b.removeAttribute('aria-label'); } }
 function askEnd(){ if(!canAct()||$('.endq')) return; const l=showEnds&&!S.les?leftovers():[]; if(!l.length) return endTurn(); closePop(); hold(); const G=[['a',d=>d.cost.includes('a')],['b',d=>d.cost.includes('b')&&!d.cost.includes('a')],['',d=>!d.cost]].map(([k,f])=>[k,[...new Set(l.filter(f).map(d=>d.name))]]).filter(x=>x[1].length);
   const m=el(`<div class="modal endq" role="dialog" aria-label="${T.ends.ask}"><div class="bx"><h2>${T.ends.ask}</h2><ul>${G.map(([k,n])=>`<li class="q-${k||'free'}"><b>${k?costIc(k):''}<bdi>${k?T.cost[k]:T.ends.free}</bdi></b><span>${n.slice(0,4).map(bdi).join(', ')}${n.length>4?` ${T.ends.more(n.length-4)}`:''}</span></li>`).join('')}</ul><div class="row"><button class="btn yes">${T.end}</button><button class="btn alt no">${T.back}</button></div></div></div>`,app), x=()=>m.remove();
   m.querySelector('.no').onclick=x; m.onclick=e=>{ if(e.target===m) x(); }; m.querySelector('.yes').onclick=()=>{ x(); endTurn(); }; }
 function sync(){ V=E.clone(S); render(); }
 // ---------- לולאת המשחק ----------
-async function drive(gen,g){ let r=gen.next(); for(;;){ await play(g); if(g!==game) return; if(r.done){ flushEnds(); return tally(); } const q=r.value; r=gen.next(ours(q.w)?await ask(q,g):AI.react(S,q)); } }
-async function loop(g,mid){ while(S.over===null&&g===game){ let w=S.turn;
+async function drive(gen,g){ let r=gen.next(); for(;;){ if(g===game){ if(S.over!==null) settle(); else if(closed()&&sel) closePop(); } await play(g); if(g!==game) return; if(r.done){ flushEnds(); return tally(); } const q=r.value; r=gen.next(ours(q.w)?await ask(q,g):AI.react(S,q)); } }
+async function loop(g,mid){ begun=mid?S.turn:-1; while(S.over===null&&g===game){ let w=S.turn;
     if(!mid){ await drive(E.begin(S),g); if(g!==game) return; sync(); } mid=false; if(S.over!==null) break; w=S.turn; // כניסה באמצע קרב יכולה לשנות את מי שמשחק עכשיו
     // גיבור שנפל בתחילת התור שלו (חומצה, שטח): התור נגמר לבד
     if(ours(w)&&S.p[w].hp<=0) await wait(400);
     else if(ours(w)){ ME=w; busy=false; hurry=false; const p=new Promise(r=>resolveTurn=r); render(); store(snap()); await p; if(g!==game) return; }
     else if(classes[S.p[w].cls].brain){ let i=0; for(const a of (J?.brain?.(S)||classes[S.p[w].cls].brain)(S,E)){ await wait(i++?260:120); if(g!==game) return; await drive(E.act(S,a),g); if(g!==game) return; sync(); if(S.over!==null||S.p[w].hp<=0) break; } }
     else for(let i=0;i<14&&S.over===null;i++){ await wait(i?260:120); if(g!==game) return; const a=playing==='hard'?AI.choose(S,{samples:DC.aiSamples,depth:2,ms:DC.aiMs}):AI.normal(S,w)||{k:'e'}; if(g!==game) return; if(a.k==='e') break; await drive(E.act(S,a),g); if(g!==game) return; sync(); }
-    if(S.over===null){ await drive(E.finish(S),g); if(g!==game) return; sync(); } await summary(); if(g!==game) return; }
+    begun=-1; if(S.over===null){ await drive(E.finish(S),g); if(g!==game) return; sync(); } await summary(); if(g!==game) return; }
   if(g===game) finale(); }
 const askOdds=(R,name,notes=[])=>{ const o=oddsText(R); return `<div class="oq">${name?`<bdi>${name}</bdi>`:''}${odBox(o)}${exBox(o,o.notes.concat(notes))}</div>`; };
 // קלף Reaction שתוקף או מטיל Save על מי שפגע: אותה שורה, בחלון השאלה
@@ -4478,7 +4509,9 @@ function ask(q,g){ return new Promise(ok=>{ const done=v=>{ asking=false; $('.ga
   if(q.k==='opp'){ const m=el(`<div class="react" role="dialog">${whom}<h2>${T.oa}</h2><div class="q">${T.oppQ(nameOf(q.by),q.name)}</div>${showOdds?askOdds(E.odds(S,ME,E.oppOf(P).def,{t:q.by,ops:[E.oppOf(P).op],opp:1}),'',oppWhy(S,ME,q.by)?[['edge',oppWhy(S,ME,q.by)]]:[]):''}<div class="row"><button class="btn yes">${T.oppYes}</button><button class="btn alt no">${T.oppNo}</button></div></div>`,app); const end=v=>{ m.remove(); if(g===game) done(v); }; m.querySelector('.yes').onclick=()=>end(true); m.querySelector('.no').onclick=()=>end(false); J?.ask(m,q); return; }
   const m=el(`<div class="react" role="dialog">${whom}<h2>Reaction</h2><div class="q">${q.on==='guard'?T.duo.guard(nameOf(q.by),nameOf(q.t)):T.reactQ[q.on](q.on==='hit'?q.total:q.n,q.ac)}</div><div class="opts ${one?'one':''}">${q.opts.map(id=>cardHTML(id,P,{big:1})).join('')}</div>${afterOdds(q)}<div class="row"><button class="btn alt no">${T.no}</button></div></div>`,app);
   const end=v=>{ m.remove(); if(g===game) done(v); }; m.querySelector('.no').onclick=()=>end(null); m.querySelectorAll('.card').forEach(c=>c.onclick=()=>end(c.dataset.id)); J?.ask(m,q); }); }
-function finale(){ store(null); phase='end'; const w=S.over===S.p[ME].side; tell('finale',{win:w}); if(J) return J.end(w); if(TM) return TM.end(w); const P=S.p[S.over]; endScreen({ win:w, who:w?'':T.duo.foe, figs:[P], again:()=>start(side,undefined,rival), swap:T.swap, other:()=>start(rival,undefined,side) }); }
+// התוצאה נשמרת מיד כשהקרב נגמר, פעם אחת, לפני ההצגה של המכה ושל הסיכום. finale = רק המסכים
+let settled=0; const weWon=()=>S.over===S.p[ME].side; function settle(){ if(settled===game) return; settled=game; closePop(); if(J) J.result(weWon()); else store(null); }
+function finale(){ settle(); phase='end'; const w=weWon(); tell('finale',{win:w}); if(J) return J.end(w); if(TM) return TM.end(w); const P=S.p[S.over]; endScreen({ win:w, who:w?'':T.duo.foe, figs:[P], again:()=>start(side,undefined,rival), swap:T.swap, other:()=>start(rival,undefined,side) }); }
 // מסך הסוף של 1 נגד 1 ושל 2 נגד 2: מי שניצח, על קרני ויטראז'
 function endScreen({ win, who, figs, again, swap, other }){ el(`<div class="modal dend ${win?'w':'l'}">${DK.rays(win)}<div class="bx">${who?`<h3 class="who">${who}</h3>`:''}<div class="two">${figs.map(P=>`<span class="${P.hp<=0?'dn':''}">${DC.figure(P.cls)}<b>${classes[P.cls].name}</b><small>${P.hp>0?`<bdi>${P.hp}/${P.max}</bdi> HP`:T.fallen}</small></span>`).join('')}</div><div class="endt ${win?'w':'l'}">${win?T.win:T.lose}</div><div>${T.rounds(S.round)}</div><div class="row"><button class="btn" id="ag">${T.again}</button><button class="btn alt" id="sw">${swap}</button></div><button class="chip" id="mn" style="min-height:44px">${T.menu}</button></div></div>`,app);
   $('#ag').onclick=again; $('#sw').onclick=other; $('#mn').onclick=()=>{ leave(); menu(); }; }
@@ -4540,8 +4573,8 @@ function face(e){ if(e.t==='roll'){ const tot=e.r+e.b, ok=(ours(e.w))===e.hit; r
 const saveName=e=>`${e.stat.toUpperCase()} ${e.check?'Check':'Save'}`;
 const ROWS=['.hd','.nd','.eq','.rs'];
 // end = איך החלון ייראה בסוף. הגובה של כל שורה נמדד לפיו מראש, בכל ההטלות שברצף, אז כשהחישוב והתוצאה מופיעים שום דבר לא זז
-function lay(D,e,f,end){ const why=T.edgeText(e.ed); D.className='dice on '+(f.big?'':'sm ')+(ours(e.w)?'':'foe')+(end?landed(e):''); D.innerHTML=`<div class="hd">${f.head}</div>${showOdds&&e.need!==undefined?`<div class="nd">${e.ac===undefined?T.odds.dieNeed(e.need):T.odds.need(e.need)}</div>`:''}<div class="ds">${e.d.map(()=>`<div class="d ${calm||end?'':'spin'}">${DC.die()}<b></b></div>`).join('')}</div><div class="eq"></div><div class="rs"></div>`; if(end) told2(D,e,f); return why; }
-const told2=(D,e,f)=>{ const why=T.edgeText(e.ed), R=D.querySelector('.rs'); D.querySelector('.eq').innerHTML=f.eq+(why?`<small class="why">${why}</small>`:''); R.innerHTML=f.res; R.classList.add(good(f.ok)); };
+function lay(D,e,f,end){ const why=T.edgeText(whoNear(V,e.w,e.ed)); D.className='dice on '+(f.big?'':'sm ')+(ours(e.w)?'':'foe')+(end?landed(e):''); D.innerHTML=`<div class="hd">${f.head}</div>${showOdds&&e.need!==undefined?`<div class="nd">${e.ac===undefined?T.odds.dieNeed(e.need):T.odds.need(e.need)}</div>`:''}<div class="ds">${e.d.map(()=>`<div class="d ${calm||end?'':'spin'}">${DC.die()}<b></b></div>`).join('')}</div><div class="eq"></div><div class="rs"></div>`; if(end) told2(D,e,f); return why; }
+const told2=(D,e,f)=>{ const why=T.edgeText(whoNear(V,e.w,e.ed)), R=D.querySelector('.rs'); D.querySelector('.eq').innerHTML=f.eq+(why?`<small class="why">${why}</small>`:''); R.innerHTML=f.res; R.classList.add(good(f.ok)); };
 const landed=e=>(e.r===20?' n20':'')+(e.r===1?' n1':'')+(e.crit?' crit':e.hit===false||e.ok?' miss':'');
 let rowsAt=null; async function dice(e,f){ hushAll(); const D=$('.dice'), all=[e,...chain]; $('.game').classList.add('rolling'); if(!rowsAt){ rowsAt={}; for(const x of all){ lay(D,x,x===e?f:face(x),1); for(const q of ROWS){ const r=D.querySelector(q); if(r) rowsAt[q]=Math.max(rowsAt[q]||0,r.getBoundingClientRect().height); } } }
   const why=lay(D,e,f), big=f.big, more=chain.length>0; for(const q of ROWS) if(D.querySelector(q)) D.querySelector(q).style.minHeight=rowsAt[q]+'px';
@@ -4575,13 +4608,13 @@ function outcome(e){ const mine=ours(e.w), n=e.name;
   if(e.dmg!==undefined) return [(!e.dmg?T.save.none:e.ok?T.save.half:e.ev?T.save.failHalf:T.save.fail)+(e.ev?` <small class="ev">${T.evasion}</small>`:''),mine===!e.dmg];
   return [e.ok?T.save.resist:(e.fx||[]).map(i=>statuses[i].name).join(', ')||T.hit,mine===e.ok]; }
 // ביומן: שתי הקוביות, איזו נבחרה ולמה
-const logWhy=e=>{ const t=T.edgeText(e.ed); return t?`<small class="wy">${e.d.length>1?T.edge.dice(e.d,e.r)+'. ':''}${t}</small>`:''; };
+const logWhy=e=>{ const t=T.edgeText(whoNear(V,e.w,e.ed)); return t?`<small class="wy">${e.d.length>1?T.edge.dice(e.d,e.r)+'. ':''}${t}</small>`:''; };
 // במחשב הקלף של היריב נשאר בצד עד המהלך הבא, כדי שיהיה זמן לקרוא. נגיעה בו סוגרת
 
 // הלחש או האש בדרך למי שהטיל Save. בכמה הטלות ברצף הכול יוצא יחד, אחרי שהחלון נסגר
 let after1=[]; async function sent(e){ const k=DC.cues.kind(e.name); if(e.name&&!e.free&&!e.re&&!k.zone&&(e.dmg||!e.ok)&&!(TM&&(TM.blast||foeOf(e.w)===e.w))) await fly(foeOf(e.w),e.name,{to:V.p[e.w].pos}); }
 const H={
-  async turn(e){ if(!ours(e.w)||TM) closePop(); if(arrived===e.w){ arrived=null; const c=cell(V.p[e.w].pos); c.classList.add('ent'); await J?.joined?.(e.w); c.classList.remove('ent'); } $('.shown.stay')?.remove(); marked=null; pair=null; if(TM&&ours(e.w)){ ME=e.w; TM.peek(null); } V.turn=e.w; V.p[e.w].a=V.p[e.w].b=V.p[e.w].m=V.p[e.w].r=1; V.p[e.w].mu=0; V.p[e.w].tused={}; series=[]; if(e.round&&e.round!==told) log('h',T.round(e.round)); if(e.round===DC.rules.critFull) log('n',T.critFull); if(TM) render(); if(!E.fixed(V.p[e.w])) await toast(TM?(ours(e.w)?T.duo.turn:T.unitTurn)(nameOf(e.w)):ours(e.w)?T.yourTurn:multi()?T.unitTurn(nameOf(e.w)):T.foeTurn,ours(e.w)?620:480); if(e.round===DC.rules.clear-1&&V.wall){ log('n',T.clearSoon); await toast(`<small>${T.clearSoon}</small>`,1300); } },
+  async turn(e){ begun=e.w; if(!ours(e.w)||TM) closePop(); if(arrived===e.w){ arrived=null; const c=cell(V.p[e.w].pos); c.classList.add('ent'); await J?.joined?.(e.w); c.classList.remove('ent'); } $('.shown.stay')?.remove(); marked=null; pair=null; if(TM&&ours(e.w)){ ME=e.w; TM.peek(null); } V.turn=e.w; V.p[e.w].a=V.p[e.w].b=V.p[e.w].m=V.p[e.w].r=1; V.p[e.w].mu=0; V.p[e.w].tused={}; series=[]; if(e.round&&e.round!==told) log('h',T.round(e.round)); if(e.round===DC.rules.critFull) log('n',T.critFull); if(TM) render(); if(!E.fixed(V.p[e.w])) await toast(TM?(ours(e.w)?T.duo.turn:T.unitTurn)(nameOf(e.w)):ours(e.w)?T.yourTurn:multi()?T.unitTurn(nameOf(e.w)):T.foeTurn,ours(e.w)?620:480); if(e.round===DC.rules.clear-1&&V.wall){ log('n',T.clearSoon); await toast(`<small>${T.clearSoon}</small>`,1300); } },
   // דמות שנכנסת באמצע קרב. כל מי שבאותו גל כבר ב-S, אז כולם נכנסים ל-V יחד ומופיעים אחד אחרי השני
   async join(e){ if(e.round){ log('h',T.round(e.round)); told=e.round; } const now=E.clone(S).p; for(let w=V.p.length;w<now.length;w++){ V.p.push(now[w]); late.add(w); now[w].pos=e.at; $('.board .plates').before(el(tokHTML(w))); $('.plates').append(el(pltHTML(w))); }
     V.p[e.w].pos=e.at; if(ours(e.w)){ arrived=e.w; V.turn=e.w; } render(); late.delete(e.w); render(); const t=tok(e.w), c=cell(e.at); log(good(ours(e.w)),T.duo.joined(nameOf(e.w)),e.w); t.classList.add('enter'); c.classList.add('ent'); await wait(320); t.classList.remove('enter'); c.classList.remove('ent'); },
@@ -4669,8 +4702,8 @@ addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(phase==='main'){ closeP
 DC.ui={ ev:H, leftovers:()=>leftovers().map(d=>d.id), lastOf, view, nav, get odds(){return showOdds}, wait, cell, tok, get S(){return S}, get V(){return V}, get foe(){return FOE}, start, menu, leave, fight, fits, modal, get picked(){ return sel&&sel.a; }, get at(){ return sel?.to; }, get oaAt(){ return sel&&sel.a.k==='m'&&sel.to!==undefined&&sel.spots.get(sel.to)?.oa?sel.to:null; }, figure:c=>DC.figure(c), describe, cardHTML, team, redraw:render, keep:()=>store(snap()), close:closePop, target:retarget, state:()=>({phase,me:ME,busy,turn:S&&S.turn===ME,ready:!!canAct()}) };
 const hot=window.claude&&window.claude.hot; if(hot&&hot.snapshot) hot.snapshot(()=>({save:kept,journey:DC.journeyUI?.kept(),j2:DC.journey2UI?.kept(),duo:DC.duoUI?.kept()}));
 // מה ש-duo-ui.js ו-desk.js צריכים מהממשק
-if(DC.duoUI){ Object.assign(H,DC.duoUI.events); DC.duoUI.init({ view, get V(){return V}, get S(){return S}, get E(){return E}, get ME(){return ME}, get FOE(){return FOE}, set FOE(w){FOE=w}, get sel(){return sel}, get odds(){return showOdds}, get logs(){return logs}, get phase(){return phase}, T, $, el, app, icon, ours, living, targets, nameOf, statusOf:id=>statuses[id], classOf:id=>classes[id], cardOf:id=>cards[id], zoneOf:id=>zones[id], concCard, cardHTML, chip, info, modal, prep, pick1, versus, num, describe, costIc, pct, cx, cy, vis, cvIc, kindOf, resOf, retarget, closePop, rowOf, render, sheet, paint, openLog, openQuit, sndBtn, bindSnd, log, float, toast, wait, good, menu, about, canAct, calm, blockedMe, whyText, sideOff, endScreen, tools, bindTools, get BIG(){return BIG}, get team(){return !!TM}, late }); }
-DC.drag.init({ get V(){return V}, get S(){return S}, get E(){return E}, get ME(){return ME}, get FOE(){return FOE}, get sel(){return sel}, get phase(){return phase}, calm, $, el, canAct, cardOf:id=>cards[id], shootable:targets, big:w=>E.fixed(V.p[w]), nameOf, pct, concWarn, selOdds, pick, retarget, zoneAt, hurtsUs, commit, closePop, paint, sheet, mute:v=>{ muted=v; }, panels:()=>{ if(TM) DC.duoUI.panels(); }, unhover:()=>desk()&&DK.zoom(null) });
+if(DC.duoUI){ Object.assign(H,DC.duoUI.events); DC.duoUI.init({ view, get V(){return V}, get S(){return S}, get E(){return E}, get ME(){return ME}, get FOE(){return FOE}, set FOE(w){FOE=w}, get sel(){return sel}, get odds(){return showOdds}, get logs(){return logs}, get phase(){return phase}, T, $, el, app, icon, ours, living, targets, nameOf, statusOf:id=>statuses[id], classOf:id=>classes[id], cardOf:id=>cards[id], zoneOf:id=>zones[id], concCard, cardHTML, chip, info, modal, prep, pick1, versus, num, describe, costIc, pct, cx, cy, vis, cvIc, kindOf, resOf, retarget, closePop, rowOf, render, sheet, paint, openLog, openQuit, sndBtn, bindSnd, log, float, toast, wait, good, menu, about, canAct, calm, blockedMe:whyNow, lockOf, whyText, sideOff, endScreen, tools, bindTools, get BIG(){return BIG}, get team(){return !!TM}, late }); }
+DC.drag.init({ get V(){return V}, get S(){return S}, get E(){return E}, get ME(){return ME}, get FOE(){return FOE}, get sel(){return sel}, get phase(){return phase}, calm, $, el, canAct, closed, cardOf:id=>cards[id], shootable:targets, big:w=>E.fixed(V.p[w]), nameOf, pct, concWarn, selOdds, pick, retarget, zoneAt, hurtsUs, commit, closePop, paint, sheet, mute:v=>{ muted=v; }, panels:()=>{ if(TM) DC.duoUI.panels(); }, unhover:()=>desk()&&DK.zoom(null) });
 const boot=d=>{ if(d&&d.save) kept=d.save; DC.journeyUI?.boot(d?.journey); DC.journey2UI?.boot(d?.j2); DC.duoUI?.boot(d?.duo); shelve(); menu(); };
 if(hot&&hot.ready) hot.ready(boot); else boot(hot&&hot.data);
 })();

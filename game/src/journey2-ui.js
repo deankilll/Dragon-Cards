@@ -54,8 +54,9 @@ function hooks(fi,F,re){ fight=F; const thing=p=>DC.ui.S?.pillars.includes(p)&&F
   prop:p=>thing(p)?DC.j2art.props[F.props[p]]():'', propName:p=>thing(p)?N.props[F.props[p]]:'',
   save:x=>{ const y=x?{ ...copy(x), f:F.id, rev:F.rev||0 }:null; if(re) data.replay=y; else data.run.snap=y; save(); },
   // התוצאה נשמרת מיד, והמסך מתחלף אחרי רגע כדי שרואים את הסוף
-  end:win=>{ const run=data.run; done(); start(); if(re) data.replay=null; else if(win){ J.won(run); if(J.FIGHTS[run.next]?.boon) run.boon=null; /* שיפור שנבחר קודם ב"לפתוח הכול" לא מדלג על הבחירה */ } else J.lost(run); save(); const now=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===now) !win?U.loseScreen({ look:F.look, again:()=>play(fi,re), go:map, more:F.boon&&{ html:swap(), go:()=>boons(()=>play(fi,re)) } }):re&&fi===J.FIGHTS.length-1?ending(F):re?U.rewon(F,F.lvl,map,{ title:F.won, bye:F.bye }):victory(fi); },1100*DC.speed); },
-  quit:()=>{ start(); map(); }, rows, bind, render, ask(){}, acted(){ if(cur) close(); }, before(){}, after(){}, brain:()=>null }; }
+  result:win=>{ const run=data.run; done(); start(); if(re) data.replay=null; else if(win){ J.won(run); if(J.FIGHTS[run.next]?.boon) run.boon=null; /* שיפור שנבחר קודם ב"לפתוח הכול" לא מדלג על הבחירה */ } else J.lost(run); save(); },
+  end:win=>{ const now=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===now) !win?U.loseScreen({ look:F.look, again:()=>play(fi,re), go:map, more:F.boon&&{ html:swap(), go:()=>boons(()=>play(fi,re)) } }):re&&fi===J.FIGHTS.length-1?ending(F):re?U.rewon(F,F.lvl,map,{ title:F.won, bye:F.bye }):victory(fi); },1100*DC.speed); },
+  quit:()=>{ start(); map(); }, rows, bind, render, ask(){}, acted:a=>{ if(cur) close(!!TIP[cur].card&&a.id===TIP[cur].card); }, before(){}, after(){}, brain:()=>null }; }
 // מי שמצטרף אומר את המשפט שלו (say). הבועה לידו, החץ אליו, ונגיעה מקצרת. המקום לפי המוקאפ: שלוש המשבצות שלידו, באותה שורה
 async function joined(w){ const P=DC.ui.V.p[w], u=fight?.join?.flatMap(j=>j.units).find(u=>u.cls===P.cls&&u.say); if(!u) return; const rect=p=>DC.ui.cell(p).getBoundingClientRect(), W=E().W, x=P.pos%W, y0=P.pos-x, right=x<W/2, a=rect(y0+(right?Math.min(x+1,W-1):Math.max(x-3,0))), z=rect(y0+(right?Math.min(x+3,W-1):Math.max(x-1,0))), b=document.createElement('div');
   b.className='spk'; b.setAttribute('role','status'); b.innerHTML=`<p>${u.say}</p>`; app.append(b); b.style.left=a.left+4+'px'; b.style.width=z.right-a.left-8+'px'; const h=b.offsetHeight, top=Math.min(Math.max((a.top+z.bottom)/2-h/2,a.top+3),innerHeight-h-6); b.style.top=top+'px';
@@ -71,6 +72,9 @@ const TIP={ adv:{ at:()=>$$('.fadv').map(x=>x.closest('.tok').querySelector('.fi
 // התור הראשון של Cleric, ודמות ששוכבת ועוד אפשר להרים. החץ אל הדמות עצמה
 const body=w=>DC.ui.tok(w).querySelector('.fig'), fallen=V=>V.p.findIndex(P=>P.side===0&&P.hp<=0&&!P.raised);
 TIP.cleric={ want:c=>c.V.p[c.ME].cls==='cleric', at:()=>[body(DC.ui.state().me)] };
+// Shield of Faith, בשני צעדים: הקלף, ואחרי שנבחר ה-Fighter. נחשב כהוצג רק כשהוטל או נסגר (done). אם אי אפשר להטיל עכשיו על ה-Fighter, הוא מחכה לתור אחר
+const pal=V=>V.p.findIndex(P=>P.cls==='fighter');
+TIP.faith={ card:'faithcard', want:c=>{ const P=c.V.p[c.ME], w=pal(c.V); return P.cls==='cleric'&&P.hand.includes('faithcard')&&w>=0&&!DC.duo.engine.blocked(c.V,c.ME,DC.duo.cards.faithcard,w); }, at:()=>$$('.hand .card[data-id=faithcard]').slice(-1), then:()=>[body(pal(DC.ui.V))] };
 TIP.down={ want:c=>c.V.p[c.ME].hp>0&&fallen(c.V)>=0, at:()=>[body(fallen(DC.ui.V))], name:()=>DC.duo.classes[DC.ui.V.p[fallen(DC.ui.V)].cls].name };
 // Hold Person תפס גיבור, וה-Fanatic ריפא. החץ אל ה-Fanatic
 const fan=V=>V.p.findIndex(P=>P.cls==='fanatic'&&P.hp>0), atFan=()=>{ const w=fan(DC.ui.V); return w<0?[]:[body(w)]; };
@@ -102,7 +106,7 @@ TIP.rage={ want:c=>wing3(c.V)?.ph===3, at:()=>$$('.cell .wl').slice(0,1).map(x=>
 TIP.adv.want=()=>TIP.adv.at().length>0;
 // נחשב כהוצג רק כשהוא נסגר: מי שיצא באמצע יראה אותו כשיחזור
 // הסבר שנעלם מהר כי התור נגמר או כי פעלת (ולא בלחיצה עליו) עוד לא נקרא, אז הוא יחזור. SHOWN = כמה זמן מספיק
-let since=0, shut=-1e9; const SHOWN=1500, GAP=400; const done=read=>{ if(cur){ if(read||performance.now()-since>=SHOWN) data.tips.seen[cur]=1; cur=null; save(); } }, close=read=>{ done(read); unhint(); }, unhint=()=>{ DC.guide.hide(); $$('.hint').forEach(x=>x.classList.remove('hint')); };
+let since=0, shut=-1e9; const SHOWN=1500, GAP=400; const done=read=>{ if(cur){ if(read||!TIP[cur].card&&performance.now()-since>=SHOWN) data.tips.seen[cur]=1; cur=null; save(); } }, close=read=>{ done(read); unhint(); }, unhint=()=>{ DC.guide.hide(); $$('.hint').forEach(x=>x.classList.remove('hint')); };
 const off=()=>{ data.tips.off=1; save(); close(1); };
 // מה שהבועה לא מסתירה אף פעם: דמויות, HP, ‏AC, ‏ADV וכפתורים
 const keep=()=>[...$$('.tok').filter(t=>DC.ui.V.p[t.dataset.u].hp>0).map(t=>t.querySelector('.fig')),...$$('.plt .hpb,.plt .acb,.fadv,.pan .hp,.tile .hp,.tile .ac,.pan .bust,.tile .bust,.game .ab,.game .endb,.tools button')].filter(x=>x&&x.getBoundingClientRect().width);
@@ -111,8 +115,8 @@ function marks(V){ const mine=V.p.map((P,w)=>w).filter(w=>V.p[w].side===0&&V.p[w
 function render(c){ marks(c.V); DC.dragonUI.draw(); if(data.tips.off) return unhint(); if(c.V.turn!==c.ME){ done(); return unhint(); }
   if(cur&&!TIP[cur].want(c)) done();
   if(c.ready&&!cur&&!DC.ui.picked){ cur=(fight?.tips||[]).find(id=>!data.tips.seen[id]&&TIP[id].want(c))||null; if(cur) since=performance.now(); }
-  const to=cur&&!DC.ui.picked?TIP[cur].at():[]; if(!to.length) return unhint(); $$('.hint').forEach(x=>x.classList.remove('hint')); (cur==='adv'?$$('.fadv'):to).forEach(x=>x.classList.add('hint'));
-  const t=N.tip[cur], odds=DC.ui.odds; DC.guide.say({ key:'j2:'+cur+(odds?'':'-'), text:typeof t==='function'?t(odds,TIP[cur].name?.()):t, at:to, keep, quiet:cur==='adv', clean:1, top:1, wide:['adv','axe','slots','cover','inside','rogue','sneak','breath','song'].includes(cur), btn:[L.gotIt,()=>{ /* לחיצה כפולה על ההסבר הקודם לא סוגרת גם את זה */ if(performance.now()-shut<GAP) return; shut=performance.now(); close(1); DC.ui.redraw(); }], side:[L.noTips,off] }); }
+  const T0=TIP[cur], pk=DC.ui.picked, two=!!(cur&&pk&&T0.card===pk.id), to=cur&&(!pk||two)?(two?T0.then():T0.at()):[]; if(!to.length) return unhint(); $$('.hint').forEach(x=>x.classList.remove('hint')); (cur==='adv'?$$('.fadv'):to).forEach(x=>x.classList.add('hint'));
+  const t=N.tip[cur+(two?2:'')], odds=DC.ui.odds; DC.guide.say({ key:'j2:'+cur+(two?2:'')+(odds?'':'-'), card:T0.card, text:typeof t==='function'?t(odds,TIP[cur].name?.()):t, at:to, keep, quiet:cur==='adv', clean:1, top:1, wide:['adv','axe','slots','cover','inside','rogue','sneak','breath','song'].includes(cur), btn:[L.gotIt,()=>{ /* לחיצה כפולה על ההסבר הקודם לא סוגרת גם את זה */ if(performance.now()-shut<GAP) return; shut=performance.now(); close(1); DC.ui.redraw(); }], side:[L.noTips,off] }); }
 // ההסבר על ADV בלי חץ: התגים עצמם מודגשים, וחץ היה עובר על HP
 // בחירה שנפתחה או נסגרה משנה את ההסבר
 const again=()=>setTimeout(()=>{ if(cur&&$('.game.th')) DC.ui.redraw(); },0);

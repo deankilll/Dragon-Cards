@@ -43,7 +43,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .card.big .ty{display:flex;gap:10px;justify-content:center;margin-top:auto;padding:4px 6px 10px;font-size:13px;color:#ddcdb8;align-items:center}.card .ty{display:none}.card .ty span{display:flex;gap:4px;align-items:center}
 .card.big.long{aspect-ratio:auto;min-height:300px}
 /* ---- משחק ---- */
-.game{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(170px,1fr) auto auto auto;padding:max(6px,env(safe-area-inset-top)) 8px max(4px,env(safe-area-inset-bottom));gap:6px;max-width:1280px;margin:auto}
+.game{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(170px,1fr) auto auto auto auto;padding:max(6px,env(safe-area-inset-top)) 8px max(4px,env(safe-area-inset-bottom));gap:6px;max-width:1280px;margin:auto}
 /* שורת היריב והפאנל שלי: עיגול פרצוף, ולוחית שיוצאת ממנו. אותו מבנה בכל המצבים. במחשב desk.css מסדר את אותם חלקים אחרת */
 .pan{display:flex;align-items:center;position:relative;min-width:0}
 .pan>.bust{width:66px;height:66px;z-index:1;border:3px solid var(--good);background:var(--disc);box-shadow:0 0 0 2px #2a1712,0 0 0 3.5px var(--brass),0 3px 7px #000a}.pan.foe>.bust{width:58px;height:58px;border-color:var(--bad)}.pan.on>.bust{box-shadow:0 0 0 3px var(--gold),0 0 15px 3px #e2b04fcc}
@@ -137,8 +137,9 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .sts{position:relative;display:flex;gap:3px;flex:none}.sts:empty{display:none}.sts::after{content:'';position:absolute;inset:-13px -6px}.sts i{height:19px;min-width:19px;padding:0 2px;border-radius:5px;display:flex;align-items:center;justify-content:center;gap:1px;background:#2b3c4a;color:#bfeadf;font:700 12px/1 var(--f)}.sts i.bad{background:#5a2432;color:#ffc3bd}.sts i.cc{background:#2c1746;color:#e3b8ff}.sts .ic{font-size:13px}
 .pan.me .meta{display:block}.eco{display:flex;gap:4px}.eco .chip{flex:1;min-width:0;min-height:32px;border-radius:9px;background:var(--inset);box-shadow:inset 0 0 0 1.5px var(--brass);font:800 16px/1 var(--f)}.eco .chip.no{opacity:.38;filter:grayscale(1)}.eco .ic{font-size:17px}
 .endb{width:70px;height:70px;min-height:0;flex:none;z-index:1;margin-inline-start:5px;padding:0 9px;border-radius:50%;background:var(--coin);color:#2a1a04;box-shadow:0 0 0 3px #3a2017,0 0 0 5px var(--brass),0 4px 9px #000a;font:800 18px/1.02 var(--h);text-align:center}.endb[disabled]{opacity:1;background:var(--coin-off);color:#f1e6dc}
-.endb.done{animation:glow 1.200s infinite alternate}@keyframes glow{to{box-shadow:0 0 0 3px #3a2017,0 0 0 5px #ffd98a,0 0 18px 6px #ffd26799}}
-.acts{display:flex;gap:6px;min-height:50px;overflow-x:auto;scrollbar-width:none;padding:1px}.acts::-webkit-scrollbar{display:none}
+/* הכפתור, הטבעת, הזוהר והתווית: תמיד לפחות 4 פיקסלים בתוך המסך (8 של המסגרת ועוד 6), אז הזוהר נגמר 10 פיקסלים מהכפתור */
+@media (max-width:899px){.pan.me .endb{margin-inline-end:6px}}.endb.done{animation:glow 1.200s infinite alternate}@keyframes glow{to{box-shadow:0 0 0 3px #3a2017,0 0 0 5px #ffd98a,0 0 4px 6px #ffd267,inset 0 0 12px #fff6}}
+.acts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}.acts::-webkit-scrollbar{display:none}
 .ab{flex:1 0 67px;min-height:48px;border-radius:11px;background:var(--able);border:2px solid var(--able-edge);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;line-height:1.1;gap:3px;padding:3px 4px;direction:ltr;text-align:center}
 .ab .tp{display:flex;gap:4px;align-items:center;font-size:15px}.ab .tp .ic.k{color:#f3e7c9}
 .ab .stp{color:var(--mov);font-size:15px;line-height:1;font-variant-numeric:tabular-nums}.ab.off{color:#a79c9c;background:#251c25}.ab.off .tp{opacity:.5}.ab.ok{border-color:#d0a24c}
@@ -180,7 +181,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .lvs li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#ffffff0d;border:2px solid transparent}.lvs .n{font:800 24px var(--h);text-align:center;color:var(--gold)}.lvs .ft{display:grid;gap:6px;min-width:0}.lvs h3{font-size:17px;display:flex;gap:6px;align-items:center;justify-content:flex-start;text-align:start}.lvs p{font-size:14px;line-height:1.35}.lvs .up{display:grid;gap:3px;justify-items:end;font-weight:700;font-size:14px;color:#8fe6cd;white-space:nowrap;font-variant-numeric:tabular-nums}.lvs .up span{display:flex;gap:4px;align-items:center;direction:ltr}.lvs .up .k-slot{color:var(--slot)}.lvs .up .k-stamina{color:var(--stamina)}
 .lvs .got{background:#24443f}.lvs .now{border-color:var(--gold);background:#4a3c1c}.lvs .next{background:none;border-color:#ffffff14}.lvs .next>*{opacity:.68}
 .tools{display:flex;gap:4px;flex:none;margin-inline-start:6px}.tools button,.jrn header button{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;background:#1d1520;border:2px solid var(--brass);color:var(--ink);font-size:19px;box-shadow:0 2px 5px #0008}.jrn{display:none}
-@media (max-width:899px){.mono .strip{display:none}.pan.foe{grid-row:1}.arena{grid-row:2}.pan.me{grid-row:3}.acts{grid-row:4}.hand{grid-row:5}.game>*{grid-column:1}}
+@media (max-width:899px){.mono .strip{display:none}.pan.foe{grid-row:1}.arena{grid-row:2}.pan.me{grid-row:3}.acts{grid-row:4;height:54px}.acts .ab{min-height:0;padding-block:1px;gap:1px;line-height:1.04}.cans{grid-row:5}.hand{grid-row:6}.game>*{grid-column:1}}
 .card .rg{position:absolute;z-index:1;left:calc(var(--w)*.03);bottom:calc(var(--w)*.37);display:flex;align-items:center;gap:2px;background:#0e1222;border-radius:99px;padding:calc(var(--w)*.02) calc(var(--w)*.055);font:700 calc(var(--w)*.145)/1.1 var(--f);color:#dfe9ff;direction:ltr}.card.big .rg,.card.locked .rg{display:none}.dice .eq small{display:block;font-size:14px;color:#ffd9a0;text-align:center}
 /* חלונית הבחירה: מעל הפאנל והיכולות שלי, לא מעל הלוח ולא מעל היד */
 .sheet{grid-column:1;grid-row:3/5;z-index:25;background:#1a1420;border:2px solid var(--gold);border-radius:12px;padding:7px 10px;display:flex;gap:10px;min-height:0;overflow:hidden;animation:pop .15s}
@@ -210,9 +211,9 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .shown.drop{display:grid;justify-items:center;gap:8px}.shown.drop .card{animation:drop 1.1s both}.shown .cap{font:800 21px var(--h);background:#150d0be6;border:1px solid #ffd267;border-radius:10px;padding:4px 14px;white-space:nowrap}
 @keyframes drop{0%{transform:translateY(-14px) rotate(-7deg)}18%,70%{transform:none}100%{transform:translateY(26px) rotate(9deg);opacity:.25}}
 @media (max-width:899px){.acts.tight{gap:5px}.acts.tight .ab{flex:1 0 auto;min-width:46px;font-size:12px;padding:3px 3px}.acts.packed{gap:3px}.acts.packed .ab{flex:1 0 min-content;min-width:44px;font-size:11px;padding:2px 1px}}
-@media (max-width:899px){.acts.tight .ab[data-x=move]{flex:1.5 0 76px;font-size:13px}.acts.packed{margin-inline:-6px;gap:2px}.acts.packed .ab[data-x=move]{flex:1.4 0 59px;font-size:12px}.acts.packed .ab[data-x=move] .tp{font-size:20px;gap:3px}.acts.packed .ab[data-x=move] .stp{font-size:17px}.acts.over{margin-inline:0;flex-wrap:wrap;gap:4px;overflow:visible}.acts.over .ab,.duo .acts.over .ab{flex:1 0 66px;min-height:44px;font-size:12px;padding:1px 2px;letter-spacing:0}.acts.over .ab[data-x=move]{flex:1.5 0 90px}.acts.over .ab .tp{font-size:13px}.acts.over .ab{gap:1px;line-height:1.02}.acts.over .ab[data-x=move] .tp{font-size:20px}.game:has(.acts.over) .hand{height:102px}.game:has(.acts.over) .hand .rg{display:none}.game:has(.acts.over) :is(.hand,.hand .card:not(.big)){--w:66px}.game:has(.acts.over) .fan .card:not(.sel){top:7px}.game:has(.acts.over) .fan .card.r0.ok:not(.sel){top:3px}}
-@media (max-width:899px) and (max-height:720px){.game{gap:4px}.hand{height:134px}.hand,.hand .card:not(.big){--w:min(78px,calc((100vw - 38px)/4))}}
-@media (max-width:374px){.acts.packed:not(.over) .ab[data-x=move]{flex-basis:52px;padding-inline:0}.acts.packed:not(.over) .ab[data-x=move] .tp{font-size:18px;gap:2px}.acts.packed:not(.over) .ab[data-x=move] .stp{font-size:16px}.r1{gap:4px}.r1 .who{font-size:16px}.lvb{padding:4px 5px;font-size:12px}.pan.foe>.bust{width:52px;height:52px}.pan.foe .pl8{margin-inline-start:-25px;padding-inline:30px 7px}.slots{gap:4px;font-size:12.5px}.tools{margin-inline-start:4px;gap:3px}}
+@media (max-width:899px){.acts.tight .ab[data-x=move]{flex:1.5 0 76px;font-size:13px}.acts.packed{margin-inline:-6px;gap:2px}.acts.packed .ab[data-x=move]{flex:1.4 0 59px;font-size:12px}.acts.packed .ab[data-x=move] .tp{font-size:20px;gap:3px}.acts.packed .ab[data-x=move] .stp{font-size:17px}}
+@media (max-width:899px) and (max-height:720px){.game{gap:4px}}
+@media (max-width:374px){.acts.packed .ab[data-x=move]{flex-basis:52px;padding-inline:0}.acts.packed .ab[data-x=move] .tp{font-size:18px;gap:2px}.acts.packed .ab[data-x=move] .stp{font-size:16px}.r1{gap:4px}.r1 .who{font-size:16px}.lvb{padding:4px 5px;font-size:12px}.pan.foe>.bust{width:52px;height:52px}.pan.foe .pl8{margin-inline-start:-25px;padding-inline:30px 7px}.slots{gap:4px;font-size:12.5px}.tools{margin-inline-start:4px;gap:3px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.fl{animation:none}.dice.n20::before{animation:none}}
 /* ---- כמה צריך להוציא ---- */
 .sheet{display:grid;grid-template:"od od" auto "tx bt" minmax(0,1fr)/minmax(0,1fr) 88px;gap:0 10px}.sheet .tx{grid-area:tx}.sheet .bt{grid-area:bt}
@@ -230,6 +231,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .hp i{transition:width .14s}.hp u{background:#fff1c4;transition:width .45s .42s}
 @media (min-width:900px){.sheet{grid-template:"od" auto "tx" minmax(0,1fr) "bt" auto/minmax(0,1fr);gap:8px}.sheet .od{white-space:normal;font-size:16.5px;margin:0;padding:6px 8px;text-wrap:balance}.ab .hb{font-size:15px}.ab .av{left:auto;right:8px;transform:none}}
 @media (max-width:899px){.acts.packed .k:has(+.hb){display:none}.acts.packed .hb{font-size:11.5px}}
+@media (max-width:899px){.acts .ab.tall{gap:0;padding-block:0;align-content:center}.acts .ab.tall .tp{font-size:13px;line-height:1}.acts .ab.tall>:last-child{font-size:12px;line-height:1}}
 .sheet .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.sheet .top h3{margin-inline-end:auto}
 @media (max-width:899px){.sheet{contain:size;margin:-5px 0 -5px}.sheet h3{font-size:18px}.sheet p{font-size:14px;line-height:1.22}.sheet .nt{font-size:13.5px;gap:1px 10px}.sheet .mt{font-size:13px;gap:0 8px}.sheet .tx{gap:1px}}
 .sheet .od small{display:block;font-size:.93em;color:#e6d8c2}.sheet .ph{font-size:12.5px;line-height:1.15;font-weight:600;color:#e6d8c2;text-align:center}
@@ -290,7 +292,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* ---------- שיעור, ונפתח לך ---------- */
 .game.les :is(.ab,.hand .card,.endb):not(.hint){opacity:.35}
 .game.les .hand .card.hint{z-index:30!important;opacity:1}
-.game[data-h~=move] .ab[data-x=move],.game[data-h~=sword] .ab[data-x=sword],.game[data-h~=wind] .ab[data-x=wind],.game[data-h~=charge] .ab[data-x=charge],.game[data-h~=hand] .hand{visibility:hidden}
+.game[data-h~=move] .ab[data-x=move],.game[data-h~=sword] .ab[data-x=sword],.game[data-h~=charge] .ab[data-x=charge],.game[data-h~=hand] .hand{visibility:hidden}.game[data-h~=wind] .ab[data-x=wind]{opacity:.4;filter:grayscale(1)}
 .game.les .sheet :is(.x,.go,.oi){visibility:hidden}.game.les .sheet .nt{display:none}
 /* בכל רגע מודגש דבר אחד: מה שלוחצים עליו עכשיו */
 .game.les :is(.ab,.hand .card).sel{outline:none}.game.les :is(.fresh,.card.ok,.endb.done):not(.hint),.game.tipon .fresh:not(.hint){box-shadow:none;outline:none;animation:none}
@@ -423,10 +425,10 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* ההסבר הפתוח של קלף גדל למטה, מעל היד, ולא נגלל. הלוח לא מכוסה ולא זז */
 .sheet.open{margin-bottom:calc(-5px - var(--more,0px))}.sheet.open .bt{padding-bottom:var(--more,0px)}}
 
-/* שורת ה-Cantrips בטלפון: מעל היד, אייקון ליד השם. hascan = יש שורה כזאת */
-@media (max-width:899px){.cans{grid-row:5;display:flex;gap:6px;direction:ltr;min-width:0}.cans[hidden]{display:none}.game.hascan>.hand{grid-row:6}.cans .ab{flex:1 1 0;flex-direction:row;gap:6px;min-width:44px;min-height:44px;font-size:13px;padding:2px 6px}.cans .ab .tp{flex:none}.cans:has(.ab:nth-child(3)) .ab{font-size:12px;gap:3px;padding:2px 3px}.cans:has(.ab:nth-child(3)) .k{display:none}.game.see>.cans{visibility:hidden}}
+/* השורה השנייה של היכולות, מעל היד, תמיד שם: אייקון ליד השם */
+@media (max-width:899px){.cans{display:flex;gap:6px;direction:ltr;min-width:0}.cans .ab{flex:1 1 0;flex-direction:row;gap:6px;min-width:44px;min-height:44px;font-size:13px;padding:2px 6px}.cans .ab .tp{flex:none}.cans:has(.ab:nth-child(3)) .ab{font-size:12px;gap:3px;padding:2px 3px}.cans:has(.ab:nth-child(3)) .k{display:none}.game.see>.cans{visibility:hidden}}
 .cans .ab>*{pointer-events:none}.ab small{font:700 .92em/1.05 var(--f);font-size:max(11.5px,.78em);color:var(--bon)}.ab[data-x=raise] .tp{white-space:nowrap}.game .ab[data-x=raise].off{color:#f1e6dc;background:#251c25;border-color:#6a5a50}.game .ab[data-x=raise].off .tp{opacity:1}.ab[data-x=raise].off small{color:#ffd9a0}
-@media (max-width:899px) and (max-height:720px){.game.hascan .hand{height:110px}.game.hascan .hand .rg{display:none}.game.hascan :is(.hand,.hand .card:not(.big)){--w:min(70px,calc((100vw - 38px)/4))}.game.hascan .fan .card:not(.sel){top:7px}.game.hascan .fan .card.r0.ok:not(.sel){top:3px}}
+@media (max-width:899px) and (max-height:720px){.hand{height:110px}.hand,.hand .card:not(.big){--w:min(70px,calc((100vw - 38px)/4))}.hand .card .rg{font-size:11.5px}.fan .card:not(.sel){top:7px}.fan .card.r0.ok:not(.sel){top:3px}}
 
 /* Spell Slot או Stamina שנוצל עכשיו: היהלום מהבהב ונכבה, ולידו 1- */
 .spent{position:fixed;z-index:22;translate:-50% -50%;pointer-events:none;display:block;line-height:1;color:var(--slot);animation:spent 1.2s ease-out forwards}.spent.k-stamina{color:var(--stamina)}.spent .ic{display:block;filter:brightness(1.7) drop-shadow(0 0 5px currentColor)}.spent b{position:absolute;left:50%;bottom:calc(100% + 1px);translate:-50% 0;padding:2px 6px 3px;border-radius:8px;background:var(--panel);border:1.5px solid currentColor;color:var(--ink);font:800 15px/1 var(--f);direction:ltr}.fl.slt{direction:ltr}
@@ -480,10 +482,11 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 /* ארבע שורות ומעלה: במסך נמוך גם ההגדרות כמו התפריט, השם ליד הכפתורים, ולא נגלל */
 @media (max-width:899px) and (max-height:760px){.msets{padding:8px}.msets .bx{padding:10px 12px;gap:7px;max-width:420px}.msets .rset{max-width:none;gap:6px;align-items:center;grid-template-columns:104px repeat(3,1fr)}.msets :is(.oset,.tset){grid-template-columns:104px 1fr 1fr}.msets .rset h3{grid-column:1;margin:0;font-size:15.5px;line-height:1.1;text-align:start}.msets .rset button{min-height:44px;font-size:16px;padding:0 4px}}
 /* ---- פעולת חינם שאפשר עכשיו: זהב עמום. ADV ו-DIS גוברים, וכשאי אפשר הכפתור כבוי כמו כל כפתור. רק צבע, בלי גודל ---- */
-.game .ab.free.ok:not(.adv,.dis,.sel){background:var(--free);border-color:var(--free-edge)}
-.game:not(.les) .hand .card.free.ok:not(.adv,.dis,.sel){border-color:var(--free-edge);box-shadow:0 0 0 2px var(--free-edge),0 0 9px #b48a4266}.game .hand .card.free.ok:not(.adv,.dis)>.nm{background:var(--free)}
+/* פעם במשחק: צהוב, וריפוי בירוק. רק כשזה יעשה משהו עכשיו. זוהר קבוע */
+.game .uq.ok:not(.adv,.dis){--u:var(--uq);--ue:var(--uq-edge)}.game .uqh.ok:not(.adv,.dis){--u:var(--uqh);--ue:var(--uqh-edge)}.game .ab:is(.uq,.uqh).ok{background:var(--u);border-color:var(--ue);box-shadow:0 0 7px 1px color-mix(in srgb,var(--ue) 50%,transparent)}
+.game:not(.les) .hand .in .card.uq.ok{border-color:var(--ue);box-shadow:0 0 0 1px var(--ue),0 0 9px color-mix(in srgb,var(--ue) 50%,transparent)}.game .hand .card.uq.ok>.nm{background:var(--u)}.ab .lv{color:#ffd9a0;white-space:nowrap}
 /* ---- סיום תור: "נשארה תנועה" על הכפתור, והשאלה ---- */
-.endb{position:relative}.endb[data-mv]::after{content:attr(data-mv);position:absolute;left:50%;bottom:calc(-3*var(--z));transform:translateX(-50%);white-space:nowrap;padding:1px 4px 2px;border-radius:8px;background:var(--plate);color:var(--mov-edge);box-shadow:0 0 0 1.5px var(--mov);font:700 max(11px,calc(14*var(--z)))/1.15 var(--f);letter-spacing:-.2px;direction:rtl;pointer-events:none}
+.endb{position:relative}.endb[data-mv]{padding-bottom:calc(13*var(--z))}.endb[data-mv]::after{content:attr(data-mv);position:absolute;left:50%;bottom:calc(-3*var(--z));transform:translateX(-50%);white-space:nowrap;padding:1px 4px 2px;border-radius:8px;background:var(--plate);color:var(--mov-edge);box-shadow:0 0 0 1.5px var(--mov);font:700 max(11px,calc(14*var(--z)))/1.15 var(--f);letter-spacing:-.2px;direction:rtl;pointer-events:none}
 .endq{z-index:55}.endq .bx{gap:12px;max-width:380px}.endq ul{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:8px}.endq li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;align-items:center;padding:9px 12px;border-radius:10px;background:var(--inset);font-size:16px;line-height:1.25;text-align:start}.endq li b{display:flex;align-items:center;gap:6px;white-space:nowrap}.endq li .ic{font-size:18px}.endq .q-a b{color:var(--act)}.endq .q-b b{color:var(--bon)}.endq .q-free b{color:var(--drag-spot)}.endq .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.endq .row .btn{min-height:48px;margin:0;width:auto;min-width:0;padding-inline:8px}
 .tipbox .now{color:var(--dim)}.tipbox .now.yes{color:var(--good)}.tipbox .now.no{color:#ffb199}
 /* ---- גרירה: שכבה מעל הכול שלא מקבלת נגיעות (drag.js). pan-x: יד ארוכה ממשיכה לגלול לצדדים ---- */
@@ -496,3 +499,13 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 .dlab{position:absolute;z-index:2;display:grid;justify-items:center;gap:2px;width:max-content;max-width:min(230px,56vw);padding:5px 11px;border-radius:10px;background:var(--plate);box-shadow:0 0 0 2px var(--dc),0 4px 12px #000a;color:var(--ink);font:700 16px/1.2 var(--f);text-align:center;direction:rtl}.dlab .pc{color:var(--dc)}.dlab span{color:var(--bon);font-size:14px}
 /* האצבע לא על מי שאפשר לתקוף: אף אחד עוד לא נבחר, אז כולם מסומנים אותו דבר ובלי קו */
 .game.dragging:not(.dhit) :is(.rayt,.snk-t){visibility:hidden}.game.dragging .ray{visibility:hidden}.game.dragging:not(.dhit) .cell.tgt{background-color:#b04a50;box-shadow:inset 0 0 0 calc(3*var(--z)) #ff8a86}.game.dragging:not(.dhit) .cell.aidt{background-color:#35695f;box-shadow:inset 0 0 0 calc(3*var(--z)) #6fbfae}
+/* רוחב 320: הכול בפאנל נקרא בלי שהוא גדל. הסמלים של המשאב מצטמצמים, המספרים לא. אצל היריב ה-AC והקלפים יורדים לשורה של ה-HP */
+@media (max-width:374px){.pips{overflow:hidden}.pips i{min-width:0}.pips .ic{font-size:11px}}
+@media (max-width:345px){.pan .r1 .who{font-size:15px}.pan .lvb{padding:4px 3px;font-size:11.5px}.pan.me .r1{gap:3px;margin-inline:-6px -7px}.pan.me .r1 .hp b{font-size:12px;word-spacing:-2px}.pan .slots{font-size:12px;gap:3px}.pips .ic{font-size:10px}
+ .pan.foe .pl8{grid-template-columns:minmax(0,1fr) auto}.pan.foe .r1{display:contents}.pan.foe .r1 .who{grid-area:1/1}.pan.foe .lvb{grid-area:1/2;justify-self:end}.pan.foe .meta{grid-area:2/2}.pan.foe .pl8>.hp{grid-area:2/1;align-self:center}.pan.foe .r3{grid-area:3/1/4/3}
+ .cw .pan.me .r1{margin-inline-start:-2px}.cw .pan.me .r3{left:33px;gap:2px}.cw .pan.me .slots.k-sneak{gap:2px;font-size:11px;letter-spacing:-.2px}.cw .pan.me .slots.k-sneak small{font-size:11px}}
+/* סימון הטווח עומד מעל השם, גם כשהשם בשתי שורות */
+@media (max-width:899px){.hand .card:not(.big,.l3):is(:not(.cov),.sel,.hint) .rg{bottom:calc(max(var(--nh,0px),var(--w)*.34) + 6px)}}
+@media (max-width:899px) and (max-height:720px){.hand .need{gap:2px}.hand .need b{font-size:12px;letter-spacing:-.3px}.hand .need .ic{font-size:12px}}
+/* התגים של השורה השנייה בולטים מעל הכפתורים, וחלונית פתוחה לא חותכת אותם */
+@media (max-width:899px){.game:has(>.sheet)>.cans{position:relative;z-index:26}}
