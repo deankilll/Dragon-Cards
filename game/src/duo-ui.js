@@ -35,7 +35,7 @@ const stIcons=P=>{ const l=P.st.map(s=>K.statusOf(s.id)).filter(Boolean).sort((a
 // הלוחיות של הדמויות: בטלפון שורה למעלה (רק 2 נגד 2), ובמחשב הפינות, בכל המצבים
 function panels(){ const { V,$,ME,FOE,sel,E,team }=K, box=$('.strip'), nm=c=>K.classOf(c).short||K.classOf(c).name; if(!box||!V.p.length) return; if(look!==null&&V.p[look].hp<=0) look=null;
   // מישהו נכנס לקרב: השורה נבנית מחדש
-  const here=V.p.map((P,w)=>w).filter(w=>!V.p[w].gone); if(box.firstChild&&box.querySelectorAll('.tile').length!==here.length) box.innerHTML=''; K.$('.game').classList.toggle('six',team&&here.length>5);
+  const here=V.p.map((P,w)=>w).filter(w=>!V.p[w].gone&&!K.classOf(V.p[w].cls).low); /* low = בלי אריח */ if(box.firstChild&&box.querySelectorAll('.tile').length!==here.length) box.innerHTML=''; K.$('.game').classList.toggle('six',team&&here.length>5);
   if(!box.firstChild){ box.innerHTML=here.map(w=>[V.p[w],w]).map(([P,w])=>`<button class="tile ${K.ours(w)?'m':'f'}" data-u="${w}"><em></em>${bust(w)}<span class="nm">${team?nm(P.cls):K.nameOf(w)}</span><span class="ac"></span><span class="hp"><u></u><i></i><b></b></span><span class="ts"></span><span class="hc"></span></button>`).join('')+(team?`<button class="mini" hidden></button>${K.tools()}`:'');
     box.querySelectorAll('.tile').forEach(b=>b.onclick=()=>unit(+b.dataset.u,1)); if(team) K.bindTools(box);
     // במחשב: לכל דמות פינה קבועה. data-row 1 = הראשונה של הצוות בסדר התורות
@@ -102,7 +102,7 @@ function tags(sel){ const { $,V,ME }=K, B=$('.board'); if(!B) return; let L=B.qu
   // תגית רחבה שנוגעת במספר של דמות בשורה שמעליה: נכנסת לתוך המשבצת, כמו כשיש שם דמות
   const no=[...B.querySelectorAll('.plt:not([hidden]) :is(.hpb,.acb)')].map(e=>e.getBoundingClientRect()); [...L.children].forEach((t,i)=>{ if(t.classList.contains('tin')) return; const a=t.getBoundingClientRect(); if(no.some(b=>a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2)){ t.classList.add('tin'); $(`.tok[data-u="${l[i][0]}"]`).classList.add('nudge'); } }); }
 // מי עומד במשבצת. מי שחי קודם, אחר כך גיבור ששוכב. גופה של מפלצת לא נחשבת
-const whoAt=p=>{ const L=K.V.p, i=L.findIndex(P=>P.pos===p&&P.hp>0&&!E.within(P)); if(i>=0) return i; const f=L.findIndex(P=>P.hp>0&&E.fixed(P)&&E.on(P,p)); return f>=0?f:L.findIndex(P=>P.pos===p&&!K.classOf(P.cls).monster); };
+const whoAt=p=>{ const L=K.V.p, i=L.findIndex(P=>P.pos===p&&P.hp>0&&!E.within(P)&&!E.fixed(P)); if(i>=0) return i; const f=L.findIndex(P=>P.hp>0&&E.fixed(P)&&E.on(P,p)); return f>=0?f:L.findIndex(P=>P.pos===p&&!K.classOf(P.cls).monster); };
 // נגיעה בלוח. true = טופל כאן
 function tap(p,sel){ if(look!==null&&!sel){ const w=whoAt(p); if(w!==look){ peek(null); return true; } } const { V,ME }=K; let w=whoAt(p); if(sel){ if(sel.kind!=='ally'||!sel.ok) return false; w=sel.al.find(i=>V.p[i].pos===p)??w; /* גם מי שבלוע */ if(!sel.al.includes(w)){ K.closePop(); return true; } if(w!==sel.t){ unit(w); return true; } return false; }
   if(w>=0&&w!==ME){ unit(w); return true; } return false; }

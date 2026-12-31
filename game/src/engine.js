@@ -88,8 +88,7 @@ function sum(P,k){ let v=features(P.cls,P.lvl)[k]||0; for(const s of P.st){ cons
 const has=(P,k)=>{ if(features(P.cls,P.lvl)[k]) return true; for(const s of P.st) if(statuses[s.id][k]) return true; return false; };
 const prof=l=>l>=9?4:l>=5?3:2;
 const mod=(P,a)=>classes[P.cls].mods[a]+sum(P,a);
-// up = תוספת קבועה לקרב הזה (שיפור לצוות)
-const AC=P=>classes[P.cls].ac+(P.up||0)+sum(P,'ac');
+const AC=P=>classes[P.cls].ac+sum(P,'ac');
 const atkBonus=(P,by,stat)=>prof(P.lvl)+mod(P,stat||classes[P.cls].main)+(by==='weapon'?sum(P,'hit'):0);
 const DCof=P=>8+prof(P.lvl)+mod(P,classes[P.cls].main);
 const saveBonus=(P,a)=>mod(P,a)+(classes[P.cls].saves.includes(a)?prof(P.lvl):0)+(a==='dex'?sum(P,'dexSave'):a==='str'?sum(P,'strSave'):0);
@@ -282,7 +281,7 @@ function* hurt(S,w,n,type,o){ const P=S.p[w]; if(S.over!==null||n<=0||P.hp<=0) r
   if(sp&&P.hp<=half){ divide(S,w,sp); return n; }
   if(edge&&P.hp<=edge){ yield* shift(S,w); return n; }
   if(P.hp<=0){ const q=host(S,w); endConc(S,w); if(TEAM) for(const z of S.zones.filter(z=>z.src===w&&zones[z.id].warn)){ S.zones=S.zones.filter(q=>q!==z); emit(S,{t:'unzone',w,id:z.id}); } // מי שסימן מהלך ונפל: הסימון נעלם
-    if(TEAM){ P.tmp=0; for(const s of P.st.slice()) rmSt(S,w,s.id); } if(q>=0) letGo(S,w,q); if(S.p.every(Q=>Q.side!==P.side||Q.hp<=0)&&!(P.side&&coming(S,P.side))){ S.over=1-P.side; emit(S,{t:'over',w:S.over}); } else emit(S,{t:'down',w}); return n; }
+    if(TEAM){ P.tmp=0; for(const s of P.st.slice()) rmSt(S,w,s.id); } if(q>=0) letGo(S,w,q); if(TEAM&&classes[P.cls].lead||S.p.every(Q=>Q.side!==P.side||Q.hp<=0)&&!(P.side&&coming(S,P.side))){ /* lead = כשהוא נופל הקרב נגמר, גם אם מישהו מהצד שלו עוד עומד */ S.over=1-P.side; emit(S,{t:'over',w:S.over}); } else emit(S,{t:'down',w}); return n; }
   if(P.conc&&n>0){ if(!save(S,w,'con',Math.max(10,n>>1),1).ok) { emit(S,{t:'lost',w,id:P.conc.id}); endConc(S,w); } }
   if(after) yield* runOps(S,w,o.src,after,after.react.after,{});
   return n; }
@@ -531,12 +530,15 @@ const coming=(S,side)=>!!S.join&&S.join.some(j=>j.units.some(u=>u.side===side));
 // כניסה באמצע קרב, בתחילת הסבב שנקבע. fill = כמה מפלצות חיות יהיו על הלוח אחרי הכניסה, אז נכנסות רק מי שחסרות. מתווספים לסוף S.p, אז המספרים של כולם נשארים.
 // נכנסים בהליכה מקצה הלוח, משבצת אחרי משבצת, בלי Opportunity Attack: המפלצות מקיפות את הגיבור (גם ותיקה שרחוקה ממנו), ואחריהן הגיבור החדש, משבצת אחת מאחוריו (מרחק 2) ולא צמוד לאף אויב. המפלצות משאירות לו מקום כזה.
 // הגיבור האחרון שנכנס משחק ראשון, ומשם הסדר הרגיל: הוא, מי שהיה ראשון, וכל המפלצות. האירועים: gone (מי שמתה יורדת מהלוחיות), join (at = המשבצת בקצה), ו-move עם how:'march'
-function reinforce(S){ const now=S.join.filter(j=>j.round<=S.round); if(!now.length) return; S.join=S.join.filter(j=>j.round>S.round); let round=S.round; const t=S.p.findIndex(P=>P.side===0&&P.hp>0);
+// ph = נכנסים מי שמחכים לשלב הזה של הבוס (phase במקום round על join), בסוף התור שבו הוא הגיע אליו. בלי ph: מי שמחכים לסבב
+function reinforce(S,ph=0){ const due=j=>ph?j.phase<=ph:j.round<=S.round, now=S.join.filter(due); if(!now.length) return; S.join=S.join.filter(j=>!due(j)); let round=ph?0:S.round; if(ph) emit(S,{t:'called'}); const t=S.p.findIndex(P=>P.side===0&&P.hp>0);
   S.p.forEach((P,w)=>{ if(P.hp<=0&&!P.gone&&classes[P.cls].monster){ P.gone=1; emit(S,{t:'gone',w}); } });
   const alive=S.p.filter(P=>P.side===1&&P.hp>0).length, units=now.flatMap(j=>{ let k=j.fill===undefined?99:j.fill-alive; return j.units.filter(u=>u.side===0||k-->0); }), add=side=>units.filter(u=>u.side===side).map(u=>{ const P=copyUnit(u); P.pos=-1; return S.p.push(P)-1; });
   const go=(w,l)=>{ const P=S.p[w]; if(P.pos<0){ P.pos=l[0]; emit(S,{t:'join',w,round,at:l[0]}); round=0; } for(const p of l.slice(1)){ const from=P.pos; P.pos=p; emit(S,{t:'move',w,from,to:p,how:'march'}); } };
-  const foes=add(1), old=S.p.flatMap((P,i)=>P.side===1&&P.hp>0&&P.pos>=0&&dist(P.pos,S.p[t].pos)>1&&!has(P,'noMove')?[i]:[]); for(const [w,l] of surround(S,t,[...foes,...old],units.some(u=>u.side===0))) go(w,l);
+  const foes=add(1), old=S.p.flatMap((P,i)=>P.side===1&&P.hp>0&&P.pos>=0&&dist(P.pos,S.p[t].pos)>1&&!has(P,'noMove')&&!fixed(P)?[i]:[]); for(const [w,l] of surround(S,t,[...foes,...old],units.some(u=>u.side===0))) go(w,l);
   for(const w of add(0)){ go(w,behind(S,w,t)); S.turn=S.first=w; } }
+// הבוס הגיע לשלב שמישהו מחכה לו: פעם אחת, כי מי שנכנס יורד מ-S.join
+const called=S=>{ const b=S.join&&S.p.find(P=>P.ph&&P.hp>0); if(b) reinforce(S,b.ph); };
 // משבצת פנויה שאף אויב לא צמוד אליה
 const calmAt=(S,p)=>free(S,p)&&!S.p.some(P=>P.side===1&&P.hp>0&&P.pos>=0&&dist(P.pos,p)<=1);
 // הדרך של גיבור שנכנס: מרחק 2 מ-t ומתחתיו, אחר כך מרחק 2 מכל צד, ואחר כך הכי קרוב. תמיד לא צמוד לאויב, אם יש משבצת כזאת. היא מנותקת: הוא מתחיל בה
@@ -549,7 +551,7 @@ function comeIn(S,w,goals,row){ let best=null, bv=1e9; for(let e=0;e<N;e++){ con
 // המשבצות הפנויות סביב t עד מרחק r. אין אף אחת: כל הלוח, מהקרובה לרחוקה
 function free8(S,t,r){ const c=S.p[t].pos, all=[...Array(N).keys()].filter(p=>free(S,p)).sort((a,b)=>gap(c,a)-gap(c,b)), near=all.filter(p=>dist(p,c)<=r), l=near.length?near:all.slice(0,3); l.at=c; return l; }
 // מי הולך לאן: כל אחד צמוד ל-t מצד אחר, כמה שיותר רחוקים זה מזה. מחזיר [מי, הדרך שלו] לפי הסדר. כשאין מספיק משבצות צמודות: הקרובות ביותר. room = להשאיר לגיבור שנכנס משבצת במרחק 2 שאף אויב לא צמוד אליה
-function surround(S,t,L,room){ const c=S.p[t].pos, turn=p=>Math.atan2(Y(p)-Y(c),X(p)-X(c))/Math.PI*4, apart=(a,b)=>{ const d=Math.abs(turn(a)-turn(b)); return Math.min(d,8-d); }, held=S.p.filter(P=>P.side===1&&P.hp>0&&P.pos>=0&&dist(P.pos,c)===1).map(P=>P.pos), start=L.map(w=>S.p[w].pos);
+function surround(S,t,L,room){ const c=S.p[t].pos, turn=p=>Math.atan2(Y(p)-Y(c),X(p)-X(c))/Math.PI*4, apart=(a,b)=>{ const d=Math.abs(turn(a)-turn(b)); return Math.min(d,8-d); }, held=S.p.filter(P=>P.side===1&&P.hp>0&&P.pos>=0&&!fixed(P)&&dist(P.pos,c)===1).map(P=>P.pos), start=L.map(w=>S.p[w].pos);
   let goals=free8(S,t,1).filter(p=>dist(p,c)===1); if(goals.length<L.length) goals=goals.concat([...Array(N).keys()].filter(p=>free(S,p)&&dist(p,c)>1).sort((a,b)=>gap(c,a)-gap(c,b)).slice(0,L.length-goals.length+2));
   let best=null, bv=-1e9; const at=held.slice(), out=[]; const go=i=>{ if(i===L.length){ let v=0; const l=at.filter(p=>dist(p,c)===1); let m=8; for(let a=0;a<l.length;a++) for(let b=0;b<a;b++){ const d=apart(l[a],l[b]); m=Math.min(m,d); v+=d; } v+=m*10-(at.length-l.length)*100-out.reduce((n,x)=>n+x[1].length,0)*.2; if(room&&v>bv&&![...Array(N).keys()].some(p=>dist(p,c)===2&&calmAt(S,p))) v-=1000; if(v>bv){ bv=v; best=out.map(x=>[x[0],x[1]]); } return; }
     const w=L[i], P=S.p[w]; for(const g of goals){ if(at.includes(g)) continue; const one=[g]; one.at=c; const l=start[i]<0?comeIn(S,w,one):way(S,w,start[i],g); if(!l) continue; P.pos=g; at.push(g); out.push([w,l]); go(i+1); out.pop(); at.pop(); P.pos=start[i]; } };
@@ -578,7 +580,7 @@ function* finish(S){ const w=S.turn, P=S.p[w]; P.wait=P.a&&!P.mu?1:0;
   const held=P.st.filter(s=>s.zone).map(s=>s.zone); for(const z of S.zones.slice()) if(under(P,z.cells)&&!held.includes(z.id)&&!zones[z.id].enter) yield* zoneHit(S,w,z); if(S.over!==null) return;
   if(P.hp>0) for(const s of P.st.slice()){ const d=statuses[s.id]; const sv=d.endSave||d.endCheck; if(sv){ if(s.zone&&!held.includes(s.zone)) continue; if(save(S,w,sv,s.dc||DCof(S.p[s.src]),0,!!d.endCheck,{name:d.name,free:1}).ok) rmSt(S,w,s.id); } else if(d.at==='end') rmSt(S,w,s.id); else if(d.n&&!d.bySrc&&!d.foeTurns&&--s.n<=0) rmSt(S,w,s.id); }
   // bySrc: הזמן נספר בסופי התור של מי שגרם למצב
-  bySrc(S,w); if(TEAM&&P.hp>0&&classes[P.cls].engulf) engulf(S,w); if(TEAM){ yield* arena(S,w); if(S.over!==null) return; }
+  bySrc(S,w); if(TEAM&&P.hp>0&&classes[P.cls].engulf) engulf(S,w); if(TEAM){ called(S); yield* arena(S,w); if(S.over!==null) return; called(S); }
   const n=S.p.length; let q=w; do{ q=(q+1)%n; if(q===S.first) S.wrap=1; if(TEAM&&S.p[q].hp<=0) skip(S,q); } while(S.p[q].hp<=0); S.turn=q; }
 // אחרי התור של גיבור: מי שהוא חלק מהזירה (minor במקצוע) עושה פעולה קטנה, חוץ מאחרי הגיבור האחרון בסדר. מי שנפל: אין תור ואין פעולה אחריו
 // foeTurns על מצב: הזמן נספר בסופי התור של היריבים שלו
@@ -611,7 +613,7 @@ function createTeam(o){ if(o.units) return createParty(o); const R=DC.rules, Ls=
   return S; }
 // קרב של מסע לצוות: 1-3 גיבורים (צד 0) מול 1-4 מפלצות (צד 1), גם כמה מאותו סוג. בלי Initiative: סדר התורות הוא הסדר של units.
 // o.units ו-o.join=[{round,units}] = דמויות מוכנות (blank ואז רמה, יד וחפיסה, ב-journey.js). join נכנסות בתחילת הסבב שלהן
-function createParty(o){ const S={ rng:o.seed|0, n:0, round:0, wrap:0, turn:0, first:0, over:null, dec:[], ev:o.log?[]:null, stat:o.stat||null, board:W+'x'+H, wall:0, pillars:o.pillars.slice(), zones:[], p:o.units.map(copyUnit), join:(o.join||[]).map(j=>({ round:j.round, fill:j.fill, units:j.units.map(copyUnit) })), ...(o.winch?{winch:o.winch.slice(),pulled:[]}:{}) }; for(const p of S.pillars) S.wall|=1<<p; return S; }
+function createParty(o){ const S={ rng:o.seed|0, n:0, round:0, wrap:0, turn:0, first:0, over:null, dec:[], ev:o.log?[]:null, stat:o.stat||null, board:W+'x'+H, wall:0, pillars:o.pillars.slice(), zones:[], p:o.units.map(copyUnit), join:(o.join||[]).map(j=>({ round:j.round, ...(j.phase?{phase:j.phase}:{}), fill:j.fill, units:j.units.map(copyUnit) })), ...(o.winch?{winch:o.winch.slice(),pulled:[]}:{}) }; for(const p of S.pillars) S.wall|=1<<p; return S; }
 const blank=(cls,side,pos)=>{ const K=classes[cls]; return { cls, side, pos, sp:0, mu:0, root:0, lvl:1, hp:K.hp, max:K.hp, deck:[], hand:[], disc:[], a:1,b:1,m:1,r:1, slots:K.slots?K.slots.start:0, used:{}, tused:{}, st:[], conc:null, started:1, init:0, tmp:0, raised:0, ...(K.phases?{ph:1}:{}) }; };
 // יד פתיחה: מגרילים שוב עד שהיד עומדת בכללים, אז כל יד חוקית נשארת סבירה באותה מידה
 const okHand=h=>{ const r=DC.rules.open; let lo=0,hi=0; for(const id of h){ const l=cards[id].level; if(l<=r.low) lo++; if(l>r.high) hi++; } return lo>=r.minLow&&hi<=r.maxHigh; };
@@ -621,7 +623,7 @@ function mulligan(S,w,picks){ const P=S.p[w], ix=new Set(); if(!picks.length) re
   const ids=P.hand.filter((_,k)=>ix.has(k)); P.hand=P.hand.filter((_,k)=>!ix.has(k));
   // הקלפים שהוחזרו לא נשלפים שוב, אלא אם בלעדיהם אין יד חוקית
   if(deal(S,P,ids.length)) P.deck.push(...ids); else { P.deck.push(...ids); deal(S,P,ids.length); } shuffle(S,P.deck); }
-const copyUnit=P=>({ ...(TEAM?{init:P.init,tmp:P.tmp,raised:P.raised}:{}),...(P.gone?{gone:1}:{}),...(P.ph?{ph:P.ph}:{}),...(P.up?{up:P.up}:{}), cap:P.cap, cls:P.cls,side:P.side,pos:P.pos,sp:P.sp,mu:P.mu,root:P.root,lvl:P.lvl,hp:P.hp,max:P.max,deck:P.deck.slice(),hand:P.hand.slice(),disc:P.disc.slice(),a:P.a,b:P.b,m:P.m,r:P.r,slots:P.slots,used:{...P.used},tused:{...P.tused},st:P.st.map(s=>({...s})),conc:P.conc?{...P.conc}:null,started:P.started });
+const copyUnit=P=>({ ...(TEAM?{init:P.init,tmp:P.tmp,raised:P.raised}:{}),...(P.gone?{gone:1}:{}),...(P.ph?{ph:P.ph}:{}), cap:P.cap, cls:P.cls,side:P.side,pos:P.pos,sp:P.sp,mu:P.mu,root:P.root,lvl:P.lvl,hp:P.hp,max:P.max,deck:P.deck.slice(),hand:P.hand.slice(),disc:P.disc.slice(),a:P.a,b:P.b,m:P.m,r:P.r,slots:P.slots,used:{...P.used},tused:{...P.tused},st:P.st.map(s=>({...s})),conc:P.conc?{...P.conc}:null,started:P.started });
 function clone(S){ return { ...(TEAM?{board:S.board}:{}),...(S.join?{join:S.join}:{}),...(S.winch?{winch:S.winch,pulled:S.pulled}:{}),...(S.goo!==undefined?{goo:S.goo}:{}),...(S.fix?{fix:S.fix.slice()}:{}), rng:S.rng,n:S.n,round:S.round,wrap:S.wrap,turn:S.turn,first:S.first,over:S.over,dec:S.dec.slice(),ev:null,stat:null,wall:S.wall,pillars:S.pillars,zones:S.zones.map(z=>({...z})),p:S.p.map(copyUnit) }; }
 return { NB, spot, on, maskOf, under, between, beside, close, air, fixed, immune, border, winches, extras, flank, blank, coming, isPlaced:def=>def.pick==='blast'&&!!SHAPES[def.shape], matesOf, targetsOf, cured, within, host, realOp, bless, helped, burst, inside, pal, closeBy, spent,odds,holyDice,chance,take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,sneakWhy,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,screen,inLine,holds,soft,softBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
 }

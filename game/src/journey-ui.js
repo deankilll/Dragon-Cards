@@ -64,7 +64,7 @@ const defeat=(fi,re)=>loseScreen({ look:J.FIGHTS[fi].look, again:()=>re?replay(f
 // more = כפתור נוסף: { html, go }
 function loseScreen({ look, again, go, more }){
   screen('jlose',`<h2>${L.lose}</h2>${fig(look)}<p class="jh">${L.again}</p><div class="row"><button class="btn" id="retry">${L.retry}</button><button class="btn alt" id="tomap">${L.toMap}</button></div>${more?more.html:''}`);
-  if(more) on('#bnsw',more.go); on('#retry',again); on('#tomap',go); }
+  if(more) on('#tmsw',more.go); on('#retry',again); on('#tomap',go); }
 // ---------- קרב ----------
 // השיעור: רק בקרב 1, לפני שניצחו אותו, וכשההסברים דלוקים
 function play(fi){ const run=data.run, F=J.FIGHTS[fi], old=run.snap?.fi===fi?copy(run.snap):null; mark(); start(); data.note=null; if(!old) data.tips.n=0;

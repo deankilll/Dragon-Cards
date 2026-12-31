@@ -24,7 +24,8 @@ const ally=def=>!!TM&&!!def&&!!(def.aid||def.lift);
 const isFoe=w=>V.p[w].side!==V.p[ME].side, enemies=()=>[...V.p.keys()].filter(isFoe), multi=()=>!!TM||enemies().length>1, living=()=>enemies().filter(i=>V.p[i].hp>0);
 // מי שבלוע בקובייה: באותה משבצת, מצויר בתוכה. swal(w) = הוא בפנים
 const swal=w=>E.within?.(V.p[w])||false;
-const foeAt=p=>living().find(i=>E.on(V.p[i],p))??-1;
+// מי שעומד מתחת לדרקון שבאוויר קודם לו. onFoe = המשבצת של מי שבמוקד, בלי משבצת שעומד בה מישהו אחר
+const foeAt=p=>{ const l=living().filter(i=>E.on(V.p[i],p)); return l.find(i=>!E.air(V.p[i]))??l[0]??-1; }, onFoe=p=>foeAt(p)===FOE;
 // המטרות שאפשר להפעיל עליהן את הפעולה, והחלשה מביניהן
 const targets=def=>living().filter(t=>!E.blocked(V,ME,def,t)), weakest=l=>l.slice().sort((a,b)=>V.p[a].hp-V.p[b].hp||E.dist(V.p[ME].pos,V.p[a].pos)-E.dist(V.p[ME].pos,V.p[b].pos))[0];
 const aimed=def=>multi()&&def.range&&!def.pick&&!ally(def);
@@ -423,7 +424,7 @@ function paint(){ const B=document.querySelectorAll('.cell'); if(!B.length) retu
   if(sel?.def?.shade) for(const p of sel.spots.keys()) hides.add(p); if(step) for(const p of [me,...step.opts.keys()]) if(canHide(p)) hides.add(p);
   $('.board').classList.toggle('pickd',!!(sel||step));
   B.forEach(c=>{ const p=+c.dataset.p, on=new Set(); let mk=''; if(sel){ const s=sel.kind==='go'&&sel.spots.get(p); if(s){ on.add('go'); if(s.oa){ on.add('opp'); mk+=icon('swords'); } if(s.z.length){ on.add('hot'); mk+=icon(zones[s.z[0]].icon); } else if(warnAt(p)) on.add('hot'); if(sel.to===p) on.add('at'); const cv=crank(sel)?0:softAt(p); if(cv) mk+=cvIc(cv); if(TM&&mvs&&TM.flanks(p)){ on.add('fk'); mk+=`<i class="fki">${icon('flank')}</i>`; } }
-      if((sel.kind==='target'||sel.kind==='zone')&&(swal(ME)?p===me&&foePos()===me:p!==me)&&E.dist(me,p)<=rg&&!c.classList.contains('pil')&&(sel.kind==='zone'||sel.def.place||E.cover(V,me,p)<2)||sel.kind==='target'&&sel.ok&&E.fixed(V.p[FOE])&&E.on(V.p[FOE],p)){ on.add('rng'); if(sel.kind==='target'&&E.on(V.p[FOE],p)) on.add('tgt'); else if(sel.kind==='target'&&multi()&&foeAt(p)>=0&&!E.blocked(V,ME,sel.def,foeAt(p))) on.add('tgt2'); } if(sel.kind==='self'&&p===me) on.add('rng'); if(sel.def?.pick==='pillar'&&sel.spots.has(p)){ on.add('rng'); if(sel.to===p) on.add('at'); } if(area>>p&1){ on.add('area'); if(TM&&V.p.some((Q,i)=>Q.hp>0&&Q.pos===p&&ours(i)&&TM.hits(sel).some(h=>h.w===i))) on.add('bad'); } if(sel.kind==='ally'&&sel.ok) for(const i of sel.al) if(V.p[i].pos===p) on.add(i===sel.t?'aidt':'aid'); if(hides.has(p)){ on.add('hid'); mk+=`<i class="hd">${icon('hide')}</i>`; } }
+      if((sel.kind==='target'||sel.kind==='zone')&&(swal(ME)?p===me&&foePos()===me:p!==me)&&E.dist(me,p)<=rg&&!c.classList.contains('pil')&&(sel.kind==='zone'||sel.def.place||E.cover(V,me,p)<2)||sel.kind==='target'&&sel.ok&&E.fixed(V.p[FOE])&&E.on(V.p[FOE],p)){ on.add('rng'); if(sel.kind==='target'&&onFoe(p)) on.add('tgt'); else if(sel.kind==='target'&&multi()&&foeAt(p)>=0&&!E.blocked(V,ME,sel.def,foeAt(p))) on.add('tgt2'); } if(sel.kind==='self'&&p===me) on.add('rng'); if(sel.def?.pick==='pillar'&&sel.spots.has(p)){ on.add('rng'); if(sel.to===p) on.add('at'); } if(area>>p&1){ on.add('area'); if(TM&&V.p.some((Q,i)=>Q.hp>0&&Q.pos===p&&ours(i)&&TM.hits(sel).some(h=>h.w===i))) on.add('bad'); } if(sel.kind==='ally'&&sel.ok) for(const i of sel.al) if(V.p[i].pos===p) on.add(i===sel.t?'aidt':'aid'); if(hides.has(p)){ on.add('hid'); mk+=`<i class="hd">${icon('hide')}</i>`; } }
     if(step&&(step.opts.has(p)||p===me)){ const z=step.opts.get(p)||[], cv=softAt(p); on.add(p===me?'rng':'go'); if(z.length){ on.add('hot'); mk+=icon(zones[z[0]].icon); } if(step.at===p) on.add('at'); if(cv) mk+=cvIc(cv); if(hides.has(p)){ on.add('hid'); mk+=`<i class="hd">${icon('hide')}</i>`; } }
     for(const k of MARKS) c.classList.toggle(k,on.has(k)); c.querySelector('.mk').innerHTML=mk; }); ray(); TM?.tags(sel); sneakTag(); edgeMarks(); }
 // למה ההתקפה הזאת ב-Advantage או ב-Disadvantage, עוד לפני שמשחקים אותה
@@ -613,6 +614,8 @@ const H={
   // דמות שנכנסת באמצע קרב. כל מי שבאותו גל כבר ב-S, אז כולם נכנסים ל-V יחד ומופיעים אחד אחרי השני
   async join(e){ if(e.round){ log('h',T.round(e.round)); told=e.round; } const now=E.clone(S).p; for(let w=V.p.length;w<now.length;w++){ V.p.push(now[w]); late.add(w); now[w].pos=e.at; $('.board .plates').before(el(tokHTML(w))); $('.plates').append(el(pltHTML(w))); }
     V.p[e.w].pos=e.at; if(ours(e.w)){ arrived=e.w; V.turn=e.w; } render(); late.delete(e.w); render(); const t=tok(e.w), c=cell(e.at); log(good(ours(e.w)),T.duo.joined(nameOf(e.w)),e.w); t.classList.add('enter'); c.classList.add('ent'); await wait(320); t.classList.remove('enter'); c.classList.remove('ent'); },
+  // מי שהדרקון קרא להם: שורה אחת, ואז הם נכנסים
+  async called(){ log('n',T.j2.called); await toast(`<small>${T.j2.called}</small>`,1500); },
   // מפלצת שמתה לפני שנכנסו חדשות: האריח שלה יורד מהצד
   gone(e){ V.p[e.w].gone=1; if(FOE===e.w) FOE=enemies().find(w=>V.p[w].hp>0)??FOE; render(); },
   // העמודים מתפוררים. השטחים יורדים באירועים conc ו-unzone שבאים מיד אחרי

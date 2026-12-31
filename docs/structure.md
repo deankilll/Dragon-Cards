@@ -239,15 +239,16 @@
 ### מבנה חדש ב-0.22
 - הדרקון (`cinderwing` ב-`monsters.js`): ‏`body` = המשבצות שלו, `fixed` = לא זז ולא מקבל מצבים שמפילים, עוצרים או מאטים, `phases` = חלקי ה-HP של הגבולות, `air` = השלב שבאוויר, `minor` = הפעולה הקטנה אחרי תור של גיבור, `brain` = סוף הסבב (נשימה).
 - כננות: `winch` על קרב, `S.winch`, ‏`S.pulled`, ‏`E.winches(S)`, הפעולה מ-`E.extras(S,w)`. ‏`melt` על `fall` = עמוד שנמס (לא כננת). אירועים: `phase`, ‏`winch`, ‏`melt`, ‏`immune`.
-- שיפור לצוות: `BOONS` ב-`journey2.js`, ‏`run.boon`, ‏`boon:1` על קרב, מוחל ב-`makeTeam`. ‏`P.up` = תוספת AC, ומועתק ב-`copyUnit` (שדה חדש על דמות חייב להיכנס לשם).
-- ציור: `src/dragon-art.js` (‏`DC.dragonArt`), מיקום ותנועה `src/dragon-ui.js` (‏`DC.dragonUI`), ‏`src/dragon.css`. מסכי הבחירה והסיום: `boons` ו-`ending` ב-`journey2-ui.js`.
-- בדיקות: `node dragontest.mjs` (מנוע), ‏`node dragonui.mjs [גדלים] [תיקייה|-] [seed]` (קרב 6 בלחיצות, כדקה לשני גדלים), ‏`node boontest.mjs [גדלים] [תיקייה|-]` (השיפור, הסיום והמפה, כ-20 שניות), ‏`node sumtest.mjs`. סימולציה: ‏`node journeysim.mjs 3000 j2 fights=6 boon=ac [winch=all|melee|none]`, ו-`novice+` = מתחיל שיוצא מסימון. `paritytest` לבד: כ-150 שניות.
+- בחירת צוות (מ-0.24): `picks` על קרב = מי שאפשר לבחור והחפיסה שלו, לפי סדר התורות. ‏`seat` ב-`units` = המקום של הנבחר הראשון או השני באותו סדר. ‏`run.team` = השניים לפי סדר הבחירה (הראשון מתחלף). ב-`journey2.js`: ‏`teamOk`, ‏`teamOf`, ‏`unitsOf` (קורא `makeTeam`), ‏`heroesOf` (מפה וסיום). המסך: `choose` ב-`journey2-ui.js`, הכפתור `#tmsw`.
+- ‏Kobolds של הדרקון (מ-0.24): ‏`kobold3` ב-`monsters.js`. ‏`phase` על `join` (במקום `round`) = נכנסים בסוף התור שבו הבוס הגיע לשלב, דרך `called` ו-`reinforce` ב-`engine.js`, אירוע `called` (השורה על המסך). ‏`lead` על מקצוע = כשהוא נופל הקרב נגמר. ‏`low` = בלי אריח, ה-HP רק על הלוח. מי שעומד מתחת לדרקון שבאוויר קודם לו בלחיצה ובגרירה: `foeAt` ו-`onFoe` ב-`ui.js`, ‏`whoAt` ב-`duo-ui.js`, ‏`unitAt` ב-`drag.js`.
+- ציור: `src/dragon-art.js` (‏`DC.dragonArt`), מיקום ותנועה `src/dragon-ui.js` (‏`DC.dragonUI`), ‏`src/dragon.css`. מסכי הבחירה והסיום: `choose` ו-`ending` ב-`journey2-ui.js`.
+- בדיקות: `node dragontest.mjs` (מנוע), ‏`node dragonui.mjs [גדלים] [תיקייה|-] [seed] [team=rogue,cleric]` (קרב 6 בלחיצות, כדקה לשני גדלים), ‏`node teamtest.mjs [גדלים] [תיקייה|-]` (הצוות, הסיום, המפה ושמירות מ-0.22 ומעלה, כדקה וחצי), ‏`node koboldui.mjs [גדלים] [תיקייה|-]` (ה-Kobolds בלחיצות ובגרירה, כדקה), ‏`node sumtest.mjs`. סימולציה: ‏`node journeysim.mjs 1000 j2 fights=6 team=rogue,cleric normal novice+ [winch=all|melee|none]` (היעדים: `TEAMS`), ו-`novice+` = מתחיל שיוצא מסימון. `paritytest` לבד: כ-150 שניות.
 
 ### תיקונים אחרונים ל-0.22: מבנה
 - הדרקון נבנה מחדש רק כש-`base` או התנוחה משתנים (`draw` ב-`dragon-ui.js`, ‏`SLACK`). מדידה תמיד דרך `still` (בלי ה-translate של הלוח). ‏`busy` = באמצע המראה או התרסקות. ‏`go(...,{free:1})` = התנועה מתבטלת כשהיא נגמרת. רעידת לוח: רק דרך `board.jolt`.
 - צל והבזק של הדרקון: ‏`FLAT` ב-`dragon-art.js` (צללית), ‏`.shw` ו-`.zap`. אסור `filter` על `.drg3`. פה פתוח = `.opn`, שני הראשים באותו ציור.
 - "לפתוח הכול": ‏`data.all` ב-`journey2-ui.js`, רץ דרך `replay`.
-- בדיקות: `node dragonflicker.mjs [גדלים] [seed]` (קרב דרקון מלא במהירות רגילה, כ-2.5 דקות), ‏`node dicewin.mjs [גדלים] [seed]` (חלון הקובייה, כדקה), ‏`xvfb-run -a /usr/bin/python3.12 flickwebkit.py dragon|dice 390x844` (אותו דבר ב-WebKit), ‏`node lasttest.mjs [גדלים] [תיקייה|-]` (תווית, תפריט, שמירה מ-325 HP, לפתוח הכול, כ-40 שניות). המשותף: `flickcase.mjs`.
+- בדיקות: `node dragonflicker.mjs [גדלים] [seed]` (קרב דרקון מלא במהירות רגילה, כ-2.5 דקות), ‏`node dicewin.mjs [גדלים] [seed]` (חלון הקובייה, כדקה), ‏`xvfb-run -a /usr/bin/python3.12 flickwebkit.py dragon|dice 390x844` (אותו דבר ב-WebKit), ‏`node lasttest.mjs [גדלים] [תיקייה|-]` (תווית, תפריט, שמירה ישנה, לפתוח הכול, כ-40 שניות). המשותף: `flickcase.mjs`.
 
 ### מבנה חדש ב-0.21
 - קרב 5 (`lair`): ‏`songBrain`, ‏`breathBrain`, ‏`breathCells`, ‏`safePull` ב-`monsters.js`. הסדר Fighter, ‏Rogue, ‏Wyrmling, ‏Harpy מבטיח תור לצאת. ‏`party` על קרב = מי מצויר במפה.

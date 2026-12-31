@@ -31,14 +31,21 @@ const FIGHTS=[
     arena:'lair', pillars:[8,11,18,21], props:{ 8:'egg', 11:'rock', 18:'egg', 21:'rock' },
     units:[{ cls:'fighter', at:22, deck:[...times(4,[...SMALL,'net','javelins']),...times(2,['flametongue','heroism','spellguard','throw'])] },{ cls:'rogue', at:26, deck:times(2,['bolt','trip','hitrun','shadowstep','help','serpent','caltropsC','uncanny']) },{ cls:'wyrmling', at:7 },{ cls:'harpy', at:[1,2,3] }] },
   // הדרקון. winch = העמודים שהם כננות (פתוחות רק כשהוא באוויר). ‏Wizard בכוונה בלי קלפי אש. מה הוחלף בחפיסות כי לא עושה כלום מולו: reports/journey2-0.22.md
-  { id:'cinderwing', name:'Cinderwing', story:'האבן שלך מוטלת בין טפריו. הוא פוקח עין.', room:'peak', party:['fighter','rogue','wizard'], look:'cinderwing', lvl:7, cap:7, after:7, heroes:['fighter','rogue','wizard'], boon:1, rev:1, tips:['glow','winch','rage'],
+  // picks = מי שאפשר לבחור לצוות והחפיסה שלו, לפי סדר התורות. seat = המקום של הנבחר הראשון או השני באותו סדר (unitsOf). phase על join = נכנסים כשהוא מגיע לשלב הזה
+  { id:'cinderwing', name:'Cinderwing', story:'האבן שלך מוטלת בין טפריו. הוא פוקח עין.', room:'peak', look:'cinderwing', lvl:7, cap:7, after:7, rev:2, tips:['glow','winch','rage'],
     arena:'lair', pillars:[10,14,21,23], winch:[10,14], props:{ 10:'winch', 14:'winch', 21:'egg', 23:'rock' },
-    units:[{ cls:'fighter', at:17, deck:[...times(4,[...SMALL,'slam','javelins']),...times(2,['flametongue','heroism','spellguard','throw','leapcard','thrower'])] },{ cls:'rogue', at:28, deck:times(2,['bolt','powder','hitrun','shadowstep','help','serpent','steady','uncanny','pinning','smokebottle']) },
-      { cls:'wizard', at:26, deck:[...times(4,['missile']),...times(2,['shieldspell','misty','mirror','vampiric','icestorm','thunderwave'])] },{ cls:'cinderwing', at:2 }] },
+    picks:{ rogue:times(2,['bolt','powder','hitrun','shadowstep','help','serpent','steady','uncanny','pinning','smokebottle']),
+      wizard:[...times(4,['missile']),...times(2,['shieldspell','misty','mirror','vampiric','icestorm','thunderwave'])],
+      cleric:times(2,['gbolt','faithcard','healword','cure','rebuke','inflict','spiritcard','macesmite','guardcard','jlightning']) },
+    units:[{ cls:'fighter', at:17, deck:[...times(4,[...SMALL,'slam','javelins']),...times(2,['flametongue','heroism','spellguard','throw','leapcard','thrower'])] },{ seat:0, at:28 },{ seat:1, at:26 },{ cls:'cinderwing', at:2 }],
+    join:[{ phase:2, units:times(2,[{ cls:'kobold3' }]) }] },
 ];
-// שיפור לצוות: אחד משלושה, לקרב שיש לו boon:1. נשמר ב-run.boon, ואפשר להחליף לפני כל ניסיון. ‏hp, ‏card ו-ac קורא makeTeam ב-journey.js
-const BOONS=[{ id:'hp', hp:4 },{ id:'card', card:1 },{ id:'ac', ac:1 }];
-const J={ FIGHTS, BOONS, get LEVELS(){ return FIGHTS.map(f=>f.lvl); }, HERO:J1.HERO, won:J1.won, lost:J1.lost,
+// הצוות לדרקון: ה-Fighter ועוד שניים מתוך picks. ‏run.team = השניים לפי סדר הבחירה (הראשון הוא זה שמתחלף). teamOf = לפי סדר התורות
+const TEAM=['rogue','wizard'], teamOk=(F,t)=>Array.isArray(t)&&t.length===2&&t[0]!==t[1]&&t.every(c=>Object.hasOwn(F.picks,c)), teamOf=(F,run)=>{ const t=teamOk(F,run?.team)?run.team:TEAM; return Object.keys(F.picks).filter(c=>t.includes(c)); };
+const unitsOf=(F,run)=>F.picks?F.units.map(u=>{ if(u.seat===undefined) return u; const cls=teamOf(F,run)[u.seat]; return { cls, at:u.at, deck:F.picks[cls] }; }):F.units;
+// מי הגיבורים של הקרב: במפה, ובמסך הסיום
+const heroesOf=(F,run)=>F.picks?['fighter',...teamOf(F,run)]:F.heroes;
+const J={ FIGHTS, TEAM, teamOk, teamOf, unitsOf, heroesOf, get LEVELS(){ return FIGHTS.map(f=>f.lvl); }, HERO:J1.HERO, won:J1.won, lost:J1.lost,
   newRun:()=>({ ...J1.newRun(), id:'j2' }) };
 J.create=(run,fi,seed,o)=>J1.make(J,run,fi,seed,o);
 // האם ההתקפה ש-w יכול לעשות מהמקום שלו עכשיו נגד t תהיה באמת ב-Advantage (אחרי ביטול מול Disadvantage). הכלל עצמו רק ב-edgeWhy
