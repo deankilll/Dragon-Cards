@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dragon Cards 0.23.1</title>
+<title>Dragon Cards 0.24</title>
 <meta name="claude:search" content="משחק קלפים בעברית נגד המחשב, קרב טקטי על לוח משבצות עם d20. בוחרים Fighter, Wizard, Rogue או Cleric, משחקים 1 נגד 1, צוות 2 נגד 2 או מסע של ארבעה קרבות. עיצוב כהה עם קלפי ויטראז'. Card game, tactical battler, deck, dice.">
 <meta name="claude:search" content="Dragon Cards: a card battle against the computer on a 4x5 dungeon board, as a one-on-one duel or a short journey of fights against monsters, with fifth-edition style dice rules. Pick a Fighter, Wizard, Rogue or Cleric, play cards, move behind pillars for cover, roll a d20 and level up from 1 to 10. Hebrew right-to-left interface, stained-glass cards on a dark purple board. A turn-based tactical card game.">
 <meta name="description" content="משחק קלפים מהיר עם קרב לפי כללי 5e: Fighter, Wizard, Rogue ו-Cleric, מול המחשב.">
@@ -883,15 +883,17 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 @media (max-width:899px){.game.cw .strip{height:92px}.game.cw .pan.me{height:60px}.cw .pan.me .slots.k-sneak small{font-size:12px;white-space:nowrap}}
 @media (max-width:899px) and (max-height:720px){.game.cw .pan.me{height:58px}.game.cw .pan.me .pl8{padding-block:2px!important;gap:2px!important}}
 .game .strip .bhp.hint{outline:0!important}.bhp.hint .bar{outline:3px solid var(--gold);outline-offset:4px}
-/* ---------- שיפור לצוות, מסך הסיום, ומפה שהושלמה ---------- */
+/* ---------- בחירת הצוות, מסך הסיום, ומפה שהושלמה ---------- */
 .trio{display:flex;justify-content:center;align-items:flex-end;gap:clamp(6px,3vw,34px)}.trio .fig{height:clamp(84px,17dvh,170px);width:auto;overflow:visible}
-.screen.boons{gap:clamp(10px,2.4dvh,24px);justify-content:center}.boons h1,.jend2 h1{margin:0;color:var(--gold);font-size:clamp(28px,4.6dvh,46px);line-height:1.1;text-align:center}
-.blist{display:grid;gap:10px;width:min(100%,420px)}.bopt{min-height:64px;display:flex;align-items:center;gap:14px;padding:8px 18px;border-radius:14px;background:var(--panel);border:2px solid var(--gold);color:var(--ink);font:700 18px/1.2 var(--f);text-align:start}.bopt .ic{flex:none;font-size:30px;color:var(--gold)}.bopt[aria-pressed=true]{border-color:var(--good);box-shadow:0 0 0 2px var(--good)}.bopt[aria-pressed=true] .ic{color:var(--good)}
-.boonb{min-height:44px;gap:7px;margin:6px auto 0;font-size:14.5px;line-height:1.1}.boonb .ic{flex:none;color:var(--gold);font-size:18px}.boonb u{color:var(--gold);white-space:nowrap}
+.screen.teams{gap:clamp(10px,2.4dvh,26px);justify-content:center}.teams h1,.jend2 h1{margin:0;color:var(--gold);font-size:clamp(28px,4.6dvh,46px);line-height:1.1;text-align:center}
+.mlist{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,420px)}.mopt{position:relative;min-width:0;display:grid;justify-items:center;align-content:end;gap:3px;padding:10px 4px 9px;border-radius:14px;background:var(--panel);border:2px solid var(--gold);color:var(--ink);font:700 16px/1.2 var(--f);text-align:center}.mopt .fig{height:clamp(84px,19dvh,170px);width:auto;max-width:100%;overflow:visible}.mopt b{font:800 21px/1.1 var(--h)}.mopt span{white-space:nowrap}
+.mopt:is(.lock,[aria-pressed=true]){border-color:var(--good);box-shadow:0 0 0 2px var(--good)}.mopt[aria-pressed=false] .fig{opacity:.6}.mopt .ok3{position:absolute;top:7px;right:7px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#0b2a24;font:800 15px/1 var(--f)}.mopt[aria-pressed=false] .ok3{visibility:hidden}.teams #tgo{min-width:180px;min-height:52px;font-size:20px}
+.teamb{min-height:44px;padding-inline:14px;margin:6px auto 0;font-size:15px}
 .screen.jend2{gap:clamp(8px,1.8dvh,18px);justify-content:center}.slain{width:min(100%,calc(36dvh*2.16));flex:none}.slain svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 20px #ff7a3c55)}.jend2 .jh{max-width:560px;margin:0;font-size:clamp(17px,2.3dvh,23px);line-height:1.4;text-align:center;text-wrap:balance}
 .m2all{flex:none;color:var(--good);font:800 17px/1.1 var(--f);text-align:center;margin-top:-4px}.m2.alldone .cut{box-shadow:0 0 0 2px var(--gold),0 0 0 4px #2a1712,inset 0 0 26px #000c}
-@media (min-width:900px){.blist{grid-template-columns:repeat(3,1fr);width:min(100%,960px);gap:18px}.bopt{flex-direction:column;justify-content:center;text-align:center;min-height:150px;font-size:21px}.bopt .ic{font-size:46px}.boonb{font-size:17px}.trio .fig{height:clamp(110px,20dvh,190px)}.slain{width:min(100%,calc(39dvh*2.16))}.m2all{font-size:22px}}
-
+@media (min-width:900px){.mlist{grid-template-columns:repeat(4,1fr);width:min(100%,1040px);gap:18px}.mopt{padding:22px 12px 18px;gap:8px}.mopt .fig{height:clamp(150px,30dvh,280px)}.mopt b{font-size:30px}.mopt span{font-size:20px}.teams #tgo{min-width:260px;min-height:60px;font-size:23px}.teamb{font-size:17px}.trio .fig{height:clamp(110px,20dvh,190px)}.slain{width:min(100%,calc(39dvh*2.16))}.m2all{font-size:22px}}
+/* ההודעות ברוחב 320: לא נוגעות בקצוות */
+@media (max-width:359px){.game .toast{font-size:18px;padding:8px 12px}}
 </style>
 </head>
 <body>
@@ -899,7 +901,7 @@ bdi{unicode-bidi:isolate;direction:ltr;display:inline-block;white-space:nowrap}
 <script>// copies במקצוע = כמה עותקים מכל קלף בחפיסה. קלף שלא כתוב שם נמצא פעם אחת, ו-0 = נשאר בקוד ולא בחפיסה.
 // saves = גרסאות שמשחק שמור מהן עדיין נפתח.
 // רישום נתונים. קלף או מקצוע חדש נכנס דרך כאן, בלי לגעת במנוע.
-var DC = globalThis.DC = { version:'0.23.1', saves:['0.8','0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.10','0.10.1','0.10.2','0.10.3','0.10.4','0.10.5','0.10.6','0.11','0.11.1','0.11.2','0.12','0.13','0.14','0.14.1','0.14.2','0.15','0.16','0.16.1','0.16.2','0.16.3','0.16.4','0.16.5','0.16.6','0.16.7','0.17','0.17.1','0.18','0.19','0.20','0.21','0.21.1','0.22','0.23','0.23.1'],  classes:{}, cards:{}, decks:{}, statuses:{}, zones:{}, granted:{},
+var DC = globalThis.DC = { version:'0.24', saves:['0.8','0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.10','0.10.1','0.10.2','0.10.3','0.10.4','0.10.5','0.10.6','0.11','0.11.1','0.11.2','0.12','0.13','0.14','0.14.1','0.14.2','0.15','0.16','0.16.1','0.16.2','0.16.3','0.16.4','0.16.5','0.16.6','0.16.7','0.17','0.17.1','0.18','0.19','0.20','0.21','0.21.1','0.22','0.23','0.23.1','0.24'],  classes:{}, cards:{}, decks:{}, statuses:{}, zones:{}, granted:{},
   addClass(c){ DC.classes[c.id]=c; DC.decks[c.id]=DC.decks[c.id]||[]; },
   addCards(cls,list){ for(const c of list){ c.cls=cls; DC.cards[c.id]=c; for(let n=DC.classes[cls].copies?.[c.id]??1;n-->0;) DC.decks[cls].push(c.id); } } };
 
@@ -1258,7 +1260,7 @@ const has=(P,k)=>{ if(features(P.cls,P.lvl)[k]) return true; for(const s of P.st
 const prof=l=>l>=9?4:l>=5?3:2;
 const mod=(P,a)=>classes[P.cls].mods[a]+sum(P,a);
 // up = תוספת קבועה לקרב הזה (שיפור לצוות)
-const AC=P=>classes[P.cls].ac+(P.up||0)+sum(P,'ac');
+const AC=P=>classes[P.cls].ac+sum(P,'ac');
 const atkBonus=(P,by,stat)=>prof(P.lvl)+mod(P,stat||classes[P.cls].main)+(by==='weapon'?sum(P,'hit'):0);
 const DCof=P=>8+prof(P.lvl)+mod(P,classes[P.cls].main);
 const saveBonus=(P,a)=>mod(P,a)+(classes[P.cls].saves.includes(a)?prof(P.lvl):0)+(a==='dex'?sum(P,'dexSave'):a==='str'?sum(P,'strSave'):0);
@@ -1371,8 +1373,8 @@ const zonesAt=(S,p)=>S.zones.filter(z=>z.cells>>p&1);
 // לאן אפשר ללכת, ובאיזה מסלול. בין כמה מסלולים לאותה משבצת נבחר הכי פחות מסוכן
 // אפשר לפצל: כל תזוזה מורידה מ-left(P), עד שנגמרות המשבצות. מחזיר {to, cost, oa, n}; n = כמה משבצות, oa = מי יקבל Opportunity Attack (0 = אף אחד)
 function moves(S,w){ if(moveBlocked(S,w)) return []; const P=S.p[w]; return roam(S,w,left(P),has(P,'safe')?[]:foesOf(S,w).filter(i=>S.p[i].r&&!fixed(S.p[i])&&!has(S.p[i],'noReact'))); }
-// לאן מגיעים ב-n משבצות. F = מי שיכול לבצע Opportunity Attack. busy = משבצות של חבר ושל מי שנפל: עוברים דרכן ולא עוצרים
-function roam(S,w,n,F){ const P=S.p[w], best=new Array(N); let occ=S.wall, busy=0; for(const Q of S.p) if(!holds(Q)) continue; else if(TEAM&&(Q.hp<=0||Q!==P&&Q.side===P.side)) busy|=1<<Q.pos; else if(Q.hp>0) occ|=maskOf(Q);
+// לאן מגיעים ב-n משבצות. F = מי שיכול לבצע Opportunity Attack. busy = משבצות של חבר ושל מי שנפל: עוברים דרכן ולא עוצרים. מי שלא זז (fixed) חוסם את כל המשבצות שלו גם לחברים שלו
+function roam(S,w,n,F){ const P=S.p[w], best=new Array(N); let occ=S.wall, busy=0; for(const Q of S.p) if(!holds(Q)) continue; else if(TEAM&&!fixed(Q)&&(Q.hp<=0||Q!==P&&Q.side===P.side)) busy|=1<<Q.pos; else if(Q.hp>0) occ|=maskOf(Q);
   let cur=[{p:P.pos,c:0,o:0,b:null,n:0}];
   for(let k=0;k<n;k++){ const nx=[], ix={}; for(const s of cur){ const nb=STEP[s.p]; for(let j=0;j<nb.length;j++){ const q=nb[j]; if(occ>>q&1) continue; let c=s.c+.01, o=s.o;
       for(const i of F){ const fp=S.p[i].pos; if(!(o>>i&1)&&dist(s.p,fp)===1&&dist(q,fp)>1&&flank(S,w,i,s.p)<0){ o|=1<<i; c+=oaCost(S,i,w); } }
@@ -1451,7 +1453,7 @@ function* hurt(S,w,n,type,o){ const P=S.p[w]; if(S.over!==null||n<=0||P.hp<=0) r
   if(sp&&P.hp<=half){ divide(S,w,sp); return n; }
   if(edge&&P.hp<=edge){ yield* shift(S,w); return n; }
   if(P.hp<=0){ const q=host(S,w); endConc(S,w); if(TEAM) for(const z of S.zones.filter(z=>z.src===w&&zones[z.id].warn)){ S.zones=S.zones.filter(q=>q!==z); emit(S,{t:'unzone',w,id:z.id}); } // מי שסימן מהלך ונפל: הסימון נעלם
-    if(TEAM){ P.tmp=0; for(const s of P.st.slice()) rmSt(S,w,s.id); } if(q>=0) letGo(S,w,q); if(S.p.every(Q=>Q.side!==P.side||Q.hp<=0)&&!(P.side&&coming(S,P.side))){ S.over=1-P.side; emit(S,{t:'over',w:S.over}); } else emit(S,{t:'down',w}); return n; }
+    if(TEAM){ P.tmp=0; for(const s of P.st.slice()) rmSt(S,w,s.id); } if(q>=0) letGo(S,w,q); if(TEAM&&classes[P.cls].last||S.p.every(Q=>Q.side!==P.side||Q.hp<=0)&&!(P.side&&coming(S,P.side))){ S.over=1-P.side; emit(S,{t:'over',w:S.over}); } else emit(S,{t:'down',w}); return n; }
   if(P.conc&&n>0){ if(!save(S,w,'con',Math.max(10,n>>1),1).ok) { emit(S,{t:'lost',w,id:P.conc.id}); endConc(S,w); } }
   if(after) yield* runOps(S,w,o.src,after,after.react.after,{});
   return n; }
@@ -1695,16 +1697,18 @@ function draw(S,w,n=1){ const P=S.p[w]; for(let i=0;i<n;i++){ if(!P.deck.length)
 function* foeTicks(S,w,when){ for(const f of foesOf(S,w)) for(const s of S.p[f].st.slice()){ const tk=statuses[s.id].foeTick; if(!tk||tk.at!==when||S.over!==null||tk.r&&between(S,w,f)>tk.r) continue; const q=pool(S), all=roll(S,tk.d,1,q); let n=all; emit(S,{t:'tick',w,id:s.id}); const e=save(S,w,tk.save,DCof(S.p[f]),0,0,{name:statuses[s.id].name}); n=halved(S.p[w],e,n,tk.half); e.dmg=n; cutTo(q,all,n,e.ev); yield* hurt(S,w,n,tk.type,{src:f,name:statuses[s.id].name,parts:q}); } }
 // עליית רמה אחת. מחזיר מה התווסף, לאירוע
 function levelUp(P){ const K=classes[P.cls]; P.lvl++; let up=K.hpUp, sl=0; const nf=K.features.filter(f=>f.lvl===P.lvl); for(const f of nf){ up+=f.hp||0; sl+=f.slots||0; } P.max+=up; P.hp+=up; if(K.slots) P.slots=Math.min(slotMax(P),P.slots+sl); return { lvl:P.lvl, up, sl, hp:P.hp, max:P.max, slots:P.slots, f:nf.map(f=>f.id) }; }
+// ph במקום round = נכנסים בסוף התור שבו יריב עם שלבים הגיע לשלב הזה (landed). פעם אחת, כי הכניסה יורדת מ-S.join
 // מי שעוד לא נכנס לקרב (S.join). יריבים שבדרך: הקרב לא נגמר לפניהם. גיבור שבדרך לא מציל מהפסד
 const coming=(S,side)=>!!S.join&&S.join.some(j=>j.units.some(u=>u.side===side));
 // כניסה באמצע קרב, בתחילת הסבב שנקבע. fill = כמה מפלצות חיות יהיו על הלוח אחרי הכניסה, אז נכנסות רק מי שחסרות. מתווספים לסוף S.p, אז המספרים של כולם נשארים.
 // נכנסים בהליכה מקצה הלוח, משבצת אחרי משבצת, בלי Opportunity Attack: המפלצות מקיפות את הגיבור (גם ותיקה שרחוקה ממנו), ואחריהן הגיבור החדש, משבצת אחת מאחוריו (מרחק 2) ולא צמוד לאף אויב. המפלצות משאירות לו מקום כזה.
 // הגיבור האחרון שנכנס משחק ראשון, ומשם הסדר הרגיל: הוא, מי שהיה ראשון, וכל המפלצות. האירועים: gone (מי שמתה יורדת מהלוחיות), join (at = המשבצת בקצה), ו-move עם how:'march'
-function reinforce(S){ const now=S.join.filter(j=>j.round<=S.round); if(!now.length) return; S.join=S.join.filter(j=>j.round>S.round); let round=S.round; const t=S.p.findIndex(P=>P.side===0&&P.hp>0);
+const landed=(S,j)=>j.ph&&S.p.some(P=>P.hp>0&&P.ph>=j.ph);
+function reinforce(S,end){ const now=S.join.filter(j=>end?landed(S,j):j.round<=S.round); if(!now.length) return; S.join=S.join.filter(j=>!now.includes(j)); let round=end?0:S.round, first=now.find(j=>j.call)?.call; const t=S.p.findIndex(P=>P.side===0&&P.hp>0);
   S.p.forEach((P,w)=>{ if(P.hp<=0&&!P.gone&&classes[P.cls].monster){ P.gone=1; emit(S,{t:'gone',w}); } });
   const alive=S.p.filter(P=>P.side===1&&P.hp>0).length, units=now.flatMap(j=>{ let k=j.fill===undefined?99:j.fill-alive; return j.units.filter(u=>u.side===0||k-->0); }), add=side=>units.filter(u=>u.side===side).map(u=>{ const P=copyUnit(u); P.pos=-1; return S.p.push(P)-1; });
-  const go=(w,l)=>{ const P=S.p[w]; if(P.pos<0){ P.pos=l[0]; emit(S,{t:'join',w,round,at:l[0]}); round=0; } for(const p of l.slice(1)){ const from=P.pos; P.pos=p; emit(S,{t:'move',w,from,to:p,how:'march'}); } };
-  const foes=add(1), old=S.p.flatMap((P,i)=>P.side===1&&P.hp>0&&P.pos>=0&&dist(P.pos,S.p[t].pos)>1&&!has(P,'noMove')?[i]:[]); for(const [w,l] of surround(S,t,[...foes,...old],units.some(u=>u.side===0))) go(w,l);
+  const go=(w,l)=>{ const P=S.p[w]; if(P.pos<0){ P.pos=l[0]; emit(S,{t:'join',w,round,at:l[0],...(first?{call:first}:{})}); round=0; first=0; } for(const p of l.slice(1)){ const from=P.pos; P.pos=p; emit(S,{t:'move',w,from,to:p,how:'march'}); } };
+  const foes=add(1), old=S.p.flatMap((P,i)=>P.side===1&&P.hp>0&&P.pos>=0&&!fixed(P)&&dist(P.pos,S.p[t].pos)>1&&!has(P,'noMove')?[i]:[]); for(const [w,l] of surround(S,t,[...foes,...old],units.some(u=>u.side===0))) go(w,l);
   for(const w of add(0)){ go(w,behind(S,w,t)); S.turn=S.first=w; } }
 // משבצת פנויה שאף אויב לא צמוד אליה
 const calmAt=(S,p)=>free(S,p)&&!S.p.some(P=>P.side===1&&P.hp>0&&P.pos>=0&&dist(P.pos,p)<=1);
@@ -1718,7 +1722,7 @@ function comeIn(S,w,goals,row){ let best=null, bv=1e9; for(let e=0;e<N;e++){ con
 // המשבצות הפנויות סביב t עד מרחק r. אין אף אחת: כל הלוח, מהקרובה לרחוקה
 function free8(S,t,r){ const c=S.p[t].pos, all=[...Array(N).keys()].filter(p=>free(S,p)).sort((a,b)=>gap(c,a)-gap(c,b)), near=all.filter(p=>dist(p,c)<=r), l=near.length?near:all.slice(0,3); l.at=c; return l; }
 // מי הולך לאן: כל אחד צמוד ל-t מצד אחר, כמה שיותר רחוקים זה מזה. מחזיר [מי, הדרך שלו] לפי הסדר. כשאין מספיק משבצות צמודות: הקרובות ביותר. room = להשאיר לגיבור שנכנס משבצת במרחק 2 שאף אויב לא צמוד אליה
-function surround(S,t,L,room){ const c=S.p[t].pos, turn=p=>Math.atan2(Y(p)-Y(c),X(p)-X(c))/Math.PI*4, apart=(a,b)=>{ const d=Math.abs(turn(a)-turn(b)); return Math.min(d,8-d); }, held=S.p.filter(P=>P.side===1&&P.hp>0&&P.pos>=0&&dist(P.pos,c)===1).map(P=>P.pos), start=L.map(w=>S.p[w].pos);
+function surround(S,t,L,room){ const c=S.p[t].pos, turn=p=>Math.atan2(Y(p)-Y(c),X(p)-X(c))/Math.PI*4, apart=(a,b)=>{ const d=Math.abs(turn(a)-turn(b)); return Math.min(d,8-d); }, held=S.p.filter(P=>P.side===1&&P.hp>0&&P.pos>=0&&!fixed(P)&&dist(P.pos,c)===1).map(P=>P.pos), start=L.map(w=>S.p[w].pos);
   let goals=free8(S,t,1).filter(p=>dist(p,c)===1); if(goals.length<L.length) goals=goals.concat([...Array(N).keys()].filter(p=>free(S,p)&&dist(p,c)>1).sort((a,b)=>gap(c,a)-gap(c,b)).slice(0,L.length-goals.length+2));
   let best=null, bv=-1e9; const at=held.slice(), out=[]; const go=i=>{ if(i===L.length){ let v=0; const l=at.filter(p=>dist(p,c)===1); let m=8; for(let a=0;a<l.length;a++) for(let b=0;b<a;b++){ const d=apart(l[a],l[b]); m=Math.min(m,d); v+=d; } v+=m*10-(at.length-l.length)*100-out.reduce((n,x)=>n+x[1].length,0)*.2; if(room&&v>bv&&![...Array(N).keys()].some(p=>dist(p,c)===2&&calmAt(S,p))) v-=1000; if(v>bv){ bv=v; best=out.map(x=>[x[0],x[1]]); } return; }
     const w=L[i], P=S.p[w]; for(const g of goals){ if(at.includes(g)) continue; const one=[g]; one.at=c; const l=start[i]<0?comeIn(S,w,one):way(S,w,start[i],g); if(!l) continue; P.pos=g; at.push(g); out.push([w,l]); go(i+1); out.pop(); at.pop(); P.pos=start[i]; } };
@@ -1747,7 +1751,7 @@ function* finish(S){ const w=S.turn, P=S.p[w]; P.wait=P.a&&!P.mu?1:0;
   const held=P.st.filter(s=>s.zone).map(s=>s.zone); for(const z of S.zones.slice()) if(under(P,z.cells)&&!held.includes(z.id)&&!zones[z.id].enter) yield* zoneHit(S,w,z); if(S.over!==null) return;
   if(P.hp>0) for(const s of P.st.slice()){ const d=statuses[s.id]; const sv=d.endSave||d.endCheck; if(sv){ if(s.zone&&!held.includes(s.zone)) continue; if(save(S,w,sv,s.dc||DCof(S.p[s.src]),0,!!d.endCheck,{name:d.name,free:1}).ok) rmSt(S,w,s.id); } else if(d.at==='end') rmSt(S,w,s.id); else if(d.n&&!d.bySrc&&!d.foeTurns&&--s.n<=0) rmSt(S,w,s.id); }
   // bySrc: הזמן נספר בסופי התור של מי שגרם למצב
-  bySrc(S,w); if(TEAM&&P.hp>0&&classes[P.cls].engulf) engulf(S,w); if(TEAM){ yield* arena(S,w); if(S.over!==null) return; }
+  bySrc(S,w); if(TEAM&&P.hp>0&&classes[P.cls].engulf) engulf(S,w); if(TEAM){ yield* arena(S,w); if(S.over!==null) return; if(S.join) reinforce(S,1); }
   const n=S.p.length; let q=w; do{ q=(q+1)%n; if(q===S.first) S.wrap=1; if(TEAM&&S.p[q].hp<=0) skip(S,q); } while(S.p[q].hp<=0); S.turn=q; }
 // אחרי התור של גיבור: מי שהוא חלק מהזירה (minor במקצוע) עושה פעולה קטנה, חוץ מאחרי הגיבור האחרון בסדר. מי שנפל: אין תור ואין פעולה אחריו
 // foeTurns על מצב: הזמן נספר בסופי התור של היריבים שלו
@@ -1780,7 +1784,7 @@ function createTeam(o){ if(o.units) return createParty(o); const R=DC.rules, Ls=
   return S; }
 // קרב של מסע לצוות: 1-3 גיבורים (צד 0) מול 1-4 מפלצות (צד 1), גם כמה מאותו סוג. בלי Initiative: סדר התורות הוא הסדר של units.
 // o.units ו-o.join=[{round,units}] = דמויות מוכנות (blank ואז רמה, יד וחפיסה, ב-journey.js). join נכנסות בתחילת הסבב שלהן
-function createParty(o){ const S={ rng:o.seed|0, n:0, round:0, wrap:0, turn:0, first:0, over:null, dec:[], ev:o.log?[]:null, stat:o.stat||null, board:W+'x'+H, wall:0, pillars:o.pillars.slice(), zones:[], p:o.units.map(copyUnit), join:(o.join||[]).map(j=>({ round:j.round, fill:j.fill, units:j.units.map(copyUnit) })), ...(o.winch?{winch:o.winch.slice(),pulled:[]}:{}) }; for(const p of S.pillars) S.wall|=1<<p; return S; }
+function createParty(o){ const S={ rng:o.seed|0, n:0, round:0, wrap:0, turn:0, first:0, over:null, dec:[], ev:o.log?[]:null, stat:o.stat||null, board:W+'x'+H, wall:0, pillars:o.pillars.slice(), zones:[], p:o.units.map(copyUnit), join:(o.join||[]).map(j=>({ round:j.round, fill:j.fill, ph:j.ph, call:j.call, units:j.units.map(copyUnit) })), ...(o.winch?{winch:o.winch.slice(),pulled:[]}:{}) }; for(const p of S.pillars) S.wall|=1<<p; return S; }
 const blank=(cls,side,pos)=>{ const K=classes[cls]; return { cls, side, pos, sp:0, mu:0, root:0, lvl:1, hp:K.hp, max:K.hp, deck:[], hand:[], disc:[], a:1,b:1,m:1,r:1, slots:K.slots?K.slots.start:0, used:{}, tused:{}, st:[], conc:null, started:1, init:0, tmp:0, raised:0, ...(K.phases?{ph:1}:{}) }; };
 // יד פתיחה: מגרילים שוב עד שהיד עומדת בכללים, אז כל יד חוקית נשארת סבירה באותה מידה
 const okHand=h=>{ const r=DC.rules.open; let lo=0,hi=0; for(const id of h){ const l=cards[id].level; if(l<=r.low) lo++; if(l>r.high) hi++; } return lo>=r.minLow&&hi<=r.maxHigh; };
@@ -1790,7 +1794,7 @@ function mulligan(S,w,picks){ const P=S.p[w], ix=new Set(); if(!picks.length) re
   const ids=P.hand.filter((_,k)=>ix.has(k)); P.hand=P.hand.filter((_,k)=>!ix.has(k));
   // הקלפים שהוחזרו לא נשלפים שוב, אלא אם בלעדיהם אין יד חוקית
   if(deal(S,P,ids.length)) P.deck.push(...ids); else { P.deck.push(...ids); deal(S,P,ids.length); } shuffle(S,P.deck); }
-const copyUnit=P=>({ ...(TEAM?{init:P.init,tmp:P.tmp,raised:P.raised}:{}),...(P.gone?{gone:1}:{}),...(P.ph?{ph:P.ph}:{}),...(P.up?{up:P.up}:{}), cap:P.cap, cls:P.cls,side:P.side,pos:P.pos,sp:P.sp,mu:P.mu,root:P.root,lvl:P.lvl,hp:P.hp,max:P.max,deck:P.deck.slice(),hand:P.hand.slice(),disc:P.disc.slice(),a:P.a,b:P.b,m:P.m,r:P.r,slots:P.slots,used:{...P.used},tused:{...P.tused},st:P.st.map(s=>({...s})),conc:P.conc?{...P.conc}:null,started:P.started });
+const copyUnit=P=>({ ...(TEAM?{init:P.init,tmp:P.tmp,raised:P.raised}:{}),...(P.gone?{gone:1}:{}),...(P.ph?{ph:P.ph}:{}),cap:P.cap, cls:P.cls,side:P.side,pos:P.pos,sp:P.sp,mu:P.mu,root:P.root,lvl:P.lvl,hp:P.hp,max:P.max,deck:P.deck.slice(),hand:P.hand.slice(),disc:P.disc.slice(),a:P.a,b:P.b,m:P.m,r:P.r,slots:P.slots,used:{...P.used},tused:{...P.tused},st:P.st.map(s=>({...s})),conc:P.conc?{...P.conc}:null,started:P.started });
 function clone(S){ return { ...(TEAM?{board:S.board}:{}),...(S.join?{join:S.join}:{}),...(S.winch?{winch:S.winch,pulled:S.pulled}:{}),...(S.goo!==undefined?{goo:S.goo}:{}),...(S.fix?{fix:S.fix.slice()}:{}), rng:S.rng,n:S.n,round:S.round,wrap:S.wrap,turn:S.turn,first:S.first,over:S.over,dec:S.dec.slice(),ev:null,stat:null,wall:S.wall,pillars:S.pillars,zones:S.zones.map(z=>({...z})),p:S.p.map(copyUnit) }; }
 return { NB, spot, on, maskOf, under, between, beside, close, air, fixed, immune, border, winches, extras, flank, blank, coming, isPlaced:def=>def.pick==='blast'&&!!SHAPES[def.shape], matesOf, targetsOf, cured, within, host, realOp, bless, helped, burst, inside, pal, closeBy, spent,odds,holyDice,chance,take,create,mulligan,begin,act,finish,legal,blocked,unpaid,moveBlocked,moves,pathOf,moveZones,spots,fallSpots,hideAt,noSneak,sneakWhy,edge,edgeWhy,saveWhy,oaCost,anchor,area,cellsOf,zonesAt,zoneHarm,harms,healRoom,healPlus,shovePath,dist,cover,coverBy,screen,inLine,holds,soft,softBy,STEP,aim,canHit,left,roots,near,unitAt,free,baseSpeed,speed,foe,foesOf,rangeOf,oppOf,defOf,clone,scaled,strikeOp,features,sum,has,mod,prof,AC,atkBonus,DCof,saveBonus,slotMax,okHand,reactions,shuffle,rnd,die,avg,MAXLVL,W,H,N };
 }
@@ -2191,7 +2195,7 @@ delete D.ai.choose;
 (function(){
 const { classes, decks }=DC;
 // כמה צעדים ממשבצת a עד שצמודים ל-b, מסביב לעמודים ולדמויות
-function steps(S,E,w,a,b){ let occ=S.wall; S.p.forEach((Q,i)=>{ if(i!==w&&Q.hp>0) occ|=1<<Q.pos; }); const seen=new Set([a]); let cur=[a]; for(let k=0;k<20;k++){ if(cur.some(p=>E.dist(p,b)===1)) return k; const nx=[]; for(const p of cur) for(const q of E.STEP[p]) if(!seen.has(q)&&!(occ>>q&1)){ seen.add(q); nx.push(q); } cur=nx; if(!cur.length) break; } return 20+E.dist(a,b); }
+function steps(S,E,w,a,b){ let occ=S.wall; S.p.forEach((Q,i)=>{ if(i!==w&&Q.hp>0&&!E.air(Q)) occ|=E.maskOf(Q); }); const seen=new Set([a]); let cur=[a]; for(let k=0;k<20;k++){ if(cur.some(p=>E.dist(p,b)===1)) return k; const nx=[]; for(const p of cur) for(const q of E.STEP[p]) if(!seen.has(q)&&!(occ>>q&1)){ seen.add(q); nx.push(q); } cur=nx; if(!cur.length) break; } return 20+E.dist(a,b); }
 // ה-Move שמקרב הכי הרבה, או null
 function approach(S,E,w,t){ const P=S.p[w], T=S.p[t]; if(E.dist(P.pos,T.pos)===1) return null; let b=null, bv=steps(S,E,w,P.pos,T.pos); for(const m of E.moves(S,w)){ const v=steps(S,E,w,m.to,T.pos)+m.n*.01; if(v<bv){ bv=v; b=m.to; } } return b; }
 const can=(S,E,w,id,t)=>S.over===null&&S.p[w].hp>0&&!E.blocked(S,w,E.defOf(S.p[w],{k:'x',id}),t);
@@ -2223,7 +2227,7 @@ goblin('goblin',0); goblin('archer',1);
 // ---------- מסע 2 ----------
 // Kobold: ‏Pack Tactics (המפתח pack ב-engine.js). מחפש משבצת שממנה תהיה לו Advantage: צמוד יחד עם חבר, או זריקה כשחבר כבר צמוד. נזהר מ-Opportunity Attack
 // כמה גיבורים: כל משבצת נבדקת מול כולם, ועדיף מי שקרוב ליפול ומי שחבר כבר צמוד אליו. עם גיבור אחד זו אותה החלטה בדיוק כמו קודם
-function* packBrain(S,E){ const w=S.turn, P=S.p[w], F=E.foesOf(S,w), many=F.length>1, near=t=>S.p.filter((Q,i)=>i!==w&&Q.side===P.side&&Q.hp>0&&E.dist(Q.pos,S.p[t].pos)===1).length, by=F.map(near), like=F.map(t=>many?8*(1-S.p[t].hp/S.p[t].max)+(S.p[t].hp<=14?6:0)+(20-E.AC(S.p[t]))*.5:0);
+function* packBrain(S,E){ const w=S.turn, P=S.p[w], F=E.foesOf(S,w), many=F.length>1, near=t=>S.p.filter((Q,i)=>i!==w&&Q.side===P.side&&Q.hp>0&&E.close(S,i,t)).length, by=F.map(near), like=F.map(t=>many?8*(1-S.p[t].hp/S.p[t].max)+(S.p[t].hp<=14?6:0)+(20-E.AC(S.p[t]))*.5:0);
   const one=(p,k)=>{ const T=S.p[F[k]], d=E.dist(p,T.pos), v=d===1?(by[k]?30:20):d===2&&E.cover(S,p,T.pos)<2&&E.inLine(S,w,p,T.pos)<0?(by[k]?24:12):0; return v&&v+like[k]; }, val=p=>Math.max(...F.map((_,k)=>one(p,k)));
   let b=null, bv=val(P.pos)+.5; for(const m of E.moves(S,w)){ const v=val(m.to)-(m.oa?15:0)-m.n*.01; if(v>bv){ bv=v; b=m.to; } }
   // אין מאיפה לתקוף: מתקרב
@@ -2235,8 +2239,8 @@ DC.addClass({ ...base, id:'kobold', name:'Kobold', look:'kobold', main:'dex', sp
   actions:[ { id:'dagger', lvl:1, basic:1, attack:1, name:'Dagger', icon:'dagger', cost:'a', melee:1, range:1, ops:[{ op:'strike' }] },
     { id:'toss', lvl:1, basic:1, attack:1, clear:1, shot:'dagger', name:'Dagger (זריקה)', icon:'dagger', cost:'a', range:2, ops:[{ op:'atk', kind:'ranged', by:'weapon', d:[1,4], mod:1, plus:7, type:'piercing' }] } ],
   brain:packBrain });
-// ה-Kobolds של המארב (מסע 2, קרב 2): אותו Kobold עם מספרים משלו, כדי שכוונון שם לא ישנה את קרב 1
-{ const K=classes.kobold, plus=15; DC.addClass({ ...K, id:'kobold2', hp:20, weapon:{ ...K.weapon, plus }, actions:K.actions.map(a=>a.id==='toss'?{ ...a, ops:[{ ...a.ops[0], plus }] }:a) }); }
+// אותו Kobold עם מספרים משלו, כדי שכוונון בקרב אחד לא ישנה אחר: kobold2 = המארב (קרב 2), ‏kobold3 = אלה שנכנסים כש-Cinderwing ממריא (קרב 6). ‏mob = בלי אריח בשורת הדמויות ובצדדים, רק HP על הלוח
+for(const [id,plus,o] of [['kobold2',15],['kobold3',8,{ mob:1 }]]){ const K=classes.kobold; DC.addClass({ ...K, ...o, id, hp:20, weapon:{ ...K.weapon, plus }, actions:K.actions.map(a=>a.id==='toss'?{ ...a, ops:[{ ...a.ops[0], plus }] }:a) }); }
 // ---------- המקדש (מסע 2, קרב 3). המספרים כוונו ב-journeysim.mjs j2 fights=3. תור של אויב אחד, גם כשהכול פוגע, מוריד בממוצע עד שליש מ-75 HP (נבדק ב-partytest.mjs) ----------
 // Animated Armor: עומד בין ה-Fanatic לגיבורים, לכל היותר 2 משבצות ממנו, ותוקף מי שצמוד. קודם מי שהגיע ל-Fanatic. בלי Fanatic הוא רודף
 const allyOf=(S,w,cls)=>S.p.findIndex((Q,i)=>i!==w&&Q.cls===cls&&Q.hp>0), foesNear=(S,E,w,p)=>E.foesOf(S,w).filter(t=>E.dist(p,S.p[t].pos)===1);
@@ -2271,7 +2275,7 @@ cube('cubelet',{ name:'Cube', look:'cubelet', speed:2, hp:103, mods:{ ...CUBE, s
 const engulfed={ name:'בלוע', icon:'cube', bad:1, inside:1, noMove:1, startHurt:{ d:[1,6], plus:8, type:'acid' }, worth:0, text:'בתוך הקובייה. בלי Move, ו-1d6+8 נזק acid בתחילת כל תור שלך. אפשר לתקוף אותה מבפנים.', more:'בחצי HP היא מתפצלת ומשחררת אותך.' };
 DC.statuses.engulfed=engulfed; if(DC.duo) DC.duo.statuses.engulfed=engulfed;
 // קרבות צוות של מסע רצים עם סט הנתונים של 2 נגד 2, שהועתק לפני הקובץ הזה
-if(DC.duo) for(const id of ['kobold','kobold2','armor','fanatic','cube','cubelet']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; }
+if(DC.duo) for(const id of ['kobold','kobold2','kobold3','armor','fanatic','cube','cubelet']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; }
 // ---------- בוסים ----------
 const X=p=>p%4, Y=p=>p>>2, at=(x,y)=>x>=0&&x<4&&y>=0&&y<5?y*4+x:-1, mine=(S,w,id)=>S.zones.find(z=>z.src===w&&z.id===id);
 // אפשר לצאת מהסימון m ב-Move אחד? מהלך שאין איך להתחמק ממנו לא מסומן
@@ -2330,7 +2334,7 @@ if(DC.duo){ const N={ lured:{ name:'Luring Song', icon:'voice', bad:1, endSave:'
     inhaling:{ name:'מכין Fire Breath', icon:'fire', mute:1, noReact:1, prep:1, n:999, worth:0, text:'בלי Reaction עד שהאש נופלת.' } }, Z={ breath:{ name:'Fire Breath', icon:'fire', warn:1, look:'mark', fall:'fire', harm:30, worth:0, text:'האש תיפול כאן אחרי התור של הגיבור האחרון. צא לפני זה. ‏DEX Save מוצלח: חצי נזק.' } };
   Object.assign(DC.statuses,N); Object.assign(DC.duo.statuses,N); Object.assign(DC.zones,Z); Object.assign(DC.duo.zones,Z); for(const id of ['harpy','wyrmling']){ DC.duo.classes[id]=classes[id]; DC.duo.decks[id]=[]; } }
 // ---------- הדרקון (מסע 2, קרב 6). המספרים כוונו ב-journeysim.mjs j2 fights=6 ----------
-// Cinderwing הוא חלק מהזירה: body = המשבצות שלו, fixed = לא זז, לא נדחף ולא נופל. phases = השלב הבא מתחיל כשנשאר החלק הזה מה-HP: ‏1 על הקרקע, 2 באוויר (air), 3 זעם. fallDmg = הנזק כשהכננות מפילות אותו
+// Cinderwing הוא חלק מהזירה: body = המשבצות שלו, fixed = לא זז, לא נדחף ולא נופל. phases = השלב הבא מתחיל כשנשאר החלק הזה מה-HP: ‏1 על הקרקע, 2 באוויר (air), 3 זעם. fallDmg = הנזק כשהכננות מפילות אותו. last = כשהוא מת הקרב נגמר, גם אם נשאר מי שנלחם איתו
 // סדר הסבב: אחרי כל גיבור חוץ מהאחרון פעולה קטנה (minor), ובסוף הסבב (brain, התור שלו ב-S.p) הנשימה. הכללים ב-engine.js: ‏arena, ‏shift, ‏thrown
 const MOUTH=2, fireOf=(S,w)=>mine(S,w,'cinder');
 // החרוט יוצא מהפה אל המשבצת to ונמשך עד סוף הלוח. a, b = כמה הוא רחב ליד הפה וכמה הוא מתרחב. עמוד מגן על מה שמאחוריו
@@ -2347,7 +2351,7 @@ function cinderMinor(S,E,w){ const P=S.p[w], F=E.foesOf(S,w), pick=l=>l.sort((x,
 // כמה מסוכן לעמוד ב-p, ליריב שמשחק את הגיבורים בסימולציה
 const cinderFear=(S,E,w,t,p)=>E.air(S.p[w])?3:E.beside(S,w,p)?5:E.dist(p,E.spot(S,w,p))<=classes.cinderwing.actions.find(a=>a.id==='tail').range?3:0;
 const TAL={ op:'atk', kind:'melee', by:'weapon', stat:'str', hit:12, d:[2,8], plus:35, type:'slashing' };
-DC.addClass({ ...base, id:'cinderwing', name:'Cinderwing', boss:1, look:'cinderwing', main:'str', speed:0, hp:315, ac:16, body:[1,2,3], fixed:1, phases:[200/315,100/315], air:2, fallDmg:40, mods:{ str:5, dex:0, con:4, int:1, wis:1, cha:3 }, weapon:{ name:'טפר', d:[2,8], plus:0, type:'slashing' }, opp:[{ lvl:1, use:'talon' }],
+DC.addClass({ ...base, id:'cinderwing', name:'Cinderwing', boss:1, look:'cinderwing', main:'str', speed:0, hp:245, ac:16, body:[1,2,3], fixed:1, last:1, phases:[200/315,100/315], air:2, fallDmg:40, mods:{ str:5, dex:0, con:4, int:1, wis:1, cha:3 }, weapon:{ name:'טפר', d:[2,8], plus:0, type:'slashing' }, opp:[{ lvl:1, use:'talon' }],
   actions:[ { id:'talon', lvl:1, basic:1, name:'טפר', icon:'claw', cost:'', melee:1, range:1, ops:[TAL] },
     { id:'tail', lvl:1, name:'זנב', icon:'tail', cost:'', range:4, ops:[{ ...TAL, d:[2,10], type:'bludgeoning', on:[{ op:'thrown', n:2 }] }] },
     { id:'gust', lvl:1, name:'משב כנפיים', icon:'wing', cost:'', ops:[{ op:'thrown', n:2, ring:1 }] },
@@ -2424,13 +2428,13 @@ const gear=run=>(DC.journey.PICK?run.got:[]).map(reward).filter(Boolean).reduce(
 const create=(run,fi,seed,o)=>make(DC.journey,run,fi,seed,o);
 // J = המסע (הקרבות, הרמות והסידורים שלו). גם מסע 2 נבנה מכאן. pillars, at על קרב = לוח קבוע והמקום של הגיבור
 // קרב לצוות (F.units): הלוח, החוקים והנתונים של 2 נגד 2. דמות = { cls, at, lvl, cap, deck, keep }. ‏at מערך = אחת המשבצות, באקראי. מפלצת (monster) = צד 1.
-// join = [{ round, units }] = מי שנכנס באמצע. deck = כל החפיסה, בדיוק כמו שהיא כתובה, ומתערבבת מחדש כשנגמרת
-function makeTeam(J,run,fi,seed,o){ const D=DC.duo, E=D.engine, R=D.rules, F=J.FIGHTS[fi], T={ rng:seed|0 }, used=new Set(), boon=F.boon&&J.BOONS.find(b=>b.id===run.boon)||{}; // boon = השיפור שנבחר לצוות לקרב הזה
+// join = [{ round, units }] = מי שנכנס באמצע. ‏ph במקום round = בסוף התור שבו הדרקון הגיע לשלב הזה, ו-call = ההודעה בכניסה (strings.js). deck = כל החפיסה, בדיוק כמו שהיא כתובה, ומתערבבת מחדש כשנגמרת
+function makeTeam(J,run,fi,seed,o){ const D=DC.duo, E=D.engine, R=D.rules, F=J.cast(J.FIGHTS[fi],run), T={ rng:seed|0 }, used=new Set();
   const unit=u=>{ const K=D.classes[u.cls], pos=Array.isArray(u.at)?E.shuffle(T,u.at.slice()).find(p=>!used.has(p)):u.at, P=E.blank(u.cls,K.monster?1:0,pos??-1); used.add(pos); if(u.wait){ P.hp=0; P.gone=1; } // שמורה לפיצול: עוד לא על הלוח
     if(K.monster){ P.cap=1; return P; }
-    const l=u.lvl??F.lvl, keep=u.keep||[], deck=(u.deck||D.decks[u.cls]).slice(), n=R.handFirst+(boon.card||0)-keep.length; P.lvl=l; P.cap=u.cap??F.cap; P.max=P.hp=K.hp+K.hpUp*(l-1)+K.features.reduce((h,x)=>h+(x.lvl<=l&&x.hp||0),boon.hp||0); if(boon.ac) P.up=boon.ac; P.slots=E.slotMax(P);
+    const l=u.lvl??F.lvl, keep=u.keep||[], deck=(u.deck||D.decks[u.cls]).slice(), n=R.handFirst-keep.length; P.lvl=l; P.cap=u.cap??F.cap; P.max=P.hp=K.hp+K.hpUp*(l-1)+K.features.reduce((h,x)=>h+(x.lvl<=l&&x.hp||0),0); P.slots=E.slotMax(P);
     for(const id of keep) deck.splice(deck.indexOf(id),1); do E.shuffle(T,deck); while(!E.okHand(keep.concat(deck.slice(-n)))); P.hand=keep.concat(deck.splice(-n)); P.deck=deck; return P; };
-  const units=F.units.map(unit), join=(F.join||[]).map(j=>({ round:j.round, fill:j.fill, units:j.units.map(unit) }));
+  const units=F.units.map(unit), join=(F.join||[]).map(j=>({ round:j.round, fill:j.fill, ph:j.ph, call:j.call, units:j.units.map(unit) }));
   return E.create({ seed:T.rng, units, join, pillars:F.pillars, winch:F.winch, stat:o.stat, log:o.log }); }
 function make(J,run,fi,seed,o={}){ if(J.FIGHTS[fi].units) return makeTeam(J,run,fi,seed,o); const E=DC.engine, R=DC.rules, F=J.FIGHTS[fi], g=gear(run), keep=F.keep||[];
   const S=E.create({ seed, first:0, layouts:J.LAYOUTS, cls:F.foe?[HERO,F.foe.cls]:[HERO], stat:o.stat, log:o.log, ...(o.lesson?{ pillars:LESSON.pillars }:F.pillars?{ pillars:F.pillars.slice() }:{}) }), P=S.p[0]; if(F.at!==undefined) P.pos=F.at;
@@ -2521,15 +2525,19 @@ const FIGHTS=[
   { id:'lair', name:'הקן', story:'ביצים שבורות ועצמות שרופות. מי שנולד כאן לא גדל לבד.', room:'lair', party:['fighter','rogue'], look:'wyrmling', lvl:6, cap:6, after:7, heroes:['fighter','rogue'], won:'הקן ריק', rev:1, bye:{ cls:'wizard', say:'כן, זה אני, מהפעם ההיא. שילמו לי להביא את האבן, ועכשיו אני רוצה לתקן.' }, tips:['breath','song'],
     arena:'lair', pillars:[8,11,18,21], props:{ 8:'egg', 11:'rock', 18:'egg', 21:'rock' },
     units:[{ cls:'fighter', at:22, deck:[...times(4,[...SMALL,'net','javelins']),...times(2,['flametongue','heroism','spellguard','throw'])] },{ cls:'rogue', at:26, deck:times(2,['bolt','trip','hitrun','shadowstep','help','serpent','caltropsC','uncanny']) },{ cls:'wyrmling', at:7 },{ cls:'harpy', at:[1,2,3] }] },
-  // הדרקון. winch = העמודים שהם כננות (פתוחות רק כשהוא באוויר). ‏Wizard בכוונה בלי קלפי אש. מה הוחלף בחפיסות כי לא עושה כלום מולו: reports/journey2-0.22.md
-  { id:'cinderwing', name:'Cinderwing', story:'האבן שלך מוטלת בין טפריו. הוא פוקח עין.', room:'peak', party:['fighter','rogue','wizard'], look:'cinderwing', lvl:7, cap:7, after:7, heroes:['fighter','rogue','wizard'], boon:1, rev:1, tips:['glow','winch','rage'],
+  // הדרקון. pick = מי שאפשר לבחור לצוות, ו-seats = המקומות של שני הנבחרים לפי הסדר כאן (cast). ‏winch = העמודים שהם כננות (פתוחות רק כשהוא באוויר). ‏Wizard בכוונה בלי קלפי אש. מה הוחלף בחפיסות כי לא עושה כלום מולו: reports/journey2-0.22.md
+  { id:'cinderwing', name:'Cinderwing', story:'האבן שלך מוטלת בין טפריו. הוא פוקח עין.', room:'peak', look:'cinderwing', lvl:7, cap:7, after:7, seats:[28,26], rev:2, tips:['glow','winch','rage'],
     arena:'lair', pillars:[10,14,21,23], winch:[10,14], props:{ 10:'winch', 14:'winch', 21:'egg', 23:'rock' },
-    units:[{ cls:'fighter', at:17, deck:[...times(4,[...SMALL,'slam','javelins']),...times(2,['flametongue','heroism','spellguard','throw','leapcard','thrower'])] },{ cls:'rogue', at:28, deck:times(2,['bolt','powder','hitrun','shadowstep','help','serpent','steady','uncanny','pinning','smokebottle']) },
-      { cls:'wizard', at:26, deck:[...times(4,['missile']),...times(2,['shieldspell','misty','mirror','vampiric','icestorm','thunderwave'])] },{ cls:'cinderwing', at:2 }] },
+    units:[{ cls:'fighter', at:17, deck:[...times(4,[...SMALL,'slam','javelins']),...times(2,['flametongue','heroism','spellguard','throw','leapcard','thrower'])] },{ cls:'rogue', pick:1, deck:times(2,['bolt','powder','hitrun','shadowstep','help','serpent','steady','uncanny','pinning','smokebottle']) },
+      { cls:'wizard', pick:1, deck:[...times(4,['missile']),...times(2,['shieldspell','misty','mirror','vampiric','icestorm','thunderwave'])] },
+      { cls:'cleric', pick:1, deck:times(2,['gbolt','faithcard','healword','cure','rebuke','inflict','spiritcard','macesmite','guardcard','jlightning']) },{ cls:'cinderwing', at:2 }],
+    join:[{ ph:2, call:'kobolds', units:times(2,[{ cls:'kobold3' }]) }] },
 ];
-// שיפור לצוות: אחד משלושה, לקרב שיש לו boon:1. נשמר ב-run.boon, ואפשר להחליף לפני כל ניסיון. ‏hp, ‏card ו-ac קורא makeTeam ב-journey.js
-const BOONS=[{ id:'hp', hp:4 },{ id:'card', card:1 },{ id:'ac', ac:1 }];
-const J={ FIGHTS, BOONS, get LEVELS(){ return FIGHTS.map(f=>f.lvl); }, HERO:J1.HERO, won:J1.won, lost:J1.lost,
+// הצוות לקרב עם seats: ה-Fighter ושניים מתוך MATES. ‏run.team = לפי סדר הבחירה, אז מחליפים את מי שנבחר ראשון. בלי בחירה: שני הראשונים
+const PICK=FIGHTS.find(F=>F.seats), MATES=PICK.units.filter(u=>u.pick).map(u=>u.cls), teamOk=t=>Array.isArray(t)&&t.length===2&&t[0]!==t[1]&&t.every(c=>MATES.includes(c)), teamOf=run=>teamOk(run?.team)?run.team:MATES.slice(0,2);
+// הקרב כמו שהוא עם הצוות הזה: units, ‏heroes ו-party. קרב בלי בחירה חוזר כמו שהוא
+const cast=(F,run)=>{ if(!F.seats) return F; let k=0; const t=teamOf(run), units=F.units.flatMap(u=>!u.pick?[u]:t.includes(u.cls)?[{ ...u, at:F.seats[k++] }]:[]), heroes=units.map(u=>u.cls).filter(c=>c===J1.HERO||t.includes(c)); return { ...F, units, heroes, party:heroes }; };
+const J={ FIGHTS, MATES, teamOk, teamOf, cast, get LEVELS(){ return FIGHTS.map(f=>f.lvl); }, HERO:J1.HERO, won:J1.won, lost:J1.lost,
   newRun:()=>({ ...J1.newRun(), id:'j2' }) };
 J.create=(run,fi,seed,o)=>J1.make(J,run,fi,seed,o);
 // האם ההתקפה ש-w יכול לעשות מהמקום שלו עכשיו נגד t תהיה באמת ב-Advantage (אחרי ביטול מול Disadvantage). הכלל עצמו רק ב-edgeWhy
@@ -2605,7 +2613,9 @@ les:{ next:'המשך', skip:'לדלג על ההדרכה',
     end:{ title:'סיימת את האימון!', text:'ארבעה קרבות, ארבעה ניצחונות.', lvl:n=>`התחלת ב-Level 1 והגעת ל-Level ${n}.`, done:'האימון הושלם' } },
   // מסע 2. שמות הקרבות והסיפור ב-journey2.js
   j2:{ title:'קן הדרקון', name:'הרפתקה', lock:'נעול', all:'לפתוח הכול', allOn:'✓ הכול פתוח', mini:'מיני בוס', next:n=>`הקרב הבא: ${n}`, adv:'ADV', advOn:n=>`ל-${n} יש Advantage עליך`, props:{ barrel:'חבית', fence:'גדר', column:'עמוד', spike:'זקיף', egg:'ביצה', rock:'אבן', winch:'כננת' }, phase:{ 2:n=>`${n} באוויר`, 3:n=>`${n} מתרסק` }, pulled:(n,i,all)=>`${n} משך כננת (${i}/${all})`, melt:n=>`האש המיסה ${n}`, immune:'לא משפיע',
-    boon:{ title:'שיפור לצוות', sub:'לקרב מול Cinderwing', swap:'להחליף', hp:n=>`עוד ${n} HP לכל אחד`, card:n=>n===1?'עוד קלף ביד הפתיחה לכל אחד':`עוד ${n} קלפים ביד הפתיחה לכל אחד`, ac:n=>`<bdi dir="ltr">AC +${n}</bdi> לכל אחד` },
+    team:{ title:'מי בא איתך לדרקון?', swap:'להחליף צוות', go:'לקרב', rogue:'נזק גבוה, ומתחמק', wizard:'לחשים מרחוק', cleric:'מרפא ומגן' },
+    // הודעה כשנכנסים באמצע קרב (call על join ב-journey2.js)
+    call:{ kobolds:'<bdi>Kobolds!</bdi> האש שלו פוגעת גם בהם.' },
     end:{ title:'ההרפתקה הושלמה', text:'Cinderwing נופל, והאבן נסדקת. על צווארו קולר ברזל. מישהו החזיק אותו, ויש עוד שש גחלים.' },
     // odds = הצגת האחוזים דלוקה בהגדרות
     tip:{ adv:'שני Kobolds לידך? הם תוקפים ב-Advantage: שתי קוביות, והגבוהה קובעת. זוז או חסל אחד.', axe:odds=>'זריקה כשיריב צמוד היא ב-Disadvantage: שתי קוביות, '+(odds?'והנמוכה קובעת. אחוז הפגיעה כבר כולל את זה, ולפעמים עדיין משתלם לזרוק.':'והנמוכה קובעת. התרחק או תקוף ב-Melee.'),
@@ -3551,32 +3561,36 @@ const data={ run:null, tips:{ off:0, seen:{} }, note:null, replay:null, all:0 };
 const save=()=>{ if(data.run) data.run.v=DC.version; try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){} };
 // שמירה שלא מתאימה לא נמחקת: עותק שלה נשאר בצד
 const shelve=(v,raw)=>{ try{ localStorage.setItem(`${KEY}-old-${v||'x'}-${Date.now()}`,raw); }catch(e){} };
-const boonOk=id=>J.BOONS.some(b=>b.id===id);
 const fits=r=>r.id==='j2'&&DC.saves.includes(r.v)&&Number.isInteger(r.next)&&r.next>=0&&r.next<=J.FIGHTS.length;
 const at=id=>J.FIGHTS.findIndex(f=>f.id===id);
 const fitsSnap=s=>{ try{ const F=J.FIGHTS[at(s.f)]; if(!F||F.soon||(F.rev||0)!==(s.rev||0)) return false; const D=F.units?DC.duo:DC, all=[...s.S.p,...(s.S.join||[]).flatMap(j=>j.units)]; return DC.saves.includes(s.v)&&(!F.units||s.S.board===D.engine.W+'x'+D.engine.H)&&all.every(P=>D.classes[P.cls]&&P.st.every(x=>D.statuses[x.id])&&[...P.hand,...P.deck,...P.disc].every(id=>D.cards[id]))&&s.S.zones.every(z=>D.zones[z.id]); }catch(e){ return false; } };
 function boot(hot){ let raw=null, x=null; try{ raw=localStorage.getItem(KEY); x=JSON.parse(raw); }catch(e){} const broken=!!raw&&!x; x??=hot; if(x?.tips) data.tips={ off:x.tips.off?1:0, seen:x.tips.seen||{}, v:x.tips.v }; if(!data.tips.v) for(const k of ['slots','sneak']) delete data.tips.seen[k]; if(!(data.tips.v>=2)){ data.tips.v=2; for(const k of ['sneak','hide','breath']) delete data.tips.seen[k]; } /* נוסח חדש ב-0.21, ובגרסה הקודמת לחיצה כפולה סגרה אותם בלי שנראו */  data.note=x?.note||null; data.all=x?.all?1:0; data.replay=x?.replay&&fitsSnap(x.replay)?x.replay:null; const r=x?.run; if(x?.replay&&!data.replay){ shelve(x.replay.v,raw??JSON.stringify(x)); data.note={ k:'fight' }; }
-  if(r&&fits(r)){ data.run=r; if(!boonOk(r.boon)) delete r.boon; delete r.over; delete r.second; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } }
+  if(r&&fits(r)){ data.run=r; delete r.boon; /* השיפור לצוות של 0.22 עד 0.23.1 ירד */ if(!J.teamOk(r.team)) delete r.team; delete r.over; delete r.second; if(r.snap&&!fitsSnap(r.snap)){ shelve(r.v,raw??JSON.stringify(x)); r.snap=null; data.note={ k:'fight' }; save(); } }
   else if(r||broken){ shelve(r?.v,raw??JSON.stringify(x)); data.note={ k:'run', v:r?.v||'' }; save(); } }
 const going=()=>!!(data.run?.snap||data.replay);
 // ---------- מפה: חתך בתוך ההר. נגיעה בחדר מחליפה את הפס שלמטה ----------
 let sel=0;
+// משפט אחד על שמירה שלא התאימה, במפה ובמסך הצוות
+const noteHTML=()=>{ const n=data.note; return n?`<div class="jnote" role="status"><span>${n.k==='run'?L.oldRun(n.v):L.oldFight}</span><button id="jnok">${L.gotIt}</button></div>`:''; }, noteOk=()=>{ const b=$('#jnok'); if(b) b.onclick=()=>{ data.note=null; save(); $('.jnote').remove(); }; };
 function open(){ data.run??=J.newRun(); save(); map(); }
-function map(){ start(); const run=data.run; if(J.FIGHTS[run.next]?.boon&&!run.boon&&!run.snap) return boons(map); const cur=Math.min(run.next,J.FIGHTS.length-1); sel=cur; const st=i=>i<run.next?'done':i===run.next?'cur':data.all?'free':'shut', heroOf=F=>`<span class="party n${(F.party||[1]).length}">${(F.party||[J.HERO]).map(c=>DC.figure(c)).join('')}</span>`, n=data.note;
+function map(){ start(); const run=data.run; if(J.FIGHTS[run.next]?.seats&&!run.team&&!run.snap) return teams(()=>play(run.next)); const cur=Math.min(run.next,J.FIGHTS.length-1); sel=cur; const st=i=>i<run.next?'done':i===run.next?'cur':data.all?'free':'shut', heroOf=F=>{ const l=J.cast(F,run).party||[J.HERO]; return `<span class="party n${l.length}">${l.map(c=>DC.figure(c)).join('')}</span>`; };
   const room=(F,i)=>{ const s=st(i); return `<button class="rm rm${i+1} ${s} w-${F.room}" data-i="${i}" aria-label="${F.name}${s==='shut'?', '+N.lock:s==='done'?', '+L.done:''}"><span class="in2">${DC.j2art.rooms[F.room](s==='cur'?heroOf(F):'')}</span><b class="rnb">${s==='done'?'✓':s==='shut'?icon('lock'):i+1}</b><b class="nl"><span dir="rtl">${F.name}</span></b>${F.mini?`<b class="mini-b">${N.mini}</b>`:''}</button>`; };
-  U.screen('m2'+(run.next>=J.FIGHTS.length?' alldone':''),`<h1>${N.title}</h1>${run.next>=J.FIGHTS.length?`<b class="m2all">✓ ${N.end.title}</b>`:''}${n?`<div class="jnote" role="status"><span>${n.k==='run'?L.oldRun(n.v):L.oldFight}</span><button id="jnok">${L.gotIt}</button></div>`:''}<div class="cut">${J.FIGHTS.map(room).join('')}${[1,2,3,4,5].map(i=>`<i class="dr d${i} ${i<=run.next?'on':''}"></i>`).join('')}</div><section class="story" aria-live="polite"></section><div class="row m2row"><button class="chip" id="back">${L.back}</button><button class="chip" id="all" aria-pressed="${!!data.all}">${data.all?N.allOn:N.all}</button><button class="chip" id="restart">${L.restart}</button></div>`);
+  U.screen('m2'+(run.next>=J.FIGHTS.length?' alldone':''),`<h1>${N.title}</h1>${run.next>=J.FIGHTS.length?`<b class="m2all">✓ ${N.end.title}</b>`:''}${noteHTML()}<div class="cut">${J.FIGHTS.map(room).join('')}${[1,2,3,4,5].map(i=>`<i class="dr d${i} ${i<=run.next?'on':''}"></i>`).join('')}</div><section class="story" aria-live="polite"></section><div class="row m2row"><button class="chip" id="back">${L.back}</button><button class="chip" id="all" aria-pressed="${!!data.all}">${data.all?N.allOn:N.all}</button><button class="chip" id="restart">${L.restart}</button></div>`);
   $$('.in2 svg').forEach(s=>s.setAttribute('preserveAspectRatio','xMidYMax meet'));
   $$('.rm').forEach(b=>b.onclick=()=>{ sel=+b.dataset.i; story(); }); story();
-  $('#back').onclick=()=>DC.ui.menu(); $('#restart').onclick=restart; $('#all').onclick=()=>{ data.all=data.all?0:1; save(); const at=sel; map(); if(data.all||at<=run.next){ sel=at; story(); } }; if($('#jnok')) $('#jnok').onclick=()=>{ data.note=null; save(); $('.jnote').remove(); }; }
+  $('#back').onclick=()=>DC.ui.menu(); $('#restart').onclick=restart; $('#all').onclick=()=>{ data.all=data.all?0:1; save(); const at=sel; map(); if(data.all||at<=run.next){ sel=at; story(); } }; noteOk(); }
 // השם, המשפט והכפתור של החדר שנבחר. קרב נעול: רק השם, בלי לגלות מה קורה בו
 function story(){ const run=data.run, F=J.FIGHTS[sel], done=sel<run.next, now=sel===run.next, free=!done&&!now&&!!data.all, mid=data.replay?.f===F.id; $$('.rm').forEach((b,i)=>b.setAttribute('aria-pressed',i===sel));
-  $('.story').innerHTML=`<div><h2>${F.name}</h2><p>${done||free?F.story:now?F.soon?L.soon:F.story:N.lock}</p>${F.boon&&((done||free)&&!mid||now&&!run.snap)?swap():''}</div>${now&&!F.soon?`<button class="btn fight">${run.snap?L.resume:L.fight}</button>`:done?`<div class="dn2"><b class="ok2">✓ ${L.done}</b><button class="btn alt re">${mid?L.resume:L.re}</button></div>`:free?`<button class="btn re">${mid?L.resume:L.fight}</button>`:''}`;
-  const b=$('.story .fight'); if(b) b.onclick=()=>play(sel); const re=$('.story .re'); if(re) re.onclick=()=>replay(F); if($('#bnsw')) $('#bnsw').onclick=()=>boons(map); }
-// ---------- שיפור לצוות: אחד משלושה, לפני קרב הדרקון. נגיעה בוחרת וממשיכה ----------
-const BIC={ hp:'heal', card:'cards', ac:'shield' }, boonText=b=>`${icon(BIC[b.id])}<span>${N.boon[b.id](b[b.id])}</span>`;
-const swap=()=>{ const b=J.BOONS.find(b=>b.id===data.run.boon); return `<button class="chip boonb" id="bnsw">${b?boonText(b):N.boon.title}<u>${N.boon.swap}</u></button>`; };
-function boons(go){ start(); const F=J.FIGHTS.find(f=>f.boon); U.screen('boons',`<h1>${N.boon.title}</h1><p class="jh">${N.boon.sub}</p><div class="trio">${F.heroes.map(c=>DC.figure(c)).join('')}</div><div class="blist">${J.BOONS.map(b=>`<button class="bopt" data-b="${b.id}" aria-pressed="${data.run.boon===b.id}">${boonText(b)}</button>`).join('')}</div>`,data.run.boon?map:undefined);
-  $$('.bopt').forEach(x=>x.onclick=()=>{ data.run.boon=x.dataset.b; save(); go(); }); }
+  $('.story').innerHTML=`<div><h2>${F.name}</h2><p>${done||free?F.story:now?F.soon?L.soon:F.story:N.lock}</p>${F.seats&&((done||free)&&!mid||now&&!run.snap)?swap():''}</div>${now&&!F.soon?`<button class="btn fight">${run.snap?L.resume:L.fight}</button>`:done?`<div class="dn2"><b class="ok2">✓ ${L.done}</b><button class="btn alt re">${mid?L.resume:L.re}</button></div>`:free?`<button class="btn re">${mid?L.resume:L.fight}</button>`:''}`;
+  const b=$('.story .fight'); if(b) b.onclick=()=>play(sel); const re=$('.story .re'); if(re) re.onclick=()=>replay(F); if($('#bnsw')) $('#bnsw').onclick=()=>now?teams(()=>play(sel)):replay(F); }
+// ---------- מי בא לדרקון: ה-Fighter ושניים מתוך שלושה. נגיעה בשלישי מחליפה את מי שנבחר ראשון. נשמר ב-run.team ----------
+// go = מה "לקרב" פותח. חזרה בטלפון: אל המפה, עם מה שמסומן
+const swap=()=>`<button class="chip teamb" id="bnsw">${N.team.swap}</button>`;
+function teams(go){ start(); const keep=t=>{ data.run.team=t; save(); }, now=()=>J.teamOf(data.run), nm=c=>DC.classes[c].name;
+  const one=c=>`<button class="mopt" data-c="${c}">${DC.figure(c)}<b>${nm(c)}</b><span>${N.team[c]}</span><i class="ok3">✓</i></button>`;
+  U.screen('teams',`<h1>${N.team.title}</h1>${noteHTML()}<div class="mlist"><div class="mopt lock" data-c="${J.HERO}" role="img" aria-label="${nm(J.HERO)}, ${N.lock}">${DC.figure(J.HERO)}<b>${nm(J.HERO)}</b><span>&nbsp;</span><i class="ok3">${icon('lock')}</i></div>${J.MATES.map(one).join('')}</div><button class="btn" id="tgo">${N.team.go}</button>`,()=>{ keep(now()); map(); }); noteOk();
+  const mark=()=>$$('button.mopt').forEach(b=>b.setAttribute('aria-pressed',now().includes(b.dataset.c))); mark();
+  $$('button.mopt').forEach(b=>b.onclick=()=>{ const t=now(), c=b.dataset.c; if(!t.includes(c)) keep([t[1],c]); mark(); }); $('#tgo').onclick=()=>{ keep(now()); go(); }; }
 // סוף ההרפתקה: הדרקון המובס ושלושת הגיבורים. גם אחרי ניצחון חוזר
 function ending(F){ U.screen('jend2',`<h1>${N.end.title}</h1><div class="slain">${DC.dragonArt.SLAIN()}</div><div class="trio">${F.heroes.map(c=>DC.figure(c)).join('')}</div><p class="jh">${N.end.text}</p><button class="btn" id="tomap">${L.toMap}</button>`,map); $('#tomap').onclick=map; }
 const fresh=()=>{ data.run=J.newRun(); data.tips.seen={}; data.note=null; data.replay=null; save(); map(); };
@@ -3586,17 +3600,17 @@ function restart(){ const r=data.run; if(!r.next&&!r.snap) return fresh(); const
 const setOf=F=>F?.units?DC.duo:DC, E=()=>setOf(fight).engine;
 let cur=null, fight=null;
 const start=()=>{ cur=null; fight=null; DC.guide.hide(); };
-const replay=F=>U.held(data.replay&&J.FIGHTS[at(data.replay.f)],F,f=>{ if(data.replay?.f!==f.id) for(const k of f.tips||[]) delete data.tips.seen[k]; const go=()=>play(at(f.id),1); f.boon&&!data.run.boon&&at(f.id)>data.run.next?boons(go):go(); },()=>{ data.replay=null; });
+const replay=F=>U.held(data.replay&&J.FIGHTS[at(data.replay.f)],F,f=>{ if(data.replay?.f!==f.id) for(const k of f.tips||[]) delete data.tips.seen[k]; const go=()=>play(at(f.id),1); f.seats&&data.replay?.f!==f.id?teams(go):go(); },()=>{ data.replay=null; });
 // re = שוב קרב שכבר ניצחתי בו: ברמה, ב-HP ובחפיסה שלו, ושמור בנפרד מההתקדמות
-function play(fi,re){ const run=re?{ ...J.newRun(), boon:data.run.boon }:data.run, F=J.FIGHTS[fi], snap=re?data.replay:run.snap, old=snap?.f===F.id?copy(snap):null; U.mark(); start(); data.note=null; DC.j2art.floor(F.arena);
-  const S=old?old.S:J.create(run,fi,Math.random()*2**31|0,{ log:1 }), h=hooks(fi,F,re); if(!F.units) return DC.ui.fight(S,h,old);
+function play(fi,re){ const run=re?{ ...J.newRun(), team:data.run.team }:data.run, F=J.FIGHTS[fi], snap=re?data.replay:run.snap, old=snap?.f===F.id?copy(snap):null; U.mark(); start(); data.note=null; DC.j2art.floor(F.arena);
+  const S=old?old.S:J.create(run,fi,Math.random()*2**31|0,{ log:1 }), h=hooks(fi,F.seats?J.cast(F,{ team:S.p.filter(P=>!P.side&&P.cls!==J.HERO).map(P=>P.cls) }):F,re); if(!F.units) return DC.ui.fight(S,h,old);
   const base=DC.duoUI.hooks; DC.ui.team(S,{ ...base, ...h, journey:1, joined, get blast(){ return base.blast; }, set blast(v){ base.blast=v; } },old); }
 function hooks(fi,F,re){ fight=F; const thing=p=>DC.ui.S?.pillars.includes(p)&&F.props?.[p]; return { open:F.lvl, keep:F.keep?.length||0, mull:!F.deck, cls:(F.arena?'th th-'+F.arena:'')+(F.winch?' cw':''), enter:F.winch&&DC.dragonUI.enter,
   prop:p=>thing(p)?DC.j2art.props[F.props[p]]():'', propName:p=>thing(p)?N.props[F.props[p]]:'',
   save:x=>{ const y=x?{ ...copy(x), f:F.id, rev:F.rev||0 }:null; if(re) data.replay=y; else data.run.snap=y; save(); },
   // התוצאה נשמרת מיד, והמסך מתחלף אחרי רגע כדי שרואים את הסוף
-  result:win=>{ const run=data.run; done(); start(); if(re) data.replay=null; else if(win){ J.won(run); if(J.FIGHTS[run.next]?.boon) run.boon=null; /* שיפור שנבחר קודם ב"לפתוח הכול" לא מדלג על הבחירה */ } else J.lost(run); save(); },
-  end:win=>{ const now=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===now) !win?U.loseScreen({ look:F.look, again:()=>play(fi,re), go:map, more:F.boon&&{ html:swap(), go:()=>boons(()=>play(fi,re)) } }):re&&fi===J.FIGHTS.length-1?ending(F):re?U.rewon(F,F.lvl,map,{ title:F.won, bye:F.bye }):victory(fi); },1100*DC.speed); },
+  result:win=>{ const run=data.run; done(); start(); if(re) data.replay=null; else if(win)J.won(run); else J.lost(run); save(); },
+  end:win=>{ const now=DC.ui.S; setTimeout(()=>{ if(DC.ui.S===now) !win?U.loseScreen({ look:F.look, again:()=>play(fi,re), go:map, more:F.seats&&{ html:swap(), go:()=>teams(()=>play(fi,re)) } }):re&&fi===J.FIGHTS.length-1?ending(F):re?U.rewon(F,F.lvl,map,{ title:F.won, bye:F.bye }):victory(fi,F); },1100*DC.speed); },
   quit:()=>{ start(); map(); }, rows, bind, render, ask(){}, acted:a=>{ if(cur) close(!!TIP[cur].card&&a.id===TIP[cur].card); }, before(){}, after(){}, brain:()=>null }; }
 // מי שמצטרף אומר את המשפט שלו (say). הבועה לידו, החץ אליו, ונגיעה מקצרת. המקום לפי המוקאפ: שלוש המשבצות שלידו, באותה שורה
 async function joined(w){ const P=DC.ui.V.p[w], u=fight?.join?.flatMap(j=>j.units).find(u=>u.cls===P.cls&&u.say); if(!u) return; const rect=p=>DC.ui.cell(p).getBoundingClientRect(), W=E().W, x=P.pos%W, y0=P.pos-x, right=x<W/2, a=rect(y0+(right?Math.min(x+1,W-1):Math.max(x-3,0))), z=rect(y0+(right?Math.min(x+3,W-1):Math.max(x-1,0))), b=document.createElement('div');
@@ -3605,7 +3619,7 @@ async function joined(w){ const P=DC.ui.V.p[w], u=fight?.join?.flatMap(j=>j.unit
   await DC.ui.wait(3400); b.remove(); s.remove(); }
 // קלפים: רק מה שיהיה בחפיסה בקרב הבא ועוד לא היה בקרב הזה. קרב שעוד לא נבנה: אין לו חפיסה, אז בלי קלפים
 const deckOf=(F,c)=>(F?.units||[]).concat((F?.join||[]).flatMap(j=>j.units)).find(u=>u.cls===c)?.deck||[];
-function victory(fi){ const F=J.FIGHTS[fi], X=J.FIGHTS[fi+1]; if(!X) return ending(F); const fresh=c=>[...new Set(deckOf(X,c))].filter(id=>!deckOf(F,c).includes(id)); U.winScreen({ name:F.win||F.name, title:F.won, bye:F.bye, fresh, a:F.lvl, b:F.after||X?.lvl||0, team:F.after&&F.heroes, next:X?N.next(X.name)+(X.soon?`. ${L.soon}`:''):'', go:map }); }
+function victory(fi,F){ const X=J.FIGHTS[fi+1]; if(!X) return ending(F); const fresh=c=>[...new Set(deckOf(X,c))].filter(id=>!deckOf(F,c).includes(id)); U.winScreen({ name:F.win||F.name, title:F.won, bye:F.bye, fresh, a:F.lvl, b:F.after||X?.lvl||0, team:F.after&&F.heroes, next:X?N.next(X.name)+(X.soon?`. ${L.soon}`:''):'', go:X.seats?()=>teams(()=>play(fi+1)):map }); }
 // ---------- הסברים: אחד בכל פעם, רק כשזה קורה, ופעם אחת במסע ----------
 const adj=(V,a,b)=>E().dist(V.p[a].pos,V.p[b].pos)===1, foes=V=>V.p.map((P,w)=>w).filter(w=>V.p[w].side!==V.p[0].side&&V.p[w].hp>0);
 const TIP={ adv:{ at:()=>$$('.fadv').map(x=>x.closest('.tok').querySelector('.fig')) },
@@ -3656,7 +3670,7 @@ function marks(V){ const mine=V.p.map((P,w)=>w).filter(w=>V.p[w].side===0&&V.p[w
 function render(c){ marks(c.V); DC.dragonUI.draw(); if(data.tips.off) return unhint(); if(c.V.turn!==c.ME){ done(); return unhint(); }
   if(cur&&!TIP[cur].want(c)) done();
   if(c.ready&&!cur&&!DC.ui.picked){ cur=(fight?.tips||[]).find(id=>!data.tips.seen[id]&&TIP[id].want(c))||null; if(cur) since=performance.now(); }
-  const T0=TIP[cur], pk=DC.ui.picked, two=!!(cur&&pk&&T0.card===pk.id), to=cur&&(!pk||two)?(two?T0.then():T0.at()):[]; if(!to.length) return unhint(); $$('.hint').forEach(x=>x.classList.remove('hint')); (cur==='adv'?$$('.fadv'):to).forEach(x=>x.classList.add('hint'));
+  const T0=TIP[cur], pk=DC.ui.picked, two=!!(cur&&pk&&T0.card&&T0.card===pk.id), to=cur&&(!pk||two)?(two?T0.then():T0.at()):[]; if(!to.length) return unhint(); $$('.hint').forEach(x=>x.classList.remove('hint')); (cur==='adv'?$$('.fadv'):to).forEach(x=>x.classList.add('hint'));
   const t=N.tip[cur+(two?2:'')], odds=DC.ui.odds; DC.guide.say({ key:'j2:'+cur+(two?2:'')+(odds?'':'-'), card:T0.card, text:typeof t==='function'?t(odds,TIP[cur].name?.()):t, at:to, keep, quiet:cur==='adv', clean:1, top:1, wide:['adv','axe','slots','cover','inside','rogue','sneak','breath','song'].includes(cur), btn:[L.gotIt,()=>{ /* לחיצה כפולה על ההסבר הקודם לא סוגרת גם את זה */ if(performance.now()-shut<GAP) return; shut=performance.now(); close(1); DC.ui.redraw(); }], side:[L.noTips,off] }); }
 // ההסבר על ADV בלי חץ: התגים עצמם מודגשים, וחץ היה עובר על HP
 // בחירה שנפתחה או נסגרה משנה את ההסבר
@@ -3831,7 +3845,7 @@ const stIcons=P=>{ const l=P.st.map(s=>K.statusOf(s.id)).filter(Boolean).sort((a
 // הלוחיות של הדמויות: בטלפון שורה למעלה (רק 2 נגד 2), ובמחשב הפינות, בכל המצבים
 function panels(){ const { V,$,ME,FOE,sel,E,team }=K, box=$('.strip'), nm=c=>K.classOf(c).short||K.classOf(c).name; if(!box||!V.p.length) return; if(look!==null&&V.p[look].hp<=0) look=null;
   // מישהו נכנס לקרב: השורה נבנית מחדש
-  const here=V.p.map((P,w)=>w).filter(w=>!V.p[w].gone); if(box.firstChild&&box.querySelectorAll('.tile').length!==here.length) box.innerHTML=''; K.$('.game').classList.toggle('six',team&&here.length>5);
+  const here=V.p.map((P,w)=>w).filter(w=>!V.p[w].gone&&!K.classOf(V.p[w].cls).mob); /* mob = בלי אריח */ if(box.firstChild&&box.querySelectorAll('.tile').length!==here.length) box.innerHTML=''; K.$('.game').classList.toggle('six',team&&here.length>5);
   if(!box.firstChild){ box.innerHTML=here.map(w=>[V.p[w],w]).map(([P,w])=>`<button class="tile ${K.ours(w)?'m':'f'}" data-u="${w}"><em></em>${bust(w)}<span class="nm">${team?nm(P.cls):K.nameOf(w)}</span><span class="ac"></span><span class="hp"><u></u><i></i><b></b></span><span class="ts"></span><span class="hc"></span></button>`).join('')+(team?`<button class="mini" hidden></button>${K.tools()}`:'');
     box.querySelectorAll('.tile').forEach(b=>b.onclick=()=>unit(+b.dataset.u,1)); if(team) K.bindTools(box);
     // במחשב: לכל דמות פינה קבועה. data-row 1 = הראשונה של הצוות בסדר התורות
@@ -3898,7 +3912,7 @@ function tags(sel){ const { $,V,ME }=K, B=$('.board'); if(!B) return; let L=B.qu
   // תגית רחבה שנוגעת במספר של דמות בשורה שמעליה: נכנסת לתוך המשבצת, כמו כשיש שם דמות
   const no=[...B.querySelectorAll('.plt:not([hidden]) :is(.hpb,.acb)')].map(e=>e.getBoundingClientRect()); [...L.children].forEach((t,i)=>{ if(t.classList.contains('tin')) return; const a=t.getBoundingClientRect(); if(no.some(b=>a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2)){ t.classList.add('tin'); $(`.tok[data-u="${l[i][0]}"]`).classList.add('nudge'); } }); }
 // מי עומד במשבצת. מי שחי קודם, אחר כך גיבור ששוכב. גופה של מפלצת לא נחשבת
-const whoAt=p=>{ const L=K.V.p, i=L.findIndex(P=>P.pos===p&&P.hp>0&&!E.within(P)); if(i>=0) return i; const f=L.findIndex(P=>P.hp>0&&E.fixed(P)&&E.on(P,p)); return f>=0?f:L.findIndex(P=>P.pos===p&&!K.classOf(P.cls).monster); };
+const whoAt=p=>{ const L=K.V.p, i=L.findIndex(P=>P.pos===p&&P.hp>0&&!E.within(P)&&!E.fixed(P)); if(i>=0) return i; const f=L.findIndex(P=>P.hp>0&&E.fixed(P)&&E.on(P,p)); return f>=0?f:L.findIndex(P=>P.pos===p&&!K.classOf(P.cls).monster); };
 // נגיעה בלוח. true = טופל כאן
 function tap(p,sel){ if(look!==null&&!sel){ const w=whoAt(p); if(w!==look){ peek(null); return true; } } const { V,ME }=K; let w=whoAt(p); if(sel){ if(sel.kind!=='ally'||!sel.ok) return false; w=sel.al.find(i=>V.p[i].pos===p)??w; /* גם מי שבלוע */ if(!sel.al.includes(w)){ K.closePop(); return true; } if(w!==sel.t){ unit(w); return true; } return false; }
   if(w>=0&&w!==ME){ unit(w); return true; } return false; }
@@ -3957,7 +3971,7 @@ const has=(r,x,y,m=0)=>x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m;
 // המשבצת שמתחת לאצבע. ברווח שבין משבצות: הקרובה
 function cellAt(x,y){ const hit=document.elementsFromPoint(x,y).find(e=>e.matches('.board .cell')); if(hit) return +hit.dataset.p; let b=null, d=10; for(const c of document.querySelectorAll('.board .cell')){ const r=c.getBoundingClientRect(), q=Math.hypot(Math.max(0,r.left-x,x-r.right),Math.max(0,r.top-y,y-r.bottom)); if(q<d){ d=q; b=+c.dataset.p; } } return b; }
 // הדמות: מי שעל המשבצת, ואם אין שם מישהו מתאים, מי שהציור שלו מתחת לאצבע (במחשב הדמות גבוהה מהמשבצת שלה)
-function unitAt(x,y,p,list,on){ const w=p===null?-1:list.find(i=>on(i,p))??-1; if(w>=0) return w; return list.find(i=>{ const f=K.$(`.tok[data-u="${i}"] .fig`); return f&&!K.big(i)&&has(f.getBoundingClientRect(),x,y); })??-1; }
+function unitAt(x,y,p,list,on){ const w=p===null?-1:list.find(i=>on(i,p)&&!K.big(i))??list.find(i=>on(i,p))??-1; if(w>=0) return w; return list.find(i=>{ const f=K.$(`.tok[data-u="${i}"] .fig`); return f&&!K.big(i)&&has(f.getBoundingClientRect(),x,y); })??-1; }
 // מה נמצא מתחת לאצבע, לפי סוג הבחירה. מעדכן את הבחירה עצמה, כדי שהלוח יסומן כמו בלחיצה. מחזיר האם אפשר לשחרר כאן
 function aim(x,y){ const s=K.sel, p=cellAt(x,y);
   if(s.kind==='self') return p!==null||has(K.$('.board').getBoundingClientRect(),x,y);
@@ -4029,7 +4043,7 @@ const ally=def=>!!TM&&!!def&&!!(def.aid||def.lift);
 const isFoe=w=>V.p[w].side!==V.p[ME].side, enemies=()=>[...V.p.keys()].filter(isFoe), multi=()=>!!TM||enemies().length>1, living=()=>enemies().filter(i=>V.p[i].hp>0);
 // מי שבלוע בקובייה: באותה משבצת, מצויר בתוכה. swal(w) = הוא בפנים
 const swal=w=>E.within?.(V.p[w])||false;
-const foeAt=p=>living().find(i=>E.on(V.p[i],p))??-1;
+const foeAt=p=>{ const l=living().filter(i=>E.on(V.p[i],p)); return l.find(i=>!E.fixed(V.p[i]))??l[0]??-1; }; // מי שעומד מתחת לדרקון קודם לו
 // המטרות שאפשר להפעיל עליהן את הפעולה, והחלשה מביניהן
 const targets=def=>living().filter(t=>!E.blocked(V,ME,def,t)), weakest=l=>l.slice().sort((a,b)=>V.p[a].hp-V.p[b].hp||E.dist(V.p[ME].pos,V.p[a].pos)-E.dist(V.p[ME].pos,V.p[b].pos))[0];
 const aimed=def=>multi()&&def.range&&!def.pick&&!ally(def);
@@ -4617,6 +4631,7 @@ const H={
   async turn(e){ begun=e.w; if(!ours(e.w)||TM) closePop(); if(arrived===e.w){ arrived=null; const c=cell(V.p[e.w].pos); c.classList.add('ent'); await J?.joined?.(e.w); c.classList.remove('ent'); } $('.shown.stay')?.remove(); marked=null; pair=null; if(TM&&ours(e.w)){ ME=e.w; TM.peek(null); } V.turn=e.w; V.p[e.w].a=V.p[e.w].b=V.p[e.w].m=V.p[e.w].r=1; V.p[e.w].mu=0; V.p[e.w].tused={}; series=[]; if(e.round&&e.round!==told) log('h',T.round(e.round)); if(e.round===DC.rules.critFull) log('n',T.critFull); if(TM) render(); if(!E.fixed(V.p[e.w])) await toast(TM?(ours(e.w)?T.duo.turn:T.unitTurn)(nameOf(e.w)):ours(e.w)?T.yourTurn:multi()?T.unitTurn(nameOf(e.w)):T.foeTurn,ours(e.w)?620:480); if(e.round===DC.rules.clear-1&&V.wall){ log('n',T.clearSoon); await toast(`<small>${T.clearSoon}</small>`,1300); } },
   // דמות שנכנסת באמצע קרב. כל מי שבאותו גל כבר ב-S, אז כולם נכנסים ל-V יחד ומופיעים אחד אחרי השני
   async join(e){ if(e.round){ log('h',T.round(e.round)); told=e.round; } const now=E.clone(S).p; for(let w=V.p.length;w<now.length;w++){ V.p.push(now[w]); late.add(w); now[w].pos=e.at; $('.board .plates').before(el(tokHTML(w))); $('.plates').append(el(pltHTML(w))); }
+    if(e.call){ log('n',T.j2.call[e.call]); toast(T.j2.call[e.call],2200); }
     V.p[e.w].pos=e.at; if(ours(e.w)){ arrived=e.w; V.turn=e.w; } render(); late.delete(e.w); render(); const t=tok(e.w), c=cell(e.at); log(good(ours(e.w)),T.duo.joined(nameOf(e.w)),e.w); t.classList.add('enter'); c.classList.add('ent'); await wait(320); t.classList.remove('enter'); c.classList.remove('ent'); },
   // מפלצת שמתה לפני שנכנסו חדשות: האריח שלה יורד מהצד
   gone(e){ V.p[e.w].gone=1; if(FOE===e.w) FOE=enemies().find(w=>V.p[w].hp>0)??FOE; render(); },

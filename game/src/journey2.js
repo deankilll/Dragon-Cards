@@ -30,15 +30,19 @@ const FIGHTS=[
   { id:'lair', name:'הקן', story:'ביצים שבורות ועצמות שרופות. מי שנולד כאן לא גדל לבד.', room:'lair', party:['fighter','rogue'], look:'wyrmling', lvl:6, cap:6, after:7, heroes:['fighter','rogue'], won:'הקן ריק', rev:1, bye:{ cls:'wizard', say:'כן, זה אני, מהפעם ההיא. שילמו לי להביא את האבן, ועכשיו אני רוצה לתקן.' }, tips:['breath','song'],
     arena:'lair', pillars:[8,11,18,21], props:{ 8:'egg', 11:'rock', 18:'egg', 21:'rock' },
     units:[{ cls:'fighter', at:22, deck:[...times(4,[...SMALL,'net','javelins']),...times(2,['flametongue','heroism','spellguard','throw'])] },{ cls:'rogue', at:26, deck:times(2,['bolt','trip','hitrun','shadowstep','help','serpent','caltropsC','uncanny']) },{ cls:'wyrmling', at:7 },{ cls:'harpy', at:[1,2,3] }] },
-  // הדרקון. winch = העמודים שהם כננות (פתוחות רק כשהוא באוויר). ‏Wizard בכוונה בלי קלפי אש. מה הוחלף בחפיסות כי לא עושה כלום מולו: reports/journey2-0.22.md
-  { id:'cinderwing', name:'Cinderwing', story:'האבן שלך מוטלת בין טפריו. הוא פוקח עין.', room:'peak', party:['fighter','rogue','wizard'], look:'cinderwing', lvl:7, cap:7, after:7, heroes:['fighter','rogue','wizard'], boon:1, rev:1, tips:['glow','winch','rage'],
+  // הדרקון. pick = מי שאפשר לבחור לצוות, ו-seats = המקומות של שני הנבחרים לפי הסדר כאן (cast). ‏winch = העמודים שהם כננות (פתוחות רק כשהוא באוויר). ‏Wizard בכוונה בלי קלפי אש. מה הוחלף בחפיסות כי לא עושה כלום מולו: reports/journey2-0.22.md
+  { id:'cinderwing', name:'Cinderwing', story:'האבן שלך מוטלת בין טפריו. הוא פוקח עין.', room:'peak', look:'cinderwing', lvl:7, cap:7, after:7, seats:[28,26], rev:2, tips:['glow','winch','rage'],
     arena:'lair', pillars:[10,14,21,23], winch:[10,14], props:{ 10:'winch', 14:'winch', 21:'egg', 23:'rock' },
-    units:[{ cls:'fighter', at:17, deck:[...times(4,[...SMALL,'slam','javelins']),...times(2,['flametongue','heroism','spellguard','throw','leapcard','thrower'])] },{ cls:'rogue', at:28, deck:times(2,['bolt','powder','hitrun','shadowstep','help','serpent','steady','uncanny','pinning','smokebottle']) },
-      { cls:'wizard', at:26, deck:[...times(4,['missile']),...times(2,['shieldspell','misty','mirror','vampiric','icestorm','thunderwave'])] },{ cls:'cinderwing', at:2 }] },
+    units:[{ cls:'fighter', at:17, deck:[...times(4,[...SMALL,'slam','javelins']),...times(2,['flametongue','heroism','spellguard','throw','leapcard','thrower'])] },{ cls:'rogue', pick:1, deck:times(2,['bolt','powder','hitrun','shadowstep','help','serpent','steady','uncanny','pinning','smokebottle']) },
+      { cls:'wizard', pick:1, deck:[...times(4,['missile']),...times(2,['shieldspell','misty','mirror','vampiric','icestorm','thunderwave'])] },
+      { cls:'cleric', pick:1, deck:times(2,['gbolt','faithcard','healword','cure','rebuke','inflict','spiritcard','macesmite','guardcard','jlightning']) },{ cls:'cinderwing', at:2 }],
+    join:[{ ph:2, call:'kobolds', units:times(2,[{ cls:'kobold3' }]) }] },
 ];
-// שיפור לצוות: אחד משלושה, לקרב שיש לו boon:1. נשמר ב-run.boon, ואפשר להחליף לפני כל ניסיון. ‏hp, ‏card ו-ac קורא makeTeam ב-journey.js
-const BOONS=[{ id:'hp', hp:4 },{ id:'card', card:1 },{ id:'ac', ac:1 }];
-const J={ FIGHTS, BOONS, get LEVELS(){ return FIGHTS.map(f=>f.lvl); }, HERO:J1.HERO, won:J1.won, lost:J1.lost,
+// הצוות לקרב עם seats: ה-Fighter ושניים מתוך MATES. ‏run.team = לפי סדר הבחירה, אז מחליפים את מי שנבחר ראשון. בלי בחירה: שני הראשונים
+const PICK=FIGHTS.find(F=>F.seats), MATES=PICK.units.filter(u=>u.pick).map(u=>u.cls), teamOk=t=>Array.isArray(t)&&t.length===2&&t[0]!==t[1]&&t.every(c=>MATES.includes(c)), teamOf=run=>teamOk(run?.team)?run.team:MATES.slice(0,2);
+// הקרב כמו שהוא עם הצוות הזה: units, ‏heroes ו-party. קרב בלי בחירה חוזר כמו שהוא
+const cast=(F,run)=>{ if(!F.seats) return F; let k=0; const t=teamOf(run), units=F.units.flatMap(u=>!u.pick?[u]:t.includes(u.cls)?[{ ...u, at:F.seats[k++] }]:[]), heroes=units.map(u=>u.cls).filter(c=>c===J1.HERO||t.includes(c)); return { ...F, units, heroes, party:heroes }; };
+const J={ FIGHTS, MATES, teamOk, teamOf, cast, get LEVELS(){ return FIGHTS.map(f=>f.lvl); }, HERO:J1.HERO, won:J1.won, lost:J1.lost,
   newRun:()=>({ ...J1.newRun(), id:'j2' }) };
 J.create=(run,fi,seed,o)=>J1.make(J,run,fi,seed,o);
 // האם ההתקפה ש-w יכול לעשות מהמקום שלו עכשיו נגד t תהיה באמת ב-Advantage (אחרי ביטול מול Disadvantage). הכלל עצמו רק ב-edgeWhy

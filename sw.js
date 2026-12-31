@@ -1,6 +1,6 @@
-// Dragon Cards 0.23.1: עובד בלי רשת. נבנה מ-game/src/sw.js עם node build.mjs, לא עורכים את העותק שבשורש
+// Dragon Cards 0.24: עובד בלי רשת. נבנה מ-game/src/sw.js עם node build.mjs, לא עורכים את העותק שבשורש
 // הדף: קודם מהרשת, כדי שגרסה חדשה תופיע מיד. אין רשת, או שאין תשובה מלאה תוך 3 שניות: מהמכשיר, וההורדה ממשיכה ברקע לפעם הבאה
-const VERSION='dragon-cards-0.23.1', PAGE='./index.html', WAIT=3000, GIVEUP=120000;
+const VERSION='dragon-cards-0.24', PAGE='./index.html', WAIT=3000, GIVEUP=120000;
 const CORE=[PAGE,'./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png'];
 const ROOT=new URL('./',location.href).pathname, FILES=CORE.slice(1).map(f=>new URL(f,location.href).pathname);
 const html=t=>new Response(t,{ headers:{ 'Content-Type':'text/html; charset=utf-8' } });

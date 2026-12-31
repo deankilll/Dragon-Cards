@@ -1,0 +1,14 @@
+// כל הסבר בהרפתקה פתוח, ולחיצה על Move (0.24): הבועה נסגרת, אין שגיאות בדף, וביטול מחזיר אותה. כל הסבר במצב מוכן משלו, בלי לשחק עד אליו.
+// node tipmove.mjs [390x664,1280x800] [תיקייה|-]. ‏VER=0.23.1 = על קובץ ישן
+import { open, page, shut } from './stage.mjs';
+const [,,sz='390x664,1280x800',dir='-']=process.argv;
+const TO=cls=>`const go=g=>{ let r=g.next(); while(!r.done) r=g.next(null); }; for(let i=0;i<12&&S.p[S.turn].cls!=='${cls}';i++){ go(E.finish(S)); go(E.begin(S)); S.p.forEach(P=>{ if(P.side===0) P.hp=P.max; P.st=[]; }); } S.zones=[]; S.ev=[];`;
+const F='const F=S.p.find(P=>P.cls==="fighter"), at=c=>S.p.findIndex(P=>P.cls===c), st=(c,id,by)=>S.p[at(c)].st.push({ id, n:2, left:0, src:at(by), dc:13 });', ONE='S.n=1; S.round=1; S.turn=0; S.wrap=0; Object.assign(S.p[0],{ started:1, a:1, b:1, m:1, r:1 });';
+const T0={ adv:['camp',ONE+'S.p[1].pos=12; S.p[2].pos=9;'], axe:['camp',ONE+'S.p[1].pos=12; S.p[2].pos=2; S.p[3].pos=6;'], cleric:['ambush',TO('cleric')], faith:['ambush',TO('cleric')], slots:['ambush',TO('cleric')], down:['ambush',TO('cleric')+F+'F.hp=0;'],
+  cover:['ambush',TO('cleric')+F+'S.p[S.turn].pos=27; F.pos=17; const k=S.p.filter(P=>P.side); k.forEach((P,i)=>P.pos=[7,0,1,3,4][i]);'], hold:['temple',F+'st("cleric","held","fanatic");'], mend:['temple',F+'S.p[at("fanatic")].used.mended=1;'], rogue:['tunnels',TO('rogue')], sneak:['tunnels',TO('rogue')],
+  inside:['tunnels',TO('rogue')+F+'S.turn=0; F.a=F.b=F.m=1; const C=S.p[at("cube")], R=S.p[at("rogue")]; R.pos=C.pos; st("rogue","engulfed","cube");'], breath:['lair','S.zones.push({ id:"breath", src:2, cells:1<<12|1<<17, left:9 });'], song:['lair',F+'st("rogue","lured","harpy");'], glow:['cinderwing',F+'st("cinderwing","glow","cinderwing");'],
+  winch:['cinderwing',F+'S.p[at("cinderwing")].ph=2; S.p[at("cinderwing")].hp=150;'], rage:['cinderwing',F+'S.p[at("cinderwing")].ph=3; S.p[at("cinderwing")].hp=70;'] };
+await open(); const ids=Object.keys(T0), jobs=sz.split(',').flatMap(s=>[0,1].map(k=>[s,ids.filter((_,i)=>i%2===k)]));
+await Promise.all(jobs.map(async([s,l])=>{ const T=await page(s,{dir}), { p, ok }=T, tip=()=>p.evaluate(()=>document.querySelector('.guide .nx')?DC.journey2UI.tip:'');
+  for(const id of l) try{ const [f,fn]=T0[id]; await T.trip({ id:f, fn, tips:1, seen:Object.fromEntries(ids.filter(x=>x!==id).map(x=>[x,1])) }); await p.waitForTimeout(120); if(!ok(await tip()===id,`${id}: ההסבר לא נפתח`)){ await T.shot(id+'-no'); continue; }
+    await p.click('.ab[data-x=move]'); await p.waitForTimeout(80); ok(await p.evaluate(()=>DC.ui.picked?.k==='m'),id+': Move לא נבחר'); ok(!await p.$('.guide .nx'),id+': הבועה לא נסגרה'); await T.shot(id); await p.click('.sheet .x'); await p.waitForTimeout(80); ok(await tip()===id,id+': הבועה לא חזרה אחרי ביטול'); }catch(e){ ok(0,id+': '+e.message.slice(0,200)); } })); await shut();
