@@ -24,7 +24,7 @@ const ally=def=>!!TM&&!!def&&!!(def.aid||def.lift);
 const isFoe=w=>V.p[w].side!==V.p[ME].side, enemies=()=>[...V.p.keys()].filter(isFoe), multi=()=>!!TM||enemies().length>1, living=()=>enemies().filter(i=>V.p[i].hp>0);
 // מי שבלוע בקובייה: באותה משבצת, מצויר בתוכה. swal(w) = הוא בפנים
 const swal=w=>E.within?.(V.p[w])||false;
-const foeAt=p=>living().find(i=>E.on(V.p[i],p))??-1;
+const foeAt=p=>{ const l=living().filter(i=>E.on(V.p[i],p)); return l.find(i=>!E.fixed(V.p[i]))??l[0]??-1; }; // מי שעומד מתחת לדרקון קודם לו
 // המטרות שאפשר להפעיל עליהן את הפעולה, והחלשה מביניהן
 const targets=def=>living().filter(t=>!E.blocked(V,ME,def,t)), weakest=l=>l.slice().sort((a,b)=>V.p[a].hp-V.p[b].hp||E.dist(V.p[ME].pos,V.p[a].pos)-E.dist(V.p[ME].pos,V.p[b].pos))[0];
 const aimed=def=>multi()&&def.range&&!def.pick&&!ally(def);
@@ -612,6 +612,7 @@ const H={
   async turn(e){ begun=e.w; if(!ours(e.w)||TM) closePop(); if(arrived===e.w){ arrived=null; const c=cell(V.p[e.w].pos); c.classList.add('ent'); await J?.joined?.(e.w); c.classList.remove('ent'); } $('.shown.stay')?.remove(); marked=null; pair=null; if(TM&&ours(e.w)){ ME=e.w; TM.peek(null); } V.turn=e.w; V.p[e.w].a=V.p[e.w].b=V.p[e.w].m=V.p[e.w].r=1; V.p[e.w].mu=0; V.p[e.w].tused={}; series=[]; if(e.round&&e.round!==told) log('h',T.round(e.round)); if(e.round===DC.rules.critFull) log('n',T.critFull); if(TM) render(); if(!E.fixed(V.p[e.w])) await toast(TM?(ours(e.w)?T.duo.turn:T.unitTurn)(nameOf(e.w)):ours(e.w)?T.yourTurn:multi()?T.unitTurn(nameOf(e.w)):T.foeTurn,ours(e.w)?620:480); if(e.round===DC.rules.clear-1&&V.wall){ log('n',T.clearSoon); await toast(`<small>${T.clearSoon}</small>`,1300); } },
   // דמות שנכנסת באמצע קרב. כל מי שבאותו גל כבר ב-S, אז כולם נכנסים ל-V יחד ומופיעים אחד אחרי השני
   async join(e){ if(e.round){ log('h',T.round(e.round)); told=e.round; } const now=E.clone(S).p; for(let w=V.p.length;w<now.length;w++){ V.p.push(now[w]); late.add(w); now[w].pos=e.at; $('.board .plates').before(el(tokHTML(w))); $('.plates').append(el(pltHTML(w))); }
+    if(e.call){ log('n',T.j2.call[e.call]); toast(T.j2.call[e.call],2200); }
     V.p[e.w].pos=e.at; if(ours(e.w)){ arrived=e.w; V.turn=e.w; } render(); late.delete(e.w); render(); const t=tok(e.w), c=cell(e.at); log(good(ours(e.w)),T.duo.joined(nameOf(e.w)),e.w); t.classList.add('enter'); c.classList.add('ent'); await wait(320); t.classList.remove('enter'); c.classList.remove('ent'); },
   // מפלצת שמתה לפני שנכנסו חדשות: האריח שלה יורד מהצד
   gone(e){ V.p[e.w].gone=1; if(FOE===e.w) FOE=enemies().find(w=>V.p[w].hp>0)??FOE; render(); },

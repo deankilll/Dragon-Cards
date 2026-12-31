@@ -12,7 +12,7 @@ const has=(r,x,y,m=0)=>x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m;
 // המשבצת שמתחת לאצבע. ברווח שבין משבצות: הקרובה
 function cellAt(x,y){ const hit=document.elementsFromPoint(x,y).find(e=>e.matches('.board .cell')); if(hit) return +hit.dataset.p; let b=null, d=10; for(const c of document.querySelectorAll('.board .cell')){ const r=c.getBoundingClientRect(), q=Math.hypot(Math.max(0,r.left-x,x-r.right),Math.max(0,r.top-y,y-r.bottom)); if(q<d){ d=q; b=+c.dataset.p; } } return b; }
 // הדמות: מי שעל המשבצת, ואם אין שם מישהו מתאים, מי שהציור שלו מתחת לאצבע (במחשב הדמות גבוהה מהמשבצת שלה)
-function unitAt(x,y,p,list,on){ const w=p===null?-1:list.find(i=>on(i,p))??-1; if(w>=0) return w; return list.find(i=>{ const f=K.$(`.tok[data-u="${i}"] .fig`); return f&&!K.big(i)&&has(f.getBoundingClientRect(),x,y); })??-1; }
+function unitAt(x,y,p,list,on){ const w=p===null?-1:list.find(i=>on(i,p)&&!K.big(i))??list.find(i=>on(i,p))??-1; if(w>=0) return w; return list.find(i=>{ const f=K.$(`.tok[data-u="${i}"] .fig`); return f&&!K.big(i)&&has(f.getBoundingClientRect(),x,y); })??-1; }
 // מה נמצא מתחת לאצבע, לפי סוג הבחירה. מעדכן את הבחירה עצמה, כדי שהלוח יסומן כמו בלחיצה. מחזיר האם אפשר לשחרר כאן
 function aim(x,y){ const s=K.sel, p=cellAt(x,y);
   if(s.kind==='self') return p!==null||has(K.$('.board').getBoundingClientRect(),x,y);

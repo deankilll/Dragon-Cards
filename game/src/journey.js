@@ -32,13 +32,13 @@ const gear=run=>(DC.journey.PICK?run.got:[]).map(reward).filter(Boolean).reduce(
 const create=(run,fi,seed,o)=>make(DC.journey,run,fi,seed,o);
 // J = המסע (הקרבות, הרמות והסידורים שלו). גם מסע 2 נבנה מכאן. pillars, at על קרב = לוח קבוע והמקום של הגיבור
 // קרב לצוות (F.units): הלוח, החוקים והנתונים של 2 נגד 2. דמות = { cls, at, lvl, cap, deck, keep }. ‏at מערך = אחת המשבצות, באקראי. מפלצת (monster) = צד 1.
-// join = [{ round, units }] = מי שנכנס באמצע. deck = כל החפיסה, בדיוק כמו שהיא כתובה, ומתערבבת מחדש כשנגמרת
-function makeTeam(J,run,fi,seed,o){ const D=DC.duo, E=D.engine, R=D.rules, F=J.FIGHTS[fi], T={ rng:seed|0 }, used=new Set(), boon=F.boon&&J.BOONS.find(b=>b.id===run.boon)||{}; // boon = השיפור שנבחר לצוות לקרב הזה
+// join = [{ round, units }] = מי שנכנס באמצע. ‏ph במקום round = בסוף התור שבו הדרקון הגיע לשלב הזה, ו-call = ההודעה בכניסה (strings.js). deck = כל החפיסה, בדיוק כמו שהיא כתובה, ומתערבבת מחדש כשנגמרת
+function makeTeam(J,run,fi,seed,o){ const D=DC.duo, E=D.engine, R=D.rules, F=J.cast(J.FIGHTS[fi],run), T={ rng:seed|0 }, used=new Set();
   const unit=u=>{ const K=D.classes[u.cls], pos=Array.isArray(u.at)?E.shuffle(T,u.at.slice()).find(p=>!used.has(p)):u.at, P=E.blank(u.cls,K.monster?1:0,pos??-1); used.add(pos); if(u.wait){ P.hp=0; P.gone=1; } // שמורה לפיצול: עוד לא על הלוח
     if(K.monster){ P.cap=1; return P; }
-    const l=u.lvl??F.lvl, keep=u.keep||[], deck=(u.deck||D.decks[u.cls]).slice(), n=R.handFirst+(boon.card||0)-keep.length; P.lvl=l; P.cap=u.cap??F.cap; P.max=P.hp=K.hp+K.hpUp*(l-1)+K.features.reduce((h,x)=>h+(x.lvl<=l&&x.hp||0),boon.hp||0); if(boon.ac) P.up=boon.ac; P.slots=E.slotMax(P);
+    const l=u.lvl??F.lvl, keep=u.keep||[], deck=(u.deck||D.decks[u.cls]).slice(), n=R.handFirst-keep.length; P.lvl=l; P.cap=u.cap??F.cap; P.max=P.hp=K.hp+K.hpUp*(l-1)+K.features.reduce((h,x)=>h+(x.lvl<=l&&x.hp||0),0); P.slots=E.slotMax(P);
     for(const id of keep) deck.splice(deck.indexOf(id),1); do E.shuffle(T,deck); while(!E.okHand(keep.concat(deck.slice(-n)))); P.hand=keep.concat(deck.splice(-n)); P.deck=deck; return P; };
-  const units=F.units.map(unit), join=(F.join||[]).map(j=>({ round:j.round, fill:j.fill, units:j.units.map(unit) }));
+  const units=F.units.map(unit), join=(F.join||[]).map(j=>({ round:j.round, fill:j.fill, ph:j.ph, call:j.call, units:j.units.map(unit) }));
   return E.create({ seed:T.rng, units, join, pillars:F.pillars, winch:F.winch, stat:o.stat, log:o.log }); }
 function make(J,run,fi,seed,o={}){ if(J.FIGHTS[fi].units) return makeTeam(J,run,fi,seed,o); const E=DC.engine, R=DC.rules, F=J.FIGHTS[fi], g=gear(run), keep=F.keep||[];
   const S=E.create({ seed, first:0, layouts:J.LAYOUTS, cls:F.foe?[HERO,F.foe.cls]:[HERO], stat:o.stat, log:o.log, ...(o.lesson?{ pillars:LESSON.pillars }:F.pillars?{ pillars:F.pillars.slice() }:{}) }), P=S.p[0]; if(F.at!==undefined) P.pos=F.at;
