@@ -13,8 +13,9 @@
 .d3st{position:absolute;bottom:calc(var(--bz) + 28px);right:calc(var(--o)*-1 + 1px);display:flex;flex-direction:column-reverse;gap:3px;z-index:2;font-size:clamp(13px,calc(var(--u)*.2),19px)}
 .d3st i{display:flex;align-items:center;justify-content:center;gap:1px;min-width:1em;padding:3px;border-radius:99px;background:#170f12e6;box-shadow:0 0 0 1.5px #74efc9;color:#c9fff0;font:800 11px/1 var(--f);font-style:normal;direction:ltr}.d3st i.bad{box-shadow:0 0 0 1.5px #ff8f80;color:#ffd0c8}.d3st i .ic{font-size:clamp(13px,calc(var(--u)*.18),18px)}
 .d3st i:nth-child(n+4){display:none}
-/* מד הקצב של הניסיון */
-.d3m{position:absolute;top:0;left:8px;z-index:21;min-width:44px;height:24px;padding:0 6px;display:flex;align-items:center;gap:8px;border-radius:0 0 9px 9px;background:#170f12d9;color:#cbb8a0;font:700 12px/1 var(--f);direction:rtl}
-.d3m b{color:#74efc9;min-width:1.4em;text-align:center}.d3m span{display:none}.d3m.open span{display:flex;gap:10px}.d3m i{font-style:normal;white-space:nowrap}.d3m.open b{display:none}
-@media (min-width:900px){.game.in3d .board{box-shadow:0 0 0 calc(2.5*var(--z)) var(--brass),0 0 0 calc(5*var(--z)) #2a1712,0 calc(8*var(--z)) calc(18*var(--z)) #0009;border-radius:calc(12*var(--z))}.d3m{top:auto;bottom:calc(20*var(--z));left:calc(26*var(--z));border-radius:9px;height:32px}}
+/* מד הקצב של הניסיון, בפינה של הלוח */
+.d3m{position:absolute;top:0;left:0;z-index:21;min-width:44px;height:44px;padding:4px 0 0 4px;display:flex;align-items:flex-start;background:none;direction:rtl;font:700 12px/22px var(--f);color:#cbb8a0}
+.d3m b,.d3m span{height:22px;padding:0 7px;border-radius:8px;background:#170f12d9;white-space:nowrap}.d3m b{min-width:26px;text-align:center;color:#74efc9;opacity:.75}
+.d3m span{display:none}.d3m.open b{display:none}.d3m.open span{display:flex;gap:10px}.d3m i{font-style:normal}.d3m bdi{color:#74efc9}
+@media (min-width:900px){.game.in3d .board{box-shadow:0 0 0 calc(2.5*var(--z)) var(--brass),0 0 0 calc(5*var(--z)) #2a1712,0 calc(8*var(--z)) calc(18*var(--z)) #0009;border-radius:calc(12*var(--z))}.d3m{padding:8px 0 0 8px}}
 @media (prefers-reduced-motion:reduce){.game.in3d .plt{transition:none}}
