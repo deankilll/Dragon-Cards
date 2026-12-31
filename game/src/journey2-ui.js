@@ -115,7 +115,7 @@ function marks(V){ const mine=V.p.map((P,w)=>w).filter(w=>V.p[w].side===0&&V.p[w
 function render(c){ marks(c.V); DC.dragonUI.draw(); if(data.tips.off) return unhint(); if(c.V.turn!==c.ME){ done(); return unhint(); }
   if(cur&&!TIP[cur].want(c)) done();
   if(c.ready&&!cur&&!DC.ui.picked){ cur=(fight?.tips||[]).find(id=>!data.tips.seen[id]&&TIP[id].want(c))||null; if(cur) since=performance.now(); }
-  const T0=TIP[cur], pk=DC.ui.picked, two=!!(cur&&pk&&T0.card===pk.id), to=cur&&(!pk||two)?(two?T0.then():T0.at()):[]; if(!to.length) return unhint(); $$('.hint').forEach(x=>x.classList.remove('hint')); (cur==='adv'?$$('.fadv'):to).forEach(x=>x.classList.add('hint'));
+  const T0=TIP[cur], pk=DC.ui.picked, two=!!(cur&&pk&&T0.card&&T0.card===pk.id), to=cur&&(!pk||two)?(two?T0.then():T0.at()):[]; if(!to.length) return unhint(); $$('.hint').forEach(x=>x.classList.remove('hint')); (cur==='adv'?$$('.fadv'):to).forEach(x=>x.classList.add('hint'));
   const t=N.tip[cur+(two?2:'')], odds=DC.ui.odds; DC.guide.say({ key:'j2:'+cur+(two?2:'')+(odds?'':'-'), card:T0.card, text:typeof t==='function'?t(odds,TIP[cur].name?.()):t, at:to, keep, quiet:cur==='adv', clean:1, top:1, wide:['adv','axe','slots','cover','inside','rogue','sneak','breath','song'].includes(cur), btn:[L.gotIt,()=>{ /* לחיצה כפולה על ההסבר הקודם לא סוגרת גם את זה */ if(performance.now()-shut<GAP) return; shut=performance.now(); close(1); DC.ui.redraw(); }], side:[L.noTips,off] }); }
 // ההסבר על ADV בלי חץ: התגים עצמם מודגשים, וחץ היה עובר על HP
 // בחירה שנפתחה או נסגרה משנה את ההסבר
