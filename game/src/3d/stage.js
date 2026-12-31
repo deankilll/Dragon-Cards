@@ -1,6 +1,6 @@
 // הבמה: אור, רצפה, מסגרת, עמודים, דמויות, חלקיקים ומצלמה. לא יודעת כלום על חוקים: מקבלת מ-link.js איפה כל אחד עומד.
 // new Stage(canvas) פעם אחת, set(...) בתחילת כל קרב, ואז update(dt) ו-render(). off() משחרר הכול.
-const COLS=4, ROWS=5, SQ=COLS*ROWS, tileAt=p=>V(p%COLS-1.5,0,(p/COLS|0)-2);
+const D3=DC.d3, COLS=4, ROWS=5, SQ=COLS*ROWS, tileAt=p=>V(p%COLS-1.5,0,(p/COLS|0)-2);
 function stone(){ const n=256, R=rng(31), L=[4,8,16,32,64].map(s=>{ const a=Float32Array.from({length:s*s},()=>R()); return (x,y)=>{ const X=x*s,Y=y*s,i=X|0,j=Y|0,u=X-i,v=Y-j,U=u*u*(3-2*u),T=v*v*(3-2*v),h=(p,r)=>a[(r%s)*s+p%s]; return (h(i,j)*(1-U)+h(i+1,j)*U)*(1-T)+(h(i,j+1)*(1-U)+h(i+1,j+1)*U)*T; }; });
  const f=(x,y)=>{ let s=0,w=.5; for(const l of L){ s+=l(x,y)*w; w*=.6; } return s/1.16; }, H=new Float32Array(n*n); for(let y=0;y<n;y++) for(let x=0;x<n;x++) H[y*n+x]=f(x/n,y/n); const d=new Uint8Array(n*n*4);
  for(let y=0;y<n;y++) for(let x=0;x<n;x++){ const h=H[y*n+x], lit=(h-H[((y+1)%n)*n+(x+1)%n])*2.6, crack=Math.max(0,1-Math.abs(h-.5)*70)*.16, c=Math.max(0,Math.min(1,.62+(h-.5)*.75+lit-crack))*255, i=(y*n+x)*4; d[i]=d[i+1]=c; d[i+2]=Math.min(255,c*1.03); d[i+3]=255; }
@@ -65,7 +65,7 @@ class Stage{
   // מה שעף: כדור זכוכית שמקבל את צבע הסוג. שלושה, בשביל כמה קליעים יחד
   const g=new Glass(3), ic=new THREE.IcosahedronGeometry(.12,0).attributes.position; for(let i=0;i<60;i+=3){ g.on('white',0,{glow:.5,jit:1.6}); g.pane([0,1,2].map(k=>V(ic.getX(i+k),ic.getY(i+k),ic.getZ(i+k))),1,V(0,0,0)); } this.ballG=bare(g.build()); const h=new Glass(9); h.on('blade',0,{glow:.15,jit:.5}); h.loft([{c:[0,-.02,0],r:0},{c:[0,.05,0],r:[.045,.02]},{c:[0,.3,0],r:0}],4,{ph:0,x:[1,0,0]}); h.on('staff',0); h.loft([{c:[0,-.34,0],r:.014},{c:[0,.02,0],r:.017}],5); this.spearG=bare(h.build());
   const a=new Glass(13); a.on('staff',0); a.loft([{c:[0,-.2,0],r:.017},{c:[0,.17,0],r:.02}],5); a.on('blade',0,{glow:.15,jit:.5}); a.plate([[.0,.03],[.13,-.04],[.17,.09],[.13,.21],[0,.15]],[.08,.09],.02,.03); this.axeG=bare(a.build());
-  this.bolts=[0,1,2,3,4,5].map(()=>{ const m=new THREE.Mesh(this.ballG,new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false})); m.visible=false; m.frustumCulled=false; S.add(m); return { m, on:false }; }); this.metal=glassMat({glow:.7,strong:.004,weak:.003});
+  this.bolts=[0,1,2,3,4,5].map(()=>{ const m=new THREE.Mesh(this.ballG,new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false})); m.visible=false; m.frustumCulled=false; S.add(m); return { m, mat:m.material }; }); this.metal=glassMat({glow:.7,strong:.004,weak:.003});
   // ברק
   this.arc=new THREE.Mesh(new THREE.BufferGeometry(),flat({color:'#fff6b0',side:THREE.DoubleSide,blending:GLOW})); this.arc.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(16*18),3)); this.arc.visible=false; this.arc.frustumCulled=false; S.add(this.arc);
   // שובל של חרב
@@ -76,7 +76,7 @@ class Stage{
  run(g){ const t={g,w:0}; this.tasks.push(t); return t; }
  after(s,f){ this.run((function*(){ yield s; f(); })()); }
  // יש משהו שזז עכשיו (חוץ מנשימה)? לפי זה link.js מחליט כמה תמונות לצייר
- get lively(){ return this.tasks.length>0||this.stop>0||this.fireK>0||this.dark>.01||this.hot||this.units.some(U=>U.way||U.rig.clip&&U.rig.hold===null||U.rig.fade<1||U.rig.lie!==U.rig.lieTo||Math.abs(U.rig.yawTo-U.rig.yaw)>.02); }
+ get lively(){ return this.tasks.length>0||this.stop>0||this.fireK>0||this.dark>.01||this.hot||this.units.some(U=>U.way||U.rig.clip&&!(U.rig.hold!==null&&U.rig.t>=U.rig.hold)||U.rig.fade<1||U.rig.lie!==U.rig.lieTo||Math.abs(U.rig.yawTo-U.rig.yaw)>.02); }
  update(dt){ const real=dt; if(this.stop>0){ this.stop-=dt; dt*=.04; } this.time+=dt; const T=this.time; glassU.uTime.value=T; this.hot=false;
   for(const t of [...this.tasks]){ t.w-=dt; while(t.w<=0){ const r=t.g.next(); if(r.done){ const i=this.tasks.indexOf(t); if(i>=0) this.tasks.splice(i,1); break; } if(!r.value){ t.w=0; break; } t.w+=r.value; } }
   for(const U of this.units){ const g=U.rig; this.travel(U,dt); if(this.trailOn===U){ for(let i=0;i<5;i++){ g.update(dt/5,this.calm); this.tr.unshift([g.point('weapon',V(0,.27,0)),g.point('weapon',V(0,.55,0)),1+dt*7*(i-4)/5]); } } else g.update(this.calm&&!g.clip?0:dt,this.calm); g.mat.userData.u.uHit.value*=Math.exp(-real*(this.calm?6:16)); const D=U.disc, d=D.userData; D.position.x=g.root.position.x; D.position.z=g.root.position.z; D.visible=!U.dead; const on=U.now, s=this.calm?.5:Math.sin(T*3.2); if(d.on!==on){ d.on=on; const c=on?SIDE.now:d.col; d.gl.material.color.set(c); d.t.material.color.set(d.col); } d.gl.material.opacity=on?.72+.24*s:.3; d.gl.scale.setScalar(on?1.36+.05*s:1.1); if(U.bindM) U.bindM.children.forEach((m,i)=>m.position.y=.22+.3*i+(this.calm?0:.03*Math.sin(T*2+i))); }
@@ -102,5 +102,5 @@ class Stage{
  screen(v){ const c=this.cam; if(this.base&&!c.position.equals(this.base)){ c.position.copy(this.base); c.updateMatrixWorld(); } _v.copy(v).project(c); return [(_v.x+1)/2*this.w,(1-_v.y)/2*this.h]; }
  // המלבן של דמות עומדת במשבצת p, בפיקסלים: מהרגליים עד הראש
  body(p){ const c=tileAt(p), a=this.screen(V(c.x,.05,c.z+.16)), b=this.screen(V(c.x,1.42,c.z-.1)), l=this.screen(V(c.x-.34,.5,c.z)), r=this.screen(V(c.x+.34,.5,c.z)); return { x:a[0], b:a[1], t:b[1], w:r[0]-l[0] }; }
- off(){ this.clear(); this.marks.off(); for(const k in this.rigs){ const g=this.rigs[k]; g.M.geo.dispose(); g.mat.dispose(); g.hull.material.dispose(); g.mesh.skeleton.dispose(); } this.S.traverse(m=>{ m.geometry?.dispose(); for(const x of [].concat(m.material||[])){ x.map?.dispose(); x.dispose(); } m.isInstancedMesh&&m.dispose(); m.shadow?.dispose?.(); }); for(const g of [this.pilG,this.ballG,this.spearG,this.axeG,this.discG,this.rimG,this.plane]) g?.dispose(); this.metal.dispose(); this.soft.dispose(); this.ringT.dispose(); this.r.dispose(); this.r.forceContextLoss(); }
+ off(){ this.clear(); this.marks.off(); for(const k in this.rigs){ const g=this.rigs[k]; g.M.geo.dispose(); g.mat.dispose(); g.hull.material.dispose(); g.mesh.skeleton.dispose(); } this.S.traverse(m=>{ m.geometry?.dispose(); for(const x of [].concat(m.material||[])){ x.map?.dispose(); x.dispose(); } m.isInstancedMesh&&m.dispose(); m.shadow?.dispose?.(); }); for(const g of [this.pilG,this.ballG,this.spearG,this.axeG,this.discG,this.rimG,this.plane]) g?.dispose(); for(const b of this.bolts) b.mat.dispose(); this.metal.dispose(); this.soft.dispose(); this.ringT.dispose(); this.r.dispose(); this.r.forceContextLoss(); }
 }
