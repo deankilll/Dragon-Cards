@@ -17,5 +17,5 @@
 .d3m{position:absolute;top:0;left:0;z-index:21;min-width:44px;height:44px;padding:4px 0 0 4px;display:flex;align-items:flex-start;background:none;direction:rtl;font:700 12px/22px var(--f);color:#cbb8a0}
 .d3m b,.d3m span{height:22px;padding:0 7px;border-radius:8px;background:#170f12d9;white-space:nowrap}.d3m b{min-width:26px;text-align:center;color:#74efc9;opacity:.75}
 .d3m span{display:none}.d3m.open b{display:none}.d3m.open span{display:flex;gap:10px}.d3m i{font-style:normal}.d3m bdi{color:#74efc9}
-@media (min-width:900px){.game.in3d .board{box-shadow:0 0 0 calc(2.5*var(--z)) var(--brass),0 0 0 calc(5*var(--z)) #2a1712,0 calc(8*var(--z)) calc(18*var(--z)) #0009;border-radius:calc(12*var(--z))}.d3m{padding:8px 0 0 8px}}
+@media (min-width:900px){.game.in3d .board{box-shadow:0 0 0 calc(2.5*var(--z)) var(--brass),0 0 0 calc(5*var(--z)) #2a1712,0 calc(8*var(--z)) calc(18*var(--z)) #0009;border-radius:calc(12*var(--z))}}
 @media (prefers-reduced-motion:reduce){.game.in3d .plt{transition:none}}

@@ -11,7 +11,9 @@ DESK.point=(x,y)=>D3.on?spot(0,x+.5,y+.5):reg.point(x,y);
 DESK.box=p=>D3.on?{ t:spot(p,.5,0).y, b:spot(p,.5,1).y, x:spot(p,.5,.7).x, l:spot(p,0,.5).x, r:spot(p,1,.2).x }:reg.box(p);
 const dpr=()=>Math.min(devicePixelRatio||1,LV[lv]);
 // הגודל של הלוח השתנה: המצלמה מתאימה את עצמה, והמשבצות השקופות זזות אחריה
-function fit(){ if(!D3.on||!board?.isConnected) return false; let w=board.clientWidth, h=board.clientHeight; if(w<40||h<40){ if(grid) return false; w=h=400; } if(grid&&grid.w===w&&grid.h===h) return false; grid={w,h}; st.size(w,h,dpr()); lay(); dirty=2; return true; }
+function fit(){ if(!D3.on||!board?.isConnected) return false; let w=board.clientWidth, h=board.clientHeight; if(w<40||h<40){ if(grid) return false; w=h=400; } if(grid&&grid.w===w&&grid.h===h) return false; grid={w,h}; st.size(w,h,dpr()); lay(); seat(); dirty=2; return true; }
+// המד יושב בפינה של הלוח, גם במחשב, שם הלוח הוא רק חלק מהמסך
+function seat(){ const m=q$('.d3m'); if(!m||!board?.isConnected) return; const a=m.parentElement.getBoundingClientRect(), b=board.getBoundingClientRect(); m.style.left=(b.left-a.left).toFixed(1)+'px'; m.style.top=(b.top-a.top).toFixed(1)+'px'; }
 function lay(){ [...board.querySelectorAll('.cell')].forEach((c,v)=>{ const P=[[0,0],[1,0],[1,1],[0,1]].map(([x,y])=>st.screen(V(v%COLS-2+x,0,(v/COLS|0)-2.5+y))), l=Math.min(...P.map(p=>p[0])), r=Math.max(...P.map(p=>p[0])), t=Math.min(...P.map(p=>p[1])), b=Math.max(...P.map(p=>p[1])); c.style.cssText=`left:${l.toFixed(1)}px;top:${t.toFixed(1)}px;width:${(r-l).toFixed(1)}px;height:${(b-t).toFixed(1)}px;clip-path:polygon(${P.map(p=>`${(p[0]-l).toFixed(1)}px ${(p[1]-t).toFixed(1)}px`).join()})`; }); }
 // ---------- התחלה וסוף ----------
 const fits=o=>!broken&&!o.J&&!o.TM&&o.S.p.length===2&&o.S.p.every(P=>P.cls in SCALE);
@@ -56,7 +58,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ last=0;
 let acc=[], half=[], worst=0, skipN=3, capped=false, rate=0;
 function meter(ms){ if(skipN>0){ skipN--; return; } acc.push(Math.min(ms,120)); half.push(Math.min(ms,250)); const add=l=>l.reduce((a,b)=>a+b,0), h=add(half); if(h>=500){ rate=1000*half.length/h; half=[]; worst=worst?Math.min(worst,rate):rate; show(); } const s=add(acc); if(s<1000) return; const avg=s/acc.length; acc=[]; if(capped||avg<=19.5) return; if(avg>31.5&&avg<35&&lv>0){ lv=1; capped=true; } else if(lv<LV.length-1){ do lv++; while(lv<LV.length-1&&LV[lv]>=(devicePixelRatio||1)); } else { capped=true; } skipN=8; grid=null; fit(); show(); }
 function show(){ const m=q$('.d3m'); if(!m) return; const f=n=>n?Math.round(n):'–'; m.querySelector('b').textContent=f(rate); if(m.classList.contains('open')) m.querySelector('span').innerHTML=`<i>עכשיו <bdi>${f(rate)}</bdi></i><i>הכי נמוך <bdi>${f(worst)}</bdi></i><i>חדות <bdi>${+dpr().toFixed(2)}×</bdi></i>${capped&&lv===1?'<i>הטלפון מגביל ל-30</i>':''}`; }
-function chart(){ if(q$('.d3m')) return; const m=document.createElement('button'); m.className='d3m'; m.setAttribute('aria-label','קצב תמונות'); m.innerHTML='<b>–</b><span></span>'; m.onclick=()=>{ m.classList.toggle('open'); show(); }; q$('.arena').append(m); show(); }
+function chart(){ if(q$('.d3m')) return; const m=document.createElement('button'); m.className='d3m'; m.setAttribute('aria-label','קצב תמונות'); m.innerHTML='<b>–</b><span></span>'; m.onclick=()=>{ m.classList.toggle('open'); show(); }; q$('.arena').append(m); seat(); show(); }
 // הבמה נבנית בזמן מסך בחירת הקלפים, כדי שהקרב ייפתח בלי עצירה
 setTimeout(function pre(){ if(!st&&!broken&&q$('.mull')&&open()){ for(const k in SCALE) st.rigs[k]??=new Rig(k,SCALE[k]); } setTimeout(pre,400); },250);
 Object.defineProperties(D3,Object.getOwnPropertyDescriptors({ get stage(){ return st; }, get acts(){ return acts; }, legal, bodyAt, get meter(){ return { rate, worst, dpr:dpr(), lv }; }, fail, get lost(){ return lost; }, get broken(){ return broken; } }));
