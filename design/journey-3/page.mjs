@@ -6,7 +6,7 @@ const inline=t=>t.replace(/([.,:]) (?=[A-Za-z0-9])/g,'$1 \u200f').replace(/&/g,'
 let out='', list='', table=null, pics=[], nav=[], n=0;
 const fig=([alt,src])=>`<figure class="${/phone/.test(src)?'ph':'wide'}"><a href="${src}" target="_blank"><img src="${src}" alt="${alt}" loading="lazy"></a><figcaption>${alt}</figcaption></figure>`;
 const close=()=>{ if(list){ out+=`</${list}>`; list=''; }
-  if(table){ const [h,...rows]=table, num=rows.every(r=>r.slice(1).every(c=>c.length<9)); out+=`<div class="tw${num?' scroll':''}"><table class="${num?'num':'stack'}"><thead><tr>${h.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${h[i].replace(/<[^>]+>/g,'').replace(/"/g,'&quot;')}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; table=null; }
+  if(table){ const [h,...rows]=table, num=rows.every(r=>r.slice(1).every(c=>c.replace(/<[^>]+>/g,'').length<9)); out+=`<div class="tw${num?' scroll':''}"><table class="${num?'num':'stack'}"><thead><tr>${h.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${h[i].replace(/<[^>]+>/g,'').replace(/"/g,'&quot;')}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; table=null; }
   if(pics.length){ const ph=pics.filter(p=>/phone/.test(p[1])), de=pics.filter(p=>!/phone/.test(p[1])); // טלפון ליד המחשב של אותו מסך. שלושה או יותר: כל הטלפונים בשורה אחת
     out+=ph.length>=3?`<div class="three">${ph.map(fig).join('')}</div><div class="three">${de.map(fig).join('')}</div>`:ph.map((p,i)=>`<div class="pair">${fig(p)}${de[i]?fig(de[i]):''}</div>`).join(''); pics=[]; } };
 for(const l of rd('PLAN.md').split('\n').slice(1)){ let m;
@@ -17,7 +17,7 @@ for(const l of rd('PLAN.md').split('\n').slice(1)){ let m;
   else if(l.trim()){ close(); out+=`<p>${inline(l)}</p>`; } else if(!pics.length) close(); }
 close();
 fs.writeFileSync(new URL('index.html',here),`<!DOCTYPE html>
-<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>ההיידרה: תוכנית</title><meta name="claude:search" content="Plan and mockups for the third adventure of Dragon Cards, a browser card battle game: five fights for two heroes ending with a five headed hydra, three hydra drawings to choose from, win rates per pair, build order and open questions. Hebrew, dark lake colours with gold."><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>ההיידרה: תוכנית</title><meta name="claude:search" content="Plan and mockups for the third adventure of Dragon Cards, a browser card battle game: five fights for two heroes ending with a five headed hydra, level ranges per fight, large monsters, one hydra with five necks, win rates per pair after four tuning rounds, decks and build order. Hebrew, dark lake colours with gold."><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&family=Frank+Ruhl+Libre:wght@700;800&display=swap">
 <style>
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}body{color-scheme:dark;margin:0;background:#10202a;color:#f4ecdb;font:17px/1.6 Assistant,Arial,sans-serif;overflow-x:clip}
