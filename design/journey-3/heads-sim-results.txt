@@ -1,0 +1,56 @@
+{"rule":"once","who":"normal","burn":"all","wake":"on","level":5,"hpx":1}
+fighter+wizard   win  97.0% open 0 rounds 9.4 p90 12 max 21 | cuts 4.9 torch/bolt 1.4 by fire 3.2 grew 0.0 most 3.0 | down 28% hp left 61%
+fighter+rogue    win  97.7% open 0 rounds 9.0 p90 11 max 16 | cuts 5.0 torch/bolt 3.0 by fire 1.2 grew 0.0 most 3.0 | down 26% hp left 59%
+fighter+cleric   win  93.7% open 0 rounds 10.3 p90 13 max 24 | cuts 4.9 torch/bolt 2.9 by fire 1.1 grew 0.1 most 3.0 | down 19% hp left 59%
+wizard+rogue     win  87.7% open 0 rounds 8.9 p90 12 max 23 | cuts 4.7 torch/bolt 2.0 by fire 2.1 grew 0.0 most 3.0 | down 56% hp left 44%
+wizard+cleric    win  85.0% open 0 rounds 10.2 p90 15 max 30 | cuts 4.6 torch/bolt 2.1 by fire 2.0 grew 0.1 most 3.0 | down 44% hp left 49%
+rogue+cleric     win  70.7% open 0 rounds 11.3 p90 15 max 24 | cuts 4.3 torch/bolt 3.3 by fire 0.0 grew 0.1 most 3.0 | down 54% hp left 44%
+{"rule":"once","who":"normal","burn":"half","wake":"on","level":5,"hpx":1}
+fighter+wizard   win  94.7% open 0 rounds 9.5 p90 13 max 21 | cuts 5.0 torch/bolt 1.2 by fire 3.2 grew 0.1 most 3.1 | down 31% hp left 59%
+fighter+rogue    win  92.3% open 0 rounds 9.5 p90 12 max 21 | cuts 5.3 torch/bolt 2.4 by fire 1.2 grew 0.5 most 3.2 | down 30% hp left 57%
+fighter+cleric   win  81.7% open 0 rounds 10.9 p90 14 max 31 | cuts 5.1 torch/bolt 2.3 by fire 1.1 grew 0.6 most 3.3 | down 28% hp left 58%
+wizard+rogue     win  81.0% open 0 rounds 9.0 p90 13 max 21 | cuts 4.8 torch/bolt 1.7 by fire 2.2 grew 0.3 most 3.1 | down 62% hp left 44%
+wizard+cleric    win  78.7% open 0 rounds 10.8 p90 16 max 25 | cuts 4.9 torch/bolt 1.5 by fire 2.2 grew 0.6 most 3.2 | down 51% hp left 44%
+rogue+cleric     win  59.0% open 0 rounds 11.9 p90 16 max 37 | cuts 4.5 torch/bolt 2.6 by fire 0.0 grew 0.8 most 3.3 | down 63% hp left 42%
+{"rule":"once","who":"normal","burn":"none","wake":"on","level":5,"hpx":1}
+fighter+wizard   win  82.3% open 0 rounds 11.0 p90 16 max 26 | cuts 5.7 torch/bolt 0.0 by fire 3.8 grew 1.2 most 3.5 | down 47% hp left 53%
+fighter+rogue    win  60.7% open 0 rounds 11.6 p90 16 max 27 | cuts 6.2 torch/bolt 0.0 by fire 1.3 grew 2.6 most 4.1 | down 70% hp left 43%
+fighter+cleric   win  41.7% open 0 rounds 12.1 p90 17 max 29 | cuts 5.3 torch/bolt 0.0 by fire 1.0 grew 2.5 most 4.3 | down 75% hp left 48%
+wizard+rogue     win  53.0% open 0 rounds 10.5 p90 15 max 25 | cuts 5.3 torch/bolt 0.0 by fire 2.7 grew 1.8 most 3.8 | down 86% hp left 36%
+wizard+cleric    win  44.0% open 0 rounds 11.7 p90 17 max 28 | cuts 5.0 torch/bolt 0.0 by fire 2.2 grew 2.0 most 4.0 | down 79% hp left 41%
+rogue+cleric     win   6.0% open 0 rounds 10.0 p90 14 max 22 | cuts 3.3 torch/bolt 0.0 by fire 0.0 grew 2.2 most 4.6 | down 98% hp left 30%
+{"rule":"once","who":"novice","burn":"half","wake":"on","level":5,"hpx":1}
+fighter+wizard   win  54.3% open 0 rounds 9.4 p90 14 max 20 | cuts 3.9 torch/bolt 1.0 by fire 2.4 grew 0.1 most 3.1 | down 81% hp left 35%
+fighter+rogue    win  44.7% open 0 rounds 10.0 p90 14 max 20 | cuts 3.8 torch/bolt 1.8 by fire 0.8 grew 0.5 most 3.2 | down 84% hp left 36%
+fighter+cleric   win  31.7% open 0 rounds 10.4 p90 15 max 19 | cuts 3.4 torch/bolt 1.4 by fire 0.8 grew 0.6 most 3.4 | down 88% hp left 32%
+wizard+rogue     win  38.0% open 0 rounds 8.9 p90 13 max 18 | cuts 3.4 torch/bolt 1.3 by fire 1.4 grew 0.3 most 3.2 | down 88% hp left 29%
+wizard+cleric    win  31.7% open 0 rounds 9.4 p90 14 max 19 | cuts 3.2 torch/bolt 1.0 by fire 1.3 grew 0.5 most 3.2 | down 84% hp left 36%
+rogue+cleric     win   9.0% open 0 rounds 9.3 p90 13 max 20 | cuts 2.2 torch/bolt 1.3 by fire 0.0 grew 0.5 most 3.4 | down 97% hp left 28%
+{"rule":"endless","who":"normal","burn":"none","wake":"on","level":5,"hpx":1}
+fighter+wizard   win  77.7% open 0 rounds 11.4 p90 16 max 41 | cuts 5.9 torch/bolt 0.0 by fire 3.9 grew 1.5 most 3.5 | down 50% hp left 53%
+fighter+rogue    win  15.7% open 0 rounds 12.7 p90 22 max 35 | cuts 6.7 torch/bolt 0.0 by fire 1.2 grew 4.8 most 4.3 | down 90% hp left 52%
+fighter+cleric   win  11.0% open 0 rounds 12.5 p90 20 max 32 | cuts 5.4 torch/bolt 0.0 by fire 1.0 grew 3.9 most 4.4 | down 91% hp left 53%
+wizard+rogue     win  38.7% open 0 rounds 10.8 p90 16 max 29 | cuts 5.3 torch/bolt 0.0 by fire 2.6 grew 2.2 most 3.9 | down 90% hp left 37%
+wizard+cleric    win  32.3% open 0 rounds 12.0 p90 18 max 34 | cuts 5.0 torch/bolt 0.0 by fire 2.2 grew 2.5 most 4.0 | down 85% hp left 40%
+rogue+cleric     win   0.0% open 0 rounds 9.3 p90 11 max 14 | cuts 3.0 torch/bolt 0.0 by fire 0.0 grew 2.6 most 4.8 | down 100% hp left 0%
+{"rule":"endless","who":"normal","burn":"none","wake":"on","level":5,"hpx":4}
+fighter+wizard   win 100.0% open 0 rounds 12.2 p90 18 max 32 | cuts 6.9 torch/bolt 0.0 by fire 4.4 grew 1.9 most 3.5 | down 1% hp left 82%
+fighter+rogue    win  52.0% open 25 rounds 31.8 p90 58 max 60 | cuts 18.3 torch/bolt 0.0 by fire 1.9 grew 14.9 most 4.3 | down 52% hp left 62%
+fighter+cleric   win  23.7% open 46 rounds 36.9 p90 60 max 60 | cuts 16.1 torch/bolt 0.0 by fire 1.8 grew 13.7 most 4.4 | down 76% hp left 72%
+wizard+rogue     win  99.3% open 0 rounds 15.1 p90 24 max 40 | cuts 8.2 torch/bolt 0.0 by fire 4.0 grew 3.3 most 3.9 | down 20% hp left 62%
+wizard+cleric    win  97.0% open 2 rounds 18.6 p90 28 max 60 | cuts 8.8 torch/bolt 0.0 by fire 4.2 grew 4.0 most 4.0 | down 18% hp left 58%
+rogue+cleric     win   0.0% open 0 rounds 25.0 p90 29 max 35 | cuts 9.2 torch/bolt 0.0 by fire 0.0 grew 8.9 most 5.0 | down 100% hp left 0%
+{"rule":"once","who":"normal","burn":"none","wake":"on","level":5,"hpx":4}
+fighter+wizard   win 100.0% open 0 rounds 11.3 p90 15 max 20 | cuts 6.4 torch/bolt 0.0 by fire 4.1 grew 1.4 most 3.5 | down 0% hp left 83%
+fighter+rogue    win 100.0% open 0 rounds 13.3 p90 17 max 23 | cuts 8.0 torch/bolt 0.0 by fire 1.6 grew 3.0 most 4.1 | down 2% hp left 74%
+fighter+cleric   win 100.0% open 0 rounds 15.5 p90 20 max 27 | cuts 8.3 torch/bolt 0.0 by fire 1.6 grew 3.3 most 4.2 | down 1% hp left 72%
+wizard+rogue     win 100.0% open 0 rounds 12.6 p90 18 max 32 | cuts 7.1 torch/bolt 0.0 by fire 3.4 grew 2.2 most 3.8 | down 7% hp left 67%
+wizard+cleric    win  99.7% open 0 rounds 14.8 p90 21 max 30 | cuts 7.3 torch/bolt 0.0 by fire 3.4 grew 2.5 most 3.9 | down 5% hp left 65%
+rogue+cleric     win  98.0% open 0 rounds 19.6 p90 24 max 41 | cuts 9.0 torch/bolt 0.0 by fire 0.0 grew 4.1 most 4.6 | down 17% hp left 53%
+{"rule":"srd","who":"normal","burn":"half","wake":"on","level":5,"hpx":1}
+fighter+wizard   win  84.3% open 0 rounds 10.3 p90 14 max 20 | cuts 5.3 torch/bolt 0.8 by fire 3.5 grew 0.7 most 3.3 | down 46% hp left 56%
+fighter+rogue    win  42.3% open 0 rounds 11.1 p90 16 max 33 | cuts 5.8 torch/bolt 1.3 by fire 1.2 grew 2.9 most 4.1 | down 79% hp left 45%
+fighter+cleric   win  26.0% open 0 rounds 11.9 p90 19 max 40 | cuts 5.1 torch/bolt 0.8 by fire 0.9 grew 3.0 most 4.2 | down 84% hp left 43%
+wizard+rogue     win  45.3% open 0 rounds 9.9 p90 15 max 25 | cuts 4.9 torch/bolt 0.4 by fire 2.5 grew 1.7 most 3.9 | down 88% hp left 37%
+wizard+cleric    win  38.7% open 0 rounds 11.3 p90 18 max 35 | cuts 4.8 torch/bolt 0.3 by fire 2.2 grew 2.1 most 4.0 | down 81% hp left 39%
+rogue+cleric     win   4.3% open 0 rounds 9.7 p90 14 max 31 | cuts 3.2 torch/bolt 0.8 by fire 0.0 grew 2.3 most 4.4 | down 98% hp left 27%
